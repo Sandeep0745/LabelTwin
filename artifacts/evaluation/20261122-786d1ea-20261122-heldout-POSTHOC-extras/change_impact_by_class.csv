@@ -1,0 +1,15 @@
+metric,f_tp,f_fp,f_fn,b2_tp,b2_fp,b2_fn
+newly_unmet,4,0,0,0,0,4
+UNMET,232,0,0,,,
+ORPHAN_REVIEW,328,0,0,,,
+VALUE_DRIFT,60,0,0,,,
+JUSTIFICATION_DRIFT,32,0,0,,,
+UNKNOWN,32,0,0,,,
+JUDGMENT_REQUIRED,8,0,0,,,
+CONFLICT,8,0,0,,,
+created,4,0,0,,,
+retired,260,0,0,,,
+value_changed,60,0,0,,,
+justification_changed,32,0,0,,,
+variants_impacted,262,0,0,226,0,36
+existing_elements,352,0,0,276,0,76

@@ -1,0 +1,24 @@
+# Typed from Sample_label_answers.csv (project author: typed from the reviewer's own form). Session 23 Nov 2026.
+reviewer: R1
+task: A
+method: manual
+release_decision: HOLD
+affected:
+  CVC-7020-15-1L:shelf:US-en:
+    - {action: remove, element: RX_STATEMENT}
+  CVC-7020-15-1L:unit:US-en:
+    - {action: remove, element: RX_STATEMENT}
+  CVC-7020-15-3L:shelf:US-en:
+    - {action: remove, element: RX_STATEMENT}
+  CVC-7020-15-3L:unit:US-en:
+    - {action: remove, element: RX_STATEMENT}
+  CVC-7020-20-1L:shelf:US-en:
+    - {action: remove, element: RX_STATEMENT}
+  CVC-7020-20-1L:unit:US-en:
+    - {action: remove, element: RX_STATEMENT}
+  CVC-7020-20-3L:shelf:US-en:
+    - {action: remove, element: RX_STATEMENT}
+  CVC-7020-20-3L:unit:US-en:
+    - {action: remove, element: RX_STATEMENT}
+unsure: ""
+# Reviewer comment (timing sheet): I would hold the change. The US pouch and carton for each size still say Rx only. I found eight labels to revise.

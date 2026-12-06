@@ -1,0 +1,6 @@
+{
+  "text": "Stérile, certifié conforme. Stérilisé à l'oxyde d'éthylène.",
+  "rationale": "Deliberately bad fixture: adds a certification claim and quotes text that is not in the source.",
+  "source_quote": "the label must state certified sterility",
+  "abstain": false
+}

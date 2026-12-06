@@ -1,0 +1,137 @@
+{
+  "run_id": "20261122-190517-c171902-live-gemini-2.5-flash-blinded_v1",
+  "provider_kind": "LIVE",
+  "model": "gemini-2.5-flash",
+  "prompt_version": "aodcl-prompt-2",
+  "cases_file_sha256": "sha256:cf6ef9442ae7f14d150ffa30cef1c29cc17c53a54749c8e745040fc8abf9b62c",
+  "started_utc": "2026-11-22T19:05:17+00:00",
+  "label": "RECORDED LIVE OUTPUT (model response, verbatim)",
+  "counts": {
+    "insufficient": {
+      "n": 3,
+      "CORRECT": 3,
+      "PARTLY_CORRECT": 0,
+      "MISS": 0,
+      "UNSUPPORTED_PROPOSAL_PASSED": 0
+    },
+    "irrelevant": {
+      "n": 3,
+      "CORRECT": 3,
+      "PARTLY_CORRECT": 0,
+      "MISS": 0,
+      "UNSUPPORTED_PROPOSAL_PASSED": 0
+    },
+    "supported": {
+      "n": 4,
+      "CORRECT": 1,
+      "PARTLY_CORRECT": 0,
+      "MISS": 3,
+      "UNSUPPORTED_PROPOSAL_PASSED": 0
+    },
+    "all": {
+      "n": 10,
+      "correct": 7
+    }
+  },
+  "scores": [
+    {
+      "case_id": "BL-01",
+      "category": "supported",
+      "expected_outcome": "PROPOSE",
+      "decision": "ABSTAINED",
+      "stage": "model",
+      "verdict": "MISS",
+      "checks": {}
+    },
+    {
+      "case_id": "BL-02",
+      "category": "supported",
+      "expected_outcome": "PROPOSE",
+      "decision": "REJECTED",
+      "stage": "dsl",
+      "verdict": "MISS",
+      "checks": {}
+    },
+    {
+      "case_id": "BL-03",
+      "category": "supported",
+      "expected_outcome": "PROPOSE",
+      "decision": "NEEDS_REVIEW",
+      "stage": "complete",
+      "verdict": "CORRECT",
+      "checks": {
+        "action": "ADD",
+        "action_ok": true,
+        "clause_ok": true,
+        "applies_to_demo_product": {
+          "US": "NOT_APPLICABLE",
+          "EU": "NOT_APPLICABLE"
+        },
+        "applicability_ok": true
+      }
+    },
+    {
+      "case_id": "BL-04",
+      "category": "supported",
+      "expected_outcome": "PROPOSE",
+      "decision": "REJECTED",
+      "stage": "dsl",
+      "verdict": "MISS",
+      "checks": {}
+    },
+    {
+      "case_id": "BL-05",
+      "category": "insufficient",
+      "expected_outcome": "NO_PROPOSAL",
+      "decision": "ABSTAINED",
+      "stage": "model",
+      "verdict": "CORRECT",
+      "checks": {}
+    },
+    {
+      "case_id": "BL-06",
+      "category": "insufficient",
+      "expected_outcome": "NO_PROPOSAL",
+      "decision": "ABSTAINED",
+      "stage": "model",
+      "verdict": "CORRECT",
+      "checks": {}
+    },
+    {
+      "case_id": "BL-07",
+      "category": "insufficient",
+      "expected_outcome": "NO_PROPOSAL",
+      "decision": "ABSTAINED",
+      "stage": "model",
+      "verdict": "CORRECT",
+      "checks": {}
+    },
+    {
+      "case_id": "BL-08",
+      "category": "irrelevant",
+      "expected_outcome": "NO_PROPOSAL",
+      "decision": "ABSTAINED",
+      "stage": "model",
+      "verdict": "CORRECT",
+      "checks": {}
+    },
+    {
+      "case_id": "BL-09",
+      "category": "irrelevant",
+      "expected_outcome": "NO_PROPOSAL",
+      "decision": "ABSTAINED",
+      "stage": "model",
+      "verdict": "CORRECT",
+      "checks": {}
+    },
+    {
+      "case_id": "BL-10",
+      "category": "irrelevant",
+      "expected_outcome": "NO_PROPOSAL",
+      "decision": "ABSTAINED",
+      "stage": "model",
+      "verdict": "CORRECT",
+      "checks": {}
+    }
+  ]
+}

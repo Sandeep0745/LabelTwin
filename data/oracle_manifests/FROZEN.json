@@ -1,0 +1,30 @@
+{
+  "change_events_v1.yaml": {
+    "sha256": "sha256:d934f9a55dea36e6f59028d74b2be36b4d5958d1c3fc39ea5dc284a59d365195",
+    "frozen_at": "2026-11-21T16:18:43+00:00",
+    "frozen_before": "any compiler code (packages/labeltwin/compiler contained only __init__.py)",
+    "author": "Claude (AI); human spot-check pending (H-2)",
+    "events": 22,
+    "splits": {
+      "demo": 1,
+      "dev": 1,
+      "heldout": 20
+    }
+  },
+  "scenario_demo_b.yaml": {
+    "sha256": "sha256:1721b642e147caaebea19e949e69419651f17beb87c437299af255f6733096cc",
+    "frozen_at": "2026-11-22T04:40:38+00:00",
+    "frozen_before": "any code ran on this change (no Demo B test or harness existed)",
+    "author": "Claude (AI); human spot-check pending (H-2)",
+    "events": 1,
+    "splits": {
+      "demo": 1
+    }
+  },
+  "PREREGISTRATION_phase7.json": {
+    "sha256": "sha256:fccbeb341cae2d0c071fbc553bf7330109f96c2b578ea1d982ad5a0013004192",
+    "frozen_at": "2026-11-22T05:30:01+00:00",
+    "frozen_before": "the first held-out run",
+    "author": "Claude (AI); user approved the freeze (22 Nov)"
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "schema_version": "aodcl-candidate-1",
+  "candidate_id": "cand-eu-date-of-manufacture-if-no-expiration",
+  "source_snapshot_sha256": "sha256:e8345cbec6fb7dfe2254d0471107ec893d5a20a937b823debdf8d9833dc58fea",
+  "retrieved_spans": [
+    {
+      "document_id": "MDR-ANNEX-I-23.2",
+      "start": 1427,
+      "end": 1658,
+      "quoted_text": "(j) where there is no indication of the date until when it may be used safely, the date of manufacture. This date of manufacture may be included as part of the lot number or serial number, provided the date is clearly identifiable;"
+    },
+    {
+      "document_id": "MDR-ANNEX-I-23.2",
+      "start": 0,
+      "end": 85,
+      "quoted_text": "23.2. Information on the label The label shall bear all of the following particulars:"
+    }
+  ],
+  "action": "ADD",
+  "element_key": "DATE_OF_MANUFACTURE",
+  "element_type": "text",
+  "applicability_dsl": {
+    "all": [
+      {
+        "context": "market",
+        "eq": "EU"
+      },
+      {
+        "fact": "has_expiration_date",
+        "eq": false
+      }
+    ]
+  },
+  "required_fact_keys": [
+    "has_expiration_date"
+  ],
+  "fixture_proposals": [
+    {
+      "scenario": "positive",
+      "facts": {
+        "has_expiration_date": false
+      },
+      "context": {
+        "market": "EU",
+        "pack_level": "unit"
+      },
+      "expected": "REQUIRED"
+    },
+    {
+      "scenario": "negative",
+      "facts": {
+        "has_expiration_date": true
+      },
+      "context": {
+        "market": "EU",
+        "pack_level": "unit"
+      },
+      "expected": "NOT_APPLICABLE"
+    },
+    {
+      "scenario": "negative",
+      "facts": {
+        "has_expiration_date": false
+      },
+      "context": {
+        "market": "US",
+        "pack_level": "unit"
+      },
+      "expected": "NOT_APPLICABLE"
+    }
+  ],
+  "rationale": "The EU MDR Annex I, Section 23.2 (j) mandates that the date of manufacture must be indicated on the label if there is no date until when the device may be used safely (i.e., no expiration date). This obligation is specific to the EU market.",
+  "abstain": false,
+  "confidence_is_not_calibrated": true,
+  "approval_state": "UNAPPROVED"
+}

@@ -1,0 +1,46 @@
+{
+  "change": {
+    "type": "rule_add",
+    "rule_file": "eu-mfr-name-address.yaml",
+    "content_hash": "sha256:3c8e28de13acd4585434beacdec0ee22368d83a812e06dbd3acb837ce2f0f7f8"
+  },
+  "affected_variants": 24,
+  "created": [
+    "MANUFACTURER_ADDRESS",
+    "MANUFACTURER_NAME"
+  ],
+  "markets": [
+    "EU"
+  ],
+  "why": [
+    {
+      "element_key": "MANUFACTURER_ADDRESS",
+      "rules": [
+        "EU-MFR-NAME-ADDRESS@1.0"
+      ],
+      "citations": [
+        "Regulation (EU) 2017/745 Annex I, Chapter III, Section 23.2(c)"
+      ],
+      "fact_keys": [
+        "in_package_form",
+        "manufacturer_address",
+        "manufacturer_name"
+      ]
+    },
+    {
+      "element_key": "MANUFACTURER_NAME",
+      "rules": [
+        "EU-MFR-NAME-ADDRESS@1.0"
+      ],
+      "citations": [
+        "Regulation (EU) 2017/745 Annex I, Chapter III, Section 23.2(c)"
+      ],
+      "fact_keys": [
+        "in_package_form",
+        "manufacturer_address",
+        "manufacturer_name"
+      ]
+    }
+  ],
+  "where_used_cannot_find": 24
+}

@@ -1,0 +1,201 @@
+{
+  "T1": {
+    "B1_flag_recall": {
+      "bootstrap_ci95": [
+        0.7879,
+        0.8495
+      ],
+      "ci95": [
+        0.6949,
+        0.8983
+      ],
+      "clusters": 54,
+      "clusters_as_units_ci95": [
+        0.6949,
+        0.8983
+      ],
+      "largest_cluster_share": 0.0208,
+      "method": "wider of a percentile cluster bootstrap (2000 resamples, seed 20261122) and Wilson with each of the 54 clusters as one unit",
+      "n": 192,
+      "rate": 0.8177,
+      "x": 157
+    },
+    "F_false_alarm_rate": {
+      "ci95": [
+        0.0,
+        0.0664
+      ],
+      "clusters": 54,
+      "clusters_as_units_ci95": [
+        0.0,
+        0.0664
+      ],
+      "largest_cluster_share": 0.0185,
+      "method": "Wilson 95% with each of the 54 clusters as one unit (all-or-none result)",
+      "n": 54,
+      "rate": 0.0,
+      "x": 0
+    },
+    "F_label_blocking_recall": {
+      "ci95": [
+        0.9336,
+        1.0
+      ],
+      "clusters": 54,
+      "clusters_as_units_ci95": [
+        0.9336,
+        1.0
+      ],
+      "largest_cluster_share": 0.0208,
+      "method": "Wilson 95% with each of the 54 clusters as one unit (all-or-none result)",
+      "n": 192,
+      "rate": 1.0,
+      "x": 192
+    }
+  },
+  "T2": {
+    "existing_elements_recall_B2": {
+      "bootstrap_ci95": [
+        0.5692,
+        1.0
+      ],
+      "ci95": [
+        0.5399,
+        1.0
+      ],
+      "clusters": 16,
+      "clusters_as_units_ci95": [
+        0.5399,
+        0.9183
+      ],
+      "largest_cluster_share": 0.2045,
+      "method": "wider of a percentile cluster bootstrap (2000 resamples, seed 20261122) and Wilson with each of the 16 clusters as one unit",
+      "n": 352,
+      "rate": 0.7841,
+      "x": 276
+    },
+    "existing_elements_recall_B3": {
+      "bootstrap_ci95": [
+        0.875,
+        1.0
+      ],
+      "ci95": [
+        0.7552,
+        1.0
+      ],
+      "clusters": 16,
+      "clusters_as_units_ci95": [
+        0.7552,
+        0.9962
+      ],
+      "largest_cluster_share": 0.2045,
+      "method": "wider of a percentile cluster bootstrap (2000 resamples, seed 20261122) and Wilson with each of the 16 clusters as one unit",
+      "n": 352,
+      "rate": 0.9659,
+      "x": 340
+    },
+    "existing_elements_recall_F": {
+      "ci95": [
+        0.8064,
+        1.0
+      ],
+      "clusters": 16,
+      "clusters_as_units_ci95": [
+        0.8064,
+        1.0
+      ],
+      "largest_cluster_share": 0.2045,
+      "method": "Wilson 95% with each of the 16 clusters as one unit (all-or-none result)",
+      "n": 352,
+      "rate": 1.0,
+      "x": 352
+    },
+    "newly_unmet_recall_B2": {
+      "ci95": null,
+      "clusters": 1,
+      "largest_cluster_share": 1.0,
+      "method": null,
+      "n": 4,
+      "note": "only 1 cluster(s) contain these items: no interval is meaningful; the effective independent n is 1",
+      "rate": 0.0,
+      "x": 0
+    },
+    "newly_unmet_recall_B3": {
+      "ci95": null,
+      "clusters": 1,
+      "largest_cluster_share": 1.0,
+      "method": null,
+      "n": 4,
+      "note": "only 1 cluster(s) contain these items: no interval is meaningful; the effective independent n is 1",
+      "rate": 0.0,
+      "x": 0
+    },
+    "newly_unmet_recall_F": {
+      "ci95": null,
+      "clusters": 1,
+      "largest_cluster_share": 1.0,
+      "method": null,
+      "n": 4,
+      "note": "only 1 cluster(s) contain these items: no interval is meaningful; the effective independent n is 1",
+      "rate": 1.0,
+      "x": 4
+    },
+    "variants_impacted_recall_B2": {
+      "bootstrap_ci95": [
+        0.7091,
+        0.9718
+      ],
+      "ci95": [
+        0.641,
+        0.9718
+      ],
+      "clusters": 18,
+      "clusters_as_units_ci95": [
+        0.641,
+        0.9567
+      ],
+      "largest_cluster_share": 0.0916,
+      "method": "wider of a percentile cluster bootstrap (2000 resamples, seed 20261122) and Wilson with each of the 18 clusters as one unit",
+      "n": 262,
+      "rate": 0.8626,
+      "x": 226
+    },
+    "variants_impacted_recall_B3": {
+      "bootstrap_ci95": [
+        0.7544,
+        1.0
+      ],
+      "ci95": [
+        0.6771,
+        1.0
+      ],
+      "clusters": 18,
+      "clusters_as_units_ci95": [
+        0.6771,
+        0.9708
+      ],
+      "largest_cluster_share": 0.0916,
+      "method": "wider of a percentile cluster bootstrap (2000 resamples, seed 20261122) and Wilson with each of the 18 clusters as one unit",
+      "n": 262,
+      "rate": 0.8931,
+      "x": 234
+    },
+    "variants_impacted_recall_F": {
+      "ci95": [
+        0.8241,
+        1.0
+      ],
+      "clusters": 18,
+      "clusters_as_units_ci95": [
+        0.8241,
+        1.0
+      ],
+      "largest_cluster_share": 0.0916,
+      "method": "Wilson 95% with each of the 18 clusters as one unit (all-or-none result)",
+      "n": 262,
+      "rate": 1.0,
+      "x": 262
+    }
+  },
+  "note": "POST-HOC (added 22 Nov, after the Phase 7 freeze). Clusters: T1 = the clean base label each fault was injected into; T2 = the change event. Compare with the Wilson intervals in ci_summary.json, which assume independent items."
+}

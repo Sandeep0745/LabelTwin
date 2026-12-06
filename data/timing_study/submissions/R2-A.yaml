@@ -1,0 +1,24 @@
+# Typed from Sample_label_answers.csv (project author: typed from the reviewer's own form). Session 23 Nov 2026.
+reviewer: R2
+task: A
+method: labeltwin
+release_decision: HOLD
+affected:
+  CVC-7020-15-1L:shelf:US-en:
+    - {action: remove, element: RX_STATEMENT}
+  CVC-7020-15-1L:unit:US-en:
+    - {action: remove, element: RX_STATEMENT}
+  CVC-7020-15-3L:shelf:US-en:
+    - {action: remove, element: RX_STATEMENT}
+  CVC-7020-15-3L:unit:US-en:
+    - {action: remove, element: RX_STATEMENT}
+  CVC-7020-20-1L:shelf:US-en:
+    - {action: remove, element: RX_STATEMENT}
+  CVC-7020-20-1L:unit:US-en:
+    - {action: remove, element: RX_STATEMENT}
+  CVC-7020-20-3L:shelf:US-en:
+    - {action: remove, element: RX_STATEMENT}
+  CVC-7020-20-3L:unit:US-en:
+    - {action: remove, element: RX_STATEMENT}
+unsure: ""
+# Reviewer comment (timing sheet): Hold until the Rx wording is removed. I included both pack levels for all four SKUs.

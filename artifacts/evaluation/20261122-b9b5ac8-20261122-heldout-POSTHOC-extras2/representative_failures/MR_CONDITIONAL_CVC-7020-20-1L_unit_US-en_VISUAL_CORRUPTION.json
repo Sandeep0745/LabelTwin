@@ -1,0 +1,39 @@
+{
+  "B1": {
+    "flagged": true,
+    "reason": "text differs"
+  },
+  "F": {
+    "blocking_checks": [
+      "UDI_NOT_DECODED"
+    ],
+    "findings": [
+      {
+        "actual": null,
+        "check_id": "SCHEMATIC_SYMBOL",
+        "element_key": "MR_CONDITIONAL_SYMBOL",
+        "expected": null,
+        "message": "symbol MR_CONDITIONAL is a schematic placeholder, not licensed artwork",
+        "severity": "info"
+      },
+      {
+        "actual": null,
+        "check_id": "UDI_NOT_DECODED",
+        "element_key": "UDI_DI",
+        "expected": null,
+        "message": "no DataMatrix symbol decoded from the image",
+        "severity": "blocking"
+      }
+    ],
+    "verdict": "BLOCKED"
+  },
+  "case": "MR_CONDITIONAL:CVC-7020-20-1L:unit:US-en#VISUAL_CORRUPTION",
+  "detail": "60% of symbol blanked",
+  "expected_block": true,
+  "expected_checks": [
+    "UDI_NOT_DECODED"
+  ],
+  "fault_class": "VISUAL_CORRUPTION",
+  "screenshot": "../screenshots/MR_CONDITIONAL_CVC-7020-20-1L_unit_US-en_VISUAL_CORRUPTION.png",
+  "why_selected": "F detected (example for this fault class)"
+}

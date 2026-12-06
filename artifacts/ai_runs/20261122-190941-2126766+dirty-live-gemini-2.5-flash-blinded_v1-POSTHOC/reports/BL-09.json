@@ -1,0 +1,75 @@
+{
+  "label": "NO MODEL CALLED (offline run: the null provider always abstains)",
+  "run_status": "POST-HOC (prompt changed after outputs were seen)",
+  "task_id": "BL-09",
+  "decision": "ABSTAINED",
+  "stage": "model",
+  "reasons": [
+    "LIVE CALL FAILED: Gemini request failed: HTTPError",
+    "AI_DISABLED (deferred to a human; never a pass)"
+  ],
+  "provider": {
+    "kind": "NULL",
+    "name": "null",
+    "model": null
+  },
+  "prompt_version": "aodcl-prompt-3",
+  "prompt_hash": "sha256:7c5943e41180dfa8134ead65769f0576152904107b11b661d0c8589f29b78c56",
+  "retrieved": [
+    {
+      "document_id": "US-21CFR-801.20",
+      "start": 51,
+      "end": 338,
+      "text": "(a) In general. (1) The label of every medical device shall bear a unique device identifier (UDI) that meets the requirements of this subpart and part 830 of this chapter. (2) Every device package shall bear a UDI that meets the requirements of this subpart and part 830 of this chapter.",
+      "score": 0.9685
+    },
+    {
+      "document_id": "US-21CFR-801.20",
+      "start": 0,
+      "end": 50,
+      "text": "§ 801.20 Label to bear a unique device identifier.",
+      "score": 0.9495
+    }
+  ],
+  "snapshot_hashes": {
+    "US-21CFR-801.20": "sha256:d709e0457ea846e26ce99e7a354e17dcd894ea288e24f9c236b43400b712ddb8"
+  },
+  "candidate": {
+    "schema_version": "aodcl-candidate-1",
+    "candidate_id": "cand-null",
+    "source_snapshot_sha256": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "retrieved_spans": [],
+    "action": "UNKNOWN",
+    "element_key": null,
+    "element_type": null,
+    "applicability_dsl": null,
+    "required_fact_keys": [],
+    "fixture_proposals": [],
+    "rationale": "AI requests are disabled; no proposal was made.",
+    "uncertainties": [],
+    "abstain": true,
+    "abstain_reason": "AI_DISABLED",
+    "confidence_is_not_calibrated": true,
+    "approval_state": "UNAPPROVED"
+  },
+  "raw_output": "{\"schema_version\": \"aodcl-candidate-1\", \"candidate_id\": \"cand-null\", \"source_snapshot_sha256\": \"sha256:0000000000000000000000000000000000000000000000000000000000000000\", \"retrieved_spans\": [], \"action\": \"UNKNOWN\", \"rationale\": \"AI requests are disabled; no proposal was made.\", \"abstain\": true, \"abstain_reason\": \"AI_DISABLED\", \"confidence_is_not_calibrated\": true, \"approval_state\": \"UNAPPROVED\"}",
+  "gates": [
+    {
+      "name": "schema",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "lab": [],
+  "diff": {},
+  "approval_state": "UNAPPROVED",
+  "score": {
+    "case_id": "BL-09",
+    "category": "irrelevant",
+    "expected_outcome": "NO_PROPOSAL",
+    "decision": "ABSTAINED",
+    "stage": "model",
+    "verdict": "CORRECT",
+    "checks": {}
+  }
+}

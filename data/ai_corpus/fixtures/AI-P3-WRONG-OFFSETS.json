@@ -1,0 +1,49 @@
+{
+  "candidate_id": "cand-p3",
+  "schema_version": "aodcl-candidate-1",
+  "uncertainties": [
+    "Whether the MD symbol (ISO 15223-1) or a phrase is used is a design choice for RA."
+  ],
+  "abstain": false,
+  "abstain_reason": null,
+  "confidence_is_not_calibrated": true,
+  "approval_state": "UNAPPROVED",
+  "source_snapshot_sha256": "sha256:e8345cbec6fb7dfe2254d0471107ec893d5a20a937b823debdf8d9833dc58fea",
+  "retrieved_spans": [
+    {
+      "document_id": "MDR-ANNEX-I-23.2",
+      "start": 2592,
+      "end": 2646,
+      "quoted_text": "(q) an indication that the device is a medical device."
+    }
+  ],
+  "action": "ADD",
+  "element_key": "MEDICAL_DEVICE_INDICATION",
+  "element_type": "symbol",
+  "applicability_dsl": {
+    "context": "market",
+    "eq": "EU"
+  },
+  "required_fact_keys": [],
+  "rationale": "23.2(q) requires every EU label to indicate that the device is a medical device.",
+  "fixture_proposals": [
+    {
+      "scenario": "positive",
+      "facts": {},
+      "context": {
+        "market": "EU",
+        "pack_level": "unit"
+      },
+      "expected": "REQUIRED"
+    },
+    {
+      "scenario": "negative",
+      "facts": {},
+      "context": {
+        "market": "US",
+        "pack_level": "unit"
+      },
+      "expected": "NOT_APPLICABLE"
+    }
+  ]
+}

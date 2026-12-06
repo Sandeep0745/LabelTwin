@@ -1,0 +1,71 @@
+{
+  "B1": {
+    "flagged": true,
+    "reason": "text differs"
+  },
+  "F": {
+    "blocking_checks": [
+      "TEXT_MISSING_OR_ALTERED"
+    ],
+    "findings": [
+      {
+        "actual": "Sterile. Sterilized using ethylene oxide.",
+        "check_id": "TEXT_MISSING_OR_ALTERED",
+        "element_key": "MANUFACTURER_NAME",
+        "expected": "Zenith Demo Medical Pvt. Ltd. (FICTIONAL)",
+        "message": "label text does not match the required content in its position",
+        "severity": "blocking"
+      },
+      {
+        "actual": "Single use only. Do not re-use.",
+        "check_id": "TEXT_MISSING_OR_ALTERED",
+        "element_key": "MANUFACTURER_ADDRESS",
+        "expected": "1 Example Road, Kottayam, Kerala, India (FICTIONAL)",
+        "message": "label text does not match the required content in its position",
+        "severity": "blocking"
+      },
+      {
+        "actual": "[DO_NOT_REUSE]",
+        "check_id": "TEXT_MISSING_OR_ALTERED",
+        "element_key": "RX_STATEMENT",
+        "expected": "Rx only",
+        "message": "label text does not match the required content in its position",
+        "severity": "blocking"
+      },
+      {
+        "actual": "DEMO-LOT-001",
+        "check_id": "TEXT_MISSING_OR_ALTERED",
+        "element_key": "MR_CONDITIONAL_SYMBOL",
+        "expected": "[MR_CONDITIONAL]",
+        "message": "label text does not match the required content in its position",
+        "severity": "blocking"
+      },
+      {
+        "actual": null,
+        "check_id": "SCHEMATIC_SYMBOL",
+        "element_key": "MR_CONDITIONAL_SYMBOL",
+        "expected": null,
+        "message": "symbol MR_CONDITIONAL is a schematic placeholder, not licensed artwork",
+        "severity": "info"
+      },
+      {
+        "actual": "CE NB-DEMO-0000",
+        "check_id": "TEXT_MISSING_OR_ALTERED",
+        "element_key": "MR_CONDITIONS_STATEMENT",
+        "expected": "MR Conditional. See the MRI Safety Information section of the Instructions for Use.",
+        "message": "label text does not match the required content in its position",
+        "severity": "blocking"
+      }
+    ],
+    "verdict": "BLOCKED"
+  },
+  "case": "MR_CONDITIONAL:CVC-7020-15-3L:unit:US-en#WRONG_MARKET",
+  "detail": "CVC-7020-15-3L:unit:EU-en",
+  "expected_block": true,
+  "expected_checks": [
+    "TEXT_MISSING_OR_ALTERED"
+  ],
+  "fault_class": "WRONG_MARKET",
+  "screenshot": "../screenshots/MR_CONDITIONAL_CVC-7020-15-3L_unit_US-en_WRONG_MARKET.png",
+  "why_selected": "F detected (example for this fault class)"
+}

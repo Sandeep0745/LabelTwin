@@ -1,0 +1,8 @@
+{
+  "who": "SCRIPTED demo user 'ra' (not a person's review)",
+  "decision": "ACCEPT_FOR_DEMO",
+  "reviewer_id": "ra",
+  "reviewed_at": "2026-11-22T19:21:35.266612+00:00",
+  "note": "23.2(c) supports it; finish as a rule with the existing manufacturer elements",
+  "draft_rule_yaml": "# AODCL draft (NOT a rule): finish it through the normal rule lifecycle (G0).\nid: AI-DRAFT-BL-01\nversion: '0.1'\ntitle: DRAFT from AODCL candidate cand-eu-manufacturer-info (task BL-01)\nstatus_note: 'INCOMPLETE DRAFT: verify citation, add value source, fixtures and review'\nsource:\n  document_id: MDR-ANNEX-I-23.2\n  quoted_text: (c) the name, registered trade name or registered trade mark of the\n    manufacturer and the address of its registered place of business;\n  offsets:\n  - 307\n  - 440\n  snapshot_sha256: sha256:e8345cbec6fb7dfe2254d0471107ec893d5a20a937b823debdf8d9833dc58fea\n  exact_clause: null\n  verified_by: null\napplicability:\n  context: market\n  eq: EU\nobligations:\n- element_key: MANUFACTURER_NAME_AND_ADDRESS\n  element_type: text\nfixtures:\n- scenario: positive\n  facts:\n    manufacturer_name: Acme Inc.\n    manufacturer_address: 123 Main St, Anytown, EU\n  context:\n    market: EU\n    pack_level: unit\n    language: null\n  expected: REQUIRED\n- scenario: negative\n  facts: {}\n  context:\n    market: US\n    pack_level: unit\n    language: null\n  expected: NOT_APPLICABLE\norigin:\n  aodcl_row: aic-5bfb0864f680\n  provider_kind: RECORDED\n  reviewer: ra\n"
+}

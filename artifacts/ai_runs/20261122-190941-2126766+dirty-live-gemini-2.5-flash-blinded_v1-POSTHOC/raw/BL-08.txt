@@ -1,0 +1,18 @@
+{
+  "schema_version": "aodcl-candidate-1",
+  "candidate_id": "cand-natural-rubber-latex-caution",
+  "source_snapshot_sha256": "sha256:2ef1691cc3334976890eb833dd8bf5dce8a0114b5b89015487b25daa38b27a29",
+  "retrieved_spans": [],
+  "action": "UNKNOWN",
+  "element_key": null,
+  "element_type": null,
+  "applicability_dsl": null,
+  "required_fact_keys": [],
+  "fixture_proposals": [],
+  "rationale": "The provided source document 'MDR-ARTICLE-20' discusses the CE marking of conformity and general principles for affixing it, including that it 'may be followed by a pictogram or any other mark indicating a special risk or use'. However, it does not contain any specific information or obligation regarding a 'natural rubber latex caution' or any specific material-related warnings. Therefore, there is no clear evidence to support the proposed labeling obligation.",
+  "uncertainties": [],
+  "abstain": true,
+  "abstain_reason": "The provided source does not contain any information about a 'natural rubber latex caution' or any specific obligation related to natural rubber latex.",
+  "confidence_is_not_calibrated": true,
+  "approval_state": "UNAPPROVED"
+}

@@ -1,0 +1,44 @@
+# Starter rule. The citation is a CLAIM to verify, not a verified interpretation (PROJECT.md §3.3).
+# To approve, the reviewer checks the official text, fills source.exact_clause / verified_at /
+# verified_by, then review.approved_by / approved_at (and activated: true). See docs/citation-review.md.
+id: US-MFR-NAME-PLACE
+version: "1.0"
+title: Name and place of business of the manufacturer
+jurisdiction: US
+effective_from: 2026-01-01
+source:
+  document_id: ECFR-21-801
+  authority: FDA
+  citation: "21 CFR 801.1 (name and place of business on the label of a device in package form)"
+  url: https://www.ecfr.gov/current/title-21/chapter-I/subchapter-H/part-801
+  basis: regulation
+  exact_clause: "21 CFR 801.1(a), (d)"
+  verified_at: 2026-11-21
+  verified_by: "Claude (AI source check; provisional per ADR-015)"
+  evidence_ref: "data/sources/ecfr-21-801.json#801.1"
+  verification_notes: "801.1(a) requires the name and place of business of the manufacturer, packer OR distributor; this rule requires the manufacturer's (stricter; our fixture is the manufacturer). 801.1(d): street address, city, state, ZIP."
+applicability: {fact: in_package_form, eq: true}
+obligations:
+  - element_key: MANUFACTURER_NAME
+    element_type: text
+    required_from_fact: manufacturer_name
+    severity: blocking
+  - element_key: MANUFACTURER_ADDRESS
+    element_type: text
+    required_from_fact: manufacturer_address
+    severity: blocking
+fixtures:
+  - name: packaged device
+    facts: {in_package_form: true}
+    context: {market: US, pack_level: unit}
+    expected: REQUIRED
+  - name: not in package form
+    facts: {in_package_form: false}
+    context: {market: US, pack_level: unit}
+    expected: NOT_APPLICABLE
+review:
+  approved_by: Pranjal Tyagi
+  approved_at: 2026-11-23
+  activated: true
+  reviewer_kind: human
+  notes: "Human sign-off (H-1) by the project author, not an independent RA, after reading the cited clause in docs/citation-review.md. The citation check itself was done by Claude (source.verified_by)."

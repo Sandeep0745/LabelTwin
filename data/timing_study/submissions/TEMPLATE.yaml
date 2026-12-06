@@ -1,0 +1,9 @@
+# Copy to <R1|R2>-<A|B>.yaml and type the reviewer's form in EXACTLY as written (no corrections).
+reviewer: R1
+task: A                      # A or B
+method: manual               # manual or labeltwin
+release_decision: HOLD       # HOLD or RELEASE
+affected:                    # label ID -> list of changes; {} if the reviewer wrote "none"
+  CVC-7020-15-1L:unit:US-en:
+    - {action: remove, element: RX_STATEMENT}
+unsure: ""                   # section 3 of the form, verbatim

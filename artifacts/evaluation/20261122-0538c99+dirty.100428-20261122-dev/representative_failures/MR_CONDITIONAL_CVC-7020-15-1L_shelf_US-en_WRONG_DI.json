@@ -1,0 +1,56 @@
+{
+  "B1": {
+    "flagged": true,
+    "reason": "text differs"
+  },
+  "F": {
+    "blocking_checks": [
+      "HRI_BARCODE_MISMATCH",
+      "UDI_DI_MISMATCH"
+    ],
+    "findings": [
+      {
+        "actual": null,
+        "check_id": "SCHEMATIC_SYMBOL",
+        "element_key": "MR_CONDITIONAL_SYMBOL",
+        "expected": null,
+        "message": "symbol MR_CONDITIONAL is a schematic placeholder, not licensed artwork",
+        "severity": "info"
+      },
+      {
+        "actual": "10614141702043",
+        "check_id": "UDI_DI_MISMATCH",
+        "element_key": "UDI_DI",
+        "expected": "10614141702012",
+        "message": "decoded device identifier differs from the approved GTIN",
+        "severity": "blocking"
+      },
+      {
+        "actual": {
+          "01": "10614141702012",
+          "10": "DEMO-LOT-001",
+          "17": "281130"
+        },
+        "check_id": "HRI_BARCODE_MISMATCH",
+        "element_key": "UDI_DI",
+        "expected": {
+          "01": "10614141702043",
+          "10": "DEMO-LOT-001",
+          "17": "281130"
+        },
+        "message": "printed human-readable text differs from the barcode data",
+        "severity": "blocking"
+      }
+    ],
+    "verdict": "BLOCKED"
+  },
+  "case": "MR_CONDITIONAL:CVC-7020-15-1L:shelf:US-en#WRONG_DI",
+  "detail": "10614141702043",
+  "expected_block": true,
+  "expected_checks": [
+    "UDI_DI_MISMATCH"
+  ],
+  "fault_class": "WRONG_DI",
+  "screenshot": "../screenshots/MR_CONDITIONAL_CVC-7020-15-1L_shelf_US-en_WRONG_DI.png",
+  "why_selected": "F detected (example for this fault class)"
+}

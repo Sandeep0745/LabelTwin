@@ -1,0 +1,24 @@
+# Typed from Sample_label_answers.csv (project author: typed from the reviewer's own form). Session 23 Nov 2026.
+reviewer: R2
+task: B
+method: manual
+release_decision: HOLD
+affected:
+  CVC-7020-15-1L:shelf:US-en:
+    - {action: update, element: MANUFACTURER_ADDRESS}
+  CVC-7020-15-1L:unit:US-en:
+    - {action: update, element: MANUFACTURER_ADDRESS}
+  CVC-7020-15-3L:shelf:US-en:
+    - {action: update, element: MANUFACTURER_ADDRESS}
+  CVC-7020-15-3L:unit:US-en:
+    - {action: update, element: MANUFACTURER_ADDRESS}
+  CVC-7020-20-1L:shelf:US-en:
+    - {action: update, element: MANUFACTURER_ADDRESS}
+  CVC-7020-20-1L:unit:US-en:
+    - {action: update, element: MANUFACTURER_ADDRESS}
+  CVC-7020-20-3L:shelf:US-en:
+    - {action: update, element: MANUFACTURER_ADDRESS}
+  CVC-7020-20-3L:unit:US-en:
+    - {action: update, element: MANUFACTURER_ADDRESS}
+unsure: ""
+# Reviewer comment (timing sheet): I would hold release and correct the eight US address fields. I found no EU address element in this exercise.

@@ -1,0 +1,68 @@
+# TOOLING TEST ONLY. Written by Claude to test scripts/independent_challenge.py.
+# NOT an independent case and NOT part of any result. Do not copy.
+product_id: TST-100
+family: TST-100 tooling-test family (fictional)
+synthetic: true
+provenance: SYNTHETIC_TEST_FIXTURE
+description: One fictional SKU used only to test the independent-challenge tool.
+fact_vocabulary:
+  device_name: {type: str, description: Trade name printed on the label}
+  length_cm: {type: int, unit: cm, description: Catheter length, gudid_field: device_sizes.Length}
+  french_size: {type: int, unit: Fr, description: Outer diameter, gudid_field: device_sizes.Catheter Gauge}
+  lumen_count: {type: int, description: Number of lumens}
+  rx_device: {type: bool, description: Prescription device, gudid_field: is_rx}
+  single_use: {type: bool, description: Intended for single use, gudid_field: is_single_use}
+  sterile: {type: bool, description: Supplied sterile, gudid_field: sterilization.is_sterile}
+  sterilization_method:
+    type: str
+    allowed: [EO, RADIATION, STEAM]
+    description: Sterilisation method (EO = ethylene oxide)
+  mri_safety:
+    type: str
+    allowed: [MR Safe, MR Unsafe, MR Conditional, Labeling does not contain MRI Safety Information]
+    description: MR safety status, using the GUDID vocabulary
+    gudid_field: mri_safety
+  has_lot_or_batch_number: {type: bool, description: Lot-controlled, gudid_field: has_lot_or_batch_number}
+  has_expiration_date: {type: bool, description: Has a use-by date, gudid_field: has_expiration_date}
+  shelf_life_months: {type: int, unit: months, description: Shelf life used to compute the use-by date}
+  manufacturer_name: {type: str, description: Legal manufacturer name}
+  manufacturer_address: {type: str, description: Manufacturer place of business}
+  eu_notified_body_id: {type: str, description: Notified body number shown with the CE mark}
+  in_package_form: {type: bool, description: Device is supplied in package form}
+  custom_made_device: {type: bool, description: Custom-made device (EU MDR definition)}
+  udi_exception_claimed:
+    type: bool
+    description: A UDI labeling exception is claimed (routes to RA judgment; never silently skipped)
+  approved_gtin: {type: str, description: Approved GTIN-14 (UDI-DI) of the pack level}
+  units_per_pack: {type: int, description: Devices per package}
+family_facts:
+  device_name: Tooling Test Device
+  french_size: 5
+  rx_device: false
+  single_use: true
+  sterile: true
+  sterilization_method: EO
+  mri_safety: MR Unsafe
+  has_lot_or_batch_number: false
+  has_expiration_date: true
+  shelf_life_months: 24
+  manufacturer_name: Test Maker (FICTIONAL)
+  manufacturer_address: 2 Test Street (FICTIONAL)
+  eu_notified_body_id: NB-DEMO-0000
+  in_package_form: true
+  custom_made_device: false
+  udi_exception_claimed: false
+markets:
+  - jurisdiction: US
+    languages: [en]
+  - jurisdiction: EU
+    languages: [en, de, fr]
+skus:
+  - id: TST-100-A
+    catalog_no: TST100A
+    pack_levels:
+      - {level: unit, units_per_pack: 1, gtin: "00614141709908"}
+      - {level: shelf, units_per_pack: 10, gtin: "10614141709905"}
+    snapshots:
+      - {revision: C, effective_at: 2026-11-01T00:00:00Z, facts: {length_cm: 3, lumen_count: 1}}
+observations: []

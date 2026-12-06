@@ -1,0 +1,48 @@
+# Starter rule. The citation is a CLAIM to verify, not a verified interpretation (PROJECT.md §3.3).
+# To approve, the reviewer checks the official text, fills source.exact_clause / verified_at /
+# verified_by, then review.approved_by / approved_at (and activated: true). See docs/citation-review.md.
+id: EU-STERILE-INDICATION
+version: "1.0"
+title: Indication of sterile state and sterilisation method
+jurisdiction: EU
+effective_from: 2026-01-01
+source:
+  document_id: EU-MDR-2017-745
+  authority: European Union
+  citation: "Regulation (EU) 2017/745 Annex I, Chapter III, Section 23.2(l)"
+  url: https://eur-lex.europa.eu/eli/reg/2017/745/oj
+  basis: regulation
+  exact_clause: "Regulation (EU) 2017/745 Annex I 23.2(l)"
+  verified_at: 2026-11-21
+  verified_by: "Claude (AI source check; provisional per ADR-015)"
+  evidence_ref: "data/sources/eu-mdr-2017-745.json#Annex I 23.2"
+  verification_notes: "23.2(l): 'if the device is supplied sterile, an indication of its sterile state and the sterilisation method'."
+notes: >-
+  The required value is the method itself, so a method change shows up as VALUE_DRIFT. The renderer
+  maps EO to phrase STERILE_EO and symbol STERILE_EO.
+applicability: {fact: sterile, eq: true}
+obligations:
+  - element_key: STERILE_INDICATION
+    element_type: symbol
+    required_from_fact: sterilization_method
+    constraint: sterile_phrase_and_symbol_match_method
+    severity: blocking
+fixtures:
+  - name: sterile device
+    facts: {sterile: true, sterilization_method: EO}
+    context: {market: EU, pack_level: unit}
+    expected: REQUIRED
+  - name: non-sterile device
+    facts: {sterile: false}
+    context: {market: EU, pack_level: unit}
+    expected: NOT_APPLICABLE
+  - name: sterility unknown
+    facts: {sterile: null}
+    context: {market: EU, pack_level: unit}
+    expected: UNKNOWN
+review:
+  approved_by: Pranjal Tyagi
+  approved_at: 2026-11-23
+  activated: true
+  reviewer_kind: human
+  notes: "Human sign-off (H-1) by the project author, not an independent RA, after reading the cited clause in docs/citation-review.md. The citation check itself was done by Claude (source.verified_by)."

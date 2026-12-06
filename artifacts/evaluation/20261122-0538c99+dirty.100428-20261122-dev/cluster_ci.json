@@ -1,0 +1,133 @@
+{
+  "T1": {
+    "B1_flag_recall": {
+      "ci95": [
+        0.75,
+        0.8525
+      ],
+      "clusters": 18,
+      "largest_cluster_share": 0.0625,
+      "method": "percentile cluster bootstrap, 2000 resamples, seed 20261122",
+      "n": 64,
+      "rate": 0.7969,
+      "x": 51
+    },
+    "F_false_alarm_rate": {
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "clusters": 18,
+      "largest_cluster_share": 0.0556,
+      "method": "percentile cluster bootstrap, 2000 resamples, seed 20261122",
+      "n": 18,
+      "rate": 0.0,
+      "x": 0
+    },
+    "F_label_blocking_recall": {
+      "ci95": [
+        1.0,
+        1.0
+      ],
+      "clusters": 18,
+      "largest_cluster_share": 0.0625,
+      "method": "percentile cluster bootstrap, 2000 resamples, seed 20261122",
+      "n": 64,
+      "rate": 1.0,
+      "x": 64
+    }
+  },
+  "T2": {
+    "existing_elements_recall_B2": {
+      "ci95": null,
+      "clusters": 1,
+      "largest_cluster_share": 1.0,
+      "method": "percentile cluster bootstrap, 2000 resamples, seed 20261122",
+      "n": 2,
+      "note": "only 1 cluster(s) contain these items: no interval is meaningful; the effective independent n is 1",
+      "rate": 1.0,
+      "x": 2
+    },
+    "existing_elements_recall_B3": {
+      "ci95": null,
+      "clusters": 1,
+      "largest_cluster_share": 1.0,
+      "method": "percentile cluster bootstrap, 2000 resamples, seed 20261122",
+      "n": 2,
+      "note": "only 1 cluster(s) contain these items: no interval is meaningful; the effective independent n is 1",
+      "rate": 1.0,
+      "x": 2
+    },
+    "existing_elements_recall_F": {
+      "ci95": null,
+      "clusters": 1,
+      "largest_cluster_share": 1.0,
+      "method": "percentile cluster bootstrap, 2000 resamples, seed 20261122",
+      "n": 2,
+      "note": "only 1 cluster(s) contain these items: no interval is meaningful; the effective independent n is 1",
+      "rate": 1.0,
+      "x": 2
+    },
+    "newly_unmet_recall_B2": {
+      "ci95": null,
+      "clusters": 1,
+      "largest_cluster_share": 1.0,
+      "method": "percentile cluster bootstrap, 2000 resamples, seed 20261122",
+      "n": 4,
+      "note": "only 1 cluster(s) contain these items: no interval is meaningful; the effective independent n is 1",
+      "rate": 0.0,
+      "x": 0
+    },
+    "newly_unmet_recall_B3": {
+      "ci95": null,
+      "clusters": 1,
+      "largest_cluster_share": 1.0,
+      "method": "percentile cluster bootstrap, 2000 resamples, seed 20261122",
+      "n": 4,
+      "note": "only 1 cluster(s) contain these items: no interval is meaningful; the effective independent n is 1",
+      "rate": 0.0,
+      "x": 0
+    },
+    "newly_unmet_recall_F": {
+      "ci95": null,
+      "clusters": 1,
+      "largest_cluster_share": 1.0,
+      "method": "percentile cluster bootstrap, 2000 resamples, seed 20261122",
+      "n": 4,
+      "note": "only 1 cluster(s) contain these items: no interval is meaningful; the effective independent n is 1",
+      "rate": 1.0,
+      "x": 4
+    },
+    "variants_impacted_recall_B2": {
+      "ci95": null,
+      "clusters": 1,
+      "largest_cluster_share": 1.0,
+      "method": "percentile cluster bootstrap, 2000 resamples, seed 20261122",
+      "n": 2,
+      "note": "only 1 cluster(s) contain these items: no interval is meaningful; the effective independent n is 1",
+      "rate": 1.0,
+      "x": 2
+    },
+    "variants_impacted_recall_B3": {
+      "ci95": null,
+      "clusters": 1,
+      "largest_cluster_share": 1.0,
+      "method": "percentile cluster bootstrap, 2000 resamples, seed 20261122",
+      "n": 2,
+      "note": "only 1 cluster(s) contain these items: no interval is meaningful; the effective independent n is 1",
+      "rate": 1.0,
+      "x": 2
+    },
+    "variants_impacted_recall_F": {
+      "ci95": null,
+      "clusters": 1,
+      "largest_cluster_share": 1.0,
+      "method": "percentile cluster bootstrap, 2000 resamples, seed 20261122",
+      "n": 2,
+      "note": "only 1 cluster(s) contain these items: no interval is meaningful; the effective independent n is 1",
+      "rate": 1.0,
+      "x": 2
+    }
+  },
+  "note": "POST-HOC (added 22 Nov, after the Phase 7 freeze). Clusters: T1 = the clean base label each fault was injected into; T2 = the change event. Compare with the Wilson intervals in ci_summary.json, which assume independent items."
+}

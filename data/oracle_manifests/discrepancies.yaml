@@ -1,0 +1,88 @@
+# Discrepancy log (benchmark.md §2): every disagreement between an answer key and the software,
+# with its root cause and adjudication. Frozen keys are never edited in place; a correction means
+# a new version file plus an entry here. Entries are never deleted.
+#
+# Fields: id, test_id, key_file, expected, actual, found_by, root_cause, adjudication,
+#         amended (test | oracle | impl | none), status (OPEN | RESOLVED)
+entries:
+  - id: D-001
+    test_id: "Demo B (DB-01) also_expected.where_used_flags"
+    key_file: data/oracle_manifests/scenario_demo_b.yaml
+    expected: "0 (no product attribute changed)"
+    actual: "8 US variants, element UDI_DI (where-used follows each element's recorded justified_by rule links). Corrected 22 Nov: this entry first said 16, repeating the arithmetic error logged as D-002"
+    found_by: "Claude, by reading evaluation/baselines.py (Phase 2 code) after freezing the key and before any Demo B code ran"
+    root_cause: >
+      The key's author (Claude) applied the B2 input contract as written in benchmark.md §3
+      (element -> attribute links only). The B2 implementation from Phase 2 also follows the rule
+      links recorded on each label element, which makes it MORE generous to the baseline. Only
+      the where-used line is affected; the closure expectations for LabelTwin are unaffected.
+    adjudication: >
+      User decision, 22 Nov: keep the generous B2 (it follows recorded rule links), because it is
+      fairer to the baseline. The key's where_used_flags line is wrong for B2 as built (expected 0,
+      actual 8); the B2 contract in benchmark.md §3 is updated to describe the rule links. The
+      frozen key is not edited. Effect on held-out scoring: B2 will also flag rule-version events
+      (CE-20, CE-21) on elements linked to the changed rule.
+    amended: none (documentation of B2 updated)
+    status: RESOLVED
+  - id: D-002
+    test_id: "Demo B (DB-01) also_expected.impacted_variants and the key's header comment"
+    key_file: data/oracle_manifests/scenario_demo_b.yaml
+    expected: "16 impacted US variants"
+    actual: "8 impacted US variants (4 SKUs x 2 pack levels x 1 language = 8)"
+    found_by: "test_demo_b_matches_its_frozen_key, first run (22 Nov)"
+    root_cause: >
+      Arithmetic error by the key's author (Claude): 4 x 2 x 1 was written as 16. The scored,
+      selector-based expectations (justification_changed and closure_after for market US, pack
+      levels unit and shelf) are correct and match the software with 0 disagreements. Only the
+      derived count in also_expected and the comment are wrong.
+    adjudication: "Oracle error (count only). The acceptance test uses the count implied by the key's own selectors (8). The frozen file is not edited."
+    amended: test
+    status: RESOLVED
+  - id: D-003
+    test_id: "T1 held-out SHELF_LIFE_36:CVC-7020-20-1L:shelf:EU-fr#MISSING_OBLIGATION (LOT_NUMBER)"
+    key_file: "fault injector (expected: every injected fault blocks)"
+    expected: "BLOCKED (LOT_NUMBER element removed from the artwork)"
+    actual: "REVIEW_REQUIRED: TEXT_MISPLACED (review severity), not blocked"
+    found_by: "first measured held-out run 20261122-ccbe61b-20261122-heldout (22 Nov)"
+    root_cause: >
+      Verifier weakness (packages/labeltwin/verification/verify.py, the 'elsewhere' check). The
+      LOT_NUMBER element prints the lot code DEMO-LOT-001. After it was removed, the same string
+      was still on the page inside the barcode's human-readable line '(10)DEMO-LOT-001', so the
+      verifier treated the element as merely MISPLACED (review) instead of MISSING (blocking).
+      Text that belongs to ANOTHER element's box should never count as the element being present.
+    adjudication: >
+      User decision, 22 Nov: fix now and rerun POST-HOC. Fixed in commit 88b8692 (verify-0.1.1:
+      only text outside every element's box can make an element "misplaced"); regression test
+      fails on the old verifier and passes on the new one. POST-HOC run 20261122-88b8692-20261122-heldout-POSTHOC: exactly one of 246
+      predictions changed (this case, now BLOCKED by TEXT_MISSING_OR_ALTERED); T1 192/192. The
+      pre-registered result (191/192, run 20261122-ccbe61b-20261122-heldout) stays the headline measured number.
+    amended: impl
+    status: RESOLVED
+  - id: D-004
+    test_id: "WR-83 second-family exercise CN03 (long ruler WR-83-L: printed device name changes, catalogue number unchanged)"
+    key_file: "docs/reviews/2026-11-28-wr83-reviewer-variation.csv (expected answers written by the project author on 26 Nov without seeing LabelTwin's output; not frozen)"
+    expected: "REVISE all 8 WR-83-L labels (update printed device name)"
+    actual: "KEEP on all 8 labels (no change found by the change-impact workflow; engine answers copied by hand from its output)"
+    found_by: "WR-83 reviewer-variation comparison, recorded 1 Dec 2026; both reviewers also marked all 8 labels REVISE"
+    root_cause: >
+      Best hypothesis: no active rule requires the printed device name, so a name change creates no
+      obligation change and nothing is flagged. MDR Annex I 23.2(a)/(b) (device name and
+      identification) is already a disclosed coverage gap (requirement.md M-11). Not yet reproduced
+      in the repository (the WR-83 family files are not in the repository).
+    adjudication: "User decision, 1 Dec 2026: disclose as a known gap (no rule requires the printed device name; MDR 23.2(a)/(b), requirement.md M-11). No code or key changed; deck slide 10 notes state it."
+    amended: none
+    status: RESOLVED
+  - id: D-005
+    test_id: "T2 held-out CE-22 and CE-11 (US side); also CE-17 (printed header)"
+    key_file: data/oracle_manifests/change_events_v1.yaml
+    expected: "CE-22: no variant affected; CE-11: EU changes only; CE-17: no variant affected (obligation-level semantics)"
+    actual: "Not a software disagreement: the renderer derives GS1 AI 17 (expiry) and AI 10 (lot) from has_expiration_date and has_lot_or_batch_number, and the header prints length and lumen count, so these events change printed labels that the key's definition of 'affected' does not compare"
+    found_by: "Awnikant Ajay, human spot-check (H-2), 1 Dec 2026; reviewer attribution confirmed by the project author; review docs/reviews/2026-12-01-awnikant-ajay-answer-key-and-ai-cases-review.md"
+    root_cause: >
+      Scope limit of the oracle semantics: impact compares required elements and their values
+      (UDI-DI/GTIN), not barcode production identifiers or non-obligation header text. Not an
+      error against the encoded rules. The T2 '0 disagreements' result holds only for this
+      narrower definition.
+    adjudication: "Finding accepted by the project author (1 Dec 2026). Record the narrower T2 scope next to results; any wider comparison only in a separately versioned future key. Frozen key not edited."
+    amended: none
+    status: OPEN

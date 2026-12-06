@@ -1,0 +1,118 @@
+{
+  "verify": {
+    "verdict": "SELECTED_CHECKS_PASSED",
+    "artifact_hash": "sha256:a0bb0dbf4a46975bf4b68e568f97137c7286bd72f7dab95d67a5da4c04e9e608",
+    "status": "PENDING_RA"
+  },
+  "signatures": [
+    "PENDING_QA",
+    "APPROVED"
+  ],
+  "release": {
+    "revision_id": "rev-3596d7eea8",
+    "status": "RELEASED",
+    "change_released": false
+  },
+  "trace": {
+    "revision_id": "rev-3596d7eea8",
+    "state": "RELEASED",
+    "element": {
+      "key": "MANUFACTURER_NAME",
+      "kind": "text",
+      "printed_text": "Zenith Demo Medical Pvt. Ltd. (FICTIONAL)",
+      "phrase": null,
+      "symbol": null
+    },
+    "obligation": {
+      "element_key": "MANUFACTURER_NAME",
+      "element_type": "text",
+      "required_value": "Zenith Demo Medical Pvt. Ltd. (FICTIONAL)",
+      "value_source": "fact:manufacturer_name",
+      "constraint": null,
+      "severity": "blocking",
+      "judgment_required": false
+    },
+    "rules": [
+      {
+        "rule": "EU-MFR-NAME-ADDRESS@1.0",
+        "citation": "Regulation (EU) 2017/745 Annex I, Chapter III, Section 23.2(c)",
+        "title": "Name and address of the manufacturer (EU label)",
+        "source": {
+          "document_id": "EU-MDR-2017-745",
+          "url": "https://eur-lex.europa.eu/eli/reg/2017/745/oj",
+          "exact_clause": "Regulation (EU) 2017/745 Annex I 23.2(c)",
+          "evidence_ref": "data/sources/eu-mdr-2017-745.json#Annex I 23.2",
+          "verified": true,
+          "verified_by": "Claude (AI source check; provisional per ADR-015)"
+        },
+        "review": {
+          "approved_by": "Claude (AI, provisional per ADR-015)",
+          "reviewer_kind": "ai_provisional",
+          "content_hash": "sha256:3c8e28de13acd4585434beacdec0ee22368d83a812e06dbd3acb837ce2f0f7f8"
+        }
+      }
+    ],
+    "facts": [
+      {
+        "key": "in_package_form",
+        "value": true
+      },
+      {
+        "key": "manufacturer_address",
+        "value": "1 Example Road, Kottayam, Kerala, India (FICTIONAL)"
+      },
+      {
+        "key": "manufacturer_name",
+        "value": "Zenith Demo Medical Pvt. Ltd. (FICTIONAL)"
+      }
+    ],
+    "approvals": [
+      {
+        "approval_id": "apr-4c7bd14f8e11",
+        "actor_id": "ra",
+        "display_name": "Demo ra",
+        "role": "RA",
+        "decision": "APPROVE",
+        "meaning": "RA review: label content checked against the scoped, AI-provisional demo rules",
+        "reason": "scripted demo",
+        "signed_at_utc": "2026-11-22T19:21:39.556287",
+        "artifact_hash": "sha256:a0bb0dbf4a46975bf4b68e568f97137c7286bd72f7dab95d67a5da4c04e9e608",
+        "ruleset_hash": "sha256:558cb01d9143186247f68820f05fe4afce4e88becd1350cda6cb3b44380242d3",
+        "facts_hash": "sha256:af1cff8d713058793d889beeb39dd1965148ebd6dd83c6c468d46a614df58d4e",
+        "phrase_hash": "sha256:5073c8e8a3b9f7581944c38b971cf0f8b07c5cb9ca52f2b99c4e07d0f8121bf0",
+        "verifier_version": "verify-0.2.0",
+        "validation_run_id": "val-e6096dc5f3a3",
+        "control": "Part 11-style demonstration control (not a validated e-signature)"
+      },
+      {
+        "approval_id": "apr-5a26412a0da3",
+        "actor_id": "qa",
+        "display_name": "Demo qa",
+        "role": "QA",
+        "decision": "APPROVE",
+        "meaning": "QA review: verified artifact and evidence reviewed for demo release",
+        "reason": "scripted demo",
+        "signed_at_utc": "2026-11-22T19:21:39.910619",
+        "artifact_hash": "sha256:a0bb0dbf4a46975bf4b68e568f97137c7286bd72f7dab95d67a5da4c04e9e608",
+        "ruleset_hash": "sha256:558cb01d9143186247f68820f05fe4afce4e88becd1350cda6cb3b44380242d3",
+        "facts_hash": "sha256:af1cff8d713058793d889beeb39dd1965148ebd6dd83c6c468d46a614df58d4e",
+        "phrase_hash": "sha256:5073c8e8a3b9f7581944c38b971cf0f8b07c5cb9ca52f2b99c4e07d0f8121bf0",
+        "verifier_version": "verify-0.2.0",
+        "validation_run_id": "val-e6096dc5f3a3",
+        "control": "Part 11-style demonstration control (not a validated e-signature)"
+      }
+    ],
+    "eco": {
+      "eco_id": "eco-20261122-440baffb",
+      "change_request_id": "chg-20261122-440baffb",
+      "expected_impact_hash": "sha256:1c39ed2beeb6f372618e8073772417b0ff50ca1ba3340d43efa4fdaa5ddf88eb",
+      "actual_impact_hash": null,
+      "status": "OPEN",
+      "opened_by": "engineer",
+      "opened_at": "2026-11-22T19:21:36.040797",
+      "closed_at": null
+    },
+    "non_obligation_exception": null,
+    "missing_links": []
+  }
+}

@@ -1,0 +1,22 @@
+# Unit pouch label template (requirement.md M-3). 
+key: unit-pouch-v1
+pack_level: unit
+width_mm: 100
+height_mm: 70
+margin_mm: 3
+min_font_pt: 6
+max_font_pt: 10
+slot_order:
+  - MANUFACTURER_NAME
+  - MANUFACTURER_ADDRESS
+  - RX_STATEMENT
+  - STERILE_INDICATION
+  - SINGLE_USE_STATEMENT
+  - DO_NOT_REUSE_SYMBOL
+  - MR_UNSAFE_SYMBOL
+  - MR_CONDITIONAL_SYMBOL
+  - MR_CONDITIONS_STATEMENT
+  - LOT_NUMBER
+  - CE_MARK
+  - CE_NOTIFIED_BODY_ID
+  - UDI_DI

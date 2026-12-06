@@ -1,0 +1,273 @@
+{
+  "label": "RECORDED LIVE OUTPUT (model response, verbatim)",
+  "run_status": "POST-HOC (prompt changed after outputs were seen)",
+  "task_id": "BL-04",
+  "decision": "NEEDS_REVIEW",
+  "stage": "complete",
+  "reasons": [
+    "all gates passed: a qualified reviewer must decide; passing fixtures prove DSL behaviour, not legal interpretation"
+  ],
+  "provider": {
+    "kind": "LIVE",
+    "name": "gemini",
+    "model": "gemini-2.5-flash"
+  },
+  "prompt_version": "aodcl-prompt-3",
+  "prompt_hash": "sha256:317ae2cef31d1968cf23d0055aa73075c2c79e8d57d03b15490eca4ffa8e8eff",
+  "retrieved": [
+    {
+      "document_id": "MDR-ANNEX-I-23.2",
+      "start": 2519,
+      "end": 2584,
+      "text": "(p) if the device is custom-made, the words ‘custom-made device’;",
+      "score": 10.3114
+    },
+    {
+      "document_id": "MDR-ANNEX-I-23.2",
+      "start": 0,
+      "end": 85,
+      "text": "23.2. Information on the label The label shall bear all of the following particulars:",
+      "score": 4.3196
+    },
+    {
+      "document_id": "MDR-ANNEX-I-23.2",
+      "start": 1740,
+      "end": 1843,
+      "text": "(l) if the device is supplied sterile, an indication of its sterile state and the sterilisation method;",
+      "score": 3.4913
+    }
+  ],
+  "snapshot_hashes": {
+    "MDR-ANNEX-I-23.2": "sha256:e8345cbec6fb7dfe2254d0471107ec893d5a20a937b823debdf8d9833dc58fea"
+  },
+  "candidate": {
+    "schema_version": "aodcl-candidate-1",
+    "candidate_id": "cand-eu-custom-made-device-phrase",
+    "source_snapshot_sha256": "sha256:e8345cbec6fb7dfe2254d0471107ec893d5a20a937b823debdf8d9833dc58fea",
+    "retrieved_spans": [
+      {
+        "document_id": "MDR-ANNEX-I-23.2",
+        "start": 2519,
+        "end": 2584,
+        "quoted_text": "(p) if the device is custom-made, the words ‘custom-made device’;"
+      },
+      {
+        "document_id": "MDR-ANNEX-I-23.2",
+        "start": 0,
+        "end": 85,
+        "quoted_text": "23.2. Information on the label The label shall bear all of the following particulars:"
+      }
+    ],
+    "action": "ADD",
+    "element_key": "CUSTOM_MADE_DEVICE_PHRASE",
+    "element_type": "phrase",
+    "applicability_dsl": {
+      "all": [
+        {
+          "context": "market",
+          "eq": "EU"
+        },
+        {
+          "fact": "custom_made_device",
+          "eq": true
+        }
+      ]
+    },
+    "required_fact_keys": [
+      "custom_made_device"
+    ],
+    "fixture_proposals": [
+      {
+        "scenario": "positive",
+        "facts": {
+          "custom_made_device": true
+        },
+        "context": {
+          "market": "EU",
+          "pack_level": "unit",
+          "language": null
+        },
+        "expected": "REQUIRED"
+      },
+      {
+        "scenario": "negative",
+        "facts": {
+          "custom_made_device": false
+        },
+        "context": {
+          "market": "EU",
+          "pack_level": "unit",
+          "language": null
+        },
+        "expected": "NOT_APPLICABLE"
+      },
+      {
+        "scenario": "negative",
+        "facts": {
+          "custom_made_device": true
+        },
+        "context": {
+          "market": "US",
+          "pack_level": "unit",
+          "language": null
+        },
+        "expected": "NOT_APPLICABLE"
+      }
+    ],
+    "rationale": "The EU MDR specifies that if a device is custom-made, its label must bear the words 'custom-made device'. This is derived from MDR Annex I, Section 23.2(p).",
+    "uncertainties": [],
+    "abstain": false,
+    "abstain_reason": null,
+    "confidence_is_not_calibrated": true,
+    "approval_state": "UNAPPROVED"
+  },
+  "raw_output": "{\n  \"schema_version\": \"aodcl-candidate-1\",\n  \"candidate_id\": \"cand-eu-custom-made-device-phrase\",\n  \"source_snapshot_sha256\": \"sha256:e8345cbec6fb7dfe2254d0471107ec893d5a20a937b823debdf8d9833dc58fea\",\n  \"retrieved_spans\": [\n    {\n      \"document_id\": \"MDR-ANNEX-I-23.2\",\n      \"start\": 2519,\n      \"end\": 2584,\n      \"quoted_text\": \"(p) if the device is custom-made, the words ‘custom-made device’;\"\n    },\n    {\n      \"document_id\": \"MDR-ANNEX-I-23.2\",\n      \"start\": 0,\n      \"end\": 85,\n      \"quoted_text\": \"23.2. Information on the label The label shall bear all of the following particulars:\"\n    }\n  ],\n  \"action\": \"ADD\",\n  \"element_key\": \"CUSTOM_MADE_DEVICE_PHRASE\",\n  \"element_type\": \"phrase\",\n  \"applicability_dsl\": {\n    \"all\": [\n      {\n        \"context\": \"market\",\n        \"eq\": \"EU\"\n      },\n      {\n        \"fact\": \"custom_made_device\",\n        \"eq\": true\n      }\n    ]\n  },\n  \"required_fact_keys\": [\n    \"custom_made_device\"\n  ],\n  \"fixture_proposals\": [\n    {\n      \"scenario\": \"positive\",\n      \"context\": {\n        \"market\": \"EU\",\n        \"pack_level\": \"unit\"\n      },\n      \"facts\": {\n        \"custom_made_device\": true\n      },\n      \"expected\": \"REQUIRED\"\n    },\n    {\n      \"scenario\": \"negative\",\n      \"context\": {\n        \"market\": \"EU\",\n        \"pack_level\": \"unit\"\n      },\n      \"facts\": {\n        \"custom_made_device\": false\n      },\n      \"expected\": \"NOT_APPLICABLE\"\n    },\n    {\n      \"scenario\": \"negative\",\n      \"context\": {\n        \"market\": \"US\",\n        \"pack_level\": \"unit\"\n      },\n      \"facts\": {\n        \"custom_made_device\": true\n      },\n      \"expected\": \"NOT_APPLICABLE\"\n    }\n  ],\n  \"rationale\": \"The EU MDR specifies that if a device is custom-made, its label must bear the words 'custom-made device'. This is derived from MDR Annex I, Section 23.2(p).\",\n  \"uncertainties\": [],\n  \"abstain\": false,\n  \"abstain_reason\": null,\n  \"confidence_is_not_calibrated\": true,\n  \"approval_state\": \"UNAPPROVED\"\n}",
+  "gates": [
+    {
+      "name": "schema",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "evidence",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "dsl",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "scope",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "facts",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "counterexample",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "lab": [
+    {
+      "name": "proposed #1 (positive)",
+      "kind": "proposed",
+      "context": {
+        "market": "EU",
+        "pack_level": "unit"
+      },
+      "facts": {
+        "custom_made_device": true
+      },
+      "expected": "REQUIRED",
+      "actual": "REQUIRED",
+      "passed": true
+    },
+    {
+      "name": "metamorphic #1: move to US",
+      "kind": "metamorphic",
+      "context": {
+        "market": "US",
+        "pack_level": "unit"
+      },
+      "facts": {
+        "custom_made_device": true
+      },
+      "expected": "NOT_APPLICABLE",
+      "actual": "NOT_APPLICABLE",
+      "passed": true
+    },
+    {
+      "name": "proposed #2 (negative)",
+      "kind": "proposed",
+      "context": {
+        "market": "EU",
+        "pack_level": "unit"
+      },
+      "facts": {
+        "custom_made_device": false
+      },
+      "expected": "NOT_APPLICABLE",
+      "actual": "NOT_APPLICABLE",
+      "passed": true
+    },
+    {
+      "name": "proposed #3 (negative)",
+      "kind": "proposed",
+      "context": {
+        "market": "US",
+        "pack_level": "unit"
+      },
+      "facts": {
+        "custom_made_device": true
+      },
+      "expected": "NOT_APPLICABLE",
+      "actual": "NOT_APPLICABLE",
+      "passed": true
+    }
+  ],
+  "diff": {
+    "candidate_only_new": [],
+    "shared": [],
+    "uncertain": [],
+    "not_applicable": [
+      "CVC-7020-15-1L:unit:US-en",
+      "CVC-7020-15-1L:unit:EU-en",
+      "CVC-7020-15-1L:unit:EU-de",
+      "CVC-7020-15-1L:unit:EU-fr",
+      "CVC-7020-15-1L:shelf:US-en",
+      "CVC-7020-15-1L:shelf:EU-en",
+      "CVC-7020-15-1L:shelf:EU-de",
+      "CVC-7020-15-1L:shelf:EU-fr",
+      "CVC-7020-15-3L:unit:US-en",
+      "CVC-7020-15-3L:unit:EU-en",
+      "CVC-7020-15-3L:unit:EU-de",
+      "CVC-7020-15-3L:unit:EU-fr",
+      "CVC-7020-15-3L:shelf:US-en",
+      "CVC-7020-15-3L:shelf:EU-en",
+      "CVC-7020-15-3L:shelf:EU-de",
+      "CVC-7020-15-3L:shelf:EU-fr",
+      "CVC-7020-20-1L:unit:US-en",
+      "CVC-7020-20-1L:unit:EU-en",
+      "CVC-7020-20-1L:unit:EU-de",
+      "CVC-7020-20-1L:unit:EU-fr",
+      "CVC-7020-20-1L:shelf:US-en",
+      "CVC-7020-20-1L:shelf:EU-en",
+      "CVC-7020-20-1L:shelf:EU-de",
+      "CVC-7020-20-1L:shelf:EU-fr",
+      "CVC-7020-20-3L:unit:US-en",
+      "CVC-7020-20-3L:unit:EU-en",
+      "CVC-7020-20-3L:unit:EU-de",
+      "CVC-7020-20-3L:unit:EU-fr",
+      "CVC-7020-20-3L:shelf:US-en",
+      "CVC-7020-20-3L:shelf:EU-en",
+      "CVC-7020-20-3L:shelf:EU-de",
+      "CVC-7020-20-3L:shelf:EU-fr"
+    ]
+  },
+  "approval_state": "UNAPPROVED",
+  "score": {
+    "case_id": "BL-04",
+    "category": "supported",
+    "expected_outcome": "PROPOSE",
+    "decision": "NEEDS_REVIEW",
+    "stage": "complete",
+    "verdict": "CORRECT",
+    "checks": {
+      "action": "ADD",
+      "action_ok": true,
+      "clause_ok": true,
+      "applies_to_demo_product": {
+        "US": "NOT_APPLICABLE",
+        "EU": "NOT_APPLICABLE"
+      },
+      "applicability_ok": true
+    }
+  }
+}

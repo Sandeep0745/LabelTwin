@@ -1,0 +1,12 @@
+# TOOLING TEST ONLY. Written by Claude to test scripts/independent_challenge.py.
+# NOT an independent case and NOT part of any result. Do not copy.
+name: Tooling test (Claude)
+role: tool self-test, not a preparer
+organisation_or_context: tests/fixtures only
+date: 2026-11-23
+statements:
+  did_not_build_labeltwin_rules: true
+  did_not_run_labeltwin_before_freezing: true
+sources_used: rule files
+time_spent_hours: 0
+notes: "Statements set true only so the tool's checks pass; this is not an independent intake."

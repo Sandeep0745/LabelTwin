@@ -1,0 +1,346 @@
+version: 1
+baseline_closure:
+- select:
+    market: US
+    pack_levels:
+    - unit
+  closure: {}
+- select:
+    market: US
+    pack_levels:
+    - shelf
+  closure: {}
+- select:
+    market: EU
+    pack_levels:
+    - unit
+  closure: {}
+- select:
+    market: EU
+    pack_levels:
+    - shelf
+  closure: {}
+change_cases:
+- id: IC-01
+  title: MR Unsafe becomes MR Conditional
+  change:
+    type: facts
+    skus: all
+    set:
+      mri_safety: MR Conditional
+  creates_new_requirement: true
+  expected:
+  - select:
+      market: US
+      pack_levels:
+      - unit
+      - shelf
+    created:
+    - MR_CONDITIONAL_SYMBOL
+    - MR_CONDITIONS_STATEMENT
+    retired:
+    - MR_UNSAFE_SYMBOL
+    closure_after:
+      UNMET:
+      - MR_CONDITIONAL_SYMBOL
+      - MR_CONDITIONS_STATEMENT
+      ORPHAN_REVIEW:
+      - MR_UNSAFE_SYMBOL
+  why: US-MR-CONDITIONAL-DEMO@1.0 now applies and US-MR-UNSAFE-DEMO@1.0 stops applying. Both US pack levels need
+    two new elements and review of the old symbol. These are project test policies using saved FDA MR guidance.
+    EU rules in this exercise do not use mri_safety.
+- id: IC-02
+  title: SKU A becomes prescription-only
+  change:
+    type: facts
+    skus:
+    - PIV-4200-A
+    set:
+      rx_device: true
+  creates_new_requirement: true
+  expected:
+  - select:
+      market: US
+      pack_levels:
+      - unit
+      - shelf
+      skus:
+      - PIV-4200-A
+    created:
+    - RX_STATEMENT
+    closure_after:
+      UNMET:
+      - RX_STATEMENT
+  why: US-RX-ONLY@1.0, citing 21 CFR 801.109, requires RX_STATEMENT for rx_device=true. Only SKU A changes, so its
+    US unit and shelf labels are affected. SKU B and EU variants retain their baseline requirements.
+- id: IC-03
+  title: Family becomes lot-controlled
+  change:
+    type: facts
+    skus: all
+    set:
+      has_lot_or_batch_number: true
+  creates_new_requirement: true
+  expected:
+  - select:
+      market: EU
+      pack_levels:
+      - unit
+      - shelf
+    created:
+    - LOT_NUMBER
+    closure_after:
+      UNMET:
+      - LOT_NUMBER
+  - select:
+      market: US
+      pack_levels:
+      - unit
+      - shelf
+    closure_after: {}
+  why: 'EU-LOT-NUMBER@1.0, citing MDR Annex I 23.2(g), creates LOT_NUMBER on 12 EU variants. The current simulator
+    also compares printed fields: all 4 US variants gain GS1 lot AI (10), so they are impacted even though no US
+    obligation is created and their obligation closure remains empty. Total affected variants: 16. This example
+    was corrected after validation exposed the wider printed-field behavior.'
+- id: IC-04
+  title: Family is no longer supplied sterile
+  change:
+    type: facts
+    skus: all
+    set:
+      sterile: false
+  creates_new_requirement: false
+  expected:
+  - select:
+      market: EU
+      pack_levels:
+      - unit
+      - shelf
+    retired:
+    - STERILE_INDICATION
+    closure_after:
+      ORPHAN_REVIEW:
+      - STERILE_INDICATION
+  why: EU-STERILE-INDICATION@1.0, citing MDR Annex I 23.2(l), applies only for sterile=true. The EO element on the
+    old EU label becomes orphaned and needs review. All other starting facts remain the same.
+- id: IC-05
+  title: Family becomes reusable
+  change:
+    type: facts
+    skus: all
+    set:
+      single_use: false
+  creates_new_requirement: false
+  expected:
+  - select:
+      market: EU
+      pack_levels:
+      - unit
+      - shelf
+    retired:
+    - SINGLE_USE_STATEMENT
+    - DO_NOT_REUSE_SYMBOL
+    closure_after:
+      ORPHAN_REVIEW:
+      - SINGLE_USE_STATEMENT
+      - DO_NOT_REUSE_SYMBOL
+  why: EU-SINGLE-USE@1.0, citing MDR Annex I 23.2(n), stops requiring the single-use phrase and symbol when single_use=false.
+    The old elements remain on the baseline artwork and require review. This hypothetical fact change tests rules
+    only.
+- id: IC-06
+  title: Manufacturer address changes
+  change:
+    type: facts
+    skus: all
+    set:
+  creates_new_requirement: false
+  expected:
+  - select:
+      market: US
+      pack_levels:
+      - unit
+      - shelf
+    value_changed:
+    - MANUFACTURER_ADDRESS
+    closure_after:
+      VALUE_DRIFT:
+      - MANUFACTURER_ADDRESS
+  why: US-MFR-NAME-PLACE@1.0, citing 21 CFR 801.1(a),(d), requires the manufacturer address. The requirement stays
+    applicable, but its value differs from revision C. The current EU subset has no corresponding manufacturer rule.
+- id: IC-07
+  title: SKU B shelf GTIN changes
+  change:
+    type: pack_gtin
+    sku: PIV-4200-B
+    pack_level: shelf
+    gtin: '10614141742995'
+  creates_new_requirement: false
+  expected:
+  - select:
+      market: US
+      pack_levels:
+      - shelf
+      skus:
+      - PIV-4200-B
+    value_changed:
+    - UDI_DI
+    closure_after:
+      VALUE_DRIFT:
+      - UDI_DI
+  - select:
+      market: EU
+      pack_levels:
+      - shelf
+      skus:
+      - PIV-4200-B
+    value_changed:
+    - UDI_DI
+    closure_after:
+      VALUE_DRIFT:
+      - UDI_DI
+  why: 'US-UDI-LABEL@1.0 and EU-UDI-CARRIER@1.0 require the approved GTIN for this pack level. Only SKU B shelf
+    packaging changes: one US-English and three EU language variants. Unit GTINs and SKU A remain unchanged.'
+- id: IC-08
+  title: No-change control keeps prescription status false
+  change:
+    type: facts
+    skus: all
+    set:
+      rx_device: false
+  creates_new_requirement: false
+  expected: []
+  why: Both starting SKUs already have rx_device=false. Reassigning the same value creates, retires and changes
+    no obligation. An empty expected list means zero impacted variants.
+artwork_cases:
+- id: IA-01
+  variant:
+    sku: PIV-4200-A
+    pack_level: unit
+    market: US
+    language: en
+  fault:
+    type: NONE
+  expect: PASSES
+  why: Correct US control. UDI, manufacturer name/address and MR Unsafe match this variant under the selected rules.
+- id: IA-02
+  variant:
+    sku: PIV-4200-B
+    pack_level: shelf
+    market: EU
+    language: fr
+  fault:
+    type: NONE
+  expect: PASSES
+  why: Correct French EU shelf control. UDI, CE elements, EO sterile indication and single-use elements match the
+    selected rules.
+- id: IA-03
+  variant:
+    sku: PIV-4200-A
+    pack_level: unit
+    market: EU
+    language: de
+  fault:
+    type: WRONG_SYMBOL_IMAGE
+    element: STERILE_INDICATION
+    symbol: LOT
+  expect: BLOCKED
+  why: EU-STERILE-INDICATION@1.0 requires the EO sterile picture; the LOT picture contradicts that requirement even
+    with the correct caption.
+- id: IA-04
+  variant:
+    sku: PIV-4200-B
+    pack_level: shelf
+    market: US
+    language: en
+  fault:
+    type: WRONG_SYMBOL_IMAGE
+    element: MR_UNSAFE_SYMBOL
+    symbol: MR_CONDITIONAL
+  expect: BLOCKED
+  why: US-MR-UNSAFE-DEMO@1.0 requires the MR Unsafe picture. The MR Conditional picture is a different safety symbol.
+- id: IA-05
+  variant:
+    sku: PIV-4200-A
+    pack_level: unit
+    market: US
+    language: en
+  fault:
+    type: REMOVE_ELEMENT
+    element: MANUFACTURER_NAME
+  expect: BLOCKED
+  why: US-MFR-NAME-PLACE@1.0 requires the manufacturer name. Blanking its printed area removes required content.
+- id: IA-06
+  variant:
+    sku: PIV-4200-B
+    pack_level: unit
+    market: US
+    language: en
+  fault:
+    type: REPLACE_TEXT
+    element: MANUFACTURER_ADDRESS
+  expect: BLOCKED
+  why: US-MFR-NAME-PLACE@1.0 requires the address from the approved product facts, not this replacement value.
+- id: IA-07
+  variant:
+    sku: PIV-4200-A
+    pack_level: shelf
+    market: EU
+    language: en
+  fault:
+    type: WRONG_DI
+    gtin: '10614141742018'
+  expect: BLOCKED
+  why: EU-UDI-CARRIER@1.0 requires SKU A shelf GTIN. This barcode carries the valid but different SKU B shelf GTIN.
+- id: IA-08
+  variant:
+    sku: PIV-4200-B
+    pack_level: shelf
+    market: EU
+    language: de
+  fault:
+    type: DROP_PI
+  expect: BLOCKED
+  why: has_expiration_date=true requires expiry AI (17) in the rendered GS1 payload under the project verifier.
+    Removing production identifiers drops required expiry. The family is not lot-controlled.
+- id: IA-09
+  variant:
+    sku: PIV-4200-A
+    pack_level: unit
+    market: US
+    language: en
+  fault:
+    type: CORRUPT_GTIN
+  expect: BLOCKED
+  why: US-UDI-LABEL@1.0 requires a valid identifier. The mutated GTIN check digit is invalid although printed text
+    is unchanged.
+- id: IA-10
+  variant:
+    sku: PIV-4200-B
+    pack_level: unit
+    market: EU
+    language: fr
+  fault:
+    type: ALTER_HRI
+  expect: BLOCKED
+  why: The displayed GS1 human-readable line must match the decoded payload under the project verifier. The mutation
+    introduces a different lot value only into the human-readable line.
+- id: IA-11
+  variant:
+    sku: PIV-4200-A
+    pack_level: shelf
+    market: US
+    language: en
+  fault:
+    type: DAMAGE_BARCODE
+  expect: BLOCKED
+  why: The rendered GS1 carrier must decode. Blanking most of its area makes the required carrier unreadable.
+- id: IA-12
+  variant:
+    sku: PIV-4200-A
+    pack_level: unit
+    market: EU
+    language: en
+  fault:
+    type: PLAIN_DATAMATRIX
+  expect: BLOCKED
+  why: EU-UDI-CARRIER@1.0 requires a GS1 carrier. A plain DataMatrix with similar text lacks the GS1 encoding marker.

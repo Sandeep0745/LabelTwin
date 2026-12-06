@@ -1,0 +1,50 @@
+{
+  "run_id": "20261205-194401-ce019ed+dirty-live-gemini-2.5-flash-back-SINGLE_USE-de",
+  "kind": "LIVE",
+  "model": "gemini-2.5-flash",
+  "called_at": "2026-12-05T19:44:01.122023+00:00",
+  "prompt_version": "back-translation-1",
+  "prompt_hash": "sha256:40f4c3a0e5c5f20ed79cafb4cdb4d7014c12058318b16179c80f58b670056474",
+  "raw_sha256": "sha256:68c4a9ebba4db5fb288aadfb4a635c477559377d8ac65960d4a5fea65dbfbb06",
+  "phrase_key": "SINGLE_USE",
+  "language": "de",
+  "source_text": "Nur zum Einmalgebrauch. Nicht wiederverwenden.",
+  "english_text": "Single use only. Do not re-use.",
+  "answer": {
+    "decision": "OK",
+    "text": "For single use only. Do not reuse.",
+    "notes": "",
+    "findings": []
+  },
+  "comparison": {
+    "verdict": "NO_DIFFERENCE_FOUND",
+    "checker_version": "back-translation-check-0.1.0",
+    "findings": [],
+    "segments": [
+      {
+        "op": "removed",
+        "text": "Single"
+      },
+      {
+        "op": "added",
+        "text": "For single"
+      },
+      {
+        "op": "same",
+        "text": " use only. Do not "
+      },
+      {
+        "op": "removed",
+        "text": "re-use"
+      },
+      {
+        "op": "added",
+        "text": "reuse"
+      },
+      {
+        "op": "same",
+        "text": "."
+      }
+    ]
+  }
+}

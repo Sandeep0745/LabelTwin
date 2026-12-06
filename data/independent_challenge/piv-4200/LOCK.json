@@ -1,0 +1,31 @@
+{
+  "status": "LOCKED AS RECEIVED - PENDING REVIEW (not frozen by scripts/independent_challenge.py)",
+  "locked_on": "2026-12-06",
+  "locked_by": "Claude (AI assistant), at the project owner's request",
+  "preparer_named_in_files": "Salil Jha",
+  "source": {
+    "file": "Cleaned-Second-Family-Edited.zip",
+    "sha256": "265e7fbc1d97c266aec4e929ed9fa787bfa21a367679b38645aa3853b3e27809",
+    "note": "Files copied byte for byte from the zip's Completed-Second-Family/ folder. Nothing edited."
+  },
+  "files": {
+    "GLOSSARY.md": "sha256:949e54c5c6cf2d6c08c2b23dcd00473bdd8770c3e6b8623644bb579079e17287",
+    "INPUT_MANIFEST.json": "sha256:82c172d48b1615e4ab024a2094c94f4d20799daf83ce2ca5da7b11ac1579909d",
+    "RULE_REFERENCE.md": "sha256:3a1e3dadaf1fbbccd4ef59b6796048bc2c64a2c8fd0ffe79e1e7705ebed19cc4",
+    "VERIFICATION.json": "sha256:aa61119f31201705aac9063eca93584f6a2d12ceb89aa020a69ec03c84c81885",
+    "baseline.yaml": "sha256:40b28ef28c3eca62c808d3d39c734fa54a0ae02c71d8e27ecee057d04c84cd5f",
+    "cases.yaml": "sha256:69270a269f99acc1d96491a322b1fa96d28c06eadeac63027d0fdec15628ef85",
+    "family.yaml": "sha256:1190bc9f40de7fe237070e75e7c32e6e5bca8a5cf57341b1e90ad908e5ee79e6",
+    "preparer.yaml": "sha256:3371a59110b969f227c4c657953b5b56bf852e7985be90b4642659a83514b0f3",
+    "verify.py": "sha256:2f361777b522d2878a4c82718fe794469c17dcf7b5e76dca2462d377c40ea4a7"
+  },
+  "known_issues_as_received": [
+    "`scripts/independent_challenge.py check piv-4200` cannot load family.yaml: fields 'synthetic' and 'provenance' are missing.",
+    "preparer.yaml has name and date only: no role, context, statements or 'read' list.",
+    "cases.yaml IC-06 ('Manufacturer address changes') has an empty 'set:'.",
+    "INPUT_MANIFEST.json hashes for family.yaml, baseline.yaml and cases.yaml do not match these files (edited after the manifest).",
+    "INPUT_MANIFEST.json and cases.yaml IC-03 'why' state the expectations were revised after validation; VERIFICATION.json records a LabelTwin run (20/20). Not 'frozen before LabelTwin was run'."
+  ],
+  "not_claimed": "Not counted as blinded independent evidence (ADR-024, review fix 5) until the preparer's fixes are made and the kit's check and freeze pass.",
+  "next": "Preparer fixes the issues above in a new version; these locked bytes stay unchanged as the record of what was received."
+}

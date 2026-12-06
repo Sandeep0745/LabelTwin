@@ -1,0 +1,46 @@
+# WHAT THE LABELS CARRY TODAY (fill in; see ../README.md and ../GLOSSARY.md).
+# Hand-written: describe what your fictional company prints NOW. Never copy LabelTwin output.
+# You may include deliberate imperfections (a missing element, an unjustified element); say so in
+# a comment, and reflect them in cases.yaml `baseline_closure`.
+#
+# Element value forms:   {fact: <fact key>}   {phrase: <PHRASE KEY>}   {symbol: <SYMBOL KEY>}
+#                        {text: "literal text"}  (for elements no rule requires, e.g. a tagline)
+# element_type: text | phrase | symbol | machine_readable_and_hri (the UDI barcode)
+# linked_facts: the facts the old label is linked to (used only by the where-used baseline)
+# justified_by: rule keys recorded on the old label, e.g. US-RX-ONLY@1.0 (see GLOSSARY.md)
+revision: C
+provenance: SYNTHETIC_TEST_FIXTURE
+note: FILL - approved label content of the second family as of revision C.
+
+label_sets:
+  - id: US-unit
+    market: US
+    pack_levels: [unit]
+    languages: [en]
+    elements:
+      - {key: UDI_DI, element_type: machine_readable_and_hri, value: {fact: approved_gtin}, linked_facts: [approved_gtin], justified_by: [US-UDI-LABEL@1.0]}
+      # FILL: one line per element printed today
+
+  - id: US-shelf
+    market: US
+    pack_levels: [shelf]
+    languages: [en]
+    elements:
+      - {key: UDI_DI, element_type: machine_readable_and_hri, value: {fact: approved_gtin}, linked_facts: [approved_gtin], justified_by: [US-UDI-LABEL@1.0]}
+      # FILL
+
+  - id: EU-unit
+    market: EU
+    pack_levels: [unit]
+    languages: [en, de, fr]
+    elements:
+      - {key: UDI_DI, element_type: machine_readable_and_hri, value: {fact: approved_gtin}, linked_facts: [approved_gtin], justified_by: [EU-UDI-CARRIER@1.0]}
+      # FILL
+
+  - id: EU-shelf
+    market: EU
+    pack_levels: [shelf]
+    languages: [en, de, fr]
+    elements:
+      - {key: UDI_DI, element_type: machine_readable_and_hri, value: {fact: approved_gtin}, linked_facts: [approved_gtin], justified_by: [EU-UDI-CARRIER@1.0]}
+      # FILL

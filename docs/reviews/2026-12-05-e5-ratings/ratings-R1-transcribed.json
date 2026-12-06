@@ -1,0 +1,85 @@
+{
+  "reviewer": "R1",
+  "records_hash": "sha256:cf9e7873f822ceb4c87d7109bc7537aed80a596aedba13ca03e45eb2fee9d58c",
+  "ratings": [
+    {
+      "id": "EU-CE-MARK_CE_MARK",
+      "constraint": "verify symbol",
+      "rationale": "Check CE artwork identity and geometry. The unit-label examples do not establish coverage of every required packaging location."
+    },
+    {
+      "id": "EU-CE-MARK_CE_NOTIFIED_BODY_ID",
+      "constraint": "verify printed text",
+      "rationale": "Check the applicable notified-body identifier against approved evidence. Presence alone cannot establish that the number is correct."
+    },
+    {
+      "id": "EU-LOT-NUMBER_LOT_NUMBER",
+      "constraint": "multiple checks",
+      "rationale": "Check the batch value and its identifying text or symbol. Include the serial-number alternative when applicable."
+    },
+    {
+      "id": "EU-SINGLE-USE_SINGLE_USE_STATEMENT",
+      "constraint": "verify printed text",
+      "rationale": "Check the single-use indication against approved product facts. Treat the additional symbol as a separate policy requirement."
+    },
+    {
+      "id": "EU-SINGLE-USE_DO_NOT_REUSE_SYMBOL",
+      "constraint": "verify symbol",
+      "rationale": "A symbol check fits the stated company policy. Record that policy separately from the statutory indication requirement."
+    },
+    {
+      "id": "EU-STERILE-INDICATION_STERILE_INDICATION",
+      "constraint": "multiple checks",
+      "rationale": "Check sterile status and sterilisation method against product facts. Symbol recognition alone cannot establish factual correctness."
+    },
+    {
+      "id": "EU-UDI-CARRIER_UDI_DI",
+      "constraint": "verify barcode and HRI",
+      "rationale": "Compare decoded identifiers with human-readable information and approved data. Evaluate applicability and packaging coverage separately."
+    },
+    {
+      "id": "US-MFR-NAME-PLACE_MANUFACTURER_NAME",
+      "constraint": "verify printed text",
+      "rationale": "Compare the printed business name with approved identity data. The manufacturer-specific fixture is narrower than the provision allowing manufacturer, packer or distributor identification."
+    },
+    {
+      "id": "US-MFR-NAME-PLACE_MANUFACTURER_ADDRESS",
+      "constraint": "verify printed text",
+      "rationale": "Compare address content with approved business records. Address omissions and alternative business locations require applicability review rather than unconditional text matching."
+    },
+    {
+      "id": "US-MR-UNSAFE-DEMO_MR_UNSAFE_SYMBOL",
+      "constraint": "verify symbol",
+      "rationale": "Symbol verification fits the explicit demo policy. Schematic symbol examples cannot demonstrate fidelity to the actual standardized artwork or establish the device's MR classification."
+    },
+    {
+      "id": "US-RX-ONLY_RX_STATEMENT",
+      "constraint": "verify printed text",
+      "rationale": "Check an accepted prescription statement and its applicability. This entry does not verify every condition associated with prescription-device labeling."
+    },
+    {
+      "id": "US-UDI-LABEL_UDI_DI",
+      "constraint": "verify barcode and HRI",
+      "rationale": "Compare the decoded UDI, readable representation and approved identifiers. Include the applicable production information; route claimed exceptions for documented review."
+    },
+    {
+      "id": "US-MR-CONDITIONAL-DEMO_MR_CONDITIONAL_SYMBOL",
+      "constraint": "verify symbol",
+      "rationale": "Check the symbol required by the declared demo policy. Its presence cannot establish that the device is safe under particular scanning conditions."
+    },
+    {
+      "id": "US-MR-CONDITIONAL-DEMO_MR_CONDITIONS_STATEMENT",
+      "constraint": "verify printed text",
+      "rationale": "Check the policy-required reference to MRI safety information. A correct pointer does not establish that the referenced instructions contain complete, substantiated scanning conditions."
+    }
+  ],
+  "transcription": {
+    "transcribed_by": "Claude (AI), on the project author's instruction of 5 Dec 2026",
+    "not_returned_by_reviewer": true,
+    "source_file": "docs/reviews/2026-12-05-e5-requirement-reviews-ORIGINAL.md",
+    "source_sha256": "0b8c1208cdc8873c04afd7604a660b5d05b6eca87ea5b337cced14db29a286f6",
+    "reviewer_name_in_source": "Sawan Kumar",
+    "reviewer_code_in_source": "DEMO-R1",
+    "method": "category and rationale copied verbatim from the reviewer's table; category case normalised to the kit option"
+  }
+}

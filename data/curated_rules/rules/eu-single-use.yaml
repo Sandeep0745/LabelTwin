@@ -1,0 +1,44 @@
+# Starter rule. The citation is a CLAIM to verify, not a verified interpretation (PROJECT.md §3.3).
+# To approve, the reviewer checks the official text, fills source.exact_clause / verified_at /
+# verified_by, then review.approved_by / approved_at (and activated: true). See docs/citation-review.md.
+id: EU-SINGLE-USE
+version: "1.0"
+title: Single-use indication
+jurisdiction: EU
+effective_from: 2026-01-01
+source:
+  document_id: EU-MDR-2017-745
+  authority: European Union
+  citation: "Regulation (EU) 2017/745 Annex I, Chapter III, Section 23.2(n) (symbol: company policy)"
+  url: https://eur-lex.europa.eu/eli/reg/2017/745/oj
+  basis: regulation
+  exact_clause: "Regulation (EU) 2017/745 Annex I 23.2(n)"
+  verified_at: 2026-11-21
+  verified_by: "Claude (AI source check; provisional per ADR-015)"
+  evidence_ref: "data/sources/eu-mdr-2017-745.json#Annex I 23.2"
+  verification_notes: "23.2(n) requires 'an indication of that fact' (single use). The statement satisfies it; requiring the DO_NOT_REUSE symbol as well is company labeling policy, stricter than the law."
+applicability: {fact: single_use, eq: true}
+obligations:
+  - element_key: SINGLE_USE_STATEMENT
+    element_type: phrase
+    required_phrase: SINGLE_USE
+    severity: blocking
+  - element_key: DO_NOT_REUSE_SYMBOL
+    element_type: symbol
+    required_symbol: DO_NOT_REUSE
+    severity: blocking
+fixtures:
+  - name: single-use device
+    facts: {single_use: true}
+    context: {market: EU, pack_level: unit, language: fr}
+    expected: REQUIRED
+  - name: reusable device
+    facts: {single_use: false}
+    context: {market: EU, pack_level: unit}
+    expected: NOT_APPLICABLE
+review:
+  approved_by: Pranjal Tyagi
+  approved_at: 2026-11-23
+  activated: true
+  reviewer_kind: human
+  notes: "Human sign-off (H-1) by the project author, not an independent RA, after reading the cited clause in docs/citation-review.md. The citation check itself was done by Claude (source.verified_by)."

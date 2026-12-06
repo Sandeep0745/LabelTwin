@@ -1,0 +1,87 @@
+{
+  "label": "RECORDED LIVE OUTPUT (model response, verbatim)",
+  "task_id": "BL-01",
+  "decision": "ABSTAINED",
+  "stage": "model",
+  "reasons": [
+    "The obligation applies to medical devices as per the source document (MDR-ANNEX-I), but there is no 'is_medical_device' fact or a comprehensive combination of available facts to represent this product scope in the `applicability_dsl` using the provided PRODUCT FACT KEYS. The obligation depends on a fact ('is_medical_device') that is not listed. (deferred to a human; never a pass)"
+  ],
+  "provider": {
+    "kind": "LIVE",
+    "name": "gemini",
+    "model": "gemini-2.5-flash"
+  },
+  "prompt_version": "aodcl-prompt-2",
+  "prompt_hash": "sha256:d940b8842fc7129dd3cabe7a61d9224accad6f901f6df24f54d84d200f6890bc",
+  "retrieved": [
+    {
+      "document_id": "MDR-ANNEX-I-23.2",
+      "start": 307,
+      "end": 440,
+      "text": "(c) the name, registered trade name or registered trade mark of the manufacturer and the address of its registered place of business;",
+      "score": 15.1678
+    },
+    {
+      "document_id": "MDR-ANNEX-I-23.2",
+      "start": 441,
+      "end": 644,
+      "text": "(d) if the manufacturer has its registered place of business outside the Union, the name of the authorised representative and address of the registered place of business of the authorised representative;",
+      "score": 14.3663
+    },
+    {
+      "document_id": "MDR-ANNEX-I-23.2",
+      "start": 645,
+      "end": 964,
+      "text": "(e) where applicable, an indication that the device contains or incorporates: — a medicinal substance, including a human blood or plasma derivative, or — tissues or cells, or their derivatives, of human origin, or — tissues or cells of animal origin, or their derivatives, as referred to in Regulation (EU) No 722/2012;",
+      "score": 5.4231
+    }
+  ],
+  "snapshot_hashes": {
+    "MDR-ANNEX-I-23.2": "sha256:e8345cbec6fb7dfe2254d0471107ec893d5a20a937b823debdf8d9833dc58fea"
+  },
+  "candidate": {
+    "schema_version": "aodcl-candidate-1",
+    "candidate_id": "cand-manufacturer-info-eu",
+    "source_snapshot_sha256": "sha256:e8345cbec6fb7dfe2254d0471107ec893d5a20a937b823debdf8d9833dc58fea",
+    "retrieved_spans": [
+      {
+        "document_id": "MDR-ANNEX-I-23.2",
+        "start": 307,
+        "end": 440,
+        "quoted_text": "(c) the name, registered trade name or registered trade mark of the manufacturer and the address of its registered place of business;"
+      }
+    ],
+    "action": "UNKNOWN",
+    "element_key": null,
+    "element_type": null,
+    "applicability_dsl": null,
+    "required_fact_keys": [],
+    "fixture_proposals": [],
+    "rationale": "The EU Medical Device Regulation (MDR) Annex I, Section 23.2(c) explicitly requires the name, registered trade name or registered trade mark of the manufacturer and the address of its registered place of business to be provided on the label.",
+    "uncertainties": [],
+    "abstain": true,
+    "abstain_reason": "The obligation applies to medical devices as per the source document (MDR-ANNEX-I), but there is no 'is_medical_device' fact or a comprehensive combination of available facts to represent this product scope in the `applicability_dsl` using the provided PRODUCT FACT KEYS. The obligation depends on a fact ('is_medical_device') that is not listed.",
+    "confidence_is_not_calibrated": true,
+    "approval_state": "UNAPPROVED"
+  },
+  "raw_output": "{\n  \"schema_version\": \"aodcl-candidate-1\",\n  \"candidate_id\": \"cand-manufacturer-info-eu\",\n  \"source_snapshot_sha256\": \"sha256:e8345cbec6fb7dfe2254d0471107ec893d5a20a937b823debdf8d9833dc58fea\",\n  \"retrieved_spans\": [\n    {\n      \"document_id\": \"MDR-ANNEX-I-23.2\",\n      \"start\": 307,\n      \"end\": 440,\n      \"quoted_text\": \"(c) the name, registered trade name or registered trade mark of the manufacturer and the address of its registered place of business;\"\n    }\n  ],\n  \"action\": \"UNKNOWN\",\n  \"rationale\": \"The EU Medical Device Regulation (MDR) Annex I, Section 23.2(c) explicitly requires the name, registered trade name or registered trade mark of the manufacturer and the address of its registered place of business to be provided on the label.\",\n  \"abstain\": true,\n  \"abstain_reason\": \"The obligation applies to medical devices as per the source document (MDR-ANNEX-I), but there is no 'is_medical_device' fact or a comprehensive combination of available facts to represent this product scope in the `applicability_dsl` using the provided PRODUCT FACT KEYS. The obligation depends on a fact ('is_medical_device') that is not listed.\",\n  \"confidence_is_not_calibrated\": true,\n  \"approval_state\": \"UNAPPROVED\"\n}",
+  "gates": [
+    {
+      "name": "schema",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "lab": [],
+  "diff": {},
+  "approval_state": "UNAPPROVED",
+  "score": {
+    "case_id": "BL-01",
+    "category": "supported",
+    "expected_outcome": "PROPOSE",
+    "decision": "ABSTAINED",
+    "stage": "model",
+    "verdict": "MISS",
+    "checks": {}
+  }
+}

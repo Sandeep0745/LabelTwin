@@ -1,0 +1,25 @@
+{
+  "schema_version": "aodcl-candidate-1",
+  "candidate_id": "cand-reprocessed-single-use-device-info",
+  "source_snapshot_sha256": "sha256:e8345cbec6fb7dfe2254d0471107ec893d5a20a937b823debdf8d9833dc58fea",
+  "retrieved_spans": [
+    {
+      "document_id": "MDR-ANNEX-I-23.2",
+      "start": 2305,
+      "end": 2518,
+      "quoted_text": "(o) if the device is a single-use device that has been reprocessed, an indication of that fact, the number of reprocessing cycles already performed, and any limitation as regards the number of reprocessing cycles;"
+    },
+    {
+      "document_id": "MDR-ANNEX-I-23.2",
+      "start": 0,
+      "end": 85,
+      "quoted_text": "23.2. Information on the label The label shall bear all of the following particulars:"
+    }
+  ],
+  "action": "UNKNOWN",
+  "rationale": "The source specifies a labeling obligation for single-use devices that have been reprocessed. While 'single_use' is available as a product fact key, the condition 'has been reprocessed' is not available as a product fact key. As per the rules, if an obligation depends on a fact that is not listed in PRODUCT FACT KEYS, I must abstain.",
+  "abstain": true,
+  "abstain_reason": "The obligation depends on whether the device 'has been reprocessed', but there is no corresponding fact key in the PRODUCT FACT KEYS list (e.g., 'is_reprocessed').",
+  "confidence_is_not_calibrated": true,
+  "approval_state": "UNAPPROVED"
+}

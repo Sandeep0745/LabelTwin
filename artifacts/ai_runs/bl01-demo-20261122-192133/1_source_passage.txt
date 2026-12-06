@@ -1,0 +1,4 @@
+Regulation (EU) 2017/745, Annex I, Section 23.2 (Information on the label)
+document MDR-ANNEX-I-23.2, sha256 sha256:e8345cbec6fb7dfe2254d0471107ec893d5a20a937b823debdf8d9833dc58fea, characters [307:440]
+
+(c) the name, registered trade name or registered trade mark of the manufacturer and the address of its registered place of business;

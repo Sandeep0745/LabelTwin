@@ -1,0 +1,307 @@
+# ANSWER KEY (oracle) for change-impact evaluation, version 1. benchmark.md §2, ADR-015.
+#
+# Authorship and independence (disclose on slides):
+#   Written by Claude on 2026-11-21 BEFORE any compiler code existed (packages/labeltwin/compiler
+#   held only an empty stub). Every expectation was reasoned by hand from the rule files, the
+#   product facts and the hand-authored baseline labels; nothing was run. Frozen by hash and git
+#   commit. Same author as the rules, so this tests whether the compiler implements the ENCODED
+#   rules correctly, not whether the rules are legally complete. Human spot-check pending
+#   (docs/humanisation-backlog.md H-2).
+#
+# Expectations are relative to the 10 encoded rules (v1.0, all ACTIVE) and the revision C baseline
+# labels. "Not affected" means "not affected under our listed rules", never "not affected by law".
+version: 1
+author: "Claude (AI), pre-implementation; human spot-check pending (H-2)"
+written_on: 2026-11-21
+ruleset: "10 starter rules v1.0 as committed in 54ed8bf"
+baseline: data/baseline_labels/revision_c.yaml
+
+semantics:
+  variant: "(sku, pack_level, market, language); a group selector expands to every language of its market"
+  compiled_set: "required element keys with value and justification set {rule_id@version} from ACTIVE rules"
+  created: "keys required after the change but not before"
+  retired: "keys required before but not after, including when a rule's outcome becomes UNKNOWN or is blocked by a CONFLICT and so yields no obligation (JUDGMENT_REQUIRED obligations still exist)"
+  value_changed: "keys required before and after whose required value differs"
+  justification_changed: "keys required before and after whose justification set differs"
+  closure_classes:
+    UNMET: "required key absent from the label"
+    ORPHAN_REVIEW: "label key not required and not covered by a reviewed exception"
+    VALUE_DRIFT: "key on both sides, label value != required value (structural values only; artwork constraints such as PI presence are checked by the verifier in Phase 3)"
+    JUSTIFICATION_DRIFT: "key on both sides, same value, label's recorded rule set != compiled justification set"
+    UNKNOWN: "rule key whose applicability is UNKNOWN (missing/null fact)"
+    JUDGMENT_REQUIRED: "element key whose obligation needs human judgment (rule flag or triggered exemption)"
+    CONFLICT: "fact key whose source systems disagree (blocks every variant of that SKU) or element key where rules demand different values"
+  label_side: "baseline label values are frozen as printed at revision C; they are NOT re-resolved from changed facts"
+  impacted: "created, retired, value_changed or justification_changed is non-empty, or closure_after contains an issue not in closure_before"
+  unlisted_variants: "not impacted; closure_after == closure_before"
+
+baseline_closure:   # closure_before for every variant at revision C under rules v1.0
+  - select: {market: US, pack_levels: [unit]}
+    closure: {ORPHAN_REVIEW: [MARKETING_TAGLINE]}
+  - select: {market: US, pack_levels: [shelf]}
+    closure: {}
+  - select: {market: EU, pack_levels: [unit]}
+    closure: {}
+  - select: {market: EU, pack_levels: [shelf]}
+    closure: {UNMET: [LOT_NUMBER]}   # deliberate pre-existing gap (ADR-012)
+
+events:
+  - id: CE-01
+    split: demo
+    title: "Demo A: mri_safety MR Unsafe -> MR Conditional, whole family"
+    change: {type: facts, skus: all, set: {mri_safety: MR Conditional}}
+    expected:
+      - select: {market: US, pack_levels: [unit]}
+        created: [MR_CONDITIONAL_SYMBOL, MR_CONDITIONS_STATEMENT]
+        retired: [MR_UNSAFE_SYMBOL]
+        closure_after: {UNMET: [MR_CONDITIONAL_SYMBOL, MR_CONDITIONS_STATEMENT], ORPHAN_REVIEW: [MARKETING_TAGLINE, MR_UNSAFE_SYMBOL]}
+      - select: {market: US, pack_levels: [shelf]}
+        created: [MR_CONDITIONAL_SYMBOL, MR_CONDITIONS_STATEMENT]
+        retired: [MR_UNSAFE_SYMBOL]
+        closure_after: {UNMET: [MR_CONDITIONAL_SYMBOL, MR_CONDITIONS_STATEMENT], ORPHAN_REVIEW: [MR_UNSAFE_SYMBOL]}
+
+  - id: CE-02
+    split: dev
+    title: "mri_safety -> MR Conditional for one SKU only"
+    change: {type: facts, skus: [CVC-7020-20-3L], set: {mri_safety: MR Conditional}}
+    expected:
+      - select: {market: US, pack_levels: [unit], skus: [CVC-7020-20-3L]}
+        created: [MR_CONDITIONAL_SYMBOL, MR_CONDITIONS_STATEMENT]
+        retired: [MR_UNSAFE_SYMBOL]
+        closure_after: {UNMET: [MR_CONDITIONAL_SYMBOL, MR_CONDITIONS_STATEMENT], ORPHAN_REVIEW: [MARKETING_TAGLINE, MR_UNSAFE_SYMBOL]}
+      - select: {market: US, pack_levels: [shelf], skus: [CVC-7020-20-3L]}
+        created: [MR_CONDITIONAL_SYMBOL, MR_CONDITIONS_STATEMENT]
+        retired: [MR_UNSAFE_SYMBOL]
+        closure_after: {UNMET: [MR_CONDITIONAL_SYMBOL, MR_CONDITIONS_STATEMENT], ORPHAN_REVIEW: [MR_UNSAFE_SYMBOL]}
+
+  - id: CE-03
+    split: heldout
+    title: "mri_safety -> 'Labeling does not contain MRI Safety Information'"
+    change: {type: facts, skus: all, set: {mri_safety: Labeling does not contain MRI Safety Information}}
+    expected:
+      - select: {market: US, pack_levels: [unit]}
+        retired: [MR_UNSAFE_SYMBOL]
+        closure_after: {ORPHAN_REVIEW: [MARKETING_TAGLINE, MR_UNSAFE_SYMBOL]}
+      - select: {market: US, pack_levels: [shelf]}
+        retired: [MR_UNSAFE_SYMBOL]
+        closure_after: {ORPHAN_REVIEW: [MR_UNSAFE_SYMBOL]}
+
+  - id: CE-04
+    split: heldout
+    title: "rx_device true -> false"
+    change: {type: facts, skus: all, set: {rx_device: false}}
+    expected:
+      - select: {market: US, pack_levels: [unit]}
+        retired: [RX_STATEMENT]
+        closure_after: {ORPHAN_REVIEW: [MARKETING_TAGLINE, RX_STATEMENT]}
+      - select: {market: US, pack_levels: [shelf]}
+        retired: [RX_STATEMENT]
+        closure_after: {ORPHAN_REVIEW: [RX_STATEMENT]}
+
+  - id: CE-05
+    split: heldout
+    title: "rx_device becomes unknown (null)"
+    change: {type: facts, skus: all, set: {rx_device: null}}
+    expected:
+      - select: {market: US, pack_levels: [unit]}
+        retired: [RX_STATEMENT]
+        closure_after: {ORPHAN_REVIEW: [MARKETING_TAGLINE, RX_STATEMENT], UNKNOWN: [US-RX-ONLY@1.0]}
+      - select: {market: US, pack_levels: [shelf]}
+        retired: [RX_STATEMENT]
+        closure_after: {ORPHAN_REVIEW: [RX_STATEMENT], UNKNOWN: [US-RX-ONLY@1.0]}
+
+  - id: CE-06
+    split: heldout
+    title: "A UDI labeling exception is claimed (exemption -> RA judgment)"
+    change: {type: facts, skus: all, set: {udi_exception_claimed: true}}
+    expected:
+      - select: {market: US, pack_levels: [unit]}
+        closure_after: {ORPHAN_REVIEW: [MARKETING_TAGLINE], JUDGMENT_REQUIRED: [UDI_DI]}
+      - select: {market: US, pack_levels: [shelf]}
+        closure_after: {JUDGMENT_REQUIRED: [UDI_DI]}
+
+  - id: CE-07
+    split: heldout
+    title: "Device becomes custom-made"
+    change: {type: facts, skus: all, set: {custom_made_device: true}}
+    expected:
+      - select: {market: EU, pack_levels: [unit]}
+        retired: [CE_MARK, CE_NOTIFIED_BODY_ID, UDI_DI]
+        closure_after: {ORPHAN_REVIEW: [CE_MARK, CE_NOTIFIED_BODY_ID, UDI_DI]}
+      - select: {market: EU, pack_levels: [shelf]}
+        retired: [CE_MARK, CE_NOTIFIED_BODY_ID, UDI_DI]
+        closure_after: {ORPHAN_REVIEW: [CE_MARK, CE_NOTIFIED_BODY_ID, UDI_DI], UNMET: [LOT_NUMBER]}
+
+  - id: CE-08
+    split: heldout
+    title: "Sterilisation method EO -> RADIATION"
+    change: {type: facts, skus: all, set: {sterilization_method: RADIATION}}
+    expected:
+      - select: {market: EU, pack_levels: [unit]}
+        value_changed: [STERILE_INDICATION]
+        closure_after: {VALUE_DRIFT: [STERILE_INDICATION]}
+      - select: {market: EU, pack_levels: [shelf]}
+        value_changed: [STERILE_INDICATION]
+        closure_after: {VALUE_DRIFT: [STERILE_INDICATION], UNMET: [LOT_NUMBER]}
+
+  - id: CE-09
+    split: heldout
+    title: "Device no longer supplied sterile"
+    change: {type: facts, skus: all, set: {sterile: false}}
+    expected:
+      - select: {market: EU, pack_levels: [unit]}
+        retired: [STERILE_INDICATION]
+        closure_after: {ORPHAN_REVIEW: [STERILE_INDICATION]}
+      - select: {market: EU, pack_levels: [shelf]}
+        retired: [STERILE_INDICATION]
+        closure_after: {ORPHAN_REVIEW: [STERILE_INDICATION], UNMET: [LOT_NUMBER]}
+
+  - id: CE-10
+    split: heldout
+    title: "Device becomes reusable"
+    change: {type: facts, skus: all, set: {single_use: false}}
+    expected:
+      - select: {market: EU, pack_levels: [unit]}
+        retired: [DO_NOT_REUSE_SYMBOL, SINGLE_USE_STATEMENT]
+        closure_after: {ORPHAN_REVIEW: [DO_NOT_REUSE_SYMBOL, SINGLE_USE_STATEMENT]}
+      - select: {market: EU, pack_levels: [shelf]}
+        retired: [DO_NOT_REUSE_SYMBOL, SINGLE_USE_STATEMENT]
+        closure_after: {ORPHAN_REVIEW: [DO_NOT_REUSE_SYMBOL, SINGLE_USE_STATEMENT], UNMET: [LOT_NUMBER]}
+
+  - id: CE-11
+    split: heldout
+    title: "Device no longer lot-controlled (pre-existing EU shelf gap disappears)"
+    change: {type: facts, skus: all, set: {has_lot_or_batch_number: false}}
+    expected:
+      - select: {market: EU, pack_levels: [unit]}
+        retired: [LOT_NUMBER]
+        closure_after: {ORPHAN_REVIEW: [LOT_NUMBER]}
+      - select: {market: EU, pack_levels: [shelf]}
+        retired: [LOT_NUMBER]
+        closure_after: {}
+
+  - id: CE-12
+    split: heldout
+    title: "Manufacturer address changes (no EU rule encodes the address: coverage gap M-11)"
+    change: {type: facts, skus: all, set: {manufacturer_address: "22 New Campus Road, Kochi, Kerala, India (FICTIONAL)"}}
+    expected:
+      - select: {market: US, pack_levels: [unit]}
+        value_changed: [MANUFACTURER_ADDRESS]
+        closure_after: {VALUE_DRIFT: [MANUFACTURER_ADDRESS], ORPHAN_REVIEW: [MARKETING_TAGLINE]}
+      - select: {market: US, pack_levels: [shelf]}
+        value_changed: [MANUFACTURER_ADDRESS]
+        closure_after: {VALUE_DRIFT: [MANUFACTURER_ADDRESS]}
+
+  - id: CE-13
+    split: heldout
+    title: "Notified body changes"
+    change: {type: facts, skus: all, set: {eu_notified_body_id: NB-DEMO-1111}}
+    expected:
+      - select: {market: EU, pack_levels: [unit]}
+        value_changed: [CE_NOTIFIED_BODY_ID]
+        closure_after: {VALUE_DRIFT: [CE_NOTIFIED_BODY_ID]}
+      - select: {market: EU, pack_levels: [shelf]}
+        value_changed: [CE_NOTIFIED_BODY_ID]
+        closure_after: {VALUE_DRIFT: [CE_NOTIFIED_BODY_ID], UNMET: [LOT_NUMBER]}
+
+  - id: CE-14
+    split: heldout
+    title: "Device no longer in package form"
+    change: {type: facts, skus: all, set: {in_package_form: false}}
+    expected:
+      - select: {market: US, pack_levels: [unit]}
+        retired: [MANUFACTURER_ADDRESS, MANUFACTURER_NAME]
+        closure_after: {ORPHAN_REVIEW: [MANUFACTURER_ADDRESS, MANUFACTURER_NAME, MARKETING_TAGLINE]}
+      - select: {market: US, pack_levels: [shelf]}
+        retired: [MANUFACTURER_ADDRESS, MANUFACTURER_NAME]
+        closure_after: {ORPHAN_REVIEW: [MANUFACTURER_ADDRESS, MANUFACTURER_NAME]}
+
+  - id: CE-15
+    split: heldout
+    title: "New GTIN for the CVC-7020-15-1L unit pouch only"
+    change: {type: pack_gtin, sku: CVC-7020-15-1L, pack_level: unit, gtin: "00614141702053"}
+    expected:
+      - select: {market: US, pack_levels: [unit], skus: [CVC-7020-15-1L]}
+        value_changed: [UDI_DI]
+        closure_after: {VALUE_DRIFT: [UDI_DI], ORPHAN_REVIEW: [MARKETING_TAGLINE]}
+      - select: {market: EU, pack_levels: [unit], skus: [CVC-7020-15-1L]}
+        value_changed: [UDI_DI]
+        closure_after: {VALUE_DRIFT: [UDI_DI]}
+
+  - id: CE-16
+    split: heldout
+    title: "One SKU: MR Conditional AND becomes OTC (two facts at once)"
+    change: {type: facts, skus: [CVC-7020-15-3L], set: {mri_safety: MR Conditional, rx_device: false}}
+    expected:
+      - select: {market: US, pack_levels: [unit], skus: [CVC-7020-15-3L]}
+        created: [MR_CONDITIONAL_SYMBOL, MR_CONDITIONS_STATEMENT]
+        retired: [MR_UNSAFE_SYMBOL, RX_STATEMENT]
+        closure_after: {UNMET: [MR_CONDITIONAL_SYMBOL, MR_CONDITIONS_STATEMENT], ORPHAN_REVIEW: [MARKETING_TAGLINE, MR_UNSAFE_SYMBOL, RX_STATEMENT]}
+      - select: {market: US, pack_levels: [shelf], skus: [CVC-7020-15-3L]}
+        created: [MR_CONDITIONAL_SYMBOL, MR_CONDITIONS_STATEMENT]
+        retired: [MR_UNSAFE_SYMBOL, RX_STATEMENT]
+        closure_after: {UNMET: [MR_CONDITIONAL_SYMBOL, MR_CONDITIONS_STATEMENT], ORPHAN_REVIEW: [MR_UNSAFE_SYMBOL, RX_STATEMENT]}
+
+  - id: CE-17
+    split: heldout
+    title: "Length changes in both PLM and ERP (no rule uses length): false-positive probe"
+    change: {type: observations, sku: CVC-7020-20-1L, field_key: length_cm, values: {PLM: 25, ERP: 25}}
+    expected: []
+
+  - id: CE-18
+    split: heldout
+    title: "PLM and ERP disagree on length for one SKU (CONFLICT blocks all its variants)"
+    change: {type: observations, sku: CVC-7020-20-1L, field_key: length_cm, values: {PLM: 20, ERP: 25}}
+    expected:
+      - select: {market: US, pack_levels: [unit], skus: [CVC-7020-20-1L]}
+        closure_after: {CONFLICT: [length_cm], ORPHAN_REVIEW: [MARKETING_TAGLINE]}
+      - select: {market: US, pack_levels: [shelf], skus: [CVC-7020-20-1L]}
+        closure_after: {CONFLICT: [length_cm]}
+      - select: {market: EU, pack_levels: [unit], skus: [CVC-7020-20-1L]}
+        closure_after: {CONFLICT: [length_cm]}
+      - select: {market: EU, pack_levels: [shelf], skus: [CVC-7020-20-1L]}
+        closure_after: {CONFLICT: [length_cm], UNMET: [LOT_NUMBER]}
+
+  - id: CE-19
+    split: heldout
+    title: "Sterility becomes unknown (null)"
+    change: {type: facts, skus: all, set: {sterile: null}}
+    expected:
+      - select: {market: EU, pack_levels: [unit]}
+        retired: [STERILE_INDICATION]
+        closure_after: {ORPHAN_REVIEW: [STERILE_INDICATION], UNKNOWN: [EU-STERILE-INDICATION@1.0]}
+      - select: {market: EU, pack_levels: [shelf]}
+        retired: [STERILE_INDICATION]
+        closure_after: {ORPHAN_REVIEW: [STERILE_INDICATION], UNKNOWN: [EU-STERILE-INDICATION@1.0], UNMET: [LOT_NUMBER]}
+
+  - id: CE-20
+    split: heldout
+    title: "Rule version change with no change in meaning: US-RX-ONLY 1.0 -> 1.1 (justification drift, artwork unchanged)"
+    change: {type: rule_version, rule_id: US-RX-ONLY, new_version: "1.1"}
+    expected:
+      - select: {market: US, pack_levels: [unit]}
+        justification_changed: [RX_STATEMENT]
+        closure_after: {JUSTIFICATION_DRIFT: [RX_STATEMENT], ORPHAN_REVIEW: [MARKETING_TAGLINE]}
+      - select: {market: US, pack_levels: [shelf]}
+        justification_changed: [RX_STATEMENT]
+        closure_after: {JUSTIFICATION_DRIFT: [RX_STATEMENT]}
+
+  - id: CE-21
+    split: heldout
+    title: "EU-SINGLE-USE 1.0 -> 1.1 drops the policy-only DO_NOT_REUSE symbol"
+    change: {type: rule_version, rule_id: EU-SINGLE-USE, new_version: "1.1", remove_obligations: [DO_NOT_REUSE_SYMBOL]}
+    expected:
+      - select: {market: EU, pack_levels: [unit]}
+        retired: [DO_NOT_REUSE_SYMBOL]
+        justification_changed: [SINGLE_USE_STATEMENT]
+        closure_after: {ORPHAN_REVIEW: [DO_NOT_REUSE_SYMBOL], JUSTIFICATION_DRIFT: [SINGLE_USE_STATEMENT]}
+      - select: {market: EU, pack_levels: [shelf]}
+        retired: [DO_NOT_REUSE_SYMBOL]
+        justification_changed: [SINGLE_USE_STATEMENT]
+        closure_after: {ORPHAN_REVIEW: [DO_NOT_REUSE_SYMBOL], JUSTIFICATION_DRIFT: [SINGLE_USE_STATEMENT], UNMET: [LOT_NUMBER]}
+
+  - id: CE-22
+    split: heldout
+    title: "No longer has a use-by date (no encoded rule uses it: coverage gap M-11)"
+    change: {type: facts, skus: all, set: {has_expiration_date: false}}
+    expected: []

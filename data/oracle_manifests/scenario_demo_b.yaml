@@ -1,0 +1,55 @@
+# ANSWER KEY for the second scenario, Demo B (benchmark.md §2; roadmap Phase 5; ADR-015).
+#
+# Written by hand by Claude on 2026-11-22 from data/curated_rules/rules/us-udi-label.yaml and
+# data/baseline_labels/revision_c.yaml, BEFORE any code was run on this change. Frozen by hash
+# (FROZEN.json) and a git commit made before the Demo B acceptance test existed. Same semantics
+# and closure classes as change_events_v1.yaml. Same author as the rules: this checks that the
+# software implements the ENCODED rules, not that the rules are legally complete.
+#
+# Why this rule: US-RX-ONLY 1.0 -> 1.1 is held-out event CE-20, so Demo B uses a different rule
+# (user decision, 22 Nov) to keep the held-out set untouched.
+#
+# Reasoning, by hand:
+#   US-UDI-LABEL applies to pack_level in [unit, shelf] for jurisdiction US, i.e. all 16 US
+#   variants (4 SKUs x 2 pack levels x en). The exemption needs udi_exception_claimed = true,
+#   which no SKU has. Its one obligation, UDI_DI = approved_gtin, keeps the same value. Only the
+#   justification changes: {US-UDI-LABEL@1.0} -> {US-UDI-LABEL@1.1}. Every US baseline label
+#   records UDI_DI justified_by [US-UDI-LABEL@1.0] with the same value, so each US variant gains
+#   JUSTIFICATION_DRIFT on UDI_DI. EU variants use EU-UDI-CARRIER and are untouched.
+version: 1
+author: "Claude (AI), pre-run; human spot-check pending (H-2)"
+written_on: 2026-11-22
+ruleset: "10 rules v1.0 as committed in 062b7c9"
+baseline: data/baseline_labels/revision_c.yaml
+
+baseline_closure:   # identical to change_events_v1.yaml (same rules, same baseline labels)
+  - select: {market: US, pack_levels: [unit]}
+    closure: {ORPHAN_REVIEW: [MARKETING_TAGLINE]}
+  - select: {market: US, pack_levels: [shelf]}
+    closure: {}
+  - select: {market: EU, pack_levels: [unit]}
+    closure: {}
+  - select: {market: EU, pack_levels: [shelf]}
+    closure: {UNMET: [LOT_NUMBER]}
+
+events:
+  - id: DB-01
+    split: demo
+    title: "Demo B: US-UDI-LABEL 1.0 -> 1.1, same obligation (justification drift, artwork unchanged)"
+    change: {type: rule_version, rule_id: US-UDI-LABEL, new_version: "1.1"}
+    expected:
+      - select: {market: US, pack_levels: [unit]}
+        justification_changed: [UDI_DI]
+        closure_after: {JUSTIFICATION_DRIFT: [UDI_DI], ORPHAN_REVIEW: [MARKETING_TAGLINE]}
+      - select: {market: US, pack_levels: [shelf]}
+        justification_changed: [UDI_DI]
+        closure_after: {JUSTIFICATION_DRIFT: [UDI_DI]}
+
+# Expectations beyond the closure classes (acceptance test for the second scenario):
+also_expected:
+  impacted_variants: 16            # all US variants; 0 EU variants
+  created: []                      # no new element anywhere
+  where_used_flags: 0              # no product attribute changed, so where-used flags nothing
+  artwork_changed: false           # printed content depends on facts/phrases/template, not on the
+                                   # rule version: a re-render of a US label is byte-identical
+  release_of_label_signed_under_1_0: "blocked: STALE_RULESET (and both approvals stale)"

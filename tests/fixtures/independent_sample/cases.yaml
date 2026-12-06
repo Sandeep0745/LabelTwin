@@ -1,0 +1,56 @@
+# TOOLING TEST ONLY. Written by Claude to test scripts/independent_challenge.py.
+# NOT an independent case and NOT part of any result. Do not copy.
+version: 1
+baseline_closure:
+  - select: {market: US, pack_levels: [unit, shelf]}
+    closure: {}
+  - select: {market: EU, pack_levels: [unit, shelf]}
+    closure: {}
+change_cases:
+  - id: IC-01
+    title: MR Unsafe -> MR Conditional
+    change: {type: facts, skus: all, set: {mri_safety: MR Conditional}}
+    creates_new_requirement: true
+    expected:
+      - select: {market: US, pack_levels: [unit, shelf]}
+        created: [MR_CONDITIONAL_SYMBOL, MR_CONDITIONS_STATEMENT]
+        retired: [MR_UNSAFE_SYMBOL]
+        closure_after: {UNMET: [MR_CONDITIONAL_SYMBOL, MR_CONDITIONS_STATEMENT], ORPHAN_REVIEW: [MR_UNSAFE_SYMBOL]}
+    why: US-MR-CONDITIONAL-DEMO applies, US-MR-UNSAFE-DEMO stops applying.
+  - id: IC-02
+    title: becomes a prescription device
+    change: {type: facts, skus: all, set: {rx_device: true}}
+    creates_new_requirement: true
+    expected:
+      - select: {market: US, pack_levels: [unit, shelf]}
+        created: [RX_STATEMENT]
+        closure_after: {UNMET: [RX_STATEMENT]}
+    why: US-RX-ONLY applies when rx_device is true.
+  - id: IC-03
+    title: becomes lot-controlled
+    change: {type: facts, skus: all, set: {has_lot_or_batch_number: true}}
+    creates_new_requirement: true
+    expected:
+      - select: {market: EU, pack_levels: [unit, shelf]}
+        created: [LOT_NUMBER]
+        closure_after: {UNMET: [LOT_NUMBER]}
+    why: EU-LOT-NUMBER applies when has_lot_or_batch_number is true.
+  - id: IC-04
+    title: no longer sterile (DELIBERATELY WRONG expectation, to test the disagreement path)
+    change: {type: facts, skus: all, set: {sterile: false}}
+    creates_new_requirement: false
+    expected:
+      - select: {market: EU, pack_levels: [unit]}
+        closure_after: {}
+    why: Deliberately wrong for the tool test.
+artwork_cases:
+  - id: IA-01
+    variant: {sku: TST-100-A, pack_level: unit, market: EU, language: de}
+    fault: {type: WRONG_SYMBOL_IMAGE, element: STERILE_INDICATION, symbol: LOT}
+    expect: BLOCKED
+    why: the sterile picture is replaced by the LOT picture.
+  - id: IA-02
+    variant: {sku: TST-100-A, pack_level: unit, market: US, language: en}
+    fault: {type: NONE}
+    expect: PASSES
+    why: control.

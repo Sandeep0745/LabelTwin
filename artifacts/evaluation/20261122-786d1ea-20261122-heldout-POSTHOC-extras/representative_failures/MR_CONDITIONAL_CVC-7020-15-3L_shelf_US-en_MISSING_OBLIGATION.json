@@ -1,0 +1,39 @@
+{
+  "B1": {
+    "flagged": true,
+    "reason": "text differs"
+  },
+  "F": {
+    "blocking_checks": [
+      "TEXT_MISSING_OR_ALTERED"
+    ],
+    "findings": [
+      {
+        "actual": "",
+        "check_id": "TEXT_MISSING_OR_ALTERED",
+        "element_key": "MANUFACTURER_NAME",
+        "expected": "Zenith Demo Medical Pvt. Ltd. (FICTIONAL)",
+        "message": "label text does not match the required content in its position",
+        "severity": "blocking"
+      },
+      {
+        "actual": null,
+        "check_id": "SCHEMATIC_SYMBOL",
+        "element_key": "MR_CONDITIONAL_SYMBOL",
+        "expected": null,
+        "message": "symbol MR_CONDITIONAL is a schematic placeholder, not licensed artwork",
+        "severity": "info"
+      }
+    ],
+    "verdict": "BLOCKED"
+  },
+  "case": "MR_CONDITIONAL:CVC-7020-15-3L:shelf:US-en#MISSING_OBLIGATION",
+  "detail": "MANUFACTURER_NAME",
+  "expected_block": true,
+  "expected_checks": [
+    "TEXT_MISSING_OR_ALTERED"
+  ],
+  "fault_class": "MISSING_OBLIGATION",
+  "screenshot": "../screenshots/MR_CONDITIONAL_CVC-7020-15-3L_shelf_US-en_MISSING_OBLIGATION.png",
+  "why_selected": "F detected (example for this fault class)"
+}

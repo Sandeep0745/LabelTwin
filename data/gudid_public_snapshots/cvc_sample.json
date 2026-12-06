@@ -1,0 +1,363 @@
+{
+  "provenance": "PUBLIC_VERIFIED_SOURCE",
+  "purpose": "Attribute patterns only. Not LabelTwin products; no artwork or obligations.",
+  "source": "openFDA device UDI API (FDA GUDID)",
+  "query_url": "https://api.fda.gov/device/udi.json?search=device_description:\"central+venous+catheter\"&limit=8",
+  "retrieved_at": "2026-11-21T15:15:42+00:00",
+  "openfda_last_updated": "2026-11-02",
+  "total_matching_records": 894,
+  "license": "https://open.fda.gov/license/",
+  "records_sha256": "sha256:67a621db2612243357b497800d1c9c8f3107dad8624c971d3e6c77158d5b1741",
+  "records": [
+    {
+      "public_device_record_key": "96b954f1-5c62-4c6c-b6dc-ff4d3ee32dae",
+      "public_version_date": "2026-02-02",
+      "brand_name": "CentroVena One",
+      "device_description": "CentroVena One™ Insertion System Central Venous Catheter",
+      "is_rx": "true",
+      "is_otc": "false",
+      "mri_safety": "MR Safe",
+      "is_single_use": "true",
+      "has_lot_or_batch_number": "true",
+      "has_expiration_date": "true",
+      "has_serial_number": "false",
+      "is_labeled_as_nrl": "false",
+      "device_sizes": [
+        {
+          "type": "Length",
+          "value": "20",
+          "unit": "Centimeter"
+        },
+        {
+          "type": "Catheter Gauge",
+          "value": "7",
+          "unit": "French"
+        }
+      ],
+      "sterilization": {
+        "is_sterile": "true",
+        "is_sterilization_prior_use": "false"
+      },
+      "product_codes": [
+        {
+          "code": "SEF",
+          "name": "Central venous catheter with manual insertion system"
+        }
+      ],
+      "identifiers": [
+        {
+          "id": "10801741231367",
+          "type": "Package",
+          "issuing_agency": "GS1",
+          "unit_of_use_id": "00801741231360",
+          "quantity_per_package": "3",
+          "package_status": "In Commercial Distribution",
+          "package_type": "Case"
+        },
+        {
+          "id": "00801741231360",
+          "type": "Primary",
+          "issuing_agency": "GS1"
+        }
+      ],
+      "gmdn_terms": [
+        {
+          "code": "61594",
+          "name": "Central venous catheterization kit, short-term",
+          "implantable": "false",
+          "code_status": "Active"
+        }
+      ]
+    },
+    {
+      "public_device_record_key": "90e216e4-f60a-44a5-9347-3a29c401e01c",
+      "public_version_date": "2021-02-05",
+      "brand_name": "Cook",
+      "device_description": "Central Venous Catheter Tray Polyurethane Catheter",
+      "is_rx": "true",
+      "is_otc": "false",
+      "mri_safety": "Labeling does not contain MRI Safety Information",
+      "is_single_use": "true",
+      "has_lot_or_batch_number": "true",
+      "has_expiration_date": "true",
+      "has_serial_number": "false",
+      "is_labeled_as_nrl": "false",
+      "device_sizes": null,
+      "sterilization": {
+        "is_sterile": "true",
+        "is_sterilization_prior_use": "false"
+      },
+      "product_codes": [
+        {
+          "code": "DQY",
+          "name": "CATHETER, PERCUTANEOUS"
+        }
+      ],
+      "identifiers": [
+        {
+          "id": "00827002057432",
+          "type": "Primary",
+          "issuing_agency": "GS1"
+        }
+      ],
+      "gmdn_terms": [
+        {
+          "code": "61594",
+          "name": "Central venous catheterization kit, short-term",
+          "implantable": "false",
+          "code_status": "Active"
+        }
+      ]
+    },
+    {
+      "public_device_record_key": "e0cf3b9e-ef64-4ddc-be7f-e35dab786204",
+      "public_version_date": "2021-02-19",
+      "brand_name": "Cook",
+      "device_description": "Peripherally Inserted Central Venous Catheter Set Silicone",
+      "is_rx": "true",
+      "is_otc": "false",
+      "mri_safety": "Labeling does not contain MRI Safety Information",
+      "is_single_use": "true",
+      "has_lot_or_batch_number": "true",
+      "has_expiration_date": "true",
+      "has_serial_number": "false",
+      "is_labeled_as_nrl": "false",
+      "device_sizes": null,
+      "sterilization": {
+        "is_sterile": "true",
+        "is_sterilization_prior_use": "false"
+      },
+      "product_codes": [
+        {
+          "code": "FOZ",
+          "name": "Catheter,intravascular,therapeutic,short-term less than 30 days"
+        }
+      ],
+      "identifiers": [
+        {
+          "id": "00827002093867",
+          "type": "Primary",
+          "issuing_agency": "GS1"
+        }
+      ],
+      "gmdn_terms": [
+        {
+          "code": "36257",
+          "name": "Peripherally-inserted central venous catheter",
+          "implantable": "true",
+          "code_status": "Active"
+        }
+      ]
+    },
+    {
+      "public_device_record_key": "f2cec313-4424-41ae-aaa0-c9433f260087",
+      "public_version_date": "2021-02-05",
+      "brand_name": "Cook Spectrum",
+      "device_description": "Spectrum, Soft Central Venous Catheter Tray Minocycline/Rifampin Antibiotic Impregnated Double Lumen Polyurethane",
+      "is_rx": "true",
+      "is_otc": "false",
+      "mri_safety": "Labeling does not contain MRI Safety Information",
+      "is_single_use": "true",
+      "has_lot_or_batch_number": "true",
+      "has_expiration_date": "true",
+      "has_serial_number": "false",
+      "is_labeled_as_nrl": "false",
+      "device_sizes": null,
+      "sterilization": {
+        "is_sterile": "true",
+        "is_sterilization_prior_use": "false"
+      },
+      "product_codes": [
+        {
+          "code": "FOZ",
+          "name": "Catheter,intravascular,therapeutic,short-term less than 30 days"
+        }
+      ],
+      "identifiers": [
+        {
+          "id": "00827002480506",
+          "type": "Primary",
+          "issuing_agency": "GS1"
+        }
+      ],
+      "gmdn_terms": [
+        {
+          "code": "61594",
+          "name": "Central venous catheterization kit, short-term",
+          "implantable": "false",
+          "code_status": "Active"
+        }
+      ]
+    },
+    {
+      "public_device_record_key": "67f983d2-3869-4661-a032-b29acf0eb71b",
+      "public_version_date": "2022-02-03",
+      "brand_name": "Turbo-Ject",
+      "device_description": "Turbo-Ject PICC Set Power Injectable Polyurethane Peripherally Inserted Central Venous Catheter",
+      "is_rx": "true",
+      "is_otc": "false",
+      "mri_safety": "Labeling does not contain MRI Safety Information",
+      "is_single_use": "true",
+      "has_lot_or_batch_number": "true",
+      "has_expiration_date": "true",
+      "has_serial_number": "false",
+      "is_labeled_as_nrl": "false",
+      "device_sizes": null,
+      "sterilization": {
+        "is_sterile": "true",
+        "is_sterilization_prior_use": "false"
+      },
+      "product_codes": [
+        {
+          "code": "LJS",
+          "name": "Catheter,intravascular,therapeutic,long-term greater than 30 days"
+        }
+      ],
+      "identifiers": [
+        {
+          "id": "00827002037830",
+          "type": "Primary",
+          "issuing_agency": "GS1"
+        }
+      ],
+      "gmdn_terms": [
+        {
+          "code": "36257",
+          "name": "Peripherally-inserted central venous catheter",
+          "implantable": "true",
+          "code_status": "Active"
+        }
+      ]
+    },
+    {
+      "public_device_record_key": "44700b2e-55d6-4ee6-885a-d7e1f7b44844",
+      "public_version_date": "2021-02-05",
+      "brand_name": "Cook Spectrum",
+      "device_description": "Spectrum Central Venous Catheter Tray Minocycline/Rifampin Antibiotic Impregnated Double Lumen Polyurethane",
+      "is_rx": "true",
+      "is_otc": "false",
+      "mri_safety": "Labeling does not contain MRI Safety Information",
+      "is_single_use": "true",
+      "has_lot_or_batch_number": "true",
+      "has_expiration_date": "true",
+      "has_serial_number": "false",
+      "is_labeled_as_nrl": "false",
+      "device_sizes": null,
+      "sterilization": {
+        "is_sterile": "true",
+        "is_sterilization_prior_use": "false"
+      },
+      "product_codes": [
+        {
+          "code": "FOZ",
+          "name": "Catheter,intravascular,therapeutic,short-term less than 30 days"
+        }
+      ],
+      "identifiers": [
+        {
+          "id": "00827002508200",
+          "type": "Primary",
+          "issuing_agency": "GS1"
+        }
+      ],
+      "gmdn_terms": [
+        {
+          "code": "61594",
+          "name": "Central venous catheterization kit, short-term",
+          "implantable": "false",
+          "code_status": "Active"
+        }
+      ]
+    },
+    {
+      "public_device_record_key": "e9a8e778-6329-437d-bab6-5733ea8435d2",
+      "public_version_date": "2021-02-19",
+      "brand_name": "ARROW",
+      "device_description": "PICC Peripherally Inserted Central Venous Catheter with Placement Wire",
+      "is_rx": "true",
+      "is_otc": "false",
+      "mri_safety": "Labeling does not contain MRI Safety Information",
+      "is_single_use": "true",
+      "has_lot_or_batch_number": "true",
+      "has_expiration_date": "true",
+      "has_serial_number": "false",
+      "is_labeled_as_nrl": "false",
+      "device_sizes": null,
+      "sterilization": {
+        "is_sterile": "true",
+        "is_sterilization_prior_use": "false"
+      },
+      "product_codes": [
+        {
+          "code": "LJS",
+          "name": "Catheter,intravascular,therapeutic,long-term greater than 30 days"
+        }
+      ],
+      "identifiers": [
+        {
+          "id": "30801902094897",
+          "type": "Package",
+          "issuing_agency": "GS1",
+          "unit_of_use_id": "00801902094896",
+          "quantity_per_package": "5",
+          "package_discontinue_date": "2017-12-14",
+          "package_status": "Not in Commercial Distribution",
+          "package_type": "Case"
+        },
+        {
+          "id": "00801902094896",
+          "type": "Primary",
+          "issuing_agency": "GS1"
+        }
+      ],
+      "gmdn_terms": [
+        {
+          "code": "36257",
+          "name": "Peripherally-inserted central venous catheter",
+          "implantable": "true",
+          "code_status": "Active"
+        }
+      ]
+    },
+    {
+      "public_device_record_key": "e152fb95-73c5-4156-8993-290e2181f832",
+      "public_version_date": "2021-02-05",
+      "brand_name": "Cook",
+      "device_description": "Central Venous Catheter Tray Heparin Coated Triple Lumen Polyurethane",
+      "is_rx": "true",
+      "is_otc": "false",
+      "mri_safety": "Labeling does not contain MRI Safety Information",
+      "is_single_use": "true",
+      "has_lot_or_batch_number": "true",
+      "has_expiration_date": "true",
+      "has_serial_number": "false",
+      "is_labeled_as_nrl": "false",
+      "device_sizes": null,
+      "sterilization": {
+        "is_sterile": "true",
+        "is_sterilization_prior_use": "false"
+      },
+      "product_codes": [
+        {
+          "code": "DQY",
+          "name": "CATHETER, PERCUTANEOUS"
+        }
+      ],
+      "identifiers": [
+        {
+          "id": "00827002045422",
+          "type": "Primary",
+          "issuing_agency": "GS1"
+        }
+      ],
+      "gmdn_terms": [
+        {
+          "code": "61594",
+          "name": "Central venous catheterization kit, short-term",
+          "implantable": "false",
+          "code_status": "Active"
+        }
+      ]
+    }
+  ]
+}

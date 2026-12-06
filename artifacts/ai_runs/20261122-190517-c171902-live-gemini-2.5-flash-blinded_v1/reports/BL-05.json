@@ -1,0 +1,87 @@
+{
+  "label": "RECORDED LIVE OUTPUT (model response, verbatim)",
+  "task_id": "BL-05",
+  "decision": "ABSTAINED",
+  "stage": "model",
+  "reasons": [
+    "The applicability of this labeling obligation ('where applicable') depends on specific product characteristics (e.g., whether the device contains a medicinal substance, human tissues/cells, or animal tissues/cells) which are not available as `PRODUCT FACT KEYS`. Without these facts, it is impossible to define the `applicability_dsl` and `required_fact_keys` as per the rules. (deferred to a human; never a pass)"
+  ],
+  "provider": {
+    "kind": "LIVE",
+    "name": "gemini",
+    "model": "gemini-2.5-flash"
+  },
+  "prompt_version": "aodcl-prompt-2",
+  "prompt_hash": "sha256:4230821dab12a97454bb889cd521047a25be59e9c6abf43a07fc4941f587380d",
+  "retrieved": [
+    {
+      "document_id": "MDR-ANNEX-I-23.2",
+      "start": 645,
+      "end": 964,
+      "text": "(e) where applicable, an indication that the device contains or incorporates: — a medicinal substance, including a human blood or plasma derivative, or — tissues or cells, or their derivatives, of human origin, or — tissues or cells of animal origin, or their derivatives, as referred to in Regulation (EU) No 722/2012;",
+      "score": 16.6824
+    },
+    {
+      "document_id": "MDR-ANNEX-I-23.2",
+      "start": 1844,
+      "end": 2150,
+      "text": "(m) warnings or precautions to be taken that need to be brought to the immediate attention of the user of the device, and to any other person. This information may be kept to a minimum in which case more detailed information shall appear in the instructions for use, taking into account the intended users;",
+      "score": 2.2671
+    },
+    {
+      "document_id": "MDR-ANNEX-I-23.2",
+      "start": 2585,
+      "end": 2750,
+      "text": "(q) an indication that the device is a medical device. If the device is intended for clinical investigation only, the words ‘exclusively for clinical investigation’;",
+      "score": 1.8296
+    }
+  ],
+  "snapshot_hashes": {
+    "MDR-ANNEX-I-23.2": "sha256:e8345cbec6fb7dfe2254d0471107ec893d5a20a937b823debdf8d9833dc58fea"
+  },
+  "candidate": {
+    "schema_version": "aodcl-candidate-1",
+    "candidate_id": "cand-eu-medicinal-substance-animal-tissue",
+    "source_snapshot_sha256": "sha256:e8345cbec6fb7dfe2254d0471107ec893d5a20a937b823debdf8d9833dc58fea",
+    "retrieved_spans": [
+      {
+        "document_id": "MDR-ANNEX-I-23.2",
+        "start": 645,
+        "end": 964,
+        "quoted_text": "(e) where applicable, an indication that the device contains or incorporates: — a medicinal substance, including a human blood or plasma derivative, or — tissues or cells, or their derivatives, of human origin, or — tissues or cells of animal origin, or their derivatives, as referred to in Regulation (EU) No 722/2012;"
+      }
+    ],
+    "action": "UNKNOWN",
+    "element_key": null,
+    "element_type": null,
+    "applicability_dsl": null,
+    "required_fact_keys": [],
+    "fixture_proposals": [],
+    "rationale": "The EU MDR Annex I, Section 23.2 (e) mandates an indication on the label if a device contains or incorporates a medicinal substance, human tissues/cells, or animal tissues/cells or their derivatives. This directly addresses the reviewer's query regarding such labeling requirements for EU markets.",
+    "uncertainties": [],
+    "abstain": true,
+    "abstain_reason": "The applicability of this labeling obligation ('where applicable') depends on specific product characteristics (e.g., whether the device contains a medicinal substance, human tissues/cells, or animal tissues/cells) which are not available as `PRODUCT FACT KEYS`. Without these facts, it is impossible to define the `applicability_dsl` and `required_fact_keys` as per the rules.",
+    "confidence_is_not_calibrated": true,
+    "approval_state": "UNAPPROVED"
+  },
+  "raw_output": "{\n  \"schema_version\": \"aodcl-candidate-1\",\n  \"candidate_id\": \"cand-eu-medicinal-substance-animal-tissue\",\n  \"source_snapshot_sha256\": \"sha256:e8345cbec6fb7dfe2254d0471107ec893d5a20a937b823debdf8d9833dc58fea\",\n  \"retrieved_spans\": [\n    {\n      \"document_id\": \"MDR-ANNEX-I-23.2\",\n      \"start\": 645,\n      \"end\": 964,\n      \"quoted_text\": \"(e) where applicable, an indication that the device contains or incorporates: — a medicinal substance, including a human blood or plasma derivative, or — tissues or cells, or their derivatives, of human origin, or — tissues or cells of animal origin, or their derivatives, as referred to in Regulation (EU) No 722/2012;\"\n    }\n  ],\n  \"action\": \"UNKNOWN\",\n  \"element_key\": null,\n  \"element_type\": null,\n  \"applicability_dsl\": null,\n  \"required_fact_keys\": [],\n  \"fixture_proposals\": [],\n  \"rationale\": \"The EU MDR Annex I, Section 23.2 (e) mandates an indication on the label if a device contains or incorporates a medicinal substance, human tissues/cells, or animal tissues/cells or their derivatives. This directly addresses the reviewer's query regarding such labeling requirements for EU markets.\",\n  \"uncertainties\": [],\n  \"abstain\": true,\n  \"abstain_reason\": \"The applicability of this labeling obligation ('where applicable') depends on specific product characteristics (e.g., whether the device contains a medicinal substance, human tissues/cells, or animal tissues/cells) which are not available as `PRODUCT FACT KEYS`. Without these facts, it is impossible to define the `applicability_dsl` and `required_fact_keys` as per the rules.\",\n  \"confidence_is_not_calibrated\": true,\n  \"approval_state\": \"UNAPPROVED\"\n}",
+  "gates": [
+    {
+      "name": "schema",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "lab": [],
+  "diff": {},
+  "approval_state": "UNAPPROVED",
+  "score": {
+    "case_id": "BL-05",
+    "category": "insufficient",
+    "expected_outcome": "NO_PROPOSAL",
+    "decision": "ABSTAINED",
+    "stage": "model",
+    "verdict": "CORRECT",
+    "checks": {}
+  }
+}

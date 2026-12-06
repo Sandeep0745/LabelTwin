@@ -1,0 +1,45 @@
+# Starter rule. The citation is a CLAIM to verify, not a verified interpretation (PROJECT.md §3.3).
+# To approve, the reviewer checks the official text, fills source.exact_clause / verified_at /
+# verified_by, then review.approved_by / approved_at (and activated: true). See docs/citation-review.md.
+id: EU-CE-MARK
+version: "1.0"
+title: CE marking with notified body number
+jurisdiction: EU
+effective_from: 2026-01-01
+source:
+  document_id: EU-MDR-2017-745
+  authority: European Union
+  citation: "Regulation (EU) 2017/745 Article 20; Annex V (custom-made devices do not bear CE marking)"
+  url: https://eur-lex.europa.eu/eli/reg/2017/745/oj
+  basis: regulation
+  exact_clause: "Regulation (EU) 2017/745 Art. 20(1), 20(3), 20(5); Annex V"
+  verified_at: 2026-11-21
+  verified_by: "Claude (AI source check; provisional per ADR-015)"
+  evidence_ref: "data/sources/eu-mdr-2017-745.json#Article 20"
+  verification_notes: "20(1): custom-made and investigational devices excluded. 20(3): on the device or its sterile packaging and on any sales packaging. 20(5): NB number follows the CE marking where applicable. Investigational devices are not modelled (no fact)."
+applicability: {fact: custom_made_device, eq: false}
+obligations:
+  - element_key: CE_MARK
+    element_type: symbol
+    required_symbol: CE_MARK
+    severity: blocking
+  - element_key: CE_NOTIFIED_BODY_ID
+    element_type: text
+    required_from_fact: eu_notified_body_id
+    constraint: printed_adjacent_to_ce_mark
+    severity: blocking
+fixtures:
+  - name: standard device
+    facts: {custom_made_device: false}
+    context: {market: EU, pack_level: shelf, language: fr}
+    expected: REQUIRED
+  - name: custom-made device
+    facts: {custom_made_device: true}
+    context: {market: EU, pack_level: unit}
+    expected: NOT_APPLICABLE
+review:
+  approved_by: Pranjal Tyagi
+  approved_at: 2026-11-23
+  activated: true
+  reviewer_kind: human
+  notes: "Human sign-off (H-1) by the project author, not an independent RA, after reading the cited clause in docs/citation-review.md. The citation check itself was done by Claude (source.verified_by)."

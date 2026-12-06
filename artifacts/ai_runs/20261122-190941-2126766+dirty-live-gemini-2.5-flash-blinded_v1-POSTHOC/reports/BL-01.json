@@ -1,0 +1,234 @@
+{
+  "label": "RECORDED LIVE OUTPUT (model response, verbatim)",
+  "run_status": "POST-HOC (prompt changed after outputs were seen)",
+  "task_id": "BL-01",
+  "decision": "NEEDS_REVIEW",
+  "stage": "complete",
+  "reasons": [
+    "all gates passed: a qualified reviewer must decide; passing fixtures prove DSL behaviour, not legal interpretation"
+  ],
+  "provider": {
+    "kind": "LIVE",
+    "name": "gemini",
+    "model": "gemini-2.5-flash"
+  },
+  "prompt_version": "aodcl-prompt-3",
+  "prompt_hash": "sha256:00a6b55ab400845acc84b2a3d38faefa9224a014c98382ac9d8d39469c12f3d3",
+  "retrieved": [
+    {
+      "document_id": "MDR-ANNEX-I-23.2",
+      "start": 307,
+      "end": 440,
+      "text": "(c) the name, registered trade name or registered trade mark of the manufacturer and the address of its registered place of business;",
+      "score": 15.1678
+    },
+    {
+      "document_id": "MDR-ANNEX-I-23.2",
+      "start": 441,
+      "end": 644,
+      "text": "(d) if the manufacturer has its registered place of business outside the Union, the name of the authorised representative and address of the registered place of business of the authorised representative;",
+      "score": 14.3663
+    },
+    {
+      "document_id": "MDR-ANNEX-I-23.2",
+      "start": 645,
+      "end": 964,
+      "text": "(e) where applicable, an indication that the device contains or incorporates: — a medicinal substance, including a human blood or plasma derivative, or — tissues or cells, or their derivatives, of human origin, or — tissues or cells of animal origin, or their derivatives, as referred to in Regulation (EU) No 722/2012;",
+      "score": 5.4231
+    }
+  ],
+  "snapshot_hashes": {
+    "MDR-ANNEX-I-23.2": "sha256:e8345cbec6fb7dfe2254d0471107ec893d5a20a937b823debdf8d9833dc58fea"
+  },
+  "candidate": {
+    "schema_version": "aodcl-candidate-1",
+    "candidate_id": "cand-eu-manufacturer-info",
+    "source_snapshot_sha256": "sha256:e8345cbec6fb7dfe2254d0471107ec893d5a20a937b823debdf8d9833dc58fea",
+    "retrieved_spans": [
+      {
+        "document_id": "MDR-ANNEX-I-23.2",
+        "start": 307,
+        "end": 440,
+        "quoted_text": "(c) the name, registered trade name or registered trade mark of the manufacturer and the address of its registered place of business;"
+      }
+    ],
+    "action": "ADD",
+    "element_key": "MANUFACTURER_NAME_AND_ADDRESS",
+    "element_type": "text",
+    "applicability_dsl": {
+      "context": "market",
+      "eq": "EU"
+    },
+    "required_fact_keys": [
+      "manufacturer_name",
+      "manufacturer_address"
+    ],
+    "fixture_proposals": [
+      {
+        "scenario": "positive",
+        "facts": {
+          "manufacturer_name": "Acme Inc.",
+          "manufacturer_address": "123 Main St, Anytown, EU"
+        },
+        "context": {
+          "market": "EU",
+          "pack_level": "unit",
+          "language": null
+        },
+        "expected": "REQUIRED"
+      },
+      {
+        "scenario": "negative",
+        "facts": {},
+        "context": {
+          "market": "US",
+          "pack_level": "unit",
+          "language": null
+        },
+        "expected": "NOT_APPLICABLE"
+      }
+    ],
+    "rationale": "The EU MDR Annex I, Section 23.2(c) explicitly requires the label to include 'the name, registered trade name or registered trade mark of the manufacturer and the address of its registered place of business.' This obligation applies to all medical devices placed on the market in the EU.",
+    "uncertainties": [],
+    "abstain": false,
+    "abstain_reason": null,
+    "confidence_is_not_calibrated": true,
+    "approval_state": "UNAPPROVED"
+  },
+  "raw_output": "{\n  \"schema_version\": \"aodcl-candidate-1\",\n  \"candidate_id\": \"cand-eu-manufacturer-info\",\n  \"source_snapshot_sha256\": \"sha256:e8345cbec6fb7dfe2254d0471107ec893d5a20a937b823debdf8d9833dc58fea\",\n  \"retrieved_spans\": [\n    {\n      \"document_id\": \"MDR-ANNEX-I-23.2\",\n      \"start\": 307,\n      \"end\": 440,\n      \"quoted_text\": \"(c) the name, registered trade name or registered trade mark of the manufacturer and the address of its registered place of business;\"\n    }\n  ],\n  \"action\": \"ADD\",\n  \"element_key\": \"MANUFACTURER_NAME_AND_ADDRESS\",\n  \"element_type\": \"text\",\n  \"applicability_dsl\": {\n    \"context\": \"market\",\n    \"eq\": \"EU\"\n  },\n  \"required_fact_keys\": [\n    \"manufacturer_name\",\n    \"manufacturer_address\"\n  ],\n  \"fixture_proposals\": [\n    {\n      \"scenario\": \"positive\",\n      \"facts\": {\n        \"manufacturer_name\": \"Acme Inc.\",\n        \"manufacturer_address\": \"123 Main St, Anytown, EU\"\n      },\n      \"context\": {\n        \"market\": \"EU\",\n        \"pack_level\": \"unit\"\n      },\n      \"expected\": \"REQUIRED\"\n    },\n    {\n      \"scenario\": \"negative\",\n      \"facts\": {},\n      \"context\": {\n        \"market\": \"US\",\n        \"pack_level\": \"unit\"\n      },\n      \"expected\": \"NOT_APPLICABLE\"\n    }\n  ],\n  \"rationale\": \"The EU MDR Annex I, Section 23.2(c) explicitly requires the label to include 'the name, registered trade name or registered trade mark of the manufacturer and the address of its registered place of business.' This obligation applies to all medical devices placed on the market in the EU.\",\n  \"uncertainties\": [],\n  \"abstain\": false,\n  \"abstain_reason\": null,\n  \"confidence_is_not_calibrated\": true,\n  \"approval_state\": \"UNAPPROVED\"\n}",
+  "gates": [
+    {
+      "name": "schema",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "evidence",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "dsl",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "scope",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "facts",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "counterexample",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "lab": [
+    {
+      "name": "proposed #1 (positive)",
+      "kind": "proposed",
+      "context": {
+        "market": "EU",
+        "pack_level": "unit"
+      },
+      "facts": {
+        "manufacturer_name": "Acme Inc.",
+        "manufacturer_address": "123 Main St, Anytown, EU"
+      },
+      "expected": "REQUIRED",
+      "actual": "REQUIRED",
+      "passed": true
+    },
+    {
+      "name": "metamorphic #1: move to US",
+      "kind": "metamorphic",
+      "context": {
+        "market": "US",
+        "pack_level": "unit"
+      },
+      "facts": {
+        "manufacturer_name": "Acme Inc.",
+        "manufacturer_address": "123 Main St, Anytown, EU"
+      },
+      "expected": "NOT_APPLICABLE",
+      "actual": "NOT_APPLICABLE",
+      "passed": true
+    },
+    {
+      "name": "proposed #2 (negative)",
+      "kind": "proposed",
+      "context": {
+        "market": "US",
+        "pack_level": "unit"
+      },
+      "facts": {},
+      "expected": "NOT_APPLICABLE",
+      "actual": "NOT_APPLICABLE",
+      "passed": true
+    }
+  ],
+  "diff": {
+    "candidate_only_new": [
+      "CVC-7020-15-1L:unit:EU-en",
+      "CVC-7020-15-1L:unit:EU-de",
+      "CVC-7020-15-1L:unit:EU-fr",
+      "CVC-7020-15-1L:shelf:EU-en",
+      "CVC-7020-15-1L:shelf:EU-de",
+      "CVC-7020-15-1L:shelf:EU-fr",
+      "CVC-7020-15-3L:unit:EU-en",
+      "CVC-7020-15-3L:unit:EU-de",
+      "CVC-7020-15-3L:unit:EU-fr",
+      "CVC-7020-15-3L:shelf:EU-en",
+      "CVC-7020-15-3L:shelf:EU-de",
+      "CVC-7020-15-3L:shelf:EU-fr",
+      "CVC-7020-20-1L:unit:EU-en",
+      "CVC-7020-20-1L:unit:EU-de",
+      "CVC-7020-20-1L:unit:EU-fr",
+      "CVC-7020-20-1L:shelf:EU-en",
+      "CVC-7020-20-1L:shelf:EU-de",
+      "CVC-7020-20-1L:shelf:EU-fr",
+      "CVC-7020-20-3L:unit:EU-en",
+      "CVC-7020-20-3L:unit:EU-de",
+      "CVC-7020-20-3L:unit:EU-fr",
+      "CVC-7020-20-3L:shelf:EU-en",
+      "CVC-7020-20-3L:shelf:EU-de",
+      "CVC-7020-20-3L:shelf:EU-fr"
+    ],
+    "shared": [],
+    "uncertain": [],
+    "not_applicable": [
+      "CVC-7020-15-1L:unit:US-en",
+      "CVC-7020-15-1L:shelf:US-en",
+      "CVC-7020-15-3L:unit:US-en",
+      "CVC-7020-15-3L:shelf:US-en",
+      "CVC-7020-20-1L:unit:US-en",
+      "CVC-7020-20-1L:shelf:US-en",
+      "CVC-7020-20-3L:unit:US-en",
+      "CVC-7020-20-3L:shelf:US-en"
+    ]
+  },
+  "approval_state": "UNAPPROVED",
+  "score": {
+    "case_id": "BL-01",
+    "category": "supported",
+    "expected_outcome": "PROPOSE",
+    "decision": "NEEDS_REVIEW",
+    "stage": "complete",
+    "verdict": "CORRECT",
+    "checks": {
+      "action": "ADD",
+      "action_ok": true,
+      "clause_ok": true,
+      "applies_to_demo_product": {
+        "US": "NOT_APPLICABLE",
+        "EU": "REQUIRED"
+      },
+      "applicability_ok": true
+    }
+  }
+}

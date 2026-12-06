@@ -1,0 +1,25 @@
+{
+  "schema_version": "aodcl-candidate-1",
+  "candidate_id": "cand-eu-special-storage-handling-condition",
+  "source_snapshot_sha256": "sha256:e8345cbec6fb7dfe2254d0471107ec893d5a20a937b823debdf8d9833dc58fea",
+  "retrieved_spans": [
+    {
+      "document_id": "MDR-ANNEX-I-23.2",
+      "start": 1659,
+      "end": 1739,
+      "quoted_text": "(k) an indication of any special storage and/or handling condition that applies;"
+    }
+  ],
+  "action": "UNKNOWN",
+  "element_key": null,
+  "element_type": null,
+  "applicability_dsl": null,
+  "required_fact_keys": [],
+  "fixture_proposals": [],
+  "rationale": "The source specifies an obligation to indicate special storage and/or handling conditions 'that applies'. This conditionality implies a product fact (e.g., `has_special_storage_condition`) which is not present in the provided PRODUCT FACT KEYS. According to the rules, if an obligation depends on a fact not listed, I must abstain.",
+  "uncertainties": [],
+  "abstain": true,
+  "abstain_reason": "The obligation depends on a product fact (whether a special storage and/or handling condition applies to the device) that is not listed in PRODUCT FACT KEYS.",
+  "confidence_is_not_calibrated": true,
+  "approval_state": "UNAPPROVED"
+}

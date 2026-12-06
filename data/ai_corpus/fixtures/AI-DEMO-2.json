@@ -1,0 +1,78 @@
+{
+  "candidate_id": "cand-demo-2",
+  "schema_version": "aodcl-candidate-1",
+  "uncertainties": [
+    "'Where this is relevant' is interpreted as has_expiration_date = true: RA must confirm."
+  ],
+  "abstain": false,
+  "abstain_reason": null,
+  "confidence_is_not_calibrated": true,
+  "approval_state": "UNAPPROVED",
+  "source_snapshot_sha256": "sha256:e8345cbec6fb7dfe2254d0471107ec893d5a20a937b823debdf8d9833dc58fea",
+  "retrieved_spans": [
+    {
+      "document_id": "MDR-ANNEX-I-23.2",
+      "start": 1263,
+      "end": 1426,
+      "quoted_text": "(i) an unambiguous indication of t the time limit for using or implanting the device safely, expressed at least in terms of year and month, where this is relevant;"
+    }
+  ],
+  "action": "ADD",
+  "element_key": "USE_BY_DATE",
+  "element_type": "text",
+  "applicability_dsl": {
+    "all": [
+      {
+        "context": "market",
+        "eq": "EU"
+      },
+      {
+        "fact": "has_expiration_date",
+        "eq": true
+      }
+    ]
+  },
+  "required_fact_keys": [
+    "has_expiration_date",
+    "shelf_life_months"
+  ],
+  "rationale": "23.2(i) requires a use-by date (year and month) where relevant; relevance is modelled by has_expiration_date.",
+  "fixture_proposals": [
+    {
+      "scenario": "positive",
+      "facts": {
+        "has_expiration_date": true,
+        "shelf_life_months": 24
+      },
+      "context": {
+        "market": "EU",
+        "pack_level": "unit"
+      },
+      "expected": "REQUIRED"
+    },
+    {
+      "scenario": "negative",
+      "facts": {
+        "has_expiration_date": false,
+        "shelf_life_months": 24
+      },
+      "context": {
+        "market": "EU",
+        "pack_level": "unit"
+      },
+      "expected": "NOT_APPLICABLE"
+    },
+    {
+      "scenario": "negative",
+      "facts": {
+        "has_expiration_date": true,
+        "shelf_life_months": 24
+      },
+      "context": {
+        "market": "US",
+        "pack_level": "shelf"
+      },
+      "expected": "NOT_APPLICABLE"
+    }
+  ]
+}

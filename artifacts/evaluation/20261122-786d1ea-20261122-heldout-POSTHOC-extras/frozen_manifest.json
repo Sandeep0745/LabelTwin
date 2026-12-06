@@ -1,0 +1,32 @@
+{
+  "faults_per_label": 3,
+  "inputs": {
+    "data_files": "sha256:dddd6b2d2326d49a88cbf2eedba5a7e049fdf297734b6a64f194f198ab92a35b",
+    "oracle_change_events_v1": "sha256:d934f9a55dea36e6f59028d74b2be36b4d5958d1c3fc39ea5dc284a59d365195"
+  },
+  "renderer": "render-0.1.0",
+  "seed": 20261122,
+  "split": "heldout",
+  "t1_contexts": {
+    "MR_CONDITIONAL": {
+      "set": {
+        "mri_safety": "MR Conditional"
+      },
+      "skus": "all",
+      "type": "facts"
+    },
+    "SHELF_LIFE_36": {
+      "set": {
+        "shelf_life_months": 36
+      },
+      "skus": "all",
+      "type": "facts"
+    },
+    "STEADY": null
+  },
+  "t1_dev_skus": [
+    "CVC-7020-15-1L"
+  ],
+  "t1_limit": null,
+  "verifier": "verify-0.1.1"
+}

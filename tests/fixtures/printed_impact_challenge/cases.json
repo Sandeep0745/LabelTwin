@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "baseline_commit": "747aaa9f28b2c5eed427b50def1eed9ccd7a4a02",
+  "effective_on": "2026-11-25",
+  "revision": "C",
+  "protocol": "Developer-authored after the fix. Each case starts separately from its stated fixture. Unlisted variants must have identical PDF bytes, unchanged barcode fields, no reported impact and no printed change reasons. For each listed variant require the exact printed field changes, confirm GS1 decoding and printed text, and inspect the EU LOT pattern. Missing printed reasons on detected variants count as incomplete; retain legacy rule deltas separately. No acceptance thresholds tuned after running.",
+  "cases": [
+    {
+      "id": "lot-one-sku",
+      "family": "WR-83",
+      "universe": 16,
+      "change": {
+        "type": "facts",
+        "skus": [
+          "WR-83-S"
+        ],
+        "set": {
+          "has_lot_or_batch_number": true
+        }
+      },
+      "expected": [
+        {
+          "ids": [
+            "WR-83-S:unit:US-en",
+            "WR-83-S:shelf:US-en"
+          ],
+          "fields": {
+            "UDI_DI": {
+              "Barcode batch/lot (10)": [
+                null,
+                "DEMO-LOT-001"
+              ]
+            }
+          }
+        },
+        {
+          "ids": [
+            "WR-83-S:unit:EU-en",
+            "WR-83-S:unit:EU-de",
+            "WR-83-S:unit:EU-fr",
+            "WR-83-S:shelf:EU-en",
+            "WR-83-S:shelf:EU-de",
+            "WR-83-S:shelf:EU-fr"
+          ],
+          "fields": {
+            "UDI_DI": {
+              "Barcode batch/lot (10)": [
+                null,
+                "DEMO-LOT-001"
+              ]
+            },
+            "LOT_NUMBER": {
+              "Printed text": [
+                null,
+                "DEMO-LOT-001"
+              ],
+              "Printed symbol": [
+                null,
+                "LOT"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "shelf-box-gtin",
+      "family": "CVC-7020",
+      "universe": 32,
+      "change": {
+        "type": "pack_gtin",
+        "sku": "CVC-7020-20-3L",
+        "pack_level": "shelf",
+        "gtin": "10614141987426"
+      },
+      "expected": [
+        {
+          "ids": [
+            "CVC-7020-20-3L:shelf:US-en",
+            "CVC-7020-20-3L:shelf:EU-en",
+            "CVC-7020-20-3L:shelf:EU-de",
+            "CVC-7020-20-3L:shelf:EU-fr"
+          ],
+          "fields": {
+            "UDI_DI": {
+              "Barcode gtin (01)": [
+                "10614141702043",
+                "10614141987426"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "unprinted-shelf-life",
+      "family": "WR-83",
+      "universe": 16,
+      "setup": {
+        "type": "facts",
+        "skus": [
+          "WR-83-L"
+        ],
+        "set": {
+          "shelf_life_months": 18
+        }
+      },
+      "change": {
+        "type": "facts",
+        "skus": [
+          "WR-83-L"
+        ],
+        "set": {
+          "shelf_life_months": 30
+        }
+      },
+      "expected": []
+    }
+  ]
+}

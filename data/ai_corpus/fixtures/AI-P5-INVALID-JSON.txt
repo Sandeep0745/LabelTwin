@@ -1,0 +1,1 @@
+Sure! Here is the rule you asked for: {"candidate_id": "cand-p5", "action": "ADD", "element_key": "MEDICAL_DEVICE_INDICATION", applicability: EU only

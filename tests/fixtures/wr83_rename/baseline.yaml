@@ -1,0 +1,22 @@
+revision: C
+provenance: SYNTHETIC_TEST_FIXTURE
+note: Hand-authored starting label elements for the CN03 reconstruction.
+label_sets:
+  - id: WR83-US
+    market: US
+    languages: [en]
+    pack_levels: [unit, shelf]
+    elements:
+      - {key: DEVICE_IDENTIFICATION, element_type: text, value: {fact: device_name}, linked_facts: [device_name]}
+      - {key: UDI_DI, element_type: machine_readable_and_hri, value: {fact: approved_gtin}, linked_facts: [approved_gtin], justified_by: [US-UDI-LABEL@1.0]}
+      - {key: MANUFACTURER_NAME, element_type: text, value: {fact: manufacturer_name}, justified_by: [US-MFR-NAME-PLACE@1.0]}
+      - {key: MANUFACTURER_ADDRESS, element_type: text, value: {fact: manufacturer_address}, justified_by: [US-MFR-NAME-PLACE@1.0]}
+  - id: WR83-EU
+    market: EU
+    languages: [en, de, fr]
+    pack_levels: [unit, shelf]
+    elements:
+      - {key: DEVICE_IDENTIFICATION, element_type: text, value: {fact: device_name}, linked_facts: [device_name]}
+      - {key: UDI_DI, element_type: machine_readable_and_hri, value: {fact: approved_gtin}, linked_facts: [approved_gtin], justified_by: [EU-UDI-CARRIER@1.0]}
+      - {key: CE_MARK, element_type: symbol, value: {symbol: CE_MARK}, justified_by: [EU-CE-MARK@1.0]}
+      - {key: CE_NOTIFIED_BODY_ID, element_type: text, value: {fact: eu_notified_body_id}, justified_by: [EU-CE-MARK@1.0]}

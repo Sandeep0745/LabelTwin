@@ -1,0 +1,20 @@
+{
+  "source_id": "FDA-MR-GUIDANCE",
+  "provenance": "PUBLIC_VERIFIED_SOURCE",
+  "title": "FDA guidance: Testing and Labeling Medical Devices for Safety in the Magnetic Resonance (MR) Environment (final, October 2023, docket FDA-2019-D-2837)",
+  "url": "https://www.fda.gov/media/74201/download",
+  "landing_page": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/testing-and-labeling-medical-devices-safety-magnetic-resonance-mr-environment",
+  "pdf_sha256": "sha256:cc53fb71b57ab3df9abb9d6d81a2fd0f5c8b8bda8df60e315589f7132636e29b",
+  "pdf_pages": 32,
+  "method": "fda.gov refuses scripted downloads; PDF retrieved once via the WebFetch tool on 2026-11-21 and text extracted with pypdf. Excerpts are verbatim extracted text (whitespace normalized; page headers removed).",
+  "binding": "Guidance is NOT binding (see disclaimer); rules built on it are demo policy.",
+  "retrieved_at": "2026-11-21T16:09:29+00:00",
+  "license": "US Government work (public domain)",
+  "excerpts": {
+    "disclaimer": "This guidance represents the current thinking of the Food and Drug Administration (FDA or Agency) on this topic. It does not establish any rights for any person and is not binding on FDA or the public. You can use an alternative approach if it satisfies the requirements of the applicable statutes and regulations. To discuss an alternative approach,",
+    "MRI Safety Labeling (intro)": "MRI Safety Labeling A premarket submission must include labeling in sufficient detail to satisfy any applicable requirements for the type of premarket submission (e.g., 21 CFR 807.87(e) or 21 CFR 406 814.20(b)(10)). In addition, device labeling must satisfy all applicable FDA labeling requirements, including, but not limited to, 21 CFR part 801. Your device labeling should include sufficient information for a healthcare professional to determine whether a device can safely enter the MR environment. Specifically, we recommend that you include information describing the safety of your medical device in the MR environment in a separate section of your labeling entitled “MRI Safety Information.” To make it easier for users to locate, we recommend that this section be included in the table of contents of your labeling document(s), if applicable.",
+    "MR Unsafe": "MR Unsafe The MRI safety information for an MR Unsafe medical device should indicate that the medical device is MR Unsafe and should remain outside the MRI scanner room as shown below.",
+    "MR Conditional": "MR Conditional The labeling for MR Conditional medical devices should include the MR Conditional symbol, , and/or the term “MR Conditional” and list the conditions under which a medical device that is anticipated to enter the MR environment (or a patient with an implant or a medical device that is fastened to or carried by the patient) can safely enter the MR environment as described in ASTM F2503."
+  },
+  "excerpts_sha256": "sha256:7289c9170b87d67521da6bfc2ee082b1be172d375b276951e1f9f9e528649b6d"
+}

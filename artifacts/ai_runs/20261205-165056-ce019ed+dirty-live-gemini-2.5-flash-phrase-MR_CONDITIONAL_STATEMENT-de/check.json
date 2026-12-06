@@ -1,0 +1,29 @@
+{
+  "run_id": "20261205-165056-ce019ed+dirty-live-gemini-2.5-flash-phrase-MR_CONDITIONAL_STATEMENT-de",
+  "kind": "LIVE",
+  "provider": "gemini",
+  "model": "gemini-2.5-flash",
+  "called_at": "2026-12-05T16:50:56.575053+00:00",
+  "prompt_version": "phrase-draft-1",
+  "prompt_hash": "sha256:69c52ffd86a943e205ab38d57d6cb09919569cd1e5a9ca01ac57ea9ebd5c9eb6",
+  "raw_sha256": "sha256:92c0909f0d872f63e6af4e0e16526d294d1632c84824941213e4532be74f3cc0",
+  "phrase_key": "MR_CONDITIONAL_STATEMENT",
+  "language": "de",
+  "grounding": [
+    "data/sources/fda-mr-guidance-2023.json#MR Conditional"
+  ],
+  "current": null,
+  "check": {
+    "decision": "NEEDS_REVIEW",
+    "text": "MR-bedingt sicher. Siehe den Abschnitt zur MRT-Sicherheit in der Gebrauchsanweisung.",
+    "rationale": "Translated the English MR Conditional statement accurately into German for a medical device label, keeping it concise and under 200 characters.",
+    "source_quote": "",
+    "findings": [
+      {
+        "code": "NO_QUOTE",
+        "severity": "info",
+        "detail": "no source sentence quoted"
+      }
+    ]
+  }
+}

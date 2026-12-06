@@ -1,0 +1,39 @@
+{
+  "B1": {
+    "flagged": true,
+    "reason": "text differs"
+  },
+  "F": {
+    "blocking_checks": [
+      "UDI_INVALID"
+    ],
+    "findings": [
+      {
+        "actual": null,
+        "check_id": "SCHEMATIC_SYMBOL",
+        "element_key": "MR_CONDITIONAL_SYMBOL",
+        "expected": null,
+        "message": "symbol MR_CONDITIONAL is a schematic placeholder, not licensed artwork",
+        "severity": "info"
+      },
+      {
+        "actual": null,
+        "check_id": "UDI_INVALID",
+        "element_key": "UDI_DI",
+        "expected": null,
+        "message": "barcode data is not valid GS1: AI (01) GTIN '10614141702037' has an invalid check digit",
+        "severity": "blocking"
+      }
+    ],
+    "verdict": "BLOCKED"
+  },
+  "case": "MR_CONDITIONAL:CVC-7020-20-1L:shelf:US-en#BAD_CHECK_DIGIT",
+  "detail": "check digit + 1",
+  "expected_block": true,
+  "expected_checks": [
+    "UDI_INVALID"
+  ],
+  "fault_class": "BAD_CHECK_DIGIT",
+  "screenshot": "../screenshots/MR_CONDITIONAL_CVC-7020-20-1L_shelf_US-en_BAD_CHECK_DIGIT.png",
+  "why_selected": "F detected (example for this fault class)"
+}

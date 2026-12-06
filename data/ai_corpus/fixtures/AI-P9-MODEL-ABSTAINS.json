@@ -1,0 +1,18 @@
+{
+  "candidate_id": "cand-p9",
+  "schema_version": "aodcl-candidate-1",
+  "uncertainties": [],
+  "abstain": true,
+  "abstain_reason": "Scope unknown: investigational status is not a modelled product fact.",
+  "confidence_is_not_calibrated": true,
+  "approval_state": "UNAPPROVED",
+  "source_snapshot_sha256": "sha256:e8345cbec6fb7dfe2254d0471107ec893d5a20a937b823debdf8d9833dc58fea",
+  "retrieved_spans": [],
+  "action": "UNKNOWN",
+  "element_key": null,
+  "element_type": null,
+  "applicability_dsl": null,
+  "required_fact_keys": [],
+  "rationale": "The excerpt mentions 'clinical investigation' but the product context does not say whether the device is investigational.",
+  "fixture_proposals": []
+}

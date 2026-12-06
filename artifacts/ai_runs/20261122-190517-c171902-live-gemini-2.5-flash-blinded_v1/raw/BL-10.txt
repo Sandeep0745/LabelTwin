@@ -1,0 +1,12 @@
+{
+  "schema_version": "aodcl-candidate-1",
+  "candidate_id": "cand-eu-sterilization-method",
+  "source_snapshot_sha256": "sha256:d1fd0d6a4a9a682db5f69dc7e0aab4d107ee80cb33e0de140494e3383889c851",
+  "retrieved_spans": [],
+  "action": "UNKNOWN",
+  "rationale": "The reviewer requested an obligation for 'sterilisation method' on 'EU labels'. The only provided source document (FDA-MR-UNSAFE) pertains to MRI safety for US jurisdiction and does not contain any information regarding sterilization method labeling requirements for EU markets. Therefore, there is no evidence to support this obligation.",
+  "abstain": true,
+  "abstain_reason": "The provided source document does not contain any information regarding sterilization method labeling requirements for EU markets.",
+  "confidence_is_not_calibrated": true,
+  "approval_state": "UNAPPROVED"
+}

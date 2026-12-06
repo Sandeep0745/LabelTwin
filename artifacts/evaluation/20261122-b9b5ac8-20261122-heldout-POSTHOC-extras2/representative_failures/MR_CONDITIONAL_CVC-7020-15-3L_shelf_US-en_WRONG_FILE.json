@@ -1,0 +1,56 @@
+{
+  "B1": {
+    "flagged": true,
+    "reason": "text differs"
+  },
+  "F": {
+    "blocking_checks": [
+      "TEXT_MISSING_OR_ALTERED",
+      "UDI_DI_MISMATCH"
+    ],
+    "findings": [
+      {
+        "actual": "CentraLine Demo CVC · 7 Fr · 15 cm · 1-lumen · REF CVC7020-15-1L",
+        "check_id": "TEXT_MISSING_OR_ALTERED",
+        "element_key": "DEVICE_IDENTIFICATION",
+        "expected": "CentraLine Demo CVC · 7 Fr · 15 cm · 3-lumen · REF CVC7020-15-3L",
+        "message": "label text does not match the required content in its position",
+        "severity": "review"
+      },
+      {
+        "actual": null,
+        "check_id": "SCHEMATIC_SYMBOL",
+        "element_key": "MR_CONDITIONAL_SYMBOL",
+        "expected": null,
+        "message": "symbol MR_CONDITIONAL is a schematic placeholder, not licensed artwork",
+        "severity": "info"
+      },
+      {
+        "actual": "(01)10614141702012 (17)281130 (10)DEMO-LOT-001",
+        "check_id": "TEXT_MISSING_OR_ALTERED",
+        "element_key": "UDI_DI",
+        "expected": "(01)10614141702029(17)281130(10)DEMO-LOT-001",
+        "message": "label text does not match the required content in its position",
+        "severity": "blocking"
+      },
+      {
+        "actual": "10614141702012",
+        "check_id": "UDI_DI_MISMATCH",
+        "element_key": "UDI_DI",
+        "expected": "10614141702029",
+        "message": "decoded device identifier differs from the approved GTIN",
+        "severity": "blocking"
+      }
+    ],
+    "verdict": "BLOCKED"
+  },
+  "case": "MR_CONDITIONAL:CVC-7020-15-3L:shelf:US-en#WRONG_FILE",
+  "detail": "CVC-7020-15-1L:shelf:US-en",
+  "expected_block": true,
+  "expected_checks": [
+    "UDI_DI_MISMATCH"
+  ],
+  "fault_class": "WRONG_FILE",
+  "screenshot": "../screenshots/MR_CONDITIONAL_CVC-7020-15-3L_shelf_US-en_WRONG_FILE.png",
+  "why_selected": "F detected (example for this fault class)"
+}

@@ -1,0 +1,39 @@
+{
+  "B1": {
+    "flagged": true,
+    "reason": "text differs"
+  },
+  "F": {
+    "blocking_checks": [
+      "UDI_NOT_GS1"
+    ],
+    "findings": [
+      {
+        "actual": null,
+        "check_id": "SCHEMATIC_SYMBOL",
+        "element_key": "MR_CONDITIONAL_SYMBOL",
+        "expected": null,
+        "message": "symbol MR_CONDITIONAL is a schematic placeholder, not licensed artwork",
+        "severity": "info"
+      },
+      {
+        "actual": null,
+        "check_id": "UDI_NOT_GS1",
+        "element_key": "UDI_DI",
+        "expected": null,
+        "message": "barcode is a plain DataMatrix, not GS1 (no FNC1)",
+        "severity": "blocking"
+      }
+    ],
+    "verdict": "BLOCKED"
+  },
+  "case": "MR_CONDITIONAL:CVC-7020-15-1L:unit:US-en#NON_GS1_BARCODE",
+  "detail": "no FNC1",
+  "expected_block": true,
+  "expected_checks": [
+    "UDI_NOT_GS1"
+  ],
+  "fault_class": "NON_GS1_BARCODE",
+  "screenshot": "../screenshots/MR_CONDITIONAL_CVC-7020-15-1L_unit_US-en_NON_GS1_BARCODE.png",
+  "why_selected": "F detected (example for this fault class)"
+}

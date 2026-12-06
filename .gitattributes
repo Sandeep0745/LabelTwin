@@ -1,0 +1,16 @@
+* text=auto eol=lf
+*.png binary
+*.pdf binary
+*.ttf binary
+# Benchmark runs: store bytes verbatim so every manifest.sha256 keeps verifying after checkout.
+artifacts/evaluation/** -text
+# AI runs: raw model responses are evidence; store them verbatim (review fix 3).
+artifacts/ai_runs/** -text
+# Independent challenge results: stored verbatim (review fix 5).
+artifacts/independent/** -text
+artifacts/timing_study/** -text
+artifacts/line_check/** -text
+# Human evidence originals: stored verbatim so their recorded SHA-256 keeps verifying (4 Dec).
+docs/reviews/*-ORIGINAL.* -text
+# Independent challenge intakes: stored verbatim so their recorded SHA-256 keeps verifying (6 Dec).
+data/independent_challenge/piv-4200/** -text

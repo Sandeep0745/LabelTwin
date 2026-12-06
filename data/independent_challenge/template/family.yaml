@@ -1,0 +1,80 @@
+# FAMILY FILE for the independent challenge (fill in; see ../README.md).
+# A SECOND, fictional device family. Not a real device. Synthetic data only.
+#
+# Fields marked FILL are yours. Keep fact_vocabulary EXACTLY as it is: the rules are written
+# against these fact names, and `check` refuses any change to it.
+# GTINs: 14 digits, GS1 example company prefix 0614141 right after the first two digits
+# (e.g. 00614141xxxxxC), with a valid check digit. `check` tells you the right check digit.
+product_id: FILL-ID            # FILL: e.g. PIV-3100 (must differ from CVC-7020)
+family: FILL family name (fictional)
+synthetic: true
+provenance: SYNTHETIC_TEST_FIXTURE
+description: >-
+  FILL: one or two sentences describing the fictional family.
+
+# ---- DO NOT EDIT BELOW THIS LINE UNTIL family_facts ----
+fact_vocabulary:
+  device_name: {type: str, description: Trade name printed on the label}
+  length_cm: {type: int, unit: cm, description: Catheter length, gudid_field: device_sizes.Length}
+  french_size: {type: int, unit: Fr, description: Outer diameter, gudid_field: device_sizes.Catheter Gauge}
+  lumen_count: {type: int, description: Number of lumens}
+  rx_device: {type: bool, description: Prescription device, gudid_field: is_rx}
+  single_use: {type: bool, description: Intended for single use, gudid_field: is_single_use}
+  sterile: {type: bool, description: Supplied sterile, gudid_field: sterilization.is_sterile}
+  sterilization_method:
+    type: str
+    allowed: [EO, RADIATION, STEAM]
+    description: Sterilisation method (EO = ethylene oxide)
+  mri_safety:
+    type: str
+    allowed: [MR Safe, MR Unsafe, MR Conditional, Labeling does not contain MRI Safety Information]
+    description: MR safety status, using the GUDID vocabulary
+    gudid_field: mri_safety
+  has_lot_or_batch_number: {type: bool, description: Lot-controlled, gudid_field: has_lot_or_batch_number}
+  has_expiration_date: {type: bool, description: Has a use-by date, gudid_field: has_expiration_date}
+  shelf_life_months: {type: int, unit: months, description: Shelf life used to compute the use-by date}
+  manufacturer_name: {type: str, description: Legal manufacturer name}
+  manufacturer_address: {type: str, description: Manufacturer place of business}
+  eu_notified_body_id: {type: str, description: Notified body number shown with the CE mark}
+  in_package_form: {type: bool, description: Device is supplied in package form}
+  custom_made_device: {type: bool, description: Custom-made device (EU MDR definition)}
+  udi_exception_claimed:
+    type: bool
+    description: A UDI labeling exception is claimed (routes to RA judgment; never silently skipped)
+  approved_gtin: {type: str, description: Approved GTIN-14 (UDI-DI) of the pack level}
+  units_per_pack: {type: int, description: Devices per package}
+# ---- DO NOT EDIT ABOVE ----
+
+family_facts:                  # FILL: facts shared by every SKU (values must fit the vocabulary)
+  device_name: FILL
+  rx_device: true
+  single_use: true
+  sterile: true
+  sterilization_method: EO     # EO | RADIATION | STEAM
+  mri_safety: MR Unsafe        # MR Safe | MR Unsafe | MR Conditional | Labeling does not contain MRI Safety Information
+  has_lot_or_batch_number: true
+  has_expiration_date: true
+  shelf_life_months: 24
+  manufacturer_name: FILL (FICTIONAL)
+  manufacturer_address: FILL (FICTIONAL)
+  eu_notified_body_id: NB-DEMO-0000
+  in_package_form: true
+  custom_made_device: false
+  udi_exception_claimed: false
+
+markets:                       # keep both (the phrase library has EN/DE/FR only)
+  - jurisdiction: US
+    languages: [en]
+  - jurisdiction: EU
+    languages: [en, de, fr]
+
+skus:                          # FILL: 2-4 SKUs; per-SKU facts go in observations or snapshot facts
+  - id: FILL-SKU-1
+    catalog_no: FILL1
+    pack_levels:
+      - {level: unit, units_per_pack: 1, gtin: "00614141xxxxxx"}
+      - {level: shelf, units_per_pack: 10, gtin: "10614141xxxxxx"}
+    snapshots:
+      - {revision: C, effective_at: 2026-11-01T00:00:00Z, facts: {length_cm: 3, french_size: 20, lumen_count: 1}}
+
+observations: []               # optional: PLM/ERP values per SKU (see cvc-7020.yaml for the form)

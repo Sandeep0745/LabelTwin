@@ -1,0 +1,57 @@
+# Source register (PROJECT.md §15). URLs are public starting points.
+# PUBLIC_VERIFIED_SOURCE = official text captured to data/sources/*.json with hashes (scripts/fetch_sources.py).
+sources:
+  - id: ECFR-21-801
+    source_type: regulation
+    title: "21 CFR Part 801 - Labeling (eCFR, current)"
+    public_url: https://www.ecfr.gov/current/title-21/chapter-I/subchapter-H/part-801
+    license: US Government work (public domain)
+    provenance: PUBLIC_VERIFIED_SOURCE
+    local_snapshot: data/sources/ecfr-21-801.json
+
+  - id: EU-MDR-2017-745
+    source_type: regulation
+    title: "Regulation (EU) 2017/745 on medical devices (snapshot: original OJ text, CELEX 32017R0745)"
+    public_url: https://eur-lex.europa.eu/eli/reg/2017/745/oj
+    license: "EUR-Lex reuse policy (Commission Decision 2011/833/EU)"
+    provenance: PUBLIC_VERIFIED_SOURCE
+    local_snapshot: data/sources/eu-mdr-2017-745.json
+    note: Snapshot is the original 2017 OJ text; cross-check the current consolidated version before final use.
+
+  - id: FDA-MR-GUIDANCE
+    source_type: guidance
+    title: "FDA guidance: Testing and Labeling Medical Devices for Safety in the MR Environment"
+    public_url: https://www.fda.gov/regulatory-information/search-fda-guidance-documents/testing-and-labeling-medical-devices-safety-magnetic-resonance-mr-environment
+    license: US Government work (public domain)
+    provenance: PUBLIC_VERIFIED_SOURCE
+    local_snapshot: data/sources/fda-mr-guidance-2023.json
+    note: Guidance, NOT binding. Its symbols come from ASTM F2503 (licensed). Excerpts extracted from the official PDF.
+
+  - id: OPENFDA-UDI-CVC-SAMPLE
+    source_type: public_dataset
+    title: "openFDA device UDI API - 8 central venous catheter records"
+    public_url: https://open.fda.gov/apis/device/udi/
+    license: "openFDA (CC0 / public domain) - https://open.fda.gov/license/"
+    provenance: PUBLIC_VERIFIED_SOURCE
+    local_snapshot: data/gudid_public_snapshots/cvc_sample.json
+
+  - id: SYNTH-CVC-7020
+    source_type: synthetic_fixture
+    title: "LabelTwin synthetic CVC-7020 product family"
+    license: Team-authored test fixture
+    provenance: SYNTHETIC_TEST_FIXTURE
+    local_snapshot: data/synthetic_products/cvc-7020.yaml
+
+  - id: LT-PHRASE-LIBRARY
+    source_type: phrase_library
+    title: "LabelTwin demo phrase and symbol-reference library"
+    license: Team-authored; DE/FR not linguist-validated
+    provenance: UNVERIFIED_DRAFT
+    local_snapshot: data/approved_demo_phrases/library.yaml
+
+  - id: LT-BASELINE-LABELS-C
+    source_type: synthetic_fixture
+    title: "Hand-authored approved label states, revision C (ADR-012)"
+    license: Team-authored test fixture
+    provenance: SYNTHETIC_TEST_FIXTURE
+    local_snapshot: data/baseline_labels/revision_c.yaml

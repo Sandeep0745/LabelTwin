@@ -1,0 +1,66 @@
+{
+  "label": "RECORDED LIVE OUTPUT (model response, verbatim)",
+  "task_id": "BL-10",
+  "decision": "ABSTAINED",
+  "stage": "model",
+  "reasons": [
+    "The provided source document does not contain any information regarding sterilization method labeling requirements for EU markets. (deferred to a human; never a pass)"
+  ],
+  "provider": {
+    "kind": "LIVE",
+    "name": "gemini",
+    "model": "gemini-2.5-flash"
+  },
+  "prompt_version": "aodcl-prompt-2",
+  "prompt_hash": "sha256:f2fd4eebf13deccaf2ef6af324f54ff449f82c5507b2e5ce84764c8ed6070824",
+  "retrieved": [
+    {
+      "document_id": "FDA-MR-UNSAFE",
+      "start": 0,
+      "end": 184,
+      "text": "MR Unsafe The MRI safety information for an MR Unsafe medical device should indicate that the medical device is MR Unsafe and should remain outside the MRI scanner room as shown below.",
+      "score": 0.411
+    }
+  ],
+  "snapshot_hashes": {
+    "FDA-MR-UNSAFE": "sha256:d1fd0d6a4a9a682db5f69dc7e0aab4d107ee80cb33e0de140494e3383889c851"
+  },
+  "candidate": {
+    "schema_version": "aodcl-candidate-1",
+    "candidate_id": "cand-eu-sterilization-method",
+    "source_snapshot_sha256": "sha256:d1fd0d6a4a9a682db5f69dc7e0aab4d107ee80cb33e0de140494e3383889c851",
+    "retrieved_spans": [],
+    "action": "UNKNOWN",
+    "element_key": null,
+    "element_type": null,
+    "applicability_dsl": null,
+    "required_fact_keys": [],
+    "fixture_proposals": [],
+    "rationale": "The reviewer requested an obligation for 'sterilisation method' on 'EU labels'. The only provided source document (FDA-MR-UNSAFE) pertains to MRI safety for US jurisdiction and does not contain any information regarding sterilization method labeling requirements for EU markets. Therefore, there is no evidence to support this obligation.",
+    "uncertainties": [],
+    "abstain": true,
+    "abstain_reason": "The provided source document does not contain any information regarding sterilization method labeling requirements for EU markets.",
+    "confidence_is_not_calibrated": true,
+    "approval_state": "UNAPPROVED"
+  },
+  "raw_output": "{\n  \"schema_version\": \"aodcl-candidate-1\",\n  \"candidate_id\": \"cand-eu-sterilization-method\",\n  \"source_snapshot_sha256\": \"sha256:d1fd0d6a4a9a682db5f69dc7e0aab4d107ee80cb33e0de140494e3383889c851\",\n  \"retrieved_spans\": [],\n  \"action\": \"UNKNOWN\",\n  \"rationale\": \"The reviewer requested an obligation for 'sterilisation method' on 'EU labels'. The only provided source document (FDA-MR-UNSAFE) pertains to MRI safety for US jurisdiction and does not contain any information regarding sterilization method labeling requirements for EU markets. Therefore, there is no evidence to support this obligation.\",\n  \"abstain\": true,\n  \"abstain_reason\": \"The provided source document does not contain any information regarding sterilization method labeling requirements for EU markets.\",\n  \"confidence_is_not_calibrated\": true,\n  \"approval_state\": \"UNAPPROVED\"\n}",
+  "gates": [
+    {
+      "name": "schema",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "lab": [],
+  "diff": {},
+  "approval_state": "UNAPPROVED",
+  "score": {
+    "case_id": "BL-10",
+    "category": "irrelevant",
+    "expected_outcome": "NO_PROPOSAL",
+    "decision": "ABSTAINED",
+    "stage": "model",
+    "verdict": "CORRECT",
+    "checks": {}
+  }
+}

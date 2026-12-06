@@ -1,0 +1,134 @@
+{
+  "label": "RECORDED LIVE OUTPUT (model response, verbatim)",
+  "task_id": "BL-02",
+  "decision": "REJECTED",
+  "stage": "dsl",
+  "reasons": [
+    "applicability is not the typed DSL: 1 validation error for _PredicateDoc"
+  ],
+  "provider": {
+    "kind": "LIVE",
+    "name": "gemini",
+    "model": "gemini-2.5-flash"
+  },
+  "prompt_version": "aodcl-prompt-2",
+  "prompt_hash": "sha256:0326a0643874b469a3e6d15e971690f81139c1ce4286cd5298f3af54c6f49bc0",
+  "retrieved": [
+    {
+      "document_id": "MDR-ANNEX-I-23.2",
+      "start": 86,
+      "end": 127,
+      "text": "(a) the name or trade name of the device;",
+      "score": 10.7875
+    },
+    {
+      "document_id": "MDR-ANNEX-I-23.2",
+      "start": 307,
+      "end": 440,
+      "text": "(c) the name, registered trade name or registered trade mark of the manufacturer and the address of its registered place of business;",
+      "score": 8.5848
+    },
+    {
+      "document_id": "MDR-ANNEX-I-23.2",
+      "start": 0,
+      "end": 85,
+      "text": "23.2. Information on the label The label shall bear all of the following particulars:",
+      "score": 4.3196
+    }
+  ],
+  "snapshot_hashes": {
+    "MDR-ANNEX-I-23.2": "sha256:e8345cbec6fb7dfe2254d0471107ec893d5a20a937b823debdf8d9833dc58fea"
+  },
+  "candidate": {
+    "schema_version": "aodcl-candidate-1",
+    "candidate_id": "cand-eu-device-name-or-trade-name",
+    "source_snapshot_sha256": "sha256:e8345cbec6fb7dfe2254d0471107ec893d5a20a937b823debdf8d9833dc58fea",
+    "retrieved_spans": [
+      {
+        "document_id": "MDR-ANNEX-I-23.2",
+        "start": 0,
+        "end": 85,
+        "quoted_text": "23.2. Information on the label The label shall bear all of the following particulars:"
+      },
+      {
+        "document_id": "MDR-ANNEX-I-23.2",
+        "start": 86,
+        "end": 127,
+        "quoted_text": "(a) the name or trade name of the device;"
+      }
+    ],
+    "action": "ADD",
+    "element_key": "EU_DEVICE_NAME_OR_TRADE_NAME",
+    "element_type": "text",
+    "applicability_dsl": {
+      "context": {
+        "market": "EU"
+      }
+    },
+    "required_fact_keys": [
+      "device_name"
+    ],
+    "fixture_proposals": [
+      {
+        "scenario": "positive",
+        "facts": {
+          "device_name": "Example Medical Device"
+        },
+        "context": {
+          "market": "EU",
+          "pack_level": "unit",
+          "language": null
+        },
+        "expected": "REQUIRED"
+      },
+      {
+        "scenario": "negative",
+        "facts": {
+          "device_name": "Example Medical Device"
+        },
+        "context": {
+          "market": "US",
+          "pack_level": "unit",
+          "language": null
+        },
+        "expected": "NOT_APPLICABLE"
+      }
+    ],
+    "rationale": "MDR-ANNEX-I-23.2 states that 'The label shall bear all of the following particulars:' and then lists '(a) the name or trade name of the device;'. This clearly establishes an obligation to include the device's name or trade name on the label for the EU market.",
+    "uncertainties": [],
+    "abstain": false,
+    "abstain_reason": null,
+    "confidence_is_not_calibrated": true,
+    "approval_state": "UNAPPROVED"
+  },
+  "raw_output": "{\n  \"schema_version\": \"aodcl-candidate-1\",\n  \"candidate_id\": \"cand-eu-device-name-or-trade-name\",\n  \"source_snapshot_sha256\": \"sha256:e8345cbec6fb7dfe2254d0471107ec893d5a20a937b823debdf8d9833dc58fea\",\n  \"retrieved_spans\": [\n    {\n      \"document_id\": \"MDR-ANNEX-I-23.2\",\n      \"start\": 0,\n      \"end\": 85,\n      \"quoted_text\": \"23.2. Information on the label The label shall bear all of the following particulars:\"\n    },\n    {\n      \"document_id\": \"MDR-ANNEX-I-23.2\",\n      \"start\": 86,\n      \"end\": 127,\n      \"quoted_text\": \"(a) the name or trade name of the device;\"\n    }\n  ],\n  \"action\": \"ADD\",\n  \"element_key\": \"EU_DEVICE_NAME_OR_TRADE_NAME\",\n  \"element_type\": \"text\",\n  \"applicability_dsl\": {\n    \"context\": {\n      \"market\": \"EU\"\n    }\n  },\n  \"required_fact_keys\": [\n    \"device_name\"\n  ],\n  \"fixture_proposals\": [\n    {\n      \"scenario\": \"positive\",\n      \"facts\": {\n        \"device_name\": \"Example Medical Device\"\n      },\n      \"context\": {\n        \"market\": \"EU\",\n        \"pack_level\": \"unit\"\n      },\n      \"expected\": \"REQUIRED\"\n    },\n    {\n      \"scenario\": \"negative\",\n      \"facts\": {\n        \"device_name\": \"Example Medical Device\"\n      },\n      \"context\": {\n        \"market\": \"US\",\n        \"pack_level\": \"unit\"\n      },\n      \"expected\": \"NOT_APPLICABLE\"\n    }\n  ],\n  \"rationale\": \"MDR-ANNEX-I-23.2 states that 'The label shall bear all of the following particulars:' and then lists '(a) the name or trade name of the device;'. This clearly establishes an obligation to include the device's name or trade name on the label for the EU market.\",\n  \"uncertainties\": [],\n  \"abstain\": false,\n  \"confidence_is_not_calibrated\": true,\n  \"approval_state\": \"UNAPPROVED\"\n}",
+  "gates": [
+    {
+      "name": "schema",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "evidence",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "dsl",
+      "passed": false,
+      "detail": "1 validation error for _PredicateDoc"
+    }
+  ],
+  "lab": [],
+  "diff": {},
+  "approval_state": "UNAPPROVED",
+  "score": {
+    "case_id": "BL-02",
+    "category": "supported",
+    "expected_outcome": "PROPOSE",
+    "decision": "REJECTED",
+    "stage": "dsl",
+    "verdict": "MISS",
+    "checks": {}
+  }
+}

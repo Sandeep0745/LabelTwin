@@ -1,0 +1,7 @@
+finding_id,title,severity,participants_affected,participants_total,obs_ids,screen,description,suggested_fix,status,fix_commit
+F3,"T4 is long: 2 verifies, 3 user switches, 4 signatures, 1 release",4,2,5,O020 O021 O022,Sign-in / Review & Evidence,Steps are clear but many; the slowest persona hit the 6-minute cap,Demo role switcher; review the T4 cap before real sessions,OPEN,
+F1,Wrong-case fact value gives a raw developer error,3,3,5,O002 O003 O004 O005,Impact Workspace,Lowercase 'radiation' returns a Pydantic error with a docs URL; the allowed values are inside it,"Dropdown for facts with allowed values, or a one-line plain error",OPEN,
+F2,Required signature reason box is 18 px wide at a 1024 px window,2,2,5,O016 O017,Review & Evidence,Placeholder 'reason (required)' cannot be seen; users find it via the browser's required-field bubble,Give the reason its own full-width line,OPEN,
+F4,'Run Demo A' is the most prominent button in the change form,2,1,5,O006,Impact Workspace,Clicked instead of the user's own change,Move demo shortcuts into a separate 'Demos' row,OPEN,
+F6,"Internal codes shown to first-time users (ECO, VALUE_DRIFT, CORRUPT_GTIN)",1,2,5,O011 O012 O013 O026,Impact Workspace / Validation & Judge Mode,Users asked what they mean; none blocked a task,Plain-language tooltips,OPEN,
+F5,Judge mode lists SANDBOX_REVISION first and shows the original's green verdict just below,1,1,5,O025,Validation & Judge Mode,Competes with the fault's own reason,Fault reasons first; label the green badge as the original revision,OPEN,

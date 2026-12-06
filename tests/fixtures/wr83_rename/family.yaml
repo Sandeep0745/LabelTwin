@@ -1,0 +1,58 @@
+# Synthetic reconstruction of CN03 from the WR-83 reviewer-variation record.
+# The two SKU IDs, packaging levels, markets and languages come from that record.
+# Names, catalogue numbers, GTINs and other product facts below are test inputs.
+product_id: WR-83
+family: FieldScale WR-83 wound rulers (reconstruction)
+synthetic: true
+provenance: SYNTHETIC_TEST_FIXTURE
+description: Long-ruler rename with a stable catalogue number and an unchanged short ruler.
+label_header: "{device_name} | REF {catalog_no}"
+fact_vocabulary:
+  device_name: {type: str, description: Printed trade name}
+  rx_device: {type: bool, description: Prescription device}
+  single_use: {type: bool, description: Single use}
+  sterile: {type: bool, description: Supplied sterile}
+  sterilization_method: {type: str, description: Sterilization method}
+  mri_safety: {type: str, description: MR labeling status}
+  has_lot_or_batch_number: {type: bool, description: Lot-controlled pack}
+  has_expiration_date: {type: bool, description: Expiry printed}
+  shelf_life_months: {type: int, description: Shelf life in months}
+  manufacturer_name: {type: str, description: Manufacturer name}
+  manufacturer_address: {type: str, description: Manufacturer address}
+  eu_notified_body_id: {type: str, description: Demo notified body identifier}
+  in_package_form: {type: bool, description: Supplied in a pack}
+  custom_made_device: {type: bool, description: Custom-made device}
+  udi_exception_claimed: {type: bool, description: UDI exception claimed}
+  approved_gtin: {type: str, description: Pack identifier}
+  units_per_pack: {type: int, description: Pack quantity}
+family_facts:
+  rx_device: false
+  single_use: false
+  sterile: false
+  mri_safety: Labeling does not contain MRI Safety Information
+  has_lot_or_batch_number: false
+  has_expiration_date: false
+  manufacturer_name: FieldScale Demo
+  manufacturer_address: 1 Example Road
+  eu_notified_body_id: NB-DEMO-0000
+  in_package_form: true
+  custom_made_device: false
+  udi_exception_claimed: false
+markets:
+  - {jurisdiction: US, languages: [en]}
+  - {jurisdiction: EU, languages: [en, de, fr]}
+skus:
+  - id: WR-83-S
+    catalog_no: WR83S
+    pack_levels:
+      - {level: unit, units_per_pack: 1, gtin: "00614141830107"}
+      - {level: shelf, units_per_pack: 5, gtin: "10614141830104"}
+    snapshots:
+      - {revision: C, effective_at: 2026-11-01T00:00:00Z, facts: {device_name: FieldScale Short Ruler}}
+  - id: WR-83-L
+    catalog_no: WR83L
+    pack_levels:
+      - {level: unit, units_per_pack: 1, gtin: "00614141830206"}
+      - {level: shelf, units_per_pack: 5, gtin: "10614141830203"}
+    snapshots:
+      - {revision: C, effective_at: 2026-11-01T00:00:00Z, facts: {device_name: FieldScale Long Ruler}}

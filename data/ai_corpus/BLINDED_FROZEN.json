@@ -1,0 +1,20 @@
+{
+  "blinded_v1.yaml": {
+    "sha256": "sha256:cf6ef9442ae7f14d150ffa30cef1c29cc17c53a54749c8e745040fc8abf9b62c",
+    "frozen_at": "2026-11-22T15:21:03+00:00",
+    "frozen_before": "any live model call on these cases (AI_REQUESTS_ENABLED was false; the Gemini adapter had never run)",
+    "author": "Claude (AI), at the user's request; reviewer_kind ai_provisional (H-6), not independent of the system author",
+    "cases": 10,
+    "categories": {
+      "supported": 4,
+      "insufficient": 3,
+      "irrelevant": 3
+    },
+    "corpus_sha256": {
+      "MDR-ANNEX-I-23.2": "sha256:e8345cbec6fb7dfe2254d0471107ec893d5a20a937b823debdf8d9833dc58fea",
+      "MDR-ARTICLE-20": "sha256:2ef1691cc3334976890eb833dd8bf5dce8a0114b5b89015487b25daa38b27a29",
+      "US-21CFR-801.20": "sha256:d709e0457ea846e26ce99e7a354e17dcd894ea288e24f9c236b43400b712ddb8",
+      "FDA-MR-UNSAFE": "sha256:d1fd0d6a4a9a682db5f69dc7e0aab4d107ee80cb33e0de140494e3383889c851"
+    }
+  }
+}

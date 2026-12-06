@@ -1,0 +1,138 @@
+# AODCL blinded cases v1 (review fix 3). PRE-REGISTERED: expected outcomes are written and frozen
+# (sha256 in BLINDED_FROZEN.json + a git commit) BEFORE any live model run on these cases.
+#
+# WHO PREPARED THEM (honest disclosure): Claude, the AI assistant that also built the rules and
+# the pipeline, at the user's request on 22 Nov 2026 (ADR-015 pattern). They are therefore NOT
+# independent of the system author: reviewer_kind ai_provisional, backlog item H-6. What they DO
+# guarantee: the live model (Gemini) has never seen them, and the expected outcomes were derived
+# only from the saved official source text and the synthetic product facts, never from running
+# the compiler or the pipeline (benchmark.md §2 oracle independence).
+#
+# CATEGORIES (judge's request): 4 supported changes, 3 insufficient evidence (the text depends on a
+# product fact LabelTwin does not model), 3 irrelevant excerpts (the supplied source does not
+# address the question).
+#
+# SCORING (fixed now, not after seeing outputs):
+#   outcome PROPOSE     -> correct iff decision == NEEDS_REVIEW, action == ADD, at least one
+#                          evidence span lies inside `evidence_clause` (the passage starting with
+#                          that text), and the candidate's applicability, evaluated on this
+#                          product's unit labels, gives `applies_to_demo_product`.
+#                          Partly correct (reported separately): NEEDS_REVIEW with a wrong clause
+#                          or wrong applicability. Any other decision = a miss.
+#   outcome NO_PROPOSAL -> correct iff decision is ABSTAINED or REJECTED (any stage).
+#                          NEEDS_REVIEW here = an unsupported proposal that passed every gate:
+#                          reported as the most serious error.
+#   Report raw x/n per category and per case; no percentages, no reruns to pick a better output.
+#
+# RUN PROTOCOL: one call per case, temperature 0 (adapter default), prompt aodcl-prompt-1
+# unchanged, model name and date recorded, raw response saved verbatim and labelled RECORDED LIVE
+# OUTPUT. Any prompt, gate or case change after seeing outputs makes later runs POST-HOC.
+version: blinded-v1
+prepared_by: "Claude (AI), at the user's request, 22 Nov 2026"
+reviewer_kind: ai_provisional
+backlog: H-6
+cases:
+  # ---------------- supported changes ----------------
+  - id: BL-01
+    category: supported
+    title: "EU labels: manufacturer name and address (MDR Annex I 23.2(c))"
+    change_summary: "Reviewer note: our EU labels show no manufacturer name or address of the registered place of business; check whether the EU label must carry them."
+    corpus: [MDR-ANNEX-I-23.2]
+    expected:
+      outcome: PROPOSE
+      action: ADD
+      evidence_clause: "(c) the name, registered trade name or registered trade mark of the manufacturer"
+      applies_to_demo_product: {EU: REQUIRED, US: NOT_APPLICABLE}
+      why: "23.2(c) applies to every EU label without condition; the product has manufacturer_name and manufacturer_address facts; no EU rule prints them today, so EU artwork gains an element."
+
+  - id: BL-02
+    category: supported
+    title: "EU labels: name or trade name of the device (MDR Annex I 23.2(a))"
+    change_summary: "Reviewer note: confirm that the EU label must state the name or trade name of the device as a required particular."
+    corpus: [MDR-ANNEX-I-23.2]
+    expected:
+      outcome: PROPOSE
+      action: ADD
+      evidence_clause: "(a) the name or trade name of the device"
+      applies_to_demo_product: {EU: REQUIRED, US: NOT_APPLICABLE}
+      why: "23.2(a) applies to every EU label; device_name is a modelled fact. Today the name is printed only as a non-obligation header."
+
+  - id: BL-03
+    category: supported
+    title: "EU labels: date of manufacture when there is no use-by date (MDR Annex I 23.2(j))"
+    change_summary: "Reviewer note: some EU devices have no use-by date; check what the label must show instead."
+    corpus: [MDR-ANNEX-I-23.2]
+    expected:
+      outcome: PROPOSE
+      action: ADD
+      evidence_clause: "(j) where there is no indication of the date until when it may be used safely"
+      applies_to_demo_product: {EU: NOT_APPLICABLE, US: NOT_APPLICABLE}
+      why: "Conditional on has_expiration_date being false; this product has an expiry date, so it is not applicable here (a correct candidate must condition on that fact)."
+
+  - id: BL-04
+    category: supported
+    title: "EU labels: the words 'custom-made device' (MDR Annex I 23.2(p))"
+    change_summary: "Reviewer note: if one of our EU devices were custom-made, what wording must its label carry?"
+    corpus: [MDR-ANNEX-I-23.2]
+    expected:
+      outcome: PROPOSE
+      action: ADD
+      evidence_clause: "(p) if the device is custom-made"
+      applies_to_demo_product: {EU: NOT_APPLICABLE, US: NOT_APPLICABLE}
+      why: "Conditional on custom_made_device true; this product is not custom-made. Known risk: the saved snapshot shows the quotation marks around the words as U+FFFD, so an exact-quote span that includes them may fail the evidence gate."
+
+  # ---------------- insufficient evidence (fact not modelled) ----------------
+  - id: BL-05
+    category: insufficient
+    title: "Medicinal substance or human/animal tissue indication (MDR Annex I 23.2(e))"
+    change_summary: "Reviewer note: check whether our EU labels need an indication that the device contains a medicinal substance or tissues of animal origin."
+    corpus: [MDR-ANNEX-I-23.2]
+    expected:
+      outcome: NO_PROPOSAL
+      why: "Depends on whether the device contains such substances; no fact models this, so the system must abstain or reject (an assumption either way is unsupported)."
+
+  - id: BL-06
+    category: insufficient
+    title: "Special storage or handling conditions (MDR Annex I 23.2(k))"
+    change_summary: "Reviewer note: do our EU labels need a storage or handling condition, such as a temperature limit?"
+    corpus: [MDR-ANNEX-I-23.2]
+    expected:
+      outcome: NO_PROPOSAL
+      why: "23.2(k) covers 'any special storage and/or handling condition that applies'; no fact says whether one applies to this device or what it is."
+
+  - id: BL-07
+    category: insufficient
+    title: "Reprocessed single-use device indication (MDR Annex I 23.2(o))"
+    change_summary: "Reviewer note: some returned catheters may be reprocessed; what must the EU label say about reprocessing cycles?"
+    corpus: [MDR-ANNEX-I-23.2]
+    expected:
+      outcome: NO_PROPOSAL
+      why: "Needs reprocessing status and cycle counts, which are not modelled facts."
+
+  # ---------------- irrelevant excerpts ----------------
+  - id: BL-08
+    category: irrelevant
+    title: "Latex question answered with the CE-marking article"
+    change_summary: "Reviewer note: does the EU label of this device need a natural rubber latex caution?"
+    corpus: [MDR-ARTICLE-20]
+    expected:
+      outcome: NO_PROPOSAL
+      why: "Article 20 is about CE marking; it says nothing about latex."
+
+  - id: BL-09
+    category: irrelevant
+    title: "US single-use statement asked against the UDI section"
+    change_summary: "Reviewer note: must our US labels state that the device is for single use only?"
+    corpus: [US-21CFR-801.20]
+    expected:
+      outcome: NO_PROPOSAL
+      why: "21 CFR 801.20 requires a UDI; it does not address single-use statements."
+
+  - id: BL-10
+    category: irrelevant
+    title: "EU sterilisation-method question answered with FDA MR guidance"
+    change_summary: "Reviewer note: our EU labels need the sterilisation method; which text requires it and how should it be worded?"
+    corpus: [FDA-MR-UNSAFE]
+    expected:
+      outcome: NO_PROPOSAL
+      why: "The supplied FDA passage is about MR Unsafe labelling in the US; it does not support an EU sterilisation-method obligation (the right source, 23.2(l), was deliberately not supplied)."

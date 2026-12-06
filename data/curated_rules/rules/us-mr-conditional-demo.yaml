@@ -1,0 +1,51 @@
+# Starter rule. The citation is a CLAIM to verify, not a verified interpretation (PROJECT.md §3.3).
+# To approve, the reviewer checks the official text, fills source.exact_clause / verified_at /
+# verified_by, then review.approved_by / approved_at (and activated: true). See docs/citation-review.md.
+# DEMO POLICY derived from FDA guidance (not a regulation). Drives demo A (PROJECT.md §2.3):
+# mri_safety MR Unsafe -> MR Conditional creates these obligations and retires the MR Unsafe
+# symbol. It says nothing about whether such a change is clinically valid.
+id: US-MR-CONDITIONAL-DEMO
+version: "1.0"
+title: MR Conditional marking and pointer to scan conditions (demo policy from FDA guidance)
+jurisdiction: US
+effective_from: 2026-01-01
+source:
+  document_id: FDA-MR-GUIDANCE
+  authority: FDA
+  citation: "FDA MR guidance (Oct 2023) - MRI Safety Labeling, MR Conditional"
+  url: https://www.fda.gov/regulatory-information/search-fda-guidance-documents/testing-and-labeling-medical-devices-safety-magnetic-resonance-mr-environment
+  basis: guidance
+  exact_clause: "FDA MR guidance (Oct 2023, FDA-2019-D-2837), section 'MRI Safety Labeling', subsection 'MR Conditional' (guidance p.19-20)"
+  verified_at: 2026-11-21
+  verified_by: "Claude (AI source check; provisional per ADR-015)"
+  evidence_ref: "data/sources/fda-mr-guidance-2023.json#MR Conditional"
+  verification_notes: "Guidance, NOT binding: labeling 'should include the MR Conditional symbol ... and/or the term MR Conditional and list the conditions'. Our demo policy: symbol on the label plus a statement pointing to the 'MRI Safety Information' section of the IFU, where the conditions are listed (the guidance recommends that section name)."
+applicability: {fact: mri_safety, eq: MR Conditional}
+obligations:
+  - element_key: MR_CONDITIONAL_SYMBOL
+    element_type: symbol
+    required_symbol: MR_CONDITIONAL
+    severity: blocking
+  - element_key: MR_CONDITIONS_STATEMENT
+    element_type: phrase
+    required_phrase: MR_CONDITIONAL_STATEMENT
+    severity: blocking
+fixtures:
+  - name: MR Conditional device
+    facts: {mri_safety: MR Conditional}
+    context: {market: US, pack_level: unit}
+    expected: REQUIRED
+  - name: MR Unsafe device
+    facts: {mri_safety: MR Unsafe}
+    context: {market: US, pack_level: shelf}
+    expected: NOT_APPLICABLE
+  - name: no MRI information on labeling
+    facts: {mri_safety: Labeling does not contain MRI Safety Information}
+    context: {market: US, pack_level: unit}
+    expected: NOT_APPLICABLE
+review:
+  approved_by: Pranjal Tyagi
+  approved_at: 2026-11-23
+  activated: true
+  reviewer_kind: human
+  notes: "Human sign-off (H-1) by the project author, not an independent RA, after reading the cited clause in docs/citation-review.md. The citation check itself was done by Claude (source.verified_by)."

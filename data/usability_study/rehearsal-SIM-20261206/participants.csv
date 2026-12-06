@@ -1,0 +1,6 @@
+participant,provenance,session_date,role,experience,prior_exposure,consent,facilitator_on_team,recorded,notes
+P1,SIMULATED,2026-12-06,pharmacy student,none,none,yes,yes,no,"SIMULATED persona; screens observed in a live AI run, persona behaviour estimated"
+P2,SIMULATED,2026-12-06,QA engineer (medical devices),professional,none,yes,yes,no,"SIMULATED persona; screens observed in a live AI run, persona behaviour estimated"
+P3,SIMULATED,2026-12-06,software developer outside the team,none,none,yes,yes,no,"SIMULATED persona; screens observed in a live AI run, persona behaviour estimated"
+P4,SIMULATED,2026-12-06,regulatory affairs MSc student,some,none,yes,yes,no,"SIMULATED persona; screens observed in a live AI run, persona behaviour estimated"
+P5,SIMULATED,2026-12-06,mechanical engineering student,none,none,yes,yes,no,"SIMULATED persona; screens observed in a live AI run, persona behaviour estimated"

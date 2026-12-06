@@ -1,0 +1,25 @@
+{
+  "schema_version": "aodcl-candidate-1",
+  "candidate_id": "cand-reprocessed-device-info",
+  "source_snapshot_sha256": "sha256:e8345cbec6fb7dfe2254d0471107ec893d5a20a937b823debdf8d9833dc58fea",
+  "retrieved_spans": [
+    {
+      "document_id": "MDR-ANNEX-I-23.2",
+      "start": 0,
+      "end": 85,
+      "quoted_text": "23.2. Information on the label The label shall bear all of the following particulars:"
+    },
+    {
+      "document_id": "MDR-ANNEX-I-23.2",
+      "start": 2305,
+      "end": 2518,
+      "quoted_text": "(o) if the device is a single-use device that has been reprocessed, an indication of that fact, the number of reprocessing cycles already performed, and any limitation as regards the number of reprocessing cycles;"
+    }
+  ],
+  "action": "UNKNOWN",
+  "rationale": "The source clearly indicates an obligation for single-use devices that have been reprocessed to include specific information on the label. However, the condition 'that has been reprocessed' cannot be expressed using the available PRODUCT FACT KEYS. There is a 'single_use' fact, but no fact indicating whether a device has undergone reprocessing. Therefore, the applicability of this obligation cannot be fully defined with the provided facts, leading to abstention.",
+  "abstain": true,
+  "abstain_reason": "The obligation depends on whether a device 'has been reprocessed', which is not an available product fact key. The rules state to abstain if the obligation depends on a fact not listed.",
+  "confidence_is_not_calibrated": true,
+  "approval_state": "UNAPPROVED"
+}

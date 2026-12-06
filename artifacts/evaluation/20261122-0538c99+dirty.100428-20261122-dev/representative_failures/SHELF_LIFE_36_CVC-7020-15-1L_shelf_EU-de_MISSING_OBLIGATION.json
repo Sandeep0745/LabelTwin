@@ -1,0 +1,63 @@
+{
+  "B1": {
+    "flagged": true,
+    "reason": "text differs"
+  },
+  "F": {
+    "blocking_checks": [
+      "TEXT_MISSING_OR_ALTERED"
+    ],
+    "findings": [
+      {
+        "actual": null,
+        "check_id": "SCHEMATIC_SYMBOL",
+        "element_key": "STERILE_INDICATION",
+        "expected": null,
+        "message": "symbol STERILE_EO is a schematic placeholder, not licensed artwork",
+        "severity": "info"
+      },
+      {
+        "actual": "",
+        "check_id": "TEXT_MISSING_OR_ALTERED",
+        "element_key": "DO_NOT_REUSE_SYMBOL",
+        "expected": "[DO_NOT_REUSE]",
+        "message": "label text does not match the required content in its position",
+        "severity": "blocking"
+      },
+      {
+        "actual": null,
+        "check_id": "SCHEMATIC_SYMBOL",
+        "element_key": "DO_NOT_REUSE_SYMBOL",
+        "expected": null,
+        "message": "symbol DO_NOT_REUSE is a schematic placeholder, not licensed artwork",
+        "severity": "info"
+      },
+      {
+        "actual": null,
+        "check_id": "SCHEMATIC_SYMBOL",
+        "element_key": "LOT_NUMBER",
+        "expected": null,
+        "message": "symbol LOT is a schematic placeholder, not licensed artwork",
+        "severity": "info"
+      },
+      {
+        "actual": null,
+        "check_id": "SCHEMATIC_SYMBOL",
+        "element_key": "CE_MARK",
+        "expected": null,
+        "message": "symbol CE_MARK is a schematic placeholder, not licensed artwork",
+        "severity": "info"
+      }
+    ],
+    "verdict": "BLOCKED"
+  },
+  "case": "SHELF_LIFE_36:CVC-7020-15-1L:shelf:EU-de#MISSING_OBLIGATION",
+  "detail": "DO_NOT_REUSE_SYMBOL",
+  "expected_block": true,
+  "expected_checks": [
+    "TEXT_MISSING_OR_ALTERED"
+  ],
+  "fault_class": "MISSING_OBLIGATION",
+  "screenshot": "../screenshots/SHELF_LIFE_36_CVC-7020-15-1L_shelf_EU-de_MISSING_OBLIGATION.png",
+  "why_selected": "F detected (example for this fault class)"
+}

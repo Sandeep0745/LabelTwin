@@ -1,0 +1,71 @@
+# Release risk policy: the points each signal adds to a label variant's pre-release risk score
+# (FR-49, ADR-033; case study approach #8 "predictive quality").
+#
+# WRITTEN BY CLAUDE (5 Dec 2026, at the user's request): reviewer_kind ai_provisional, listed as
+# H-9 in docs/humanisation-backlog.md. These weights are a TRIAGE POLICY, not a fitted model:
+# there is no record of which labels later failed, so nothing here is calibrated or validated, and
+# the score is not a probability. It orders the work list; it never blocks, approves or releases.
+#
+# score = sum over signals of min(count x points, cap). Bands: >= high -> HIGH, >= medium -> MEDIUM.
+# Intent of the ordering: what already stops release today (missing or wrong required content,
+# unknown facts, verifier blocking findings) weighs most; what only needs a person's look (judgment,
+# unapproved wording, recent rule or source changes, look-alike sibling packs) weighs less.
+provenance: AI_PROVISIONAL
+reviewer_kind: ai_provisional
+written_by: "Claude (AI), 5 Dec 2026"
+version: "0.1"
+recent_rule_days: 90
+bands: {high: 40, medium: 15}
+signals:
+  UNMET_OBLIGATION:
+    points: 20
+    cap: 60
+    label: "Required element missing from the label in effect"
+  VALUE_DRIFT:
+    points: 15
+    cap: 45
+    label: "Required element on the label in effect carries another value"
+  UNKNOWN_OR_CONFLICT:
+    points: 20
+    cap: 40
+    label: "Applicability or a value is unknown, or source systems disagree"
+  AUTHORING_ISSUE:
+    points: 10
+    cap: 30
+    label: "Draft cannot be laid out cleanly (missing text, header value, symbol)"
+  VERIFIER_BLOCKING:
+    points: 12
+    cap: 36
+    label: "Blocking finding on the latest verification of the latest draft"
+  SOURCE_CHANGED_RULE:
+    points: 10
+    cap: 20
+    label: "A rule shaping this label cites a clause the latest source re-check found changed"
+  JUDGMENT_REQUIRED:
+    points: 8
+    cap: 24
+    label: "Obligation needs a person's judgment"
+  UNAPPROVED_PHRASE:
+    points: 6
+    cap: 18
+    label: "Planned wording is not approved"
+  RECENT_RULE_CHANGE:
+    points: 6
+    cap: 18
+    label: "A rule shaping this label was added or changed by a recent governed change"
+  JUSTIFICATION_DRIFT:
+    points: 5
+    cap: 15
+    label: "Same content, but the rules behind it changed (re-approval may be needed)"
+  LOOK_ALIKE_SIBLING:
+    points: 4
+    cap: 12
+    label: "A sibling pack of the same family differs in only one identity fact"
+  VERIFIER_REVIEW:
+    points: 4
+    cap: 12
+    label: "Review finding on the latest verification of the latest draft"
+  ORPHAN_ELEMENT:
+    points: 3
+    cap: 9
+    label: "Element on the label in effect that no rule requires (needs an exception or removal)"

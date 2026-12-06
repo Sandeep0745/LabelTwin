@@ -1,0 +1,473 @@
+{
+  "revisions": {
+    "R1 (change A)": "rev-9184ef1034",
+    "R2 (change B)": "rev-0dbeb7d702"
+  },
+  "work_orders": {
+    "WO1 (21 Nov)": {
+      "work_order_id": "wo-11bef7d037",
+      "variant_id": "CVC-7020-15-1L:unit:US-en",
+      "sku": "CVC-7020-15-1L",
+      "pack_level": "unit",
+      "market": "US",
+      "language": "en",
+      "lot": "DEMO-LOT-001",
+      "effective_date": "2026-11-21",
+      "gtin": "00614141702015",
+      "expected_revision_id": "rev-9184ef1034",
+      "expected_revision": "draft-9184ef1034",
+      "artifact_hash": "sha256:f1bad1561504346417d5143c6b73e762dfd5853afe1bda107c4b678f7eb34887",
+      "simulated": true,
+      "notice": "SIMULATED PRINT JOB - demonstration, not line clearance"
+    },
+    "WO2 (2 Dec)": {
+      "work_order_id": "wo-80435bbe73",
+      "variant_id": "CVC-7020-15-1L:unit:US-en",
+      "sku": "CVC-7020-15-1L",
+      "pack_level": "unit",
+      "market": "US",
+      "language": "en",
+      "lot": "DEMO-LOT-001",
+      "effective_date": "2026-12-02",
+      "gtin": "00614141702015",
+      "expected_revision_id": "rev-0dbeb7d702",
+      "expected_revision": "draft-0dbeb7d702",
+      "artifact_hash": "sha256:a2f641b0b8e575039b4bdfbf5b688a12127a5bc47daeb7ff1ceb68bb9f2a1ece",
+      "simulated": true,
+      "notice": "SIMULATED PRINT JOB - demonstration, not line clearance"
+    },
+    "WO-future (5 Dec)": {
+      "work_order_id": "wo-45be7377cd",
+      "variant_id": "CVC-7020-15-1L:unit:US-en",
+      "sku": "CVC-7020-15-1L",
+      "pack_level": "unit",
+      "market": "US",
+      "language": "en",
+      "lot": "DEMO-LOT-001",
+      "effective_date": "2026-12-05",
+      "gtin": "00614141702015",
+      "expected_revision_id": "rev-9184ef1034",
+      "expected_revision": "draft-9184ef1034",
+      "artifact_hash": "sha256:f1bad1561504346417d5143c6b73e762dfd5853afe1bda107c4b678f7eb34887",
+      "simulated": true,
+      "notice": "SIMULATED PRINT JOB - demonstration, not line clearance"
+    }
+  },
+  "scans": {
+    "1_current_pack_wo1": {
+      "work_order_id": "wo-11bef7d037",
+      "outcome": "ACCEPT",
+      "reasons": [],
+      "decoded": {
+        "product": {
+          "01": "00614141702015",
+          "17": "281130",
+          "10": "DEMO-LOT-001"
+        },
+        "product_is_gs1": true,
+        "product_error": null,
+        "revision_code": {
+          "revision_id": "rev-9184ef1034",
+          "hash_prefix": "f1bad15615043464",
+          "work_order_id": "wo-11bef7d037"
+        },
+        "other_codes": []
+      },
+      "expected": {
+        "gtin": "00614141702015",
+        "lot": "DEMO-LOT-001",
+        "revision_id": "rev-9184ef1034",
+        "current_revision_id": "rev-9184ef1034"
+      },
+      "simulated": true,
+      "notice": "SIMULATED PRINT JOB - demonstration, not line clearance"
+    },
+    "2_current_pack_wo2": {
+      "work_order_id": "wo-80435bbe73",
+      "outcome": "ACCEPT",
+      "reasons": [],
+      "decoded": {
+        "product": {
+          "01": "00614141702015",
+          "17": "281130",
+          "10": "DEMO-LOT-001"
+        },
+        "product_is_gs1": true,
+        "product_error": null,
+        "revision_code": {
+          "revision_id": "rev-0dbeb7d702",
+          "hash_prefix": "a2f641b0b8e57503",
+          "work_order_id": "wo-80435bbe73"
+        },
+        "other_codes": []
+      },
+      "expected": {
+        "gtin": "00614141702015",
+        "lot": "DEMO-LOT-001",
+        "revision_id": "rev-0dbeb7d702",
+        "current_revision_id": "rev-0dbeb7d702"
+      },
+      "simulated": true,
+      "notice": "SIMULATED PRINT JOB - demonstration, not line clearance"
+    },
+    "3_old_pack_wo2_superseded": {
+      "work_order_id": "wo-80435bbe73",
+      "outcome": "HOLD",
+      "reasons": [
+        {
+          "code": "SUPERSEDED_REVISION",
+          "message": "pack printed from superseded revision rev-9184ef1034; the work order needs rev-0dbeb7d702"
+        }
+      ],
+      "decoded": {
+        "product": {
+          "01": "00614141702015",
+          "17": "281130",
+          "10": "DEMO-LOT-001"
+        },
+        "product_is_gs1": true,
+        "product_error": null,
+        "revision_code": {
+          "revision_id": "rev-9184ef1034",
+          "hash_prefix": "f1bad15615043464",
+          "work_order_id": "wo-11bef7d037"
+        },
+        "other_codes": []
+      },
+      "expected": {
+        "gtin": "00614141702015",
+        "lot": "DEMO-LOT-001",
+        "revision_id": "rev-0dbeb7d702",
+        "current_revision_id": "rev-0dbeb7d702"
+      },
+      "simulated": true,
+      "notice": "SIMULATED PRINT JOB - demonstration, not line clearance"
+    },
+    "4_old_pack_wo1_still_in_effect_21nov": {
+      "work_order_id": "wo-11bef7d037",
+      "outcome": "ACCEPT",
+      "reasons": [],
+      "decoded": {
+        "product": {
+          "01": "00614141702015",
+          "17": "281130",
+          "10": "DEMO-LOT-001"
+        },
+        "product_is_gs1": true,
+        "product_error": null,
+        "revision_code": {
+          "revision_id": "rev-9184ef1034",
+          "hash_prefix": "f1bad15615043464",
+          "work_order_id": "wo-11bef7d037"
+        },
+        "other_codes": []
+      },
+      "expected": {
+        "gtin": "00614141702015",
+        "lot": "DEMO-LOT-001",
+        "revision_id": "rev-9184ef1034",
+        "current_revision_id": "rev-9184ef1034"
+      },
+      "simulated": true,
+      "notice": "SIMULATED PRINT JOB - demonstration, not line clearance"
+    },
+    "5_old_pack_wo_future_stale_work_order": {
+      "work_order_id": "wo-45be7377cd",
+      "outcome": "HOLD",
+      "reasons": [
+        {
+          "code": "WORK_ORDER_REVISION_SUPERSEDED",
+          "message": "the work order pins revision rev-9184ef1034, but rev-0dbeb7d702 is now the current released revision for this pack: reissue the work order"
+        }
+      ],
+      "decoded": {
+        "product": {
+          "01": "00614141702015",
+          "17": "281130",
+          "10": "DEMO-LOT-001"
+        },
+        "product_is_gs1": true,
+        "product_error": null,
+        "revision_code": {
+          "revision_id": "rev-9184ef1034",
+          "hash_prefix": "f1bad15615043464",
+          "work_order_id": "wo-11bef7d037"
+        },
+        "other_codes": []
+      },
+      "expected": {
+        "gtin": "00614141702015",
+        "lot": "DEMO-LOT-001",
+        "revision_id": "rev-9184ef1034",
+        "current_revision_id": "rev-0dbeb7d702"
+      },
+      "simulated": true,
+      "notice": "SIMULATED PRINT JOB - demonstration, not line clearance"
+    }
+  },
+  "audit": {
+    "wo-11bef7d037": {
+      "work_order_id": "wo-11bef7d037",
+      "variant_id": "CVC-7020-15-1L:unit:US-en",
+      "sku": "CVC-7020-15-1L",
+      "pack_level": "unit",
+      "market": "US",
+      "language": "en",
+      "lot": "DEMO-LOT-001",
+      "effective_date": "2026-11-21",
+      "gtin": "00614141702015",
+      "expected_revision_id": "rev-9184ef1034",
+      "expected_revision": "draft-9184ef1034",
+      "artifact_hash": "sha256:f1bad1561504346417d5143c6b73e762dfd5853afe1bda107c4b678f7eb34887",
+      "simulated": true,
+      "notice": "SIMULATED PRINT JOB - demonstration, not line clearance",
+      "events": [
+        {
+          "seq": 56,
+          "event_type": "WORK_ORDER_CREATED",
+          "actor_id": "engineer",
+          "created_at": "2026-11-23T04:54:23.367263+00:00",
+          "payload": {
+            "work_order_id": "wo-11bef7d037",
+            "variant_id": "CVC-7020-15-1L:unit:US-en",
+            "sku": "CVC-7020-15-1L",
+            "pack_level": "unit",
+            "market": "US",
+            "language": "en",
+            "lot": "DEMO-LOT-001",
+            "effective_date": "2026-11-21",
+            "gtin": "00614141702015",
+            "expected_revision_id": "rev-9184ef1034",
+            "expected_revision": "draft-9184ef1034",
+            "artifact_hash": "sha256:f1bad1561504346417d5143c6b73e762dfd5853afe1bda107c4b678f7eb34887",
+            "simulated": true
+          }
+        },
+        {
+          "seq": 58,
+          "event_type": "PACK_ACCEPTED",
+          "actor_id": "operator",
+          "created_at": "2026-11-23T04:54:24.035635+00:00",
+          "payload": {
+            "outcome": "ACCEPT",
+            "reasons": [],
+            "pack_sha256": "sha256:10cca3c56f890d54f4f0368acced7122ccf098f6aaaa323142a0f7df8dbe7cf6",
+            "kind": "pdf",
+            "decoded": {
+              "product": {
+                "01": "00614141702015",
+                "17": "281130",
+                "10": "DEMO-LOT-001"
+              },
+              "product_is_gs1": true,
+              "product_error": null,
+              "revision_code": {
+                "revision_id": "rev-9184ef1034",
+                "hash_prefix": "f1bad15615043464",
+                "work_order_id": "wo-11bef7d037"
+              },
+              "other_codes": []
+            }
+          }
+        },
+        {
+          "seq": 80,
+          "event_type": "PACK_ACCEPTED",
+          "actor_id": "operator",
+          "created_at": "2026-11-23T04:54:27.900511+00:00",
+          "payload": {
+            "outcome": "ACCEPT",
+            "reasons": [],
+            "pack_sha256": "sha256:10cca3c56f890d54f4f0368acced7122ccf098f6aaaa323142a0f7df8dbe7cf6",
+            "kind": "pdf",
+            "decoded": {
+              "product": {
+                "01": "00614141702015",
+                "17": "281130",
+                "10": "DEMO-LOT-001"
+              },
+              "product_is_gs1": true,
+              "product_error": null,
+              "revision_code": {
+                "revision_id": "rev-9184ef1034",
+                "hash_prefix": "f1bad15615043464",
+                "work_order_id": "wo-11bef7d037"
+              },
+              "other_codes": []
+            }
+          }
+        }
+      ]
+    },
+    "wo-80435bbe73": {
+      "work_order_id": "wo-80435bbe73",
+      "variant_id": "CVC-7020-15-1L:unit:US-en",
+      "sku": "CVC-7020-15-1L",
+      "pack_level": "unit",
+      "market": "US",
+      "language": "en",
+      "lot": "DEMO-LOT-001",
+      "effective_date": "2026-12-02",
+      "gtin": "00614141702015",
+      "expected_revision_id": "rev-0dbeb7d702",
+      "expected_revision": "draft-0dbeb7d702",
+      "artifact_hash": "sha256:a2f641b0b8e575039b4bdfbf5b688a12127a5bc47daeb7ff1ceb68bb9f2a1ece",
+      "simulated": true,
+      "notice": "SIMULATED PRINT JOB - demonstration, not line clearance",
+      "events": [
+        {
+          "seq": 77,
+          "event_type": "WORK_ORDER_CREATED",
+          "actor_id": "engineer",
+          "created_at": "2026-11-23T04:54:26.821548+00:00",
+          "payload": {
+            "work_order_id": "wo-80435bbe73",
+            "variant_id": "CVC-7020-15-1L:unit:US-en",
+            "sku": "CVC-7020-15-1L",
+            "pack_level": "unit",
+            "market": "US",
+            "language": "en",
+            "lot": "DEMO-LOT-001",
+            "effective_date": "2026-12-02",
+            "gtin": "00614141702015",
+            "expected_revision_id": "rev-0dbeb7d702",
+            "expected_revision": "draft-0dbeb7d702",
+            "artifact_hash": "sha256:a2f641b0b8e575039b4bdfbf5b688a12127a5bc47daeb7ff1ceb68bb9f2a1ece",
+            "simulated": true
+          }
+        },
+        {
+          "seq": 78,
+          "event_type": "PACK_ACCEPTED",
+          "actor_id": "operator",
+          "created_at": "2026-11-23T04:54:27.273672+00:00",
+          "payload": {
+            "outcome": "ACCEPT",
+            "reasons": [],
+            "pack_sha256": "sha256:3c921298e52859f8eba87e27cba03e12d029716832e12e5533807ea4283348e6",
+            "kind": "pdf",
+            "decoded": {
+              "product": {
+                "01": "00614141702015",
+                "17": "281130",
+                "10": "DEMO-LOT-001"
+              },
+              "product_is_gs1": true,
+              "product_error": null,
+              "revision_code": {
+                "revision_id": "rev-0dbeb7d702",
+                "hash_prefix": "a2f641b0b8e57503",
+                "work_order_id": "wo-80435bbe73"
+              },
+              "other_codes": []
+            }
+          }
+        },
+        {
+          "seq": 79,
+          "event_type": "PACK_HELD",
+          "actor_id": "operator",
+          "created_at": "2026-11-23T04:54:27.586815+00:00",
+          "payload": {
+            "outcome": "HOLD",
+            "reasons": [
+              "SUPERSEDED_REVISION"
+            ],
+            "pack_sha256": "sha256:10cca3c56f890d54f4f0368acced7122ccf098f6aaaa323142a0f7df8dbe7cf6",
+            "kind": "pdf",
+            "decoded": {
+              "product": {
+                "01": "00614141702015",
+                "17": "281130",
+                "10": "DEMO-LOT-001"
+              },
+              "product_is_gs1": true,
+              "product_error": null,
+              "revision_code": {
+                "revision_id": "rev-9184ef1034",
+                "hash_prefix": "f1bad15615043464",
+                "work_order_id": "wo-11bef7d037"
+              },
+              "other_codes": []
+            }
+          }
+        }
+      ]
+    },
+    "wo-45be7377cd": {
+      "work_order_id": "wo-45be7377cd",
+      "variant_id": "CVC-7020-15-1L:unit:US-en",
+      "sku": "CVC-7020-15-1L",
+      "pack_level": "unit",
+      "market": "US",
+      "language": "en",
+      "lot": "DEMO-LOT-001",
+      "effective_date": "2026-12-05",
+      "gtin": "00614141702015",
+      "expected_revision_id": "rev-9184ef1034",
+      "expected_revision": "draft-9184ef1034",
+      "artifact_hash": "sha256:f1bad1561504346417d5143c6b73e762dfd5853afe1bda107c4b678f7eb34887",
+      "simulated": true,
+      "notice": "SIMULATED PRINT JOB - demonstration, not line clearance",
+      "events": [
+        {
+          "seq": 57,
+          "event_type": "WORK_ORDER_CREATED",
+          "actor_id": "engineer",
+          "created_at": "2026-11-23T04:54:23.559336+00:00",
+          "payload": {
+            "work_order_id": "wo-45be7377cd",
+            "variant_id": "CVC-7020-15-1L:unit:US-en",
+            "sku": "CVC-7020-15-1L",
+            "pack_level": "unit",
+            "market": "US",
+            "language": "en",
+            "lot": "DEMO-LOT-001",
+            "effective_date": "2026-12-05",
+            "gtin": "00614141702015",
+            "expected_revision_id": "rev-9184ef1034",
+            "expected_revision": "draft-9184ef1034",
+            "artifact_hash": "sha256:f1bad1561504346417d5143c6b73e762dfd5853afe1bda107c4b678f7eb34887",
+            "simulated": true
+          }
+        },
+        {
+          "seq": 81,
+          "event_type": "PACK_HELD",
+          "actor_id": "operator",
+          "created_at": "2026-11-23T04:54:28.204683+00:00",
+          "payload": {
+            "outcome": "HOLD",
+            "reasons": [
+              "WORK_ORDER_REVISION_SUPERSEDED"
+            ],
+            "pack_sha256": "sha256:10cca3c56f890d54f4f0368acced7122ccf098f6aaaa323142a0f7df8dbe7cf6",
+            "kind": "pdf",
+            "decoded": {
+              "product": {
+                "01": "00614141702015",
+                "17": "281130",
+                "10": "DEMO-LOT-001"
+              },
+              "product_is_gs1": true,
+              "product_error": null,
+              "revision_code": {
+                "revision_id": "rev-9184ef1034",
+                "hash_prefix": "f1bad15615043464",
+                "work_order_id": "wo-11bef7d037"
+              },
+              "other_codes": []
+            }
+          }
+        }
+      ]
+    }
+  },
+  "audit_chain": {
+    "ok": true,
+    "events_checked": 81,
+    "first_bad_seq": null,
+    "problem": null,
+    "limitation": "tamper-evident only: a database administrator could rewrite every entry and hash; this is not legally immutable storage"
+  }
+}

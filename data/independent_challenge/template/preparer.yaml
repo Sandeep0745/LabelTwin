@@ -1,0 +1,14 @@
+# WHO PREPARED THIS INTAKE (fill in; see ../README.md). Shown on the results table.
+name: FILL                       # your full name
+role: FILL                       # e.g. "biomedical engineering student", "regulatory affairs specialist"
+organisation_or_context: FILL    # e.g. "classmate, not on the project team"
+date: 2026-11-FILL
+statements:
+  # Both must be true, or `check` refuses the intake.
+  did_not_build_labeltwin_rules: false          # I did not write or review LabelTwin's rules or fault generator
+  did_not_run_labeltwin_before_freezing: false  # I did not run LabelTwin on these cases before freezing them
+sources_used: >-
+  FILL: what you read to write your expectations (e.g. docs/citation-review.md, the rule files,
+  the official excerpts in data/sources/). Do not use LabelTwin's outputs.
+time_spent_hours: 0
+notes: ""

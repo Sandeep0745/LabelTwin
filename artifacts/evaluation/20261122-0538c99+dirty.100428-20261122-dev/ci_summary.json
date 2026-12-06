@@ -1,0 +1,332 @@
+{
+  "T1": {
+    "B1_flag_recall": {
+      "ci95": [
+        0.6829,
+        0.8773
+      ],
+      "n": 64,
+      "rate": 0.7969,
+      "x": 51
+    },
+    "B1_flags_on_clean": {
+      "ci95": [
+        0.3372,
+        0.7544
+      ],
+      "n": 18,
+      "rate": 0.5556,
+      "x": 10
+    },
+    "B1_flags_on_clean_by_context": {
+      "MR_CONDITIONAL": {
+        "ci95": [
+          0.3424,
+          1.0
+        ],
+        "n": 2,
+        "rate": 1.0,
+        "x": 2
+      },
+      "SHELF_LIFE_36": {
+        "ci95": [
+          0.6756,
+          1.0
+        ],
+        "n": 8,
+        "rate": 1.0,
+        "x": 8
+      },
+      "STEADY": {
+        "ci95": [
+          0.0,
+          0.3244
+        ],
+        "n": 8,
+        "rate": 0.0,
+        "upper_bound_3_over_n": 0.375,
+        "x": 0
+      }
+    },
+    "F_false_alarm_rate": {
+      "ci95": [
+        0.0,
+        0.1759
+      ],
+      "n": 18,
+      "rate": 0.0,
+      "upper_bound_3_over_n": 0.1667,
+      "x": 0
+    },
+    "F_label_blocking_recall": {
+      "ci95": [
+        0.9434,
+        1.0
+      ],
+      "n": 64,
+      "rate": 1.0,
+      "x": 64
+    },
+    "F_right_reason": {
+      "ci95": [
+        0.9434,
+        1.0
+      ],
+      "n": 64,
+      "rate": 1.0,
+      "x": 64
+    },
+    "ablation_minus_barcode_decode_recall": {
+      "ci95": [
+        0.5025,
+        0.7333
+      ],
+      "n": 64,
+      "rate": 0.625,
+      "x": 40
+    },
+    "artifacts": 82,
+    "clean_labels": 18,
+    "fault_classes": 14,
+    "fault_instances": 64,
+    "note": "Clean labels are LabelTwin's own renders: T1 measures the verifier, not authoring. Expected outcomes come from the fault injector. F uses content checks only."
+  },
+  "T2": {
+    "ablations": {
+      "minus_justification_drift": {
+        "existing_element_recall": {
+          "ci95": [
+            0.3424,
+            1.0
+          ],
+          "n": 2,
+          "rate": 1.0,
+          "x": 2
+        },
+        "newly_unmet_recall": {
+          "ci95": [
+            0.5101,
+            1.0
+          ],
+          "n": 4,
+          "rate": 1.0,
+          "x": 4
+        },
+        "variant_recall": {
+          "ci95": [
+            0.3424,
+            1.0
+          ],
+          "n": 2,
+          "rate": 1.0,
+          "x": 2
+        }
+      },
+      "minus_orphan": {
+        "existing_element_recall": {
+          "ci95": [
+            0.0,
+            0.6576
+          ],
+          "n": 2,
+          "rate": 0.0,
+          "upper_bound_3_over_n": 1.0,
+          "x": 0
+        },
+        "newly_unmet_recall": {
+          "ci95": [
+            0.5101,
+            1.0
+          ],
+          "n": 4,
+          "rate": 1.0,
+          "x": 4
+        },
+        "variant_recall": {
+          "ci95": [
+            0.3424,
+            1.0
+          ],
+          "n": 2,
+          "rate": 1.0,
+          "x": 2
+        }
+      },
+      "minus_unmet": {
+        "existing_element_recall": {
+          "ci95": [
+            0.3424,
+            1.0
+          ],
+          "n": 2,
+          "rate": 1.0,
+          "x": 2
+        },
+        "newly_unmet_recall": {
+          "ci95": [
+            0.0,
+            0.4899
+          ],
+          "n": 4,
+          "rate": 0.0,
+          "upper_bound_3_over_n": 0.75,
+          "x": 0
+        },
+        "variant_recall": {
+          "ci95": [
+            0.3424,
+            1.0
+          ],
+          "n": 2,
+          "rate": 1.0,
+          "x": 2
+        }
+      }
+    },
+    "disagreements_with_answer_key": 0,
+    "events": [
+      "CE-02"
+    ],
+    "existing_element_precision_B3": {
+      "ci95": [
+        0.3424,
+        1.0
+      ],
+      "n": 2,
+      "rate": 1.0,
+      "x": 2
+    },
+    "existing_element_recall_B2": {
+      "ci95": [
+        0.3424,
+        1.0
+      ],
+      "n": 2,
+      "rate": 1.0,
+      "x": 2
+    },
+    "existing_element_recall_B3": {
+      "ci95": [
+        0.3424,
+        1.0
+      ],
+      "n": 2,
+      "rate": 1.0,
+      "x": 2
+    },
+    "existing_element_recall_F": {
+      "ci95": [
+        0.3424,
+        1.0
+      ],
+      "n": 2,
+      "rate": 1.0,
+      "x": 2
+    },
+    "primary_newly_unmet_recall_B2": {
+      "ci95": [
+        0.0,
+        0.4899
+      ],
+      "n": 4,
+      "rate": 0.0,
+      "upper_bound_3_over_n": 0.75,
+      "x": 0
+    },
+    "primary_newly_unmet_recall_B3": {
+      "ci95": [
+        0.0,
+        0.4899
+      ],
+      "n": 4,
+      "rate": 0.0,
+      "upper_bound_3_over_n": 0.75,
+      "x": 0
+    },
+    "primary_newly_unmet_recall_F": {
+      "ci95": [
+        0.5101,
+        1.0
+      ],
+      "n": 4,
+      "rate": 1.0,
+      "x": 4
+    },
+    "variant_precision_B2": {
+      "ci95": [
+        0.3424,
+        1.0
+      ],
+      "n": 2,
+      "rate": 1.0,
+      "x": 2
+    },
+    "variant_precision_B3": {
+      "ci95": [
+        0.3424,
+        1.0
+      ],
+      "n": 2,
+      "rate": 1.0,
+      "x": 2
+    },
+    "variant_precision_F": {
+      "ci95": [
+        0.3424,
+        1.0
+      ],
+      "n": 2,
+      "rate": 1.0,
+      "x": 2
+    },
+    "variant_recall_B2": {
+      "ci95": [
+        0.3424,
+        1.0
+      ],
+      "n": 2,
+      "rate": 1.0,
+      "x": 2
+    },
+    "variant_recall_B3": {
+      "ci95": [
+        0.3424,
+        1.0
+      ],
+      "n": 2,
+      "rate": 1.0,
+      "x": 2
+    },
+    "variant_recall_F": {
+      "ci95": [
+        0.3424,
+        1.0
+      ],
+      "n": 2,
+      "rate": 1.0,
+      "x": 2
+    }
+  },
+  "T5": {
+    "impact_hash_repeat_identical": {
+      "ci95": [
+        0.2065,
+        1.0
+      ],
+      "n": 1,
+      "rate": 1.0,
+      "x": 1
+    },
+    "render_repeat_identical": {
+      "ci95": [
+        0.8241,
+        1.0
+      ],
+      "n": 18,
+      "rate": 1.0,
+      "x": 18
+    }
+  },
+  "seed": 20261122,
+  "split": "dev"
+}

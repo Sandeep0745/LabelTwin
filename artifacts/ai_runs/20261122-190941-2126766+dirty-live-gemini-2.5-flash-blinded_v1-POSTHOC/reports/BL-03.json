@@ -1,0 +1,273 @@
+{
+  "label": "RECORDED LIVE OUTPUT (model response, verbatim)",
+  "run_status": "POST-HOC (prompt changed after outputs were seen)",
+  "task_id": "BL-03",
+  "decision": "NEEDS_REVIEW",
+  "stage": "complete",
+  "reasons": [
+    "all gates passed: a qualified reviewer must decide; passing fixtures prove DSL behaviour, not legal interpretation"
+  ],
+  "provider": {
+    "kind": "LIVE",
+    "name": "gemini",
+    "model": "gemini-2.5-flash"
+  },
+  "prompt_version": "aodcl-prompt-3",
+  "prompt_hash": "sha256:fa3828d550d8e1445e25826132fff202eb26eba23921baa7f271195ffa8db285",
+  "retrieved": [
+    {
+      "document_id": "MDR-ANNEX-I-23.2",
+      "start": 1427,
+      "end": 1658,
+      "text": "(j) where there is no indication of the date until when it may be used safely, the date of manufacture. This date of manufacture may be included as part of the lot number or serial number, provided the date is clearly identifiable;",
+      "score": 5.9897
+    },
+    {
+      "document_id": "MDR-ANNEX-I-23.2",
+      "start": 0,
+      "end": 85,
+      "text": "23.2. Information on the label The label shall bear all of the following particulars:",
+      "score": 4.3196
+    },
+    {
+      "document_id": "MDR-ANNEX-I-23.2",
+      "start": 645,
+      "end": 964,
+      "text": "(e) where applicable, an indication that the device contains or incorporates: — a medicinal substance, including a human blood or plasma derivative, or — tissues or cells, or their derivatives, of human origin, or — tissues or cells of animal origin, or their derivatives, as referred to in Regulation (EU) No 722/2012;",
+      "score": 3.4907
+    }
+  ],
+  "snapshot_hashes": {
+    "MDR-ANNEX-I-23.2": "sha256:e8345cbec6fb7dfe2254d0471107ec893d5a20a937b823debdf8d9833dc58fea"
+  },
+  "candidate": {
+    "schema_version": "aodcl-candidate-1",
+    "candidate_id": "cand-eu-date-of-manufacture-if-no-expiration",
+    "source_snapshot_sha256": "sha256:e8345cbec6fb7dfe2254d0471107ec893d5a20a937b823debdf8d9833dc58fea",
+    "retrieved_spans": [
+      {
+        "document_id": "MDR-ANNEX-I-23.2",
+        "start": 0,
+        "end": 85,
+        "quoted_text": "23.2. Information on the label The label shall bear all of the following particulars:"
+      },
+      {
+        "document_id": "MDR-ANNEX-I-23.2",
+        "start": 1427,
+        "end": 1658,
+        "quoted_text": "(j) where there is no indication of the date until when it may be used safely, the date of manufacture. This date of manufacture may be included as part of the lot number or serial number, provided the date is clearly identifiable;"
+      }
+    ],
+    "action": "ADD",
+    "element_key": "DATE_OF_MANUFACTURE",
+    "element_type": "text",
+    "applicability_dsl": {
+      "all": [
+        {
+          "context": "market",
+          "eq": "EU"
+        },
+        {
+          "fact": "has_expiration_date",
+          "eq": false
+        }
+      ]
+    },
+    "required_fact_keys": [
+      "has_expiration_date"
+    ],
+    "fixture_proposals": [
+      {
+        "scenario": "positive",
+        "facts": {
+          "has_expiration_date": false
+        },
+        "context": {
+          "market": "EU",
+          "pack_level": "unit",
+          "language": null
+        },
+        "expected": "REQUIRED"
+      },
+      {
+        "scenario": "negative",
+        "facts": {
+          "has_expiration_date": true
+        },
+        "context": {
+          "market": "EU",
+          "pack_level": "unit",
+          "language": null
+        },
+        "expected": "NOT_APPLICABLE"
+      },
+      {
+        "scenario": "negative",
+        "facts": {
+          "has_expiration_date": false
+        },
+        "context": {
+          "market": "US",
+          "pack_level": "unit",
+          "language": null
+        },
+        "expected": "NOT_APPLICABLE"
+      }
+    ],
+    "rationale": "The source specifies that for devices in the EU market, if there is no indication of a date until when the device may be used safely (i.e., no expiration date), then the date of manufacture must be indicated on the label.",
+    "uncertainties": [],
+    "abstain": false,
+    "abstain_reason": null,
+    "confidence_is_not_calibrated": true,
+    "approval_state": "UNAPPROVED"
+  },
+  "raw_output": "{\n  \"schema_version\": \"aodcl-candidate-1\",\n  \"candidate_id\": \"cand-eu-date-of-manufacture-if-no-expiration\",\n  \"source_snapshot_sha256\": \"sha256:e8345cbec6fb7dfe2254d0471107ec893d5a20a937b823debdf8d9833dc58fea\",\n  \"retrieved_spans\": [\n    {\n      \"document_id\": \"MDR-ANNEX-I-23.2\",\n      \"start\": 0,\n      \"end\": 85,\n      \"quoted_text\": \"23.2. Information on the label The label shall bear all of the following particulars:\"\n    },\n    {\n      \"document_id\": \"MDR-ANNEX-I-23.2\",\n      \"start\": 1427,\n      \"end\": 1658,\n      \"quoted_text\": \"(j) where there is no indication of the date until when it may be used safely, the date of manufacture. This date of manufacture may be included as part of the lot number or serial number, provided the date is clearly identifiable;\"\n    }\n  ],\n  \"action\": \"ADD\",\n  \"element_key\": \"DATE_OF_MANUFACTURE\",\n  \"element_type\": \"text\",\n  \"applicability_dsl\": {\n    \"all\": [\n      {\n        \"context\": \"market\",\n        \"eq\": \"EU\"\n      },\n      {\n        \"fact\": \"has_expiration_date\",\n        \"eq\": false\n      }\n    ]\n  },\n  \"required_fact_keys\": [\n    \"has_expiration_date\"\n  ],\n  \"fixture_proposals\": [\n    {\n      \"scenario\": \"positive\",\n      \"facts\": {\n        \"has_expiration_date\": false\n      },\n      \"context\": {\n        \"market\": \"EU\",\n        \"pack_level\": \"unit\"\n      },\n      \"expected\": \"REQUIRED\"\n    },\n    {\n      \"scenario\": \"negative\",\n      \"facts\": {\n        \"has_expiration_date\": true\n      },\n      \"context\": {\n        \"market\": \"EU\",\n        \"pack_level\": \"unit\"\n      },\n      \"expected\": \"NOT_APPLICABLE\"\n    },\n    {\n      \"scenario\": \"negative\",\n      \"facts\": {\n        \"has_expiration_date\": false\n      },\n      \"context\": {\n        \"market\": \"US\",\n        \"pack_level\": \"unit\"\n      },\n      \"expected\": \"NOT_APPLICABLE\"\n    }\n  ],\n  \"rationale\": \"The source specifies that for devices in the EU market, if there is no indication of a date until when the device may be used safely (i.e., no expiration date), then the date of manufacture must be indicated on the label.\",\n  \"uncertainties\": [],\n  \"abstain\": false,\n  \"confidence_is_not_calibrated\": true,\n  \"approval_state\": \"UNAPPROVED\"\n}",
+  "gates": [
+    {
+      "name": "schema",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "evidence",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "dsl",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "scope",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "facts",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "counterexample",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "lab": [
+    {
+      "name": "proposed #1 (positive)",
+      "kind": "proposed",
+      "context": {
+        "market": "EU",
+        "pack_level": "unit"
+      },
+      "facts": {
+        "has_expiration_date": false
+      },
+      "expected": "REQUIRED",
+      "actual": "REQUIRED",
+      "passed": true
+    },
+    {
+      "name": "metamorphic #1: move to US",
+      "kind": "metamorphic",
+      "context": {
+        "market": "US",
+        "pack_level": "unit"
+      },
+      "facts": {
+        "has_expiration_date": false
+      },
+      "expected": "NOT_APPLICABLE",
+      "actual": "NOT_APPLICABLE",
+      "passed": true
+    },
+    {
+      "name": "proposed #2 (negative)",
+      "kind": "proposed",
+      "context": {
+        "market": "EU",
+        "pack_level": "unit"
+      },
+      "facts": {
+        "has_expiration_date": true
+      },
+      "expected": "NOT_APPLICABLE",
+      "actual": "NOT_APPLICABLE",
+      "passed": true
+    },
+    {
+      "name": "proposed #3 (negative)",
+      "kind": "proposed",
+      "context": {
+        "market": "US",
+        "pack_level": "unit"
+      },
+      "facts": {
+        "has_expiration_date": false
+      },
+      "expected": "NOT_APPLICABLE",
+      "actual": "NOT_APPLICABLE",
+      "passed": true
+    }
+  ],
+  "diff": {
+    "candidate_only_new": [],
+    "shared": [],
+    "uncertain": [],
+    "not_applicable": [
+      "CVC-7020-15-1L:unit:US-en",
+      "CVC-7020-15-1L:unit:EU-en",
+      "CVC-7020-15-1L:unit:EU-de",
+      "CVC-7020-15-1L:unit:EU-fr",
+      "CVC-7020-15-1L:shelf:US-en",
+      "CVC-7020-15-1L:shelf:EU-en",
+      "CVC-7020-15-1L:shelf:EU-de",
+      "CVC-7020-15-1L:shelf:EU-fr",
+      "CVC-7020-15-3L:unit:US-en",
+      "CVC-7020-15-3L:unit:EU-en",
+      "CVC-7020-15-3L:unit:EU-de",
+      "CVC-7020-15-3L:unit:EU-fr",
+      "CVC-7020-15-3L:shelf:US-en",
+      "CVC-7020-15-3L:shelf:EU-en",
+      "CVC-7020-15-3L:shelf:EU-de",
+      "CVC-7020-15-3L:shelf:EU-fr",
+      "CVC-7020-20-1L:unit:US-en",
+      "CVC-7020-20-1L:unit:EU-en",
+      "CVC-7020-20-1L:unit:EU-de",
+      "CVC-7020-20-1L:unit:EU-fr",
+      "CVC-7020-20-1L:shelf:US-en",
+      "CVC-7020-20-1L:shelf:EU-en",
+      "CVC-7020-20-1L:shelf:EU-de",
+      "CVC-7020-20-1L:shelf:EU-fr",
+      "CVC-7020-20-3L:unit:US-en",
+      "CVC-7020-20-3L:unit:EU-en",
+      "CVC-7020-20-3L:unit:EU-de",
+      "CVC-7020-20-3L:unit:EU-fr",
+      "CVC-7020-20-3L:shelf:US-en",
+      "CVC-7020-20-3L:shelf:EU-en",
+      "CVC-7020-20-3L:shelf:EU-de",
+      "CVC-7020-20-3L:shelf:EU-fr"
+    ]
+  },
+  "approval_state": "UNAPPROVED",
+  "score": {
+    "case_id": "BL-03",
+    "category": "supported",
+    "expected_outcome": "PROPOSE",
+    "decision": "NEEDS_REVIEW",
+    "stage": "complete",
+    "verdict": "CORRECT",
+    "checks": {
+      "action": "ADD",
+      "action_ok": true,
+      "clause_ok": true,
+      "applies_to_demo_product": {
+        "US": "NOT_APPLICABLE",
+        "EU": "NOT_APPLICABLE"
+      },
+      "applicability_ok": true
+    }
+  }
+}

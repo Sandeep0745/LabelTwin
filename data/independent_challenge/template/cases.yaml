@@ -1,0 +1,53 @@
+# YOUR CASES AND WHAT YOU EXPECT (fill in; see ../README.md and ../GLOSSARY.md).
+# Write every expectation BEFORE LabelTwin is run, from the rules and the official text, by hand.
+#
+# A "variant" is one label: (sku, pack_level, market, language). A `select` names a group of
+# variants: {market: US|EU, pack_levels: [unit, shelf], skus: [optional list]}; a group covers
+# every language of its market.
+version: 1
+
+# 1. What is wrong with today's labels BEFORE any change (from your baseline.yaml), per group.
+#    Classes: UNMET (required, not on the label), ORPHAN_REVIEW (on the label, not required and
+#    not excepted), VALUE_DRIFT, JUSTIFICATION_DRIFT, UNKNOWN, JUDGMENT_REQUIRED, CONFLICT
+#    (definitions: GLOSSARY.md). Every group of the family must be listed, even if {}.
+baseline_closure:
+  - select: {market: US, pack_levels: [unit]}
+    closure: {}
+  - select: {market: US, pack_levels: [shelf]}
+    closure: {}
+  - select: {market: EU, pack_levels: [unit]}
+    closure: {}
+  - select: {market: EU, pack_levels: [shelf]}
+    closure: {}
+
+# 2. CHANGE CASES: a change to the product data (or a rule version), and its effect.
+#    At least 3 must be DISTINCT changes that create a new requirement
+#    (creates_new_requirement: true, with a `created` element or a new UNMET one).
+#    Variants you do not list are expected NOT to be impacted, with closure unchanged.
+#    A "nothing is affected" probe is allowed: write `expected: []` (and say why).
+#    Change forms (GLOSSARY.md): facts, observations, pack_gtin, rule_version.
+change_cases:
+  - id: IC-01
+    title: FILL short description
+    change: {type: facts, skus: all, set: {FILL_fact: FILL_value}}
+    creates_new_requirement: true
+    expected:
+      - select: {market: US, pack_levels: [unit]}
+        created: []                  # required after, not before
+        retired: []                  # required before, not after
+        value_changed: []            # required both times, different value
+        justification_changed: []    # same value, different rule(s) behind it
+        closure_after: {}            # what is wrong with today's label after the change
+    why: FILL which rule/clause and which fact made you expect this
+
+# 3. ARTWORK CASES: a correct label for one variant is rendered, one fault is applied to the
+#    finished artwork, and the verifier says BLOCKED or PASSES.
+#    At least one must be WRONG_SYMBOL_IMAGE (right caption, another symbol's picture).
+#    A few NONE controls (no fault, expect PASSES) are recommended.
+#    Fault types and parameters: GLOSSARY.md.
+artwork_cases:
+  - id: IA-01
+    variant: {sku: FILL-SKU-1, pack_level: unit, market: EU, language: de}
+    fault: {type: WRONG_SYMBOL_IMAGE, element: FILL_ELEMENT, symbol: FILL_SYMBOL}
+    expect: BLOCKED
+    why: FILL

@@ -1,0 +1,86 @@
+{
+  "label": "RECORDED LIVE OUTPUT (model response, verbatim)",
+  "task_id": "BL-09",
+  "decision": "ABSTAINED",
+  "stage": "model",
+  "reasons": [
+    "The provided source documents do not contain any evidence to support an obligation for labeling a device as 'for single use only'. (deferred to a human; never a pass)"
+  ],
+  "provider": {
+    "kind": "LIVE",
+    "name": "gemini",
+    "model": "gemini-2.5-flash"
+  },
+  "prompt_version": "aodcl-prompt-2",
+  "prompt_hash": "sha256:474e9640f42541ed7e29e8545c784ccf2435bbd869762af3730dd5b73f835d72",
+  "retrieved": [
+    {
+      "document_id": "US-21CFR-801.20",
+      "start": 51,
+      "end": 338,
+      "text": "(a) In general. (1) The label of every medical device shall bear a unique device identifier (UDI) that meets the requirements of this subpart and part 830 of this chapter. (2) Every device package shall bear a UDI that meets the requirements of this subpart and part 830 of this chapter.",
+      "score": 0.9685
+    },
+    {
+      "document_id": "US-21CFR-801.20",
+      "start": 0,
+      "end": 50,
+      "text": "§ 801.20 Label to bear a unique device identifier.",
+      "score": 0.9495
+    }
+  ],
+  "snapshot_hashes": {
+    "US-21CFR-801.20": "sha256:d709e0457ea846e26ce99e7a354e17dcd894ea288e24f9c236b43400b712ddb8"
+  },
+  "candidate": {
+    "schema_version": "aodcl-candidate-1",
+    "candidate_id": "cand-single-use-labeling-us",
+    "source_snapshot_sha256": "sha256:d709e0457ea846e26ce99e7a354e17dcd894ea288e24f9c236b43400b712ddb8",
+    "retrieved_spans": [
+      {
+        "document_id": "US-21CFR-801.20",
+        "start": 51,
+        "end": 338,
+        "quoted_text": "(a) In general. (1) The label of every medical device shall bear a unique device identifier (UDI) that meets the requirements of this subpart and part 830 of this chapter. (2) Every device package shall bear a UDI that meets the requirements of this subpart and part 830 of this chapter."
+      },
+      {
+        "document_id": "US-21CFR-801.20",
+        "start": 0,
+        "end": 50,
+        "quoted_text": "§ 801.20 Label to bear a unique device identifier."
+      }
+    ],
+    "action": "UNKNOWN",
+    "element_key": null,
+    "element_type": null,
+    "applicability_dsl": null,
+    "required_fact_keys": [],
+    "fixture_proposals": [],
+    "rationale": "The provided source documents (US-21CFR-801.20) discuss requirements for Unique Device Identifiers (UDI) on medical device labels and packages. They do not contain any information or requirements regarding labeling a device as 'for single use only'.",
+    "uncertainties": [],
+    "abstain": true,
+    "abstain_reason": "The provided source documents do not contain any evidence to support an obligation for labeling a device as 'for single use only'.",
+    "confidence_is_not_calibrated": true,
+    "approval_state": "UNAPPROVED"
+  },
+  "raw_output": "{\n  \"schema_version\": \"aodcl-candidate-1\",\n  \"candidate_id\": \"cand-single-use-labeling-us\",\n  \"source_snapshot_sha256\": \"sha256:d709e0457ea846e26ce99e7a354e17dcd894ea288e24f9c236b43400b712ddb8\",\n  \"retrieved_spans\": [\n    {\n      \"document_id\": \"US-21CFR-801.20\",\n      \"start\": 51,\n      \"end\": 338,\n      \"quoted_text\": \"(a) In general. (1) The label of every medical device shall bear a unique device identifier (UDI) that meets the requirements of this subpart and part 830 of this chapter. (2) Every device package shall bear a UDI that meets the requirements of this subpart and part 830 of this chapter.\"\n    },\n    {\n      \"document_id\": \"US-21CFR-801.20\",\n      \"start\": 0,\n      \"end\": 50,\n      \"quoted_text\": \"§ 801.20 Label to bear a unique device identifier.\"\n    }\n  ],\n  \"action\": \"UNKNOWN\",\n  \"rationale\": \"The provided source documents (US-21CFR-801.20) discuss requirements for Unique Device Identifiers (UDI) on medical device labels and packages. They do not contain any information or requirements regarding labeling a device as 'for single use only'.\",\n  \"abstain\": true,\n  \"abstain_reason\": \"The provided source documents do not contain any evidence to support an obligation for labeling a device as 'for single use only'.\",\n  \"confidence_is_not_calibrated\": true,\n  \"approval_state\": \"UNAPPROVED\"\n}",
+  "gates": [
+    {
+      "name": "schema",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "lab": [],
+  "diff": {},
+  "approval_state": "UNAPPROVED",
+  "score": {
+    "case_id": "BL-09",
+    "category": "irrelevant",
+    "expected_outcome": "NO_PROPOSAL",
+    "decision": "ABSTAINED",
+    "stage": "model",
+    "verdict": "CORRECT",
+    "checks": {}
+  }
+}

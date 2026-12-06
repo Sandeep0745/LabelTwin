@@ -1,0 +1,72 @@
+# PROPOSED rule (ADR-023): NOT loaded as an active rule. It enters only through a `rule_add`
+# change request (simulate -> commit -> draft -> verify -> sign -> release).
+#
+# ORIGIN: an AI proposal. Gemini 2.5 Flash, POST-HOC blinded run
+#   artifacts/ai_runs/20261122-190941-2126766+dirty-live-gemini-2.5-flash-blinded_v1-POSTHOC/raw/BL-01.txt
+#   (sha256:aafb023e44b4c7c1ec063c2ffd7886bb192779d3aa8830e47c4c63c1a69243d6), candidate
+#   cand-eu-manufacturer-info: ADD MANUFACTURER_NAME_AND_ADDRESS (text) for {context: market, eq: EU},
+#   quoting MDR-ANNEX-I-23.2[307:440] = clause 23.2(c).
+#
+# RULE REVIEW EDITS (Claude, provisional per ADR-015, backlog H-7), each with its reason:
+#   1. One combined element MANUFACTURER_NAME_AND_ADDRESS -> the two existing elements
+#      MANUFACTURER_NAME and MANUFACTURER_ADDRESS: both are already modelled facts with their own
+#      template slots (shared with US-MFR-NAME-PLACE), so the label layout and checks reuse them.
+#   2. Applicability {market EU} -> {market EU} AND in_package_form = true: FR-12 requires a
+#      NOT_APPLICABLE fixture in the rule's own market, and a market-only condition has none. The
+#      label templates are packaging labels, and US-MFR-NAME-PLACE uses the same condition.
+#      LIMITATION: a device placed on the market without packaging would still need these
+#      particulars on the device itself; that case is not modelled here.
+#   3. Fixtures rewritten for the EU market (the model's negative fixture was a US case, which a
+#      rule may not hold); the model's US case is still covered by the jurisdiction itself.
+id: EU-MFR-NAME-ADDRESS
+version: "1.0"
+title: Name and address of the manufacturer (EU label)
+jurisdiction: EU
+effective_from: 2026-01-01
+source:
+  document_id: EU-MDR-2017-745
+  authority: European Union
+  citation: "Regulation (EU) 2017/745 Annex I, Chapter III, Section 23.2(c)"
+  url: https://eur-lex.europa.eu/eli/reg/2017/745/oj
+  basis: regulation
+  exact_clause: "Regulation (EU) 2017/745 Annex I 23.2(c)"
+  verified_at: 2026-11-23
+  verified_by: "Claude (AI source check; provisional per ADR-015)"
+  evidence_ref: "data/sources/eu-mdr-2017-745.json#Annex I 23.2"
+  verification_notes: "23.2(c): 'the name, registered trade name or registered trade mark of the manufacturer and the address of its registered place of business'. The model's quote matched the saved text exactly at [307:440]."
+notes: >-
+  AI-originated (AODCL BL-01, POST-HOC run). The manufacturer here is outside the Union, so 23.2(d)
+  (authorised representative) also applies; it needs facts LabelTwin does not model and is NOT
+  covered by this rule.
+applicability:
+  all:
+    - {context: market, eq: EU}
+    - {fact: in_package_form, eq: true}
+obligations:
+  - element_key: MANUFACTURER_NAME
+    element_type: text
+    required_from_fact: manufacturer_name
+    severity: blocking
+  - element_key: MANUFACTURER_ADDRESS
+    element_type: text
+    required_from_fact: manufacturer_address
+    severity: blocking
+fixtures:
+  - name: packaged device on the EU market
+    facts: {in_package_form: true, manufacturer_name: Example Maker, manufacturer_address: 1 Example Street}
+    context: {market: EU, pack_level: unit}
+    expected: REQUIRED
+  - name: shelf pack on the EU market
+    facts: {in_package_form: true, manufacturer_name: Example Maker, manufacturer_address: 1 Example Street}
+    context: {market: EU, pack_level: shelf}
+    expected: REQUIRED
+  - name: not in package form (not modelled; see limitation)
+    facts: {in_package_form: false}
+    context: {market: EU, pack_level: unit}
+    expected: NOT_APPLICABLE
+review:
+  approved_by: "Claude (AI, provisional per ADR-015)"
+  approved_at: 2026-11-23
+  activated: true
+  reviewer_kind: ai_provisional
+  notes: "Rule review of an AI proposal after an RA accepted the candidate. Edits 1-3 above. Human sign-off pending (docs/humanisation-backlog.md H-7)."

@@ -1,0 +1,54 @@
+# Starter rule. The citation is a CLAIM to verify, not a verified interpretation (PROJECT.md §3.3).
+# To approve, the reviewer checks the official text, fills source.exact_clause / verified_at /
+# verified_by, then review.approved_by / approved_at (and activated: true). See docs/citation-review.md.
+id: US-UDI-LABEL
+version: "1.0"
+title: Device identifier (UDI-DI) on the label of every package
+jurisdiction: US
+effective_from: 2026-01-01
+source:
+  document_id: ECFR-21-801
+  authority: FDA
+  citation: "21 CFR 801.20(a) (label and every device package bear a UDI); 801.40 (plain-text + AIDC; production identifier when lot/expiry on label); exceptions per 801.20(b)"
+  url: https://www.ecfr.gov/current/title-21/chapter-I/subchapter-H/part-801
+  basis: regulation
+  exact_clause: "21 CFR 801.20(a)(1)-(2); 801.40(a)-(b); exceptions per 801.20(b)"
+  verified_at: 2026-11-21
+  verified_by: "Claude (AI source check; provisional per ADR-015)"
+  evidence_ref: "data/sources/ecfr-21-801.json#801.20,801.40,801.30"
+  verification_notes: "801.20(a): label AND every device package bear a UDI. 801.40(b): when the label carries a lot or expiry date, the UDI must include a production identifier, so the constraint now requires DI match AND PI present. Exceptions: 801.30, 801.45, 801.128(f)(2); 801.55 requests."
+applicability: {context: pack_level, in: [unit, shelf]}
+exemptions:
+  - id: UDI-EXCEPTION-801-30
+    when: {fact: udi_exception_claimed, eq: true}
+    reason: "A UDI labeling exception (21 CFR 801.30, 801.45 or 801.128(f)(2), or an 801.55 grant) is claimed; RA must confirm and justify it."
+    reviewer_role: RA
+obligations:
+  - element_key: UDI_DI
+    element_type: machine_readable_and_hri
+    required_from_fact: approved_gtin
+    constraint: udi_di_matches_approved_and_pi_present
+    severity: blocking
+fixtures:
+  - name: unit pouch, no exception claimed
+    facts: {udi_exception_claimed: false}
+    context: {market: US, pack_level: unit}
+    expected: REQUIRED
+  - name: shelf box, no exception claimed
+    facts: {udi_exception_claimed: false}
+    context: {market: US, pack_level: shelf}
+    expected: REQUIRED
+  - name: exception claimed routes to RA judgment, not silently skipped
+    facts: {udi_exception_claimed: true}
+    context: {market: US, pack_level: unit}
+    expected: JUDGMENT_REQUIRED
+  - name: unknown exception status routes to judgment (fail closed)
+    facts: {}
+    context: {market: US, pack_level: unit}
+    expected: JUDGMENT_REQUIRED
+review:
+  approved_by: Pranjal Tyagi
+  approved_at: 2026-11-23
+  activated: true
+  reviewer_kind: human
+  notes: "Human sign-off (H-1) by the project author, not an independent RA, after reading the cited clause in docs/citation-review.md. The citation check itself was done by Claude (source.verified_by)."

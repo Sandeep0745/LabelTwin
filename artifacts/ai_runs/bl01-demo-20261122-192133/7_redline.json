@@ -1,0 +1,19 @@
+{
+  "revision_id": "rev-3596d7eea8",
+  "against": "CVC-7020-15-3L:unit:EU-de@C",
+  "added": [
+    "MANUFACTURER_ADDRESS",
+    "MANUFACTURER_NAME"
+  ],
+  "removed": [],
+  "changed": [],
+  "unchanged": [
+    "CE_MARK",
+    "CE_NOTIFIED_BODY_ID",
+    "DO_NOT_REUSE_SYMBOL",
+    "LOT_NUMBER",
+    "SINGLE_USE_STATEMENT",
+    "STERILE_INDICATION",
+    "UDI_DI"
+  ]
+}

@@ -1,0 +1,48 @@
+# Translation glossary for the EN/DE/FR label check (FR-47, ADR-031).
+#
+# WRITTEN BY CLAUDE (5 Dec 2026, at the user's request): reviewer_kind ai_provisional, listed as
+# H-8 in docs/humanisation-backlog.md. NOT a qualified medical-device terminology base and not
+# linguist-validated. Each term was taken from the peer-reviewed phrase library
+# (data/approved_demo_phrases/library.yaml) where that library has it; LUMEN is not in the library.
+#
+# How it is used: when the English text contains one of a term's `en` forms (case-insensitive,
+# whole words), the German / French text must contain one of that language's forms; a form listed
+# under `avoid` is not the preferred one. Findings from this file go to review, never block.
+# `invariant`: tokens printed the same in every language (they never count as untranslated text).
+provenance: AI_PROVISIONAL
+reviewer_kind: ai_provisional
+written_by: "Claude (AI), 5 Dec 2026"
+invariant: [LOT, REF, CE, Rx, MR, EO]
+terms:
+  - key: STERILE
+    en: [Sterile]
+    de: [Steril]
+    fr: [Stérile]
+    source: "library STERILE_EO (peer reviewed 1 Dec)"
+  - key: STERILIZED
+    en: [Sterilized, Sterilised]
+    de: [Sterilisiert]
+    fr: [Stérilisé]
+    source: "library STERILE_EO (peer reviewed 1 Dec)"
+  - key: ETHYLENE_OXIDE
+    en: [ethylene oxide]
+    de: [Ethylenoxid]
+    fr: ["oxyde d'éthylène"]
+    avoid: {de: [Äthylenoxid, Ethylenoxyd], fr: ["oxyde d'ethylene"]}
+    source: "library STERILE_EO (peer reviewed 1 Dec); avoid = older spelling / missing accents"
+  - key: SINGLE_USE
+    en: [single use]
+    de: [Einmalgebrauch]
+    fr: [usage unique]
+    source: "library SINGLE_USE (peer reviewed 1 Dec)"
+  - key: REUSE
+    en: [re-use, reuse]
+    de: [wiederverwenden]
+    fr: [réutiliser]
+    avoid: {fr: [reutiliser]}
+    source: "library SINGLE_USE (peer reviewed 1 Dec); avoid = missing accent"
+  - key: LUMEN
+    en: [lumen, lumens]
+    de: [Lumen, lumig]
+    fr: [lumière, lumières]
+    source: "Claude's terminology suggestion (catheter lumen count); not in the library"

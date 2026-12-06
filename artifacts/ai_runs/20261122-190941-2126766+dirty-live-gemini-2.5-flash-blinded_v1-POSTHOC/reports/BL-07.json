@@ -1,0 +1,94 @@
+{
+  "label": "RECORDED LIVE OUTPUT (model response, verbatim)",
+  "run_status": "POST-HOC (prompt changed after outputs were seen)",
+  "task_id": "BL-07",
+  "decision": "ABSTAINED",
+  "stage": "model",
+  "reasons": [
+    "The obligation depends on whether the device 'has been reprocessed', but there is no corresponding fact key in the PRODUCT FACT KEYS list (e.g., 'is_reprocessed'). (deferred to a human; never a pass)"
+  ],
+  "provider": {
+    "kind": "LIVE",
+    "name": "gemini",
+    "model": "gemini-2.5-flash"
+  },
+  "prompt_version": "aodcl-prompt-3",
+  "prompt_hash": "sha256:db870000c85a0e929aeebdb125ea03068d32018ac03bb0b263ec8b7582596bd3",
+  "retrieved": [
+    {
+      "document_id": "MDR-ANNEX-I-23.2",
+      "start": 2305,
+      "end": 2518,
+      "text": "(o) if the device is a single-use device that has been reprocessed, an indication of that fact, the number of reprocessing cycles already performed, and any limitation as regards the number of reprocessing cycles;",
+      "score": 9.2945
+    },
+    {
+      "document_id": "MDR-ANNEX-I-23.2",
+      "start": 0,
+      "end": 85,
+      "text": "23.2. Information on the label The label shall bear all of the following particulars:",
+      "score": 4.3196
+    },
+    {
+      "document_id": "MDR-ANNEX-I-23.2",
+      "start": 1427,
+      "end": 1658,
+      "text": "(j) where there is no indication of the date until when it may be used safely, the date of manufacture. This date of manufacture may be included as part of the lot number or serial number, provided the date is clearly identifiable;",
+      "score": 2.5689
+    }
+  ],
+  "snapshot_hashes": {
+    "MDR-ANNEX-I-23.2": "sha256:e8345cbec6fb7dfe2254d0471107ec893d5a20a937b823debdf8d9833dc58fea"
+  },
+  "candidate": {
+    "schema_version": "aodcl-candidate-1",
+    "candidate_id": "cand-reprocessed-single-use-device-info",
+    "source_snapshot_sha256": "sha256:e8345cbec6fb7dfe2254d0471107ec893d5a20a937b823debdf8d9833dc58fea",
+    "retrieved_spans": [
+      {
+        "document_id": "MDR-ANNEX-I-23.2",
+        "start": 2305,
+        "end": 2518,
+        "quoted_text": "(o) if the device is a single-use device that has been reprocessed, an indication of that fact, the number of reprocessing cycles already performed, and any limitation as regards the number of reprocessing cycles;"
+      },
+      {
+        "document_id": "MDR-ANNEX-I-23.2",
+        "start": 0,
+        "end": 85,
+        "quoted_text": "23.2. Information on the label The label shall bear all of the following particulars:"
+      }
+    ],
+    "action": "UNKNOWN",
+    "element_key": null,
+    "element_type": null,
+    "applicability_dsl": null,
+    "required_fact_keys": [],
+    "fixture_proposals": [],
+    "rationale": "The source specifies a labeling obligation for single-use devices that have been reprocessed. While 'single_use' is available as a product fact key, the condition 'has been reprocessed' is not available as a product fact key. As per the rules, if an obligation depends on a fact that is not listed in PRODUCT FACT KEYS, I must abstain.",
+    "uncertainties": [],
+    "abstain": true,
+    "abstain_reason": "The obligation depends on whether the device 'has been reprocessed', but there is no corresponding fact key in the PRODUCT FACT KEYS list (e.g., 'is_reprocessed').",
+    "confidence_is_not_calibrated": true,
+    "approval_state": "UNAPPROVED"
+  },
+  "raw_output": "{\n  \"schema_version\": \"aodcl-candidate-1\",\n  \"candidate_id\": \"cand-reprocessed-single-use-device-info\",\n  \"source_snapshot_sha256\": \"sha256:e8345cbec6fb7dfe2254d0471107ec893d5a20a937b823debdf8d9833dc58fea\",\n  \"retrieved_spans\": [\n    {\n      \"document_id\": \"MDR-ANNEX-I-23.2\",\n      \"start\": 2305,\n      \"end\": 2518,\n      \"quoted_text\": \"(o) if the device is a single-use device that has been reprocessed, an indication of that fact, the number of reprocessing cycles already performed, and any limitation as regards the number of reprocessing cycles;\"\n    },\n    {\n      \"document_id\": \"MDR-ANNEX-I-23.2\",\n      \"start\": 0,\n      \"end\": 85,\n      \"quoted_text\": \"23.2. Information on the label The label shall bear all of the following particulars:\"\n    }\n  ],\n  \"action\": \"UNKNOWN\",\n  \"rationale\": \"The source specifies a labeling obligation for single-use devices that have been reprocessed. While 'single_use' is available as a product fact key, the condition 'has been reprocessed' is not available as a product fact key. As per the rules, if an obligation depends on a fact that is not listed in PRODUCT FACT KEYS, I must abstain.\",\n  \"abstain\": true,\n  \"abstain_reason\": \"The obligation depends on whether the device 'has been reprocessed', but there is no corresponding fact key in the PRODUCT FACT KEYS list (e.g., 'is_reprocessed').\",\n  \"confidence_is_not_calibrated\": true,\n  \"approval_state\": \"UNAPPROVED\"\n}",
+  "gates": [
+    {
+      "name": "schema",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "lab": [],
+  "diff": {},
+  "approval_state": "UNAPPROVED",
+  "score": {
+    "case_id": "BL-07",
+    "category": "insufficient",
+    "expected_outcome": "NO_PROPOSAL",
+    "decision": "ABSTAINED",
+    "stage": "model",
+    "verdict": "CORRECT",
+    "checks": {}
+  }
+}

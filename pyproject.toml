@@ -1,0 +1,87 @@
+[project]
+name = "labeltwin"
+version = "0.1.0"
+description = "LabelTwin: obligation-closure compliance twin (engineering prototype; synthetic/public data only)"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "sqlalchemy>=2.0.36",
+    "alembic>=1.14",
+    "psycopg[binary]>=3.2",       # PostgreSQL option (ADR-002); unused with the SQLite default
+    "zint-bindings>=1.2.2",       # GS1 DataMatrix encoder (ADR-004)
+    "zxing-cpp>=3.1.1",           # barcode decoder (ADR-004)
+    "pillow>=11.0",
+    "numpy>=2.0",
+    "pyyaml>=6.0.4",
+    "reportlab>=5.1.0",
+    "pymupdf>=2.1",
+    "argon2-cffi>=25.1.0",
+]
+
+[dependency-groups]
+analysis = [
+    "statsmodels>=0.14.4,<0.15",
+]
+dev = [
+    "pytest>=8.3",
+    "httpx>=0.28",
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "types-pyyaml>=6.0.12.20261113",
+    "hypothesis>=6.170.17",
+    "types-reportlab>=5.1.0.20261104",
+    "pgserver>=0.1.4",
+    "python-pptx>=1.0.2",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["packages/labeltwin", "apps/api/labeltwin_api"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["packages", "apps/api"]
+# Never touch Markdown: ruff formats Python blocks inside .md files (it once altered PROJECT.md).
+extend-exclude = ["*.md", "**/*.md", "apps/web"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM"]
+ignore = ["S101"]  # assert is fine in tests
+
+[tool.ruff.lint.per-file-ignores]
+"migrations/*" = ["E501"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = ["packages", "apps/api"]
+packages = ["labeltwin", "labeltwin_api"]
+
+[[tool.mypy.overrides]]
+module = ["zint", "zint.*", "zxingcpp", "zxingcpp.*"]
+ignore_missing_imports = true
+
+# PyMuPDF exposes untyped functions; allow calling them only in the modules that read/modify PDFs.
+[[tool.mypy.overrides]]
+module = [
+    "labeltwin.authoring.render",
+    "labeltwin.verification.verify",
+    "labeltwin.verification.upload_check",
+    "labeltwin.evaluation.mutations",
+    "labeltwin.evaluation.t1_defects",
+    "labeltwin.manufacturing.linecheck",
+    "labeltwin.evaluation.artwork_features",
+]
+disallow_untyped_calls = false

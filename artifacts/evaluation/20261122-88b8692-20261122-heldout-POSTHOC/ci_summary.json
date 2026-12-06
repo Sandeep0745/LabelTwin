@@ -1,0 +1,314 @@
+{
+  "T1": {
+    "B1_flag_recall": {
+      "ci95": [
+        0.757,
+        0.8659
+      ],
+      "n": 192,
+      "rate": 0.8177,
+      "x": 157
+    },
+    "B1_flags_on_clean": {
+      "ci95": [
+        0.4238,
+        0.68
+      ],
+      "n": 54,
+      "rate": 0.5556,
+      "x": 30
+    },
+    "B1_flags_on_clean_by_context": {
+      "MR_CONDITIONAL": {
+        "ci95": [
+          0.6097,
+          1.0
+        ],
+        "n": 6,
+        "rate": 1.0,
+        "x": 6
+      },
+      "SHELF_LIFE_36": {
+        "ci95": [
+          0.862,
+          1.0
+        ],
+        "n": 24,
+        "rate": 1.0,
+        "x": 24
+      },
+      "STEADY": {
+        "ci95": [
+          0.0,
+          0.138
+        ],
+        "n": 24,
+        "rate": 0.0,
+        "upper_bound_3_over_n": 0.125,
+        "x": 0
+      }
+    },
+    "F_false_alarm_rate": {
+      "ci95": [
+        0.0,
+        0.0664
+      ],
+      "n": 54,
+      "rate": 0.0,
+      "upper_bound_3_over_n": 0.0556,
+      "x": 0
+    },
+    "F_label_blocking_recall": {
+      "ci95": [
+        0.9804,
+        1.0
+      ],
+      "n": 192,
+      "rate": 1.0,
+      "x": 192
+    },
+    "F_right_reason": {
+      "ci95": [
+        0.9804,
+        1.0
+      ],
+      "n": 192,
+      "rate": 1.0,
+      "x": 192
+    },
+    "ablation_minus_barcode_decode_recall": {
+      "ci95": [
+        0.6027,
+        0.7343
+      ],
+      "n": 192,
+      "rate": 0.6719,
+      "x": 129
+    },
+    "artifacts": 246,
+    "clean_labels": 54,
+    "fault_classes": 14,
+    "fault_instances": 192,
+    "note": "Clean labels are LabelTwin's own renders: T1 measures the verifier, not authoring. Expected outcomes come from the fault injector. F uses content checks only."
+  },
+  "T2": {
+    "ablations": {
+      "minus_justification_drift": {
+        "existing_element_recall": {
+          "ci95": [
+            0.8745,
+            0.9349
+          ],
+          "n": 352,
+          "rate": 0.9091,
+          "x": 320
+        },
+        "newly_unmet_recall": {
+          "ci95": [
+            0.5101,
+            1.0
+          ],
+          "n": 4,
+          "rate": 1.0,
+          "x": 4
+        },
+        "variant_recall": {
+          "ci95": [
+            0.9409,
+            0.9844
+          ],
+          "n": 262,
+          "rate": 0.9695,
+          "x": 254
+        }
+      },
+      "minus_orphan": {
+        "existing_element_recall": {
+          "ci95": [
+            0.2182,
+            0.3097
+          ],
+          "n": 352,
+          "rate": 0.2614,
+          "x": 92
+        },
+        "newly_unmet_recall": {
+          "ci95": [
+            0.5101,
+            1.0
+          ],
+          "n": 4,
+          "rate": 1.0,
+          "x": 4
+        },
+        "variant_recall": {
+          "ci95": [
+            0.4815,
+            0.6013
+          ],
+          "n": 262,
+          "rate": 0.542,
+          "x": 142
+        }
+      },
+      "minus_unmet": {
+        "existing_element_recall": {
+          "ci95": [
+            0.9892,
+            1.0
+          ],
+          "n": 352,
+          "rate": 1.0,
+          "x": 352
+        },
+        "newly_unmet_recall": {
+          "ci95": [
+            0.0,
+            0.4899
+          ],
+          "n": 4,
+          "rate": 0.0,
+          "upper_bound_3_over_n": 0.75,
+          "x": 0
+        },
+        "variant_recall": {
+          "ci95": [
+            0.9855,
+            1.0
+          ],
+          "n": 262,
+          "rate": 1.0,
+          "x": 262
+        }
+      }
+    },
+    "disagreements_with_answer_key": 0,
+    "events": [
+      "CE-03",
+      "CE-04",
+      "CE-05",
+      "CE-06",
+      "CE-07",
+      "CE-08",
+      "CE-09",
+      "CE-10",
+      "CE-11",
+      "CE-12",
+      "CE-13",
+      "CE-14",
+      "CE-15",
+      "CE-16",
+      "CE-17",
+      "CE-18",
+      "CE-19",
+      "CE-20",
+      "CE-21",
+      "CE-22"
+    ],
+    "existing_element_recall_B2": {
+      "ci95": [
+        0.7382,
+        0.8239
+      ],
+      "n": 352,
+      "rate": 0.7841,
+      "x": 276
+    },
+    "existing_element_recall_F": {
+      "ci95": [
+        0.9892,
+        1.0
+      ],
+      "n": 352,
+      "rate": 1.0,
+      "x": 352
+    },
+    "primary_newly_unmet_recall_B2": {
+      "ci95": [
+        0.0,
+        0.4899
+      ],
+      "n": 4,
+      "rate": 0.0,
+      "upper_bound_3_over_n": 0.75,
+      "x": 0
+    },
+    "primary_newly_unmet_recall_F": {
+      "ci95": [
+        0.5101,
+        1.0
+      ],
+      "n": 4,
+      "rate": 1.0,
+      "x": 4
+    },
+    "variant_precision_B2": {
+      "ci95": [
+        0.9833,
+        1.0
+      ],
+      "n": 226,
+      "rate": 1.0,
+      "x": 226
+    },
+    "variant_precision_F": {
+      "ci95": [
+        0.9855,
+        1.0
+      ],
+      "n": 262,
+      "rate": 1.0,
+      "x": 262
+    },
+    "variant_recall_B2": {
+      "ci95": [
+        0.8156,
+        0.8991
+      ],
+      "n": 262,
+      "rate": 0.8626,
+      "x": 226
+    },
+    "variant_recall_F": {
+      "ci95": [
+        0.9855,
+        1.0
+      ],
+      "n": 262,
+      "rate": 1.0,
+      "x": 262
+    }
+  },
+  "T4": {
+    "failed": [],
+    "note": "The T4 suites test every gate condition, role, stale hash and ledger tamper (refusals) plus the positive paths they guard; passed = behaved as specified.",
+    "passed": 58,
+    "suites": [
+      "tests/unit/test_governance.py",
+      "tests/integration/test_governance_api.py"
+    ],
+    "tests": 58
+  },
+  "T5": {
+    "impact_hash_repeat_identical": {
+      "ci95": [
+        0.8389,
+        1.0
+      ],
+      "n": 20,
+      "rate": 1.0,
+      "x": 20
+    },
+    "render_repeat_identical": {
+      "ci95": [
+        0.9336,
+        1.0
+      ],
+      "n": 54,
+      "rate": 1.0,
+      "x": 54
+    }
+  },
+  "seed": 20261122,
+  "split": "heldout"
+}

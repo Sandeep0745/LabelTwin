@@ -1,0 +1,22 @@
+# Shelf box label template (requirement.md M-3). 
+key: shelf-box-v1
+pack_level: shelf
+width_mm: 150
+height_mm: 100
+margin_mm: 4
+min_font_pt: 6
+max_font_pt: 12
+slot_order:
+  - MANUFACTURER_NAME
+  - MANUFACTURER_ADDRESS
+  - RX_STATEMENT
+  - STERILE_INDICATION
+  - SINGLE_USE_STATEMENT
+  - DO_NOT_REUSE_SYMBOL
+  - MR_UNSAFE_SYMBOL
+  - MR_CONDITIONAL_SYMBOL
+  - MR_CONDITIONS_STATEMENT
+  - LOT_NUMBER
+  - CE_MARK
+  - CE_NOTIFIED_BODY_ID
+  - UDI_DI

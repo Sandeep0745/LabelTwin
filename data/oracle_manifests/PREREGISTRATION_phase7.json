@@ -1,0 +1,97 @@
+{
+  "title": "Phase 7 pre-registration (benchmark.md §9). Frozen BEFORE the first held-out run.",
+  "frozen_at_utc": "2026-11-22T05:30:01+00:00",
+  "code": "the git commit that adds this file; every held-out run ID must cite it and be clean (no +dirty)",
+  "seed": 20261122,
+  "split": "heldout",
+  "inputs": {
+    "data_files": "sha256:dddd6b2d2326d49a88cbf2eedba5a7e049fdf297734b6a64f194f198ab92a35b",
+    "oracle_change_events_v1": "sha256:d934f9a55dea36e6f59028d74b2be36b4d5958d1c3fc39ea5dc284a59d365195",
+    "active_ruleset": "sha256:f9688a1e9ef9e27a1a53258ae770cffdbb81d8fde8bd193bfc29ddfc18da8636",
+    "oracle_scenario_demo_b": "sha256:1721b642e147caaebea19e949e69419651f17beb87c437299af255f6733096cc",
+    "discrepancy_log_at_freeze": "sha256:29363e930b58c70dc67e85feb4ac2434272446ebd7950e175351cc810dda8127"
+  },
+  "heldout_sizes": {
+    "T1_artifacts": 246,
+    "T1_clean": 54,
+    "T1_faults": 192,
+    "T1_fault_classes": {
+      "BAD_CHECK_DIGIT": 11,
+      "CONFLICT_FACT": 10,
+      "HRI_MISMATCH": 12,
+      "MISSING_OBLIGATION": 17,
+      "MISSING_PI": 15,
+      "NON_GS1_BARCODE": 8,
+      "STALE_ARTWORK": 30,
+      "UNKNOWN_FACT": 9,
+      "VISUAL_CORRUPTION": 11,
+      "WRONG_DI": 18,
+      "WRONG_FILE": 9,
+      "WRONG_LANGUAGE": 9,
+      "WRONG_MARKET": 10,
+      "WRONG_SYMBOL": 23
+    },
+    "T1_skus": [
+      "CVC-7020-15-3L",
+      "CVC-7020-20-1L",
+      "CVC-7020-20-3L"
+    ],
+    "T2_events": [
+      "CE-03",
+      "CE-04",
+      "CE-05",
+      "CE-06",
+      "CE-07",
+      "CE-08",
+      "CE-09",
+      "CE-10",
+      "CE-11",
+      "CE-12",
+      "CE-13",
+      "CE-14",
+      "CE-15",
+      "CE-16",
+      "CE-17",
+      "CE-18",
+      "CE-19",
+      "CE-20",
+      "CE-21",
+      "CE-22"
+    ]
+  },
+  "baselines": {
+    "B1": "artwork diff vs the variant's last approved (steady) artwork: text layer + pixels",
+    "B2": "where-used over recorded element->attribute links AND recorded element->rule links (generous; D-001)"
+  },
+  "metrics": {
+    "T2_primary": "newly unmet (event, variant, element) pairs: F recall vs B2 recall (B2 cannot name absent elements, so its 0 is structural and is stated as such)",
+    "T2_secondary": [
+      "disagreements of F with the frozen key (all classes)",
+      "variant-level recall/precision F vs B2",
+      "existing-element recall F vs B2",
+      "ablations minus_unmet / minus_orphan / minus_justification_drift"
+    ],
+    "T1": [
+      "F label-level blocking recall",
+      "F right-reason rate",
+      "F false-alarm rate on clean",
+      "B1 flag recall and flags on clean (by context)",
+      "ablation minus_barcode_decode recall"
+    ],
+    "T4": "governance suites: passed / tests",
+    "T5": "repeat-identical renders and impact hashes; a full second run must reproduce every stable file",
+    "statistics": "raw x/n first, Wilson 95% CI; at 0 events report the 3/n bound; no percentages without n"
+  },
+  "rules": {
+    "exclusions": "none: every generated item is scored and reported",
+    "seeds": "only seed 20261122 is run on held-out; no seed shopping",
+    "after_results": "an F miss is reported as measured. Any fix needs the user's decision, is logged in discrepancies.yaml, and its rerun is labelled POST-HOC; the original numbers stay in the ledger",
+    "stop_pivot": "if a fair baseline matches F's omission recall, do not claim novel omission detection; pivot to provenance, versioning, release control and determinism (benchmark.md §1)"
+  },
+  "known_limitations": [
+    "one synthetic product family; held-out = held-out events (T2) and SKUs (T1)",
+    "answer keys, fault injector, verifier and rules share one author (Claude, ADR-015); human spot-check pending (H-1, H-2)",
+    "T1 clean labels are LabelTwin's own renders: T1 measures the verifier, not authoring",
+    "no AI model has been run; AODCL is not part of these numbers"
+  ]
+}

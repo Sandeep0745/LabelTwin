@@ -1,0 +1,6 @@
+{
+  "text": "MR-bedingt sicher. Siehe den Abschnitt zur MRT-Sicherheit in der Gebrauchsanweisung.",
+  "rationale": "Translated the English MR Conditional statement accurately into German for a medical device label, keeping it concise and under 200 characters.",
+  "source_quote": "",
+  "abstain": false
+}

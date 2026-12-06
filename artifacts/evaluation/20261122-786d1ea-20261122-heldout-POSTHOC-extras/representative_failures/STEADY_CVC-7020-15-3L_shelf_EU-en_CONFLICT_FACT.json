@@ -1,0 +1,63 @@
+{
+  "B1": {
+    "flagged": false,
+    "reason": "identical file"
+  },
+  "F": {
+    "blocking_checks": [
+      "UNRESOLVED_CONFLICT"
+    ],
+    "findings": [
+      {
+        "actual": null,
+        "check_id": "UNRESOLVED_CONFLICT",
+        "element_key": "length_cm",
+        "expected": null,
+        "message": "source systems disagree",
+        "severity": "blocking"
+      },
+      {
+        "actual": null,
+        "check_id": "SCHEMATIC_SYMBOL",
+        "element_key": "STERILE_INDICATION",
+        "expected": null,
+        "message": "symbol STERILE_EO is a schematic placeholder, not licensed artwork",
+        "severity": "info"
+      },
+      {
+        "actual": null,
+        "check_id": "SCHEMATIC_SYMBOL",
+        "element_key": "DO_NOT_REUSE_SYMBOL",
+        "expected": null,
+        "message": "symbol DO_NOT_REUSE is a schematic placeholder, not licensed artwork",
+        "severity": "info"
+      },
+      {
+        "actual": null,
+        "check_id": "SCHEMATIC_SYMBOL",
+        "element_key": "LOT_NUMBER",
+        "expected": null,
+        "message": "symbol LOT is a schematic placeholder, not licensed artwork",
+        "severity": "info"
+      },
+      {
+        "actual": null,
+        "check_id": "SCHEMATIC_SYMBOL",
+        "element_key": "CE_MARK",
+        "expected": null,
+        "message": "symbol CE_MARK is a schematic placeholder, not licensed artwork",
+        "severity": "info"
+      }
+    ],
+    "verdict": "BLOCKED"
+  },
+  "case": "STEADY:CVC-7020-15-3L:shelf:EU-en#CONFLICT_FACT",
+  "detail": "length_cm PLM 20 vs ERP 25",
+  "expected_block": true,
+  "expected_checks": [
+    "UNRESOLVED_CONFLICT"
+  ],
+  "fault_class": "CONFLICT_FACT",
+  "screenshot": "../screenshots/STEADY_CVC-7020-15-3L_shelf_EU-en_CONFLICT_FACT.png",
+  "why_selected": "B1 artwork diff missed this fault (example)"
+}

@@ -1,0 +1,53 @@
+{
+  "schema_version": "aodcl-candidate-1",
+  "candidate_id": "cand-eu-manufacturer-info",
+  "source_snapshot_sha256": "sha256:e8345cbec6fb7dfe2254d0471107ec893d5a20a937b823debdf8d9833dc58fea",
+  "retrieved_spans": [
+    {
+      "document_id": "MDR-ANNEX-I-23.2",
+      "start": 307,
+      "end": 440,
+      "quoted_text": "(c) the name, registered trade name or registered trade mark of the manufacturer and the address of its registered place of business;"
+    }
+  ],
+  "action": "ADD",
+  "element_key": "MANUFACTURER_NAME_AND_ADDRESS",
+  "element_type": "text",
+  "applicability_dsl": {
+    "context": "market",
+    "eq": "EU"
+  },
+  "required_fact_keys": [
+    "manufacturer_name",
+    "manufacturer_address"
+  ],
+  "fixture_proposals": [
+    {
+      "scenario": "positive",
+      "facts": {
+        "manufacturer_name": "Acme Inc.",
+        "manufacturer_address": "123 Main St, Anytown, EU"
+      },
+      "context": {
+        "market": "EU",
+        "pack_level": "unit"
+      },
+      "expected": "REQUIRED"
+    },
+    {
+      "scenario": "negative",
+      "facts": {},
+      "context": {
+        "market": "US",
+        "pack_level": "unit"
+      },
+      "expected": "NOT_APPLICABLE"
+    }
+  ],
+  "rationale": "The EU MDR Annex I, Section 23.2(c) explicitly requires the label to include 'the name, registered trade name or registered trade mark of the manufacturer and the address of its registered place of business.' This obligation applies to all medical devices placed on the market in the EU.",
+  "uncertainties": [],
+  "abstain": false,
+  "abstain_reason": null,
+  "confidence_is_not_calibrated": true,
+  "approval_state": "UNAPPROVED"
+}

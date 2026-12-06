@@ -1,0 +1,39 @@
+{
+  "B1": {
+    "flagged": true,
+    "reason": "text differs"
+  },
+  "F": {
+    "blocking_checks": [
+      "UNRESOLVED_UNKNOWN"
+    ],
+    "findings": [
+      {
+        "actual": null,
+        "check_id": "UNRESOLVED_UNKNOWN",
+        "element_key": "US-RX-ONLY@1.0",
+        "expected": null,
+        "message": "applicability unknown",
+        "severity": "blocking"
+      },
+      {
+        "actual": null,
+        "check_id": "SCHEMATIC_SYMBOL",
+        "element_key": "MR_CONDITIONAL_SYMBOL",
+        "expected": null,
+        "message": "symbol MR_CONDITIONAL is a schematic placeholder, not licensed artwork",
+        "severity": "info"
+      }
+    ],
+    "verdict": "BLOCKED"
+  },
+  "case": "MR_CONDITIONAL:CVC-7020-20-3L:shelf:US-en#UNKNOWN_FACT",
+  "detail": "rx_device -> null",
+  "expected_block": true,
+  "expected_checks": [
+    "UNRESOLVED_UNKNOWN"
+  ],
+  "fault_class": "UNKNOWN_FACT",
+  "screenshot": "../screenshots/MR_CONDITIONAL_CVC-7020-20-3L_shelf_US-en_UNKNOWN_FACT.png",
+  "why_selected": "F detected (example for this fault class)"
+}

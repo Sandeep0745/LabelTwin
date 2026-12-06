@@ -1,0 +1,45 @@
+# Starter rule. The citation is a CLAIM to verify, not a verified interpretation (PROJECT.md §3.3).
+# To approve, the reviewer checks the official text, fills source.exact_clause / verified_at /
+# verified_by, then review.approved_by / approved_at (and activated: true). See docs/citation-review.md.
+# DEMO POLICY derived from FDA guidance (not a regulation). Symbol artwork is ASTM-licensed.
+id: US-MR-UNSAFE-DEMO
+version: "1.0"
+title: MR Unsafe marking (demo policy from FDA guidance)
+jurisdiction: US
+effective_from: 2026-01-01
+source:
+  document_id: FDA-MR-GUIDANCE
+  authority: FDA
+  citation: "FDA MR guidance (Oct 2023) - MRI Safety Labeling, MR Unsafe"
+  url: https://www.fda.gov/regulatory-information/search-fda-guidance-documents/testing-and-labeling-medical-devices-safety-magnetic-resonance-mr-environment
+  basis: guidance
+  exact_clause: "FDA MR guidance (Oct 2023, FDA-2019-D-2837), section 'MRI Safety Labeling', subsection 'MR Unsafe' (guidance p.19)"
+  verified_at: 2026-11-21
+  verified_by: "Claude (AI source check; provisional per ADR-015)"
+  evidence_ref: "data/sources/fda-mr-guidance-2023.json#MR Unsafe"
+  verification_notes: "Guidance, NOT binding (see its disclaimer): 'The MRI safety information for an MR Unsafe medical device should indicate that the medical device is MR Unsafe'. Requiring the ASTM F2503 symbol on the label is our demo policy (the guidance allows symbol and/or term)."
+applicability: {fact: mri_safety, eq: MR Unsafe}
+obligations:
+  - element_key: MR_UNSAFE_SYMBOL
+    element_type: symbol
+    required_symbol: MR_UNSAFE
+    severity: blocking
+fixtures:
+  - name: MR Unsafe device
+    facts: {mri_safety: MR Unsafe}
+    context: {market: US, pack_level: unit}
+    expected: REQUIRED
+  - name: MR Conditional device
+    facts: {mri_safety: MR Conditional}
+    context: {market: US, pack_level: unit}
+    expected: NOT_APPLICABLE
+  - name: MR status unknown
+    facts: {}
+    context: {market: US, pack_level: unit}
+    expected: UNKNOWN
+review:
+  approved_by: Pranjal Tyagi
+  approved_at: 2026-11-23
+  activated: true
+  reviewer_kind: human
+  notes: "Human sign-off (H-1) by the project author, not an independent RA, after reading the cited clause in docs/citation-review.md. The citation check itself was done by Claude (source.verified_by)."

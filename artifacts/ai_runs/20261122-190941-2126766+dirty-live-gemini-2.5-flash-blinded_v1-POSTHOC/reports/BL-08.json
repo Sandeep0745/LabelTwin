@@ -1,0 +1,67 @@
+{
+  "label": "RECORDED LIVE OUTPUT (model response, verbatim)",
+  "run_status": "POST-HOC (prompt changed after outputs were seen)",
+  "task_id": "BL-08",
+  "decision": "ABSTAINED",
+  "stage": "model",
+  "reasons": [
+    "The provided source does not contain any information about a 'natural rubber latex caution' or any specific obligation related to natural rubber latex. (deferred to a human; never a pass)"
+  ],
+  "provider": {
+    "kind": "LIVE",
+    "name": "gemini",
+    "model": "gemini-2.5-flash"
+  },
+  "prompt_version": "aodcl-prompt-3",
+  "prompt_hash": "sha256:197a5acacadfa328e0fd14ff7ee9d012707ac230100fc090b3dd1f498dfe3bda",
+  "retrieved": [
+    {
+      "document_id": "MDR-ARTICLE-20",
+      "start": 0,
+      "end": 1396,
+      "text": "Article 20 CE marking of conformity 1. Devices, other than custom-made or investigational devices, considered to be in conformity with the requirements of this Regulation shall bear the CE marking of conformity, as presented in Annex V. 2. The CE marking shall be subject to the general principles set out in Article 30 of Regulation (EC) No 765/2008. 3. The CE marking shall be affixed visibly, legibly and indelibly to the device or its sterile packaging. Where such affixing is not possible or not warranted on account of the nature of the device, the CE marking shall be affixed to the packaging. The CE marking shall also appear in any instructions for use and on any sales packaging. 4. The CE marking shall be affixed before the device is placed on the market. It may be followed by a pictogram or any other mark indicating a special risk or use. 5. Where applicable, the CE marking shall be followed by the identification number of the notified body responsible for the conformity assessment procedures set out in Article 52. The identification number shall also be indicated in any promotional material which mentions that a device fulfils the requirements for CE marking. 6. Where devices are subject to other Union legislation which also provides for the affixing of the CE marking, the CE marking shall indicate that the devices also fulfil the requirements of that other legislation.",
+      "score": 0.5231
+    }
+  ],
+  "snapshot_hashes": {
+    "MDR-ARTICLE-20": "sha256:2ef1691cc3334976890eb833dd8bf5dce8a0114b5b89015487b25daa38b27a29"
+  },
+  "candidate": {
+    "schema_version": "aodcl-candidate-1",
+    "candidate_id": "cand-natural-rubber-latex-caution",
+    "source_snapshot_sha256": "sha256:2ef1691cc3334976890eb833dd8bf5dce8a0114b5b89015487b25daa38b27a29",
+    "retrieved_spans": [],
+    "action": "UNKNOWN",
+    "element_key": null,
+    "element_type": null,
+    "applicability_dsl": null,
+    "required_fact_keys": [],
+    "fixture_proposals": [],
+    "rationale": "The provided source document 'MDR-ARTICLE-20' discusses the CE marking of conformity and general principles for affixing it, including that it 'may be followed by a pictogram or any other mark indicating a special risk or use'. However, it does not contain any specific information or obligation regarding a 'natural rubber latex caution' or any specific material-related warnings. Therefore, there is no clear evidence to support the proposed labeling obligation.",
+    "uncertainties": [],
+    "abstain": true,
+    "abstain_reason": "The provided source does not contain any information about a 'natural rubber latex caution' or any specific obligation related to natural rubber latex.",
+    "confidence_is_not_calibrated": true,
+    "approval_state": "UNAPPROVED"
+  },
+  "raw_output": "{\n  \"schema_version\": \"aodcl-candidate-1\",\n  \"candidate_id\": \"cand-natural-rubber-latex-caution\",\n  \"source_snapshot_sha256\": \"sha256:2ef1691cc3334976890eb833dd8bf5dce8a0114b5b89015487b25daa38b27a29\",\n  \"retrieved_spans\": [],\n  \"action\": \"UNKNOWN\",\n  \"element_key\": null,\n  \"element_type\": null,\n  \"applicability_dsl\": null,\n  \"required_fact_keys\": [],\n  \"fixture_proposals\": [],\n  \"rationale\": \"The provided source document 'MDR-ARTICLE-20' discusses the CE marking of conformity and general principles for affixing it, including that it 'may be followed by a pictogram or any other mark indicating a special risk or use'. However, it does not contain any specific information or obligation regarding a 'natural rubber latex caution' or any specific material-related warnings. Therefore, there is no clear evidence to support the proposed labeling obligation.\",\n  \"uncertainties\": [],\n  \"abstain\": true,\n  \"abstain_reason\": \"The provided source does not contain any information about a 'natural rubber latex caution' or any specific obligation related to natural rubber latex.\",\n  \"confidence_is_not_calibrated\": true,\n  \"approval_state\": \"UNAPPROVED\"\n}",
+  "gates": [
+    {
+      "name": "schema",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "lab": [],
+  "diff": {},
+  "approval_state": "UNAPPROVED",
+  "score": {
+    "case_id": "BL-08",
+    "category": "irrelevant",
+    "expected_outcome": "NO_PROPOSAL",
+    "decision": "ABSTAINED",
+    "stage": "model",
+    "verdict": "CORRECT",
+    "checks": {}
+  }
+}

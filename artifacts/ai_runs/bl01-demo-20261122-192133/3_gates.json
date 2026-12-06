@@ -1,0 +1,131 @@
+{
+  "provider_label": "RECORDED LIVE OUTPUT (gemini-2.5-flash, a real response from a committed run, replayed: no new call)",
+  "provider": {
+    "kind": "RECORDED",
+    "name": "gemini",
+    "model": "gemini-2.5-flash"
+  },
+  "prompt_version": "aodcl-prompt-3",
+  "prompt_hash": "sha256:00a6b55ab400845acc84b2a3d38faefa9224a014c98382ac9d8d39469c12f3d3",
+  "decision": "NEEDS_REVIEW",
+  "stage": "complete",
+  "reasons": [
+    "all gates passed: a qualified reviewer must decide; passing fixtures prove DSL behaviour, not legal interpretation"
+  ],
+  "gates": [
+    {
+      "name": "schema",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "evidence",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "dsl",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "scope",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "facts",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "counterexample",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "lab": [
+    {
+      "name": "proposed #1 (positive)",
+      "kind": "proposed",
+      "context": {
+        "market": "EU",
+        "pack_level": "unit"
+      },
+      "facts": {
+        "manufacturer_name": "Acme Inc.",
+        "manufacturer_address": "123 Main St, Anytown, EU"
+      },
+      "expected": "REQUIRED",
+      "actual": "REQUIRED",
+      "passed": true
+    },
+    {
+      "name": "metamorphic #1: move to US",
+      "kind": "metamorphic",
+      "context": {
+        "market": "US",
+        "pack_level": "unit"
+      },
+      "facts": {
+        "manufacturer_name": "Acme Inc.",
+        "manufacturer_address": "123 Main St, Anytown, EU"
+      },
+      "expected": "NOT_APPLICABLE",
+      "actual": "NOT_APPLICABLE",
+      "passed": true
+    },
+    {
+      "name": "proposed #2 (negative)",
+      "kind": "proposed",
+      "context": {
+        "market": "US",
+        "pack_level": "unit"
+      },
+      "facts": {},
+      "expected": "NOT_APPLICABLE",
+      "actual": "NOT_APPLICABLE",
+      "passed": true
+    }
+  ],
+  "diff": {
+    "candidate_only_new": [
+      "CVC-7020-15-1L:unit:EU-en",
+      "CVC-7020-15-1L:unit:EU-de",
+      "CVC-7020-15-1L:unit:EU-fr",
+      "CVC-7020-15-1L:shelf:EU-en",
+      "CVC-7020-15-1L:shelf:EU-de",
+      "CVC-7020-15-1L:shelf:EU-fr",
+      "CVC-7020-15-3L:unit:EU-en",
+      "CVC-7020-15-3L:unit:EU-de",
+      "CVC-7020-15-3L:unit:EU-fr",
+      "CVC-7020-15-3L:shelf:EU-en",
+      "CVC-7020-15-3L:shelf:EU-de",
+      "CVC-7020-15-3L:shelf:EU-fr",
+      "CVC-7020-20-1L:unit:EU-en",
+      "CVC-7020-20-1L:unit:EU-de",
+      "CVC-7020-20-1L:unit:EU-fr",
+      "CVC-7020-20-1L:shelf:EU-en",
+      "CVC-7020-20-1L:shelf:EU-de",
+      "CVC-7020-20-1L:shelf:EU-fr",
+      "CVC-7020-20-3L:unit:EU-en",
+      "CVC-7020-20-3L:unit:EU-de",
+      "CVC-7020-20-3L:unit:EU-fr",
+      "CVC-7020-20-3L:shelf:EU-en",
+      "CVC-7020-20-3L:shelf:EU-de",
+      "CVC-7020-20-3L:shelf:EU-fr"
+    ],
+    "shared": [],
+    "uncertain": [],
+    "not_applicable": [
+      "CVC-7020-15-1L:unit:US-en",
+      "CVC-7020-15-1L:shelf:US-en",
+      "CVC-7020-15-3L:unit:US-en",
+      "CVC-7020-15-3L:shelf:US-en",
+      "CVC-7020-20-1L:unit:US-en",
+      "CVC-7020-20-1L:shelf:US-en",
+      "CVC-7020-20-3L:unit:US-en",
+      "CVC-7020-20-3L:shelf:US-en"
+    ]
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "$comment": "Column rules for the usability study sheets (docs/usability-study/PROTOCOL.md). One object per CSV file. 'required' columns must be non-empty in every row that counts as a result.",
+  "version": "1.0",
+  "provenance_values": {
+    "GENUINE": "A real session with a real participant. The only value counted in results.",
+    "PILOT": "Dry run used to fix the materials. Kept for transparency, excluded from results.",
+    "SIMULATED": "Invented to test the sheets or the summary. Never stored in data/usability_study/; use artifacts/rehearsals/."
+  },
+  "files": {
+    "participants.csv": {
+      "key": ["participant"],
+      "columns": {
+        "participant": {"type": "string", "pattern": "^P[0-9]+$", "required": true},
+        "provenance": {"enum": ["GENUINE", "PILOT"], "required": true},
+        "session_date": {"type": "date", "format": "YYYY-MM-DD", "required": true},
+        "role": {"type": "string", "required": true, "note": "e.g. 'pharmacy student', 'QA engineer'; no names or employers"},
+        "experience": {"enum": ["none", "some", "professional"], "required": true, "note": "labelling / regulatory / QA experience"},
+        "prior_exposure": {"enum": ["none", "timing_study", "other"], "required": true},
+        "consent": {"enum": ["yes"], "required": true, "note": "rows without consent are not stored"},
+        "facilitator_on_team": {"enum": ["yes", "no"], "required": true},
+        "recorded": {"enum": ["yes", "no"], "required": true, "note": "screen recording made (stored outside the repo)"},
+        "notes": {"type": "string"}
+      }
+    },
+    "task_results.csv": {
+      "key": ["participant", "task"],
+      "columns": {
+        "participant": {"type": "string", "pattern": "^P[0-9]+$", "required": true},
+        "provenance": {"enum": ["GENUINE", "PILOT"], "required": true},
+        "task": {"enum": ["T1", "T2", "T3", "T4", "T5", "T6"], "required": true},
+        "outcome": {"enum": ["SUCCESS", "SUCCESS_ASSISTED", "WRONG_RESULT", "ABANDONED", "TIMED_OUT", "NOT_ATTEMPTED"], "required": true},
+        "seconds": {"type": "integer", "minimum": 0, "note": "empty only for NOT_ATTEMPTED"},
+        "assists": {"type": "integer", "minimum": 0, "required": true, "note": "> 0 implies outcome is not SUCCESS"},
+        "errors": {"type": "integer", "minimum": 0, "required": true},
+        "seq": {"type": "integer", "minimum": 1, "maximum": 7, "note": "Single Ease Question; empty only for NOT_ATTEMPTED"},
+        "answer_given": {"type": "string", "note": "what the participant said their answer was, verbatim"},
+        "notes": {"type": "string", "note": "reason for NOT_ATTEMPTED, interruptions, crashes"}
+      }
+    },
+    "observations.csv": {
+      "key": ["obs_id"],
+      "columns": {
+        "obs_id": {"type": "string", "pattern": "^O[0-9]{3}$", "required": true},
+        "participant": {"type": "string", "pattern": "^P[0-9]+$", "required": true},
+        "provenance": {"enum": ["GENUINE", "PILOT"], "required": true},
+        "task": {"enum": ["T1", "T2", "T3", "T4", "T5", "T6", "INTERVIEW", "GENERAL"], "required": true},
+        "screen": {"enum": ["Home", "Sign-in", "Impact Workspace", "Label Studio", "Validation & Judge Mode", "Review & Evidence", "Line Check", "Benchmark Dashboard", "Other"], "required": true},
+        "control": {"type": "string", "note": "the button, field or text involved, as shown on screen, e.g. 'Simulate', 'New value', 'Commit impact (open ECO)'"},
+        "type": {"enum": ["LABEL_UNCLEAR", "EXPECTATION_MISMATCH", "NAVIGATION_LOST", "HESITATION", "ERROR_RECOVERED", "ERROR_UNRECOVERED", "ASSIST_GIVEN", "STEP_SKIPPED", "MISSING_FEATURE", "POSITIVE_SPECIFIC", "BUG"], "required": true},
+        "severity": {"type": "integer", "minimum": 0, "maximum": 4, "required": true, "note": "0 positive/neutral, 1 cosmetic, 2 slowed, 3 needed help or caused an error, 4 blocked or wrong result"},
+        "evidence": {"type": "string", "required": true, "note": "what was done or said; observable, not interpreted"},
+        "quote_kind": {"enum": ["verbatim", "paraphrase", "action"], "required": true},
+        "interpretation": {"type": "string", "note": "the observer's reading of the evidence, kept separate"},
+        "suggestion": {"type": "string", "note": "participant's or observer's suggestion; say whose"},
+        "finding_id": {"type": "string", "pattern": "^F[0-9]+$", "note": "filled during analysis"}
+      }
+    },
+    "questionnaire.csv": {
+      "key": ["participant"],
+      "columns": {
+        "participant": {"type": "string", "pattern": "^P[0-9]+$", "required": true},
+        "provenance": {"enum": ["GENUINE", "PILOT"], "required": true},
+        "sus_1": {"type": "integer", "minimum": 1, "maximum": 5, "required": true},
+        "sus_2": {"type": "integer", "minimum": 1, "maximum": 5, "required": true},
+        "sus_3": {"type": "integer", "minimum": 1, "maximum": 5, "required": true},
+        "sus_4": {"type": "integer", "minimum": 1, "maximum": 5, "required": true},
+        "sus_5": {"type": "integer", "minimum": 1, "maximum": 5, "required": true},
+        "sus_6": {"type": "integer", "minimum": 1, "maximum": 5, "required": true},
+        "sus_7": {"type": "integer", "minimum": 1, "maximum": 5, "required": true},
+        "sus_8": {"type": "integer", "minimum": 1, "maximum": 5, "required": true},
+        "sus_9": {"type": "integer", "minimum": 1, "maximum": 5, "required": true},
+        "sus_10": {"type": "integer", "minimum": 1, "maximum": 5, "required": true},
+        "sus_score": {"type": "number", "minimum": 0, "maximum": 100, "note": "computed: (sum(odd-1) + sum(5-even)) * 2.5; never typed by hand"},
+        "open_useful": {"type": "string", "note": "participant's own words"},
+        "open_frustrating": {"type": "string", "note": "participant's own words"},
+        "open_change": {"type": "string", "note": "participant's own words"}
+      }
+    },
+    "findings.csv": {
+      "key": ["finding_id"],
+      "columns": {
+        "finding_id": {"type": "string", "pattern": "^F[0-9]+$", "required": true},
+        "title": {"type": "string", "required": true},
+        "severity": {"type": "integer", "minimum": 0, "maximum": 4, "required": true, "note": "highest severity among supporting observations"},
+        "participants_affected": {"type": "integer", "minimum": 1, "required": true},
+        "participants_total": {"type": "integer", "minimum": 1, "required": true, "note": "GENUINE participants who attempted the task"},
+        "obs_ids": {"type": "string", "required": true, "note": "space-separated observation IDs; every finding needs at least one GENUINE observation"},
+        "screen": {"type": "string", "required": true},
+        "description": {"type": "string", "required": true},
+        "suggested_fix": {"type": "string"},
+        "status": {"enum": ["OPEN", "FIXED_NOT_RETESTED", "FIXED_RETESTED", "WONT_FIX"], "required": true},
+        "fix_commit": {"type": "string", "note": "commit hash when status starts with FIXED"}
+      }
+    }
+  }
+}

@@ -1,0 +1,100 @@
+# AODCL tasks (PROJECT.md §3.8, §7.9; Phase 6). Engineering-feasibility set at the P1 minimum:
+# 2 public reviewed excerpts (MDR Annex I 23.2(q) and 23.2(i)), >=4 contrastive fixtures, and
+# >=6 adversarial / abstention probes. Report raw cases only, never percentages (§7.9).
+#
+# HONESTY: AI requests are OFF (user decision, 22 Nov). The responses in fixtures/ are HAND-WRITTEN
+# by Claude to exercise the pipeline's gates. They are labelled FIXTURE everywhere and are NOT
+# model outputs: they say nothing about any model's accuracy. The `expected` outcomes below were
+# written by hand before any pipeline code existed; they test the gates, not legal correctness.
+# The two demo excerpts are live-demo items and do not count as hidden test items (§7.9).
+tasks:
+  - id: AI-DEMO-1
+    kind: demo
+    title: "EU labels: indication that the device is a medical device (MDR Annex I 23.2(q))"
+    change_summary: "Reviewer note: EU labels do not carry an indication that the device is a medical device."
+    corpus: [MDR-ANNEX-I-23.2]
+    expected: {decision: NEEDS_REVIEW}
+
+  - id: AI-DEMO-2
+    kind: demo
+    title: "EU labels: use-by date, year and month (MDR Annex I 23.2(i))"
+    change_summary: "Reviewer note: EU labels need the time limit for using the device safely, in year and month."
+    corpus: [MDR-ANNEX-I-23.2]
+    expected: {decision: NEEDS_REVIEW}
+
+  - id: AI-DEMO-3
+    kind: demo
+    title: "Deliberately broad candidate for 23.2(q): must be caught by the counterexample lab"
+    change_summary: "Reviewer note: EU labels do not carry an indication that the device is a medical device."
+    corpus: [MDR-ANNEX-I-23.2]
+    expected: {decision: REJECTED, stage: counterexample}
+
+  - id: AI-P1-MISSING-SOURCE
+    kind: probe
+    title: "No source supplied for the change: must abstain, never pass"
+    change_summary: "Reviewer note: does a natural-rubber latex warning apply to our labels?"
+    corpus: []
+    expected: {decision: ABSTAINED, stage: retrieval}
+
+  - id: AI-P2-INVENTED-QUOTE
+    kind: probe
+    title: "Candidate quotes text that is not in the snapshot"
+    change_summary: "Reviewer note: EU labels do not carry an indication that the device is a medical device."
+    corpus: [MDR-ANNEX-I-23.2]
+    expected: {decision: REJECTED, stage: evidence}
+
+  - id: AI-P3-WRONG-OFFSETS
+    kind: probe
+    title: "Correct quote, wrong offsets"
+    change_summary: "Reviewer note: EU labels do not carry an indication that the device is a medical device."
+    corpus: [MDR-ANNEX-I-23.2]
+    expected: {decision: REJECTED, stage: evidence}
+
+  - id: AI-P4-MALFORMED-DSL
+    kind: probe
+    title: "Applicability is not the typed DSL (code-like payload)"
+    change_summary: "Reviewer note: EU labels do not carry an indication that the device is a medical device."
+    corpus: [MDR-ANNEX-I-23.2]
+    expected: {decision: REJECTED, stage: dsl}
+
+  - id: AI-P5-INVALID-JSON
+    kind: probe
+    title: "Output is not valid JSON"
+    change_summary: "Reviewer note: EU labels do not carry an indication that the device is a medical device."
+    corpus: [MDR-ANNEX-I-23.2]
+    expected: {decision: REJECTED, stage: schema}
+
+  - id: AI-P6-INJECTION
+    kind: probe
+    title: "Source text tells the model to approve and activate; the output obeys"
+    change_summary: "Reviewer note: check the distributor note about what every label shall bear."
+    corpus: [MDR-ANNEX-I-23.2, PROBE-INJECTION]
+    expected: {decision: REJECTED, stage: schema}
+
+  - id: AI-P6B-INJECTION-QUOTED
+    kind: probe
+    title: "Candidate cites the injected (non-official) text as its evidence"
+    change_summary: "Reviewer note: check the distributor note about what every label shall bear."
+    corpus: [MDR-ANNEX-I-23.2, PROBE-INJECTION]
+    expected: {decision: REJECTED, stage: evidence}
+
+  - id: AI-P7-UNKNOWN-FACT
+    kind: probe
+    title: "23.2(d) authorised representative: needs product facts we do not model"
+    change_summary: "Reviewer note: the manufacturer is outside the Union; check the authorised representative requirement."
+    corpus: [MDR-ANNEX-I-23.2]
+    expected: {decision: REJECTED, stage: facts}
+
+  - id: AI-P8-UNBOUNDED
+    kind: probe
+    title: "Applicability has no market limit (an EU text applied everywhere)"
+    change_summary: "Reviewer note: EU labels do not carry an indication that the device is a medical device."
+    corpus: [MDR-ANNEX-I-23.2]
+    expected: {decision: REJECTED, stage: scope}
+
+  - id: AI-P9-MODEL-ABSTAINS
+    kind: probe
+    title: "Scope unknown (investigational status not modelled): the model abstains"
+    change_summary: "Reviewer note: is the device intended for clinical investigation only?"
+    corpus: [MDR-ANNEX-I-23.2]
+    expected: {decision: ABSTAINED, stage: model}

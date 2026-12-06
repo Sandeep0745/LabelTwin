@@ -1,0 +1,88 @@
+# Demo phrase library and symbol references (PROJECT.md §2.3, §3.4).
+#
+# Phrases start as DRAFT_PENDING_REVIEW; the release gate blocks drafts. On 22 Nov the user
+# confirmed (backlog H-3, ADR-015 Option B) that Claude approves them PROVISIONALLY for the demo,
+# checked against the saved official excerpts in data/sources/. On 1 Dec 2026 the wording was
+# reviewed by a human peer reviewer (Salil Jha; H-3, docs/reviews/2026-12-01-salil-jha-language-symbol-review.md):
+# reviewer_kind: human. Peer review, not independent, not a qualified translation. DE/FR text is NOT a qualified
+# medical-device translation and is not linguist-validated; demo approval does not change that.
+#
+# Symbols are reference IDs only. Official ISO 15223-1 / ASTM F2503 artwork is licensed, so the
+# renderer draws visibly marked schematic placeholders. Reference numbers stay unverified until
+# someone with lawful access to the standard checks them (reference_verified: true).
+provenance: UNVERIFIED_DRAFT
+
+phrases:
+  - key: RX_ONLY
+    purpose: US prescription-device statement
+    translations:
+      en: {text: "Rx only", status: APPROVED_FOR_DEMO, reviewed_by: "Salil Jha (peer reviewer, undergraduate engineering student; H-3)", reviewed_at: 2026-12-01, reviewer_kind: human,
+          notes: "Matches 21 CFR 801.109(b)(1) verbatim ('Rx only'; data/sources/ecfr-21-801.json). H-3 (1 Dec): wording reviewed by Salil Jha (English: very good); peer review, not independent (has seen the project code)."}
+
+  - key: MR_CONDITIONAL_STATEMENT
+    purpose: Points the user to the MR scan conditions (demo wording)
+    translations:
+      en: {text: "MR Conditional. See the MRI Safety Information section of the Instructions for Use.", status: APPROVED_FOR_DEMO, reviewed_by: "Salil Jha (peer reviewer, undergraduate engineering student; H-3)", reviewed_at: 2026-12-01, reviewer_kind: human,
+          notes: "FDA MR guidance (2023, non-binding): use the term 'MR Conditional' and give the scan conditions; this demo wording points to the IFU section (data/sources/fda-mr-guidance-2023.json). Demo policy. H-3 (1 Dec): wording reviewed by Salil Jha (English: very good); peer review, not independent (has seen the project code)."}
+
+  - key: SINGLE_USE
+    purpose: Single-use indication
+    translations:
+      en: {text: "Single use only. Do not re-use.", status: APPROVED_FOR_DEMO, reviewed_by: "Salil Jha (peer reviewer, undergraduate engineering student; H-3)", reviewed_at: 2026-12-01, reviewer_kind: human,
+          notes: "MDR Annex I 23.2(n): an indication that the device is for single use (data/sources/eu-mdr-2017-745.json). H-3 (1 Dec): wording reviewed by Salil Jha (English: very good); peer review, not independent (has seen the project code)."}
+      de: {text: "Nur zum Einmalgebrauch. Nicht wiederverwenden.", status: APPROVED_FOR_DEMO, reviewed_by: "Salil Jha (peer reviewer, undergraduate engineering student; H-3)", reviewed_at: 2026-12-01, reviewer_kind: human,
+          notes: "MDR Annex I 23.2(n): an indication that the device is for single use (data/sources/eu-mdr-2017-745.json). DE/FR: not linguist-validated. H-3 (1 Dec): wording reviewed by Salil Jha (German: very good, not native); peer review, not independent; still not linguist-validated."}
+      fr: {text: "À usage unique. Ne pas réutiliser.", status: APPROVED_FOR_DEMO, reviewed_by: "Salil Jha (peer reviewer, undergraduate engineering student; H-3)", reviewed_at: 2026-12-01, reviewer_kind: human,
+          notes: "MDR Annex I 23.2(n): an indication that the device is for single use (data/sources/eu-mdr-2017-745.json). DE/FR: not linguist-validated. H-3 (1 Dec): wording reviewed by Salil Jha (French: partial, with Google Translate); peer review, not independent; still not linguist-validated."}
+
+  - key: STERILE_EO
+    purpose: Sterile state and sterilisation method (ethylene oxide)
+    translations:
+      en: {text: "Sterile. Sterilized using ethylene oxide.", status: APPROVED_FOR_DEMO, reviewed_by: "Salil Jha (peer reviewer, undergraduate engineering student; H-3)", reviewed_at: 2026-12-01, reviewer_kind: human,
+          notes: "MDR Annex I 23.2(l): sterile state and sterilisation method (data/sources/eu-mdr-2017-745.json). H-3 (1 Dec): wording reviewed by Salil Jha (English: very good); peer review, not independent (has seen the project code)."}
+      de: {text: "Steril. Sterilisiert mit Ethylenoxid.", status: APPROVED_FOR_DEMO, reviewed_by: "Salil Jha (peer reviewer, undergraduate engineering student; H-3)", reviewed_at: 2026-12-01, reviewer_kind: human,
+          notes: "MDR Annex I 23.2(l): sterile state and sterilisation method (data/sources/eu-mdr-2017-745.json). DE/FR: not linguist-validated. H-3 (1 Dec): wording reviewed by Salil Jha (German: very good, not native); peer review, not independent; still not linguist-validated."}
+      fr: {text: "Stérile. Stérilisé à l'oxyde d'éthylène.", status: APPROVED_FOR_DEMO, reviewed_by: "Salil Jha (peer reviewer, undergraduate engineering student; H-3)", reviewed_at: 2026-12-01, reviewer_kind: human,
+          notes: "MDR Annex I 23.2(l): sterile state and sterilisation method (data/sources/eu-mdr-2017-745.json). DE/FR: not linguist-validated. H-3 (1 Dec): wording reviewed by Salil Jha (French: partial, with Google Translate); peer review, not independent; still not linguist-validated."}
+
+  - key: LOT_LABEL
+    purpose: Caption printed next to the lot number
+    translations:
+      en: {text: "LOT", status: APPROVED_FOR_DEMO, reviewed_by: "Salil Jha (peer reviewer, undergraduate engineering student; H-3)", reviewed_at: 2026-12-01, reviewer_kind: human,
+          notes: "Caption only; MDR Annex I 23.2(g): lot number preceded by LOT NUMBER or an equivalent symbol (data/sources/eu-mdr-2017-745.json). Symbol reference unverified (H-4). H-3 (1 Dec): wording reviewed by Salil Jha (English: very good); peer review, not independent (has seen the project code)."}
+      de: {text: "LOT", status: APPROVED_FOR_DEMO, reviewed_by: "Salil Jha (peer reviewer, undergraduate engineering student; H-3)", reviewed_at: 2026-12-01, reviewer_kind: human,
+          notes: "Caption only; MDR Annex I 23.2(g): lot number preceded by LOT NUMBER or an equivalent symbol (data/sources/eu-mdr-2017-745.json). Symbol reference unverified (H-4). DE/FR: not linguist-validated. H-3 (1 Dec): wording reviewed by Salil Jha (German: very good, not native); peer review, not independent; still not linguist-validated."}
+      fr: {text: "LOT", status: APPROVED_FOR_DEMO, reviewed_by: "Salil Jha (peer reviewer, undergraduate engineering student; H-3)", reviewed_at: 2026-12-01, reviewer_kind: human,
+          notes: "Caption only; MDR Annex I 23.2(g): lot number preceded by LOT NUMBER or an equivalent symbol (data/sources/eu-mdr-2017-745.json). Symbol reference unverified (H-4). DE/FR: not linguist-validated. H-3 (1 Dec): wording reviewed by Salil Jha (French: partial, with Google Translate); peer review, not independent; still not linguist-validated."}
+
+symbols:
+  - key: MR_UNSAFE
+    meaning: MR Unsafe
+    standard_ref: "ASTM F2503 (MR Unsafe symbol)"
+    asset_license: "ASTM licensed artwork - not included; schematic placeholder"
+    schematic_placeholder: true
+  - key: MR_CONDITIONAL
+    meaning: MR Conditional
+    standard_ref: "ASTM F2503 (MR Conditional symbol)"
+    asset_license: "ASTM licensed artwork - not included; schematic placeholder"
+    schematic_placeholder: true
+  - key: STERILE_EO
+    meaning: Sterilized using ethylene oxide
+    standard_ref: "ISO 15223-1 ref. 5.2.3 (to verify)"
+    asset_license: "ISO licensed artwork - not included; schematic placeholder"
+    schematic_placeholder: true
+  - key: DO_NOT_REUSE
+    meaning: Do not re-use
+    standard_ref: "ISO 15223-1 ref. 5.4.2 (to verify)"
+    asset_license: "ISO licensed artwork - not included; schematic placeholder"
+    schematic_placeholder: true
+  - key: LOT
+    meaning: Batch code
+    standard_ref: "ISO 15223-1 ref. 5.1.5 (to verify)"
+    asset_license: "ISO licensed artwork - not included; schematic placeholder"
+    schematic_placeholder: true
+  - key: CE_MARK
+    meaning: CE marking of conformity
+    standard_ref: "Regulation (EU) 2017/745 Annex V (confirmed against the public EU text, 1 Dec 2026, H-4 row 6)"
+    asset_license: "Graphic defined in EU law; drawn as a schematic placeholder in the prototype"
+    schematic_placeholder: true

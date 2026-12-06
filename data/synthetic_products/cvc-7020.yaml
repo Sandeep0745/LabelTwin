@@ -1,0 +1,121 @@
+# SYNTHETIC TEST FIXTURE: a fictional product family for engineering tests only.
+# Not a real device and not approved for sale anywhere. GTINs use GS1's example company prefix
+# 0614141 (invariant I-9), so they cannot be confused with a real manufacturer's identifiers.
+# Fact names follow the public openFDA/GUDID fields where one exists
+# (see data/gudid_public_snapshots/cvc_sample.json).
+product_id: CVC-7020
+family: CVC-7020 central venous catheter (fictional)
+synthetic: true
+provenance: SYNTHETIC_TEST_FIXTURE
+description: >-
+  Fictional short-term central venous catheter family, inspired by the team's Round 1 design.
+  Two lengths x two lumen configurations, each in a unit pouch and a shelf box of 5.
+
+fact_vocabulary:
+  device_name: {type: str, description: Trade name printed on the label}
+  length_cm: {type: int, unit: cm, description: Catheter length, gudid_field: device_sizes.Length}
+  french_size: {type: int, unit: Fr, description: Outer diameter, gudid_field: device_sizes.Catheter Gauge}
+  lumen_count: {type: int, description: Number of lumens}
+  rx_device: {type: bool, description: Prescription device, gudid_field: is_rx}
+  single_use: {type: bool, description: Intended for single use, gudid_field: is_single_use}
+  sterile: {type: bool, description: Supplied sterile, gudid_field: sterilization.is_sterile}
+  sterilization_method:
+    type: str
+    allowed: [EO, RADIATION, STEAM]
+    description: Sterilisation method (EO = ethylene oxide)
+  mri_safety:
+    type: str
+    allowed: [MR Safe, MR Unsafe, MR Conditional, Labeling does not contain MRI Safety Information]
+    description: MR safety status, using the GUDID vocabulary
+    gudid_field: mri_safety
+  has_lot_or_batch_number: {type: bool, description: Lot-controlled, gudid_field: has_lot_or_batch_number}
+  has_expiration_date: {type: bool, description: Has a use-by date, gudid_field: has_expiration_date}
+  shelf_life_months: {type: int, unit: months, description: Shelf life used to compute the use-by date}
+  manufacturer_name: {type: str, description: Legal manufacturer name}
+  manufacturer_address: {type: str, description: Manufacturer place of business}
+  eu_notified_body_id: {type: str, description: Notified body number shown with the CE mark}
+  in_package_form: {type: bool, description: Device is supplied in package form}
+  custom_made_device: {type: bool, description: Custom-made device (EU MDR definition)}
+  udi_exception_claimed:
+    type: bool
+    description: A UDI labeling exception is claimed (routes to RA judgment; never silently skipped)
+  approved_gtin: {type: str, description: Approved GTIN-14 (UDI-DI) of the pack level}
+  units_per_pack: {type: int, description: Devices per package}
+
+family_facts:
+  device_name: CentraLine Demo CVC
+  french_size: 7
+  rx_device: true
+  single_use: true
+  sterile: true
+  sterilization_method: EO
+  mri_safety: MR Unsafe
+  has_lot_or_batch_number: true
+  has_expiration_date: true
+  shelf_life_months: 24
+  manufacturer_name: Zenith Demo Medical Pvt. Ltd. (FICTIONAL)
+  manufacturer_address: 1 Example Road, Kottayam, Kerala, India (FICTIONAL)
+  eu_notified_body_id: NB-DEMO-0000
+  in_package_form: true
+  custom_made_device: false
+  udi_exception_claimed: false
+
+markets:
+  - jurisdiction: US
+    languages: [en]
+    note: ASSUMPTION - US labels in English only.
+  - jurisdiction: EU
+    languages: [en, de, fr]
+    note: >-
+      "EU" is a scope simplification; real language requirements depend on each Member State.
+
+skus:
+  - id: CVC-7020-15-1L
+    catalog_no: CVC7020-15-1L
+    seed_gudid_ref: "openFDA UDI pattern 00801741231360 (structure only, not our device)"
+    pack_levels:
+      - {level: unit, units_per_pack: 1, gtin: "00614141702015"}
+      - {level: shelf, units_per_pack: 5, gtin: "10614141702012"}
+    snapshots:
+      - {revision: C, effective_at: 2026-11-01T00:00:00Z}
+  - id: CVC-7020-15-3L
+    catalog_no: CVC7020-15-3L
+    pack_levels:
+      - {level: unit, units_per_pack: 1, gtin: "00614141702022"}
+      - {level: shelf, units_per_pack: 5, gtin: "10614141702029"}
+    snapshots:
+      - {revision: C, effective_at: 2026-11-01T00:00:00Z}
+  - id: CVC-7020-20-1L
+    catalog_no: CVC7020-20-1L
+    pack_levels:
+      - {level: unit, units_per_pack: 1, gtin: "00614141702039"}
+      - {level: shelf, units_per_pack: 5, gtin: "10614141702036"}
+    snapshots:
+      - {revision: C, effective_at: 2026-11-01T00:00:00Z}
+  - id: CVC-7020-20-3L
+    catalog_no: CVC7020-20-3L
+    pack_levels:
+      - {level: unit, units_per_pack: 1, gtin: "00614141702046"}
+      - {level: shelf, units_per_pack: 5, gtin: "10614141702043"}
+    snapshots:
+      - {revision: C, effective_at: 2026-11-01T00:00:00Z}
+
+# SIMULATED source-system adapters (ADR-009). In revision C every source agrees. A disagreement
+# would make the fact CONFLICT (value unknown) and block release; tests and fault injection cover it.
+observations:
+  - {sku: CVC-7020-15-1L, revision: C, field_key: length_cm, source_system: PLM, value: 15, source_ref: "PLM item CVC7020-15-1L rev C"}
+  - {sku: CVC-7020-15-1L, revision: C, field_key: length_cm, source_system: ERP, value: 15, source_ref: "ERP material CVC7020-15-1L"}
+  - {sku: CVC-7020-15-1L, revision: C, field_key: lumen_count, source_system: PLM, value: 1, source_ref: "PLM item CVC7020-15-1L rev C"}
+  - {sku: CVC-7020-15-1L, revision: C, field_key: lumen_count, source_system: ERP, value: 1, source_ref: "ERP material CVC7020-15-1L"}
+  - {sku: CVC-7020-15-3L, revision: C, field_key: length_cm, source_system: PLM, value: 15, source_ref: "PLM item CVC7020-15-3L rev C"}
+  - {sku: CVC-7020-15-3L, revision: C, field_key: length_cm, source_system: ERP, value: 15, source_ref: "ERP material CVC7020-15-3L"}
+  - {sku: CVC-7020-15-3L, revision: C, field_key: lumen_count, source_system: PLM, value: 3, source_ref: "PLM item CVC7020-15-3L rev C"}
+  - {sku: CVC-7020-15-3L, revision: C, field_key: lumen_count, source_system: ERP, value: 3, source_ref: "ERP material CVC7020-15-3L"}
+  - {sku: CVC-7020-20-1L, revision: C, field_key: length_cm, source_system: PLM, value: 20, source_ref: "PLM item CVC7020-20-1L rev C"}
+  - {sku: CVC-7020-20-1L, revision: C, field_key: length_cm, source_system: ERP, value: 20, source_ref: "ERP material CVC7020-20-1L"}
+  - {sku: CVC-7020-20-1L, revision: C, field_key: lumen_count, source_system: PLM, value: 1, source_ref: "PLM item CVC7020-20-1L rev C"}
+  - {sku: CVC-7020-20-1L, revision: C, field_key: lumen_count, source_system: ERP, value: 1, source_ref: "ERP material CVC7020-20-1L"}
+  - {sku: CVC-7020-20-3L, revision: C, field_key: length_cm, source_system: PLM, value: 20, source_ref: "PLM item CVC7020-20-3L rev C"}
+  - {sku: CVC-7020-20-3L, revision: C, field_key: length_cm, source_system: ERP, value: 20, source_ref: "ERP material CVC7020-20-3L"}
+  - {sku: CVC-7020-20-3L, revision: C, field_key: lumen_count, source_system: PLM, value: 3, source_ref: "PLM item CVC7020-20-3L rev C"}
+  - {sku: CVC-7020-20-3L, revision: C, field_key: lumen_count, source_system: ERP, value: 3, source_ref: "ERP material CVC7020-20-3L"}

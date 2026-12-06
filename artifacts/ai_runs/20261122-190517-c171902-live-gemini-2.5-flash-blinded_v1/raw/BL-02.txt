@@ -1,0 +1,59 @@
+{
+  "schema_version": "aodcl-candidate-1",
+  "candidate_id": "cand-eu-device-name-or-trade-name",
+  "source_snapshot_sha256": "sha256:e8345cbec6fb7dfe2254d0471107ec893d5a20a937b823debdf8d9833dc58fea",
+  "retrieved_spans": [
+    {
+      "document_id": "MDR-ANNEX-I-23.2",
+      "start": 0,
+      "end": 85,
+      "quoted_text": "23.2. Information on the label The label shall bear all of the following particulars:"
+    },
+    {
+      "document_id": "MDR-ANNEX-I-23.2",
+      "start": 86,
+      "end": 127,
+      "quoted_text": "(a) the name or trade name of the device;"
+    }
+  ],
+  "action": "ADD",
+  "element_key": "EU_DEVICE_NAME_OR_TRADE_NAME",
+  "element_type": "text",
+  "applicability_dsl": {
+    "context": {
+      "market": "EU"
+    }
+  },
+  "required_fact_keys": [
+    "device_name"
+  ],
+  "fixture_proposals": [
+    {
+      "scenario": "positive",
+      "facts": {
+        "device_name": "Example Medical Device"
+      },
+      "context": {
+        "market": "EU",
+        "pack_level": "unit"
+      },
+      "expected": "REQUIRED"
+    },
+    {
+      "scenario": "negative",
+      "facts": {
+        "device_name": "Example Medical Device"
+      },
+      "context": {
+        "market": "US",
+        "pack_level": "unit"
+      },
+      "expected": "NOT_APPLICABLE"
+    }
+  ],
+  "rationale": "MDR-ANNEX-I-23.2 states that 'The label shall bear all of the following particulars:' and then lists '(a) the name or trade name of the device;'. This clearly establishes an obligation to include the device's name or trade name on the label for the EU market.",
+  "uncertainties": [],
+  "abstain": false,
+  "confidence_is_not_calibrated": true,
+  "approval_state": "UNAPPROVED"
+}

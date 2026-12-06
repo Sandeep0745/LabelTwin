@@ -1,0 +1,64 @@
+# HAND-AUTHORED approved label states for revision C (ADR-012). 
+#
+# This records what the fictional manufacturer's currently approved labels contain. It is written
+# as an independent "what is printed today" record and is NEVER generated from compiler output;
+# otherwise closure results would be circular.
+#
+# Deliberate imperfections (documented so tests and the oracle can rely on them):
+#   1. PRE-EXISTING GAP: EU shelf boxes have no LOT_NUMBER element.
+#   2. ORPHAN CANDIDATE: US unit pouches carry MARKETING_TAGLINE, which no rule justifies.
+# `linked_facts` are the attribute links recorded on the old label. Only the where-used baseline
+# (B2) may use them; the compiler may not (invariant I-1).
+revision: C
+provenance: SYNTHETIC_TEST_FIXTURE
+note: Approved label content as of revision C; values that differ per SKU reference product facts.
+
+label_sets:
+  - id: US-unit
+    market: US
+    pack_levels: [unit]
+    languages: [en]
+    elements:
+      - {key: UDI_DI, element_type: machine_readable_and_hri, value: {fact: approved_gtin}, linked_facts: [approved_gtin], justified_by: [US-UDI-LABEL@1.0]}
+      - {key: RX_STATEMENT, element_type: phrase, value: {phrase: RX_ONLY}, linked_facts: [rx_device], justified_by: [US-RX-ONLY@1.0]}
+      - {key: MANUFACTURER_NAME, element_type: text, value: {fact: manufacturer_name}, linked_facts: [manufacturer_name], justified_by: [US-MFR-NAME-PLACE@1.0]}
+      - {key: MANUFACTURER_ADDRESS, element_type: text, value: {fact: manufacturer_address}, linked_facts: [manufacturer_address], justified_by: [US-MFR-NAME-PLACE@1.0]}
+      - {key: MR_UNSAFE_SYMBOL, element_type: symbol, value: {symbol: MR_UNSAFE}, linked_facts: [mri_safety], justified_by: [US-MR-UNSAFE-DEMO@1.0]}
+      - {key: MARKETING_TAGLINE, element_type: text, value: {text: "CentraLine: confident central access"}}
+
+  - id: US-shelf
+    market: US
+    pack_levels: [shelf]
+    languages: [en]
+    elements:
+      - {key: UDI_DI, element_type: machine_readable_and_hri, value: {fact: approved_gtin}, linked_facts: [approved_gtin], justified_by: [US-UDI-LABEL@1.0]}
+      - {key: RX_STATEMENT, element_type: phrase, value: {phrase: RX_ONLY}, linked_facts: [rx_device], justified_by: [US-RX-ONLY@1.0]}
+      - {key: MANUFACTURER_NAME, element_type: text, value: {fact: manufacturer_name}, linked_facts: [manufacturer_name], justified_by: [US-MFR-NAME-PLACE@1.0]}
+      - {key: MANUFACTURER_ADDRESS, element_type: text, value: {fact: manufacturer_address}, linked_facts: [manufacturer_address], justified_by: [US-MFR-NAME-PLACE@1.0]}
+      - {key: MR_UNSAFE_SYMBOL, element_type: symbol, value: {symbol: MR_UNSAFE}, linked_facts: [mri_safety], justified_by: [US-MR-UNSAFE-DEMO@1.0]}
+
+  - id: EU-unit
+    market: EU
+    pack_levels: [unit]
+    languages: [en, de, fr]
+    elements:
+      - {key: UDI_DI, element_type: machine_readable_and_hri, value: {fact: approved_gtin}, linked_facts: [approved_gtin], justified_by: [EU-UDI-CARRIER@1.0]}
+      - {key: CE_MARK, element_type: symbol, value: {symbol: CE_MARK}, linked_facts: [custom_made_device], justified_by: [EU-CE-MARK@1.0]}
+      - {key: CE_NOTIFIED_BODY_ID, element_type: text, value: {fact: eu_notified_body_id}, linked_facts: [eu_notified_body_id], justified_by: [EU-CE-MARK@1.0]}
+      - {key: STERILE_INDICATION, element_type: symbol, value: {fact: sterilization_method}, linked_facts: [sterile, sterilization_method], justified_by: [EU-STERILE-INDICATION@1.0]}
+      - {key: SINGLE_USE_STATEMENT, element_type: phrase, value: {phrase: SINGLE_USE}, linked_facts: [single_use], justified_by: [EU-SINGLE-USE@1.0]}
+      - {key: DO_NOT_REUSE_SYMBOL, element_type: symbol, value: {symbol: DO_NOT_REUSE}, linked_facts: [single_use], justified_by: [EU-SINGLE-USE@1.0]}
+      - {key: LOT_NUMBER, element_type: symbol, value: {symbol: LOT}, linked_facts: [has_lot_or_batch_number], justified_by: [EU-LOT-NUMBER@1.0]}
+
+  - id: EU-shelf
+    market: EU
+    pack_levels: [shelf]
+    languages: [en, de, fr]
+    elements:
+      - {key: UDI_DI, element_type: machine_readable_and_hri, value: {fact: approved_gtin}, linked_facts: [approved_gtin], justified_by: [EU-UDI-CARRIER@1.0]}
+      - {key: CE_MARK, element_type: symbol, value: {symbol: CE_MARK}, linked_facts: [custom_made_device], justified_by: [EU-CE-MARK@1.0]}
+      - {key: CE_NOTIFIED_BODY_ID, element_type: text, value: {fact: eu_notified_body_id}, linked_facts: [eu_notified_body_id], justified_by: [EU-CE-MARK@1.0]}
+      - {key: STERILE_INDICATION, element_type: symbol, value: {fact: sterilization_method}, linked_facts: [sterile, sterilization_method], justified_by: [EU-STERILE-INDICATION@1.0]}
+      - {key: SINGLE_USE_STATEMENT, element_type: phrase, value: {phrase: SINGLE_USE}, linked_facts: [single_use], justified_by: [EU-SINGLE-USE@1.0]}
+      - {key: DO_NOT_REUSE_SYMBOL, element_type: symbol, value: {symbol: DO_NOT_REUSE}, linked_facts: [single_use], justified_by: [EU-SINGLE-USE@1.0]}
+      # deliberately NO LOT_NUMBER here: pre-existing gap (see header)

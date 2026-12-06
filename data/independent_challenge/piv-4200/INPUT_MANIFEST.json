@@ -1,0 +1,14 @@
+{
+  "status": "Completed",
+  "purpose": "Final corrected teaching inputs fixed before the final verification. Expectations were revised .",
+  "corrections": [
+    "Replacement GTIN example prefix corrected during validation.",
+    "IC-03 expanded to include four US variants with printed barcode lot changes."
+  ],
+  "files": {
+    "preparer.yaml": "sha256:3371a59110b969f227c4c657953b5b56bf852e7985be90b4642659a83514b0f3",
+    "family.yaml": "sha256:c68d4ea774ebe9b2f9e837cb08f46b38d370ac444bf2cb126ef8c0912020e2f6",
+    "baseline.yaml": "sha256:1513fcb1ddc6ee586df55ba8c00c7571789d482ee7277d359bec67a74f51dcaa",
+    "cases.yaml": "sha256:49844bbcfe5f7d5cf42d583ae4bb7043ce7b7ea5be87a17a3a90833649f2f83b"
+  }
+}

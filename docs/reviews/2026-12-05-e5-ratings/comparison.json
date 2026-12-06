@@ -1,0 +1,54 @@
+{
+  "agreement": {
+    "raters": [
+      "r1",
+      "r2"
+    ],
+    "events": 14,
+    "paired": 14,
+    "unpaired": 0,
+    "matches": 8,
+    "agreement_wilson95": [
+      0.3259064457965074,
+      0.7861920109552588
+    ],
+    "kappa": 0.46153846153846156,
+    "class_kappa": {
+      "insufficient evidence": 0.0,
+      "multiple checks": 0.46153846153846156,
+      "verify barcode and HRI": 0.631578947368421,
+      "verify position": null,
+      "verify printed text": 0.6956521739130435,
+      "verify symbol": 0.3225806451612903
+    },
+    "disagreements": [
+      "EU-CE-MARK_CE_MARK",
+      "EU-CE-MARK_CE_NOTIFIED_BODY_ID",
+      "EU-SINGLE-USE_DO_NOT_REUSE_SYMBOL",
+      "EU-UDI-CARRIER_UDI_DI",
+      "US-MR-CONDITIONAL-DEMO_MR_CONDITIONS_STATEMENT",
+      "US-MR-UNSAFE-DEMO_MR_UNSAFE_SYMBOL"
+    ]
+  },
+  "disputed": [
+    "EU-CE-MARK_CE_MARK",
+    "EU-CE-MARK_CE_NOTIFIED_BODY_ID",
+    "EU-SINGLE-USE_DO_NOT_REUSE_SYMBOL",
+    "EU-UDI-CARRIER_UDI_DI",
+    "US-MR-UNSAFE-DEMO_MR_UNSAFE_SYMBOL",
+    "US-MR-CONDITIONAL-DEMO_MR_CONDITIONS_STATEMENT"
+  ],
+  "ratings_hash": "sha256:51d967fd80dd4f1a8e8ee8bee99e2949fa178d8acc42d2768318cdcef0a50d21",
+  "final": {
+    "EU-LOT-NUMBER_LOT_NUMBER": "multiple checks",
+    "EU-SINGLE-USE_SINGLE_USE_STATEMENT": "verify printed text",
+    "EU-STERILE-INDICATION_STERILE_INDICATION": "multiple checks",
+    "US-MFR-NAME-PLACE_MANUFACTURER_NAME": "verify printed text",
+    "US-MFR-NAME-PLACE_MANUFACTURER_ADDRESS": "verify printed text",
+    "US-RX-ONLY_RX_STATEMENT": "verify printed text",
+    "US-UDI-LABEL_UDI_DI": "verify barcode and HRI",
+    "US-MR-CONDITIONAL-DEMO_MR_CONDITIONAL_SYMBOL": "verify symbol"
+  },
+  "complete": false,
+  "adjudication": null
+}

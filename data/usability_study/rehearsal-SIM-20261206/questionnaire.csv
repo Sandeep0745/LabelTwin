@@ -1,0 +1,6 @@
+participant,provenance,sus_1,sus_2,sus_3,sus_4,sus_5,sus_6,sus_7,sus_8,sus_9,sus_10,sus_score,open_useful,open_frustrating,open_change
+P1,SIMULATED,4,2,4,2,4,2,4,2,4,3,72.5,Seeing the regulation reason next to each affected label,The long error when I typed radiation,A dropdown for the new value
+P2,SIMULATED,4,2,4,1,5,2,4,2,4,2,80,Where-used comparison and the release gate listing what is missing,Switching users four times,A role switcher for the demo
+P3,SIMULATED,4,2,4,2,5,1,4,2,4,2,80,Redline and the Verify link,The Demo A button in the middle of the form,Move the demo buttons
+P4,SIMULATED,5,2,4,2,4,2,4,2,4,3,75,Clause per element,Tiny reason box when signing,Wider reason field
+P5,SIMULATED,3,3,3,3,4,2,3,3,3,4,52.5,Everything about one change in one place,Words like ECO and VALUE_DRIFT,Plain names for codes

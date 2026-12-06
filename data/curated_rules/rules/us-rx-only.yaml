@@ -1,0 +1,44 @@
+# Starter rule. The citation is a CLAIM to verify, not a verified interpretation (PROJECT.md §3.3).
+# To approve, the reviewer checks the official text, fills source.exact_clause / verified_at /
+# verified_by, then review.approved_by / approved_at (and activated: true). See docs/citation-review.md.
+id: US-RX-ONLY
+version: "1.0"
+title: Prescription device statement
+jurisdiction: US
+effective_from: 2026-01-01
+source:
+  document_id: ECFR-21-801
+  authority: FDA
+  citation: "21 CFR 801.109(b)(1) ('Rx only' or the caution statement)"
+  url: https://www.ecfr.gov/current/title-21/chapter-I/subchapter-H/part-801
+  basis: regulation
+  exact_clause: "21 CFR 801.109(b)(1)"
+  verified_at: 2026-11-21
+  verified_by: "Claude (AI source check; provisional per ADR-015)"
+  evidence_ref: "data/sources/ecfr-21-801.json#801.109"
+  verification_notes: "Text matches: 'Rx only', the Rx-symbol form, or the caution statement. 801.109(b)(2) (method of application or use) is NOT encoded: coverage gap."
+applicability: {fact: rx_device, eq: true}
+obligations:
+  - element_key: RX_STATEMENT
+    element_type: phrase
+    required_phrase: RX_ONLY
+    severity: blocking
+fixtures:
+  - name: prescription device
+    facts: {rx_device: true}
+    context: {market: US, pack_level: unit}
+    expected: REQUIRED
+  - name: OTC device
+    facts: {rx_device: false}
+    context: {market: US, pack_level: unit}
+    expected: NOT_APPLICABLE
+  - name: Rx status unknown
+    facts: {rx_device: null}
+    context: {market: US, pack_level: shelf}
+    expected: UNKNOWN
+review:
+  approved_by: Pranjal Tyagi
+  approved_at: 2026-11-23
+  activated: true
+  reviewer_kind: human
+  notes: "Human sign-off (H-1) by the project author, not an independent RA, after reading the cited clause in docs/citation-review.md. The citation check itself was done by Claude (source.verified_by)."

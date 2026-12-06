@@ -1,0 +1,231 @@
+{
+  "status": "Completed",
+  "structure_findings": [
+    "preparer.yaml: statements.did_not_build_labeltwin_rules must be true",
+    "preparer.yaml: statements.did_not_run_labeltwin_before_freezing must be true"
+  ],
+  "cases": 20,
+  "agreement": 20,
+  "results": [
+    {
+      "case_id": "IC-01",
+      "kind": "change",
+      "title": "MR Unsafe becomes MR Conditional",
+      "expected": "4 variants impacted; newly required: MR_CONDITIONAL_SYMBOL, MR_CONDITIONS_STATEMENT",
+      "found": "4 variants impacted; newly required: MR_CONDITIONAL_SYMBOL, MR_CONDITIONS_STATEMENT",
+      "agree": true,
+      "details": [],
+      "why": "US-MR-CONDITIONAL-DEMO@1.0 now applies and US-MR-UNSAFE-DEMO@1.0 stops applying. Both US pack levels need two new elements and review of the old symbol. These are project test policies using saved FDA MR guidance. EU rules in this exercise do not use mri_safety."
+    },
+    {
+      "case_id": "IC-02",
+      "kind": "change",
+      "title": "SKU A becomes prescription-only",
+      "expected": "2 variants impacted; newly required: RX_STATEMENT",
+      "found": "2 variants impacted; newly required: RX_STATEMENT",
+      "agree": true,
+      "details": [],
+      "why": "US-RX-ONLY@1.0, citing 21 CFR 801.109, requires RX_STATEMENT for rx_device=true. Only SKU A changes, so its US unit and shelf labels are affected. SKU B and EU variants retain their baseline requirements."
+    },
+    {
+      "case_id": "IC-03",
+      "kind": "change",
+      "title": "Family becomes lot-controlled",
+      "expected": "16 variants impacted; newly required: LOT_NUMBER",
+      "found": "16 variants impacted; newly required: LOT_NUMBER",
+      "agree": true,
+      "details": [],
+      "why": "EU-LOT-NUMBER@1.0, citing MDR Annex I 23.2(g), creates LOT_NUMBER on 12 EU variants. The current simulator also compares printed fields: all 4 US variants gain GS1 lot AI (10), so they are impacted even though no US obligation is created and their obligation closure remains empty. Total affected variants: 16. This example was corrected after validation exposed the wider printed-field behavior."
+    },
+    {
+      "case_id": "IC-04",
+      "kind": "change",
+      "title": "Family is no longer supplied sterile",
+      "expected": "12 variants impacted; newly required: none",
+      "found": "12 variants impacted; newly required: none",
+      "agree": true,
+      "details": [],
+      "why": "EU-STERILE-INDICATION@1.0, citing MDR Annex I 23.2(l), applies only for sterile=true. The EO element on the old EU label becomes orphaned and needs review. All other starting facts remain the same."
+    },
+    {
+      "case_id": "IC-05",
+      "kind": "change",
+      "title": "Family becomes reusable",
+      "expected": "12 variants impacted; newly required: none",
+      "found": "12 variants impacted; newly required: none",
+      "agree": true,
+      "details": [],
+      "why": "EU-SINGLE-USE@1.0, citing MDR Annex I 23.2(n), stops requiring the single-use phrase and symbol when single_use=false. The old elements remain on the baseline artwork and require review. This hypothetical fact change tests rules only."
+    },
+    {
+      "case_id": "IC-06",
+      "kind": "change",
+      "title": "Manufacturer address changes",
+      "expected": "4 variants impacted; newly required: none",
+      "found": "4 variants impacted; newly required: none",
+      "agree": true,
+      "details": [],
+      "why": "US-MFR-NAME-PLACE@1.0, citing 21 CFR 801.1(a),(d), requires the manufacturer address. The requirement stays applicable, but its value differs from revision C. The current EU subset has no corresponding manufacturer rule."
+    },
+    {
+      "case_id": "IC-07",
+      "kind": "change",
+      "title": "SKU B shelf GTIN changes",
+      "expected": "4 variants impacted; newly required: none",
+      "found": "4 variants impacted; newly required: none",
+      "agree": true,
+      "details": [],
+      "why": "US-UDI-LABEL@1.0 and EU-UDI-CARRIER@1.0 require the approved GTIN for this pack level. Only SKU B shelf packaging changes: one US-English and three EU language variants. Unit GTINs and SKU A remain unchanged."
+    },
+    {
+      "case_id": "IC-08",
+      "kind": "change",
+      "title": "No-change control keeps prescription status false",
+      "expected": "0 variants impacted; newly required: none",
+      "found": "0 variants impacted; newly required: none",
+      "agree": true,
+      "details": [],
+      "why": "Both starting SKUs already have rx_device=false. Reassigning the same value creates, retires and changes no obligation. An empty expected list means zero impacted variants."
+    },
+    {
+      "case_id": "IA-01",
+      "kind": "artwork",
+      "title": "NONE on PIV-4200-A:unit:US-en",
+      "expected": "PASSES",
+      "found": "PASSES",
+      "agree": true,
+      "details": [],
+      "why": "Correct US control. UDI, manufacturer name/address and MR Unsafe match this variant under the selected rules."
+    },
+    {
+      "case_id": "IA-02",
+      "kind": "artwork",
+      "title": "NONE on PIV-4200-B:shelf:EU-fr",
+      "expected": "PASSES",
+      "found": "PASSES",
+      "agree": true,
+      "details": [],
+      "why": "Correct French EU shelf control. UDI, CE elements, EO sterile indication and single-use elements match the selected rules."
+    },
+    {
+      "case_id": "IA-03",
+      "kind": "artwork",
+      "title": "WRONG_SYMBOL_IMAGE on PIV-4200-A:unit:EU-de",
+      "expected": "BLOCKED",
+      "found": "BLOCKED",
+      "agree": true,
+      "details": [
+        "blocking checks: SYMBOL_IMAGE_MISMATCH"
+      ],
+      "why": "EU-STERILE-INDICATION@1.0 requires the EO sterile picture; the LOT picture contradicts that requirement even with the correct caption."
+    },
+    {
+      "case_id": "IA-04",
+      "kind": "artwork",
+      "title": "WRONG_SYMBOL_IMAGE on PIV-4200-B:shelf:US-en",
+      "expected": "BLOCKED",
+      "found": "BLOCKED",
+      "agree": true,
+      "details": [
+        "blocking checks: SYMBOL_IMAGE_MISMATCH"
+      ],
+      "why": "US-MR-UNSAFE-DEMO@1.0 requires the MR Unsafe picture. The MR Conditional picture is a different safety symbol."
+    },
+    {
+      "case_id": "IA-05",
+      "kind": "artwork",
+      "title": "REMOVE_ELEMENT on PIV-4200-A:unit:US-en",
+      "expected": "BLOCKED",
+      "found": "BLOCKED",
+      "agree": true,
+      "details": [
+        "blocking checks: TEXT_MISSING_OR_ALTERED"
+      ],
+      "why": "US-MFR-NAME-PLACE@1.0 requires the manufacturer name. Blanking its printed area removes required content."
+    },
+    {
+      "case_id": "IA-06",
+      "kind": "artwork",
+      "title": "REPLACE_TEXT on PIV-4200-B:unit:US-en",
+      "expected": "BLOCKED",
+      "found": "BLOCKED",
+      "agree": true,
+      "details": [
+        "blocking checks: TEXT_MISSING_OR_ALTERED"
+      ],
+      "why": "US-MFR-NAME-PLACE@1.0 requires the address from the approved product facts, not this replacement value."
+    },
+    {
+      "case_id": "IA-07",
+      "kind": "artwork",
+      "title": "WRONG_DI on PIV-4200-A:shelf:EU-en",
+      "expected": "BLOCKED",
+      "found": "BLOCKED",
+      "agree": true,
+      "details": [
+        "blocking checks: HRI_BARCODE_MISMATCH, UDI_DI_MISMATCH"
+      ],
+      "why": "EU-UDI-CARRIER@1.0 requires SKU A shelf GTIN. This barcode carries the valid but different SKU B shelf GTIN."
+    },
+    {
+      "case_id": "IA-08",
+      "kind": "artwork",
+      "title": "DROP_PI on PIV-4200-B:shelf:EU-de",
+      "expected": "BLOCKED",
+      "found": "BLOCKED",
+      "agree": true,
+      "details": [
+        "blocking checks: HRI_BARCODE_MISMATCH, UDI_PI_MISSING"
+      ],
+      "why": "has_expiration_date=true requires expiry AI (17) in the rendered GS1 payload under the project verifier. Removing production identifiers drops required expiry. The family is not lot-controlled."
+    },
+    {
+      "case_id": "IA-09",
+      "kind": "artwork",
+      "title": "CORRUPT_GTIN on PIV-4200-A:unit:US-en",
+      "expected": "BLOCKED",
+      "found": "BLOCKED",
+      "agree": true,
+      "details": [
+        "blocking checks: UDI_INVALID"
+      ],
+      "why": "US-UDI-LABEL@1.0 requires a valid identifier. The mutated GTIN check digit is invalid although printed text is unchanged."
+    },
+    {
+      "case_id": "IA-10",
+      "kind": "artwork",
+      "title": "ALTER_HRI on PIV-4200-B:unit:EU-fr",
+      "expected": "BLOCKED",
+      "found": "BLOCKED",
+      "agree": true,
+      "details": [
+        "blocking checks: HRI_BARCODE_MISMATCH, TEXT_MISSING_OR_ALTERED"
+      ],
+      "why": "The displayed GS1 human-readable line must match the decoded payload under the project verifier. The mutation introduces a different lot value only into the human-readable line."
+    },
+    {
+      "case_id": "IA-11",
+      "kind": "artwork",
+      "title": "DAMAGE_BARCODE on PIV-4200-A:shelf:US-en",
+      "expected": "BLOCKED",
+      "found": "BLOCKED",
+      "agree": true,
+      "details": [
+        "blocking checks: UDI_NOT_DECODED"
+      ],
+      "why": "The rendered GS1 carrier must decode. Blanking most of its area makes the required carrier unreadable."
+    },
+    {
+      "case_id": "IA-12",
+      "kind": "artwork",
+      "title": "PLAIN_DATAMATRIX on PIV-4200-A:unit:EU-en",
+      "expected": "BLOCKED",
+      "found": "BLOCKED",
+      "agree": true,
+      "details": [
+        "blocking checks: UDI_NOT_GS1"
+      ],
+      "why": "EU-UDI-CARRIER@1.0 requires a GS1 carrier. A plain DataMatrix with similar text lacks the GS1 encoding marker."
+    }
+  ]
+}
