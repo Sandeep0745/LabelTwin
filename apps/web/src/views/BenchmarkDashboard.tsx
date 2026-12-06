@@ -8,6 +8,7 @@ const KIND_STYLE: Record<RunKind, string> = {
   PRE_REGISTERED: 'bg-slate-900 text-white',
   REPRODUCIBILITY_RERUN: 'bg-sky-100 text-sky-900',
   POST_HOC: 'bg-amber-200 text-amber-900',
+  LATER_RUN: 'bg-violet-100 text-violet-900',
   DEV_SELF_TEST: 'bg-slate-200 text-slate-700',
   OTHER: 'bg-slate-200 text-slate-700',
 }

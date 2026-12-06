@@ -404,6 +404,7 @@ wheels = [
 name = "labeltwin"
 version = "0.1.0"
 source = { editable = "." }
+default-groups = ["analysis", "dev"]
 dependencies = [
     { name = "alembic" },
     { name = "argon2-cffi" },

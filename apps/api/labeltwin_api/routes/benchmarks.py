@@ -3,7 +3,9 @@
 Serves the committed run folders under ARTIFACT_DIR/evaluation exactly as the harness wrote them.
 Every request re-checks the run's manifest.sha256, so a tampered or partial folder is reported,
 never silently shown. Each run is labelled with what kind of evidence it is, from its run ID:
-pre-registered, reproducibility rerun, POST-HOC, or dev self-test (never a result).
+pre-registered, reproducibility rerun, POST-HOC, later held-out run, or dev self-test (never a
+result). A run counts as pre-registered only if it is clean, from a git commit, and its frozen
+inputs match the pre-registration file; any other untagged held-out run is a LATER_RUN.
 Reads only; open like the other GET endpoints (synthetic data, ADR-017 d).
 """
 
@@ -28,6 +30,7 @@ KINDS = {
     "PRE_REGISTERED": "Pre-registered measured run: the headline result",
     "REPRODUCIBILITY_RERUN": "Reproducibility rerun of the same commit (must match byte for byte)",
     "POST_HOC": "POST-HOC: run after the results were known; not pre-registered",
+    "LATER_RUN": "Held-out run on code or inputs after the pre-registration: reported separately",
     "DEV_SELF_TEST": "Dev self-test: a harness check on the dev split, not a result",
     "OTHER": "Unclassified run",
 }
@@ -39,9 +42,19 @@ def evaluation_dir(settings: Annotated[Settings, Depends(get_settings)]) -> Path
 
 
 EvalDir = Annotated[Path, Depends(evaluation_dir)]
+PREREGISTRATION = REPO_ROOT / "data" / "oracle_manifests" / "PREREGISTRATION_phase7.json"
 
 
-def _kind(m: re.Match[str]) -> str:
+def _matches_preregistration(run: Path) -> bool:
+    """The run's frozen data hash equals the one pinned before the first held-out run."""
+    prereg = _read_json(PREREGISTRATION) or {}
+    frozen = _read_json(run / "frozen_manifest.json") or {}
+    pinned = (prereg.get("inputs") or {}).get("data_files")
+    used = (frozen.get("inputs") or {}).get("data_files")
+    return pinned is not None and used == pinned
+
+
+def _kind(m: re.Match[str], run: Path) -> str:
     tag = m["tag"] or ""
     if m["split"] == "dev":
         return "DEV_SELF_TEST"
@@ -49,8 +62,9 @@ def _kind(m: re.Match[str]) -> str:
         return "POST_HOC"
     if tag.lower().startswith("rerun"):
         return "REPRODUCIBILITY_RERUN"
-    if not tag and not m["dirty"]:
-        return "PRE_REGISTERED"
+    if not tag:
+        clean = not m["dirty"] and m["commit"] != "nogit"
+        return "PRE_REGISTERED" if clean and _matches_preregistration(run) else "LATER_RUN"
     return "OTHER"
 
 
@@ -94,7 +108,7 @@ def _manifest(run: Path) -> dict[str, Any]:
 
 def _header(run_id: str, m: re.Match[str], run: Path) -> dict[str, Any]:
     info = _read_json(run / "run_info.json") or {}
-    kind = _kind(m)
+    kind = _kind(m, run)
     return {
         "run_id": run_id,
         "kind": kind,

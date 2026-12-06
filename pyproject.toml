@@ -38,6 +38,11 @@ dev = [
     "python-pptx>=1.0.2",
 ]
 
+[tool.uv]
+# The test suite imports the analysis group (statsmodels -> pandas) in study tests, so a plain
+# `uv sync` (and `python scripts/dev.py setup`) must install it too.
+default-groups = ["dev", "analysis"]
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"

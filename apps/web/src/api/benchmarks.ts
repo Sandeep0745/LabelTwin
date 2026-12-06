@@ -1,7 +1,7 @@
 // Mirrors apps/api/labeltwin_api/routes/benchmarks.py (read-only; FR-75 Benchmark Dashboard).
 import { json } from './labels'
 
-export type RunKind = 'PRE_REGISTERED' | 'REPRODUCIBILITY_RERUN' | 'POST_HOC' | 'DEV_SELF_TEST' | 'OTHER'
+export type RunKind = 'PRE_REGISTERED' | 'REPRODUCIBILITY_RERUN' | 'POST_HOC' | 'LATER_RUN' | 'DEV_SELF_TEST' | 'OTHER'
 
 export interface RunHeader {
   run_id: string

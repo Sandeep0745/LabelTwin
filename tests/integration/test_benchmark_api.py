@@ -68,3 +68,21 @@ def test_benchmarks_are_read_only(client: TestClient) -> None:
     for method in ("post", "put", "delete"):
         r = getattr(client, method)(f"/api/v1/benchmarks/{PRE}", headers={"X-LabelTwin-CSRF": "1"})
         assert r.status_code == 405, method
+
+
+def test_untagged_heldout_run_counts_as_headline_only_if_it_matches_the_preregistration(
+    client: TestClient, tmp_path: Path
+) -> None:
+    """A clean, untagged held-out run is PRE_REGISTERED only when its frozen inputs equal the
+    pre-registered ones; a run on later inputs, or one made outside git, is a LATER_RUN."""
+    later_inputs = "20261207-abcdef0-20261122-heldout"
+    outside_git = "20261207-nogit-20261122-heldout"
+    for name in (PRE, later_inputs, outside_git):
+        shutil.copytree(REAL / PRE, tmp_path / name)
+    frozen = tmp_path / later_inputs / "frozen_manifest.json"
+    doc = json.loads(frozen.read_text(encoding="utf-8"))
+    doc["inputs"]["data_files"] = "sha256:" + "0" * 64
+    frozen.write_text(json.dumps(doc), encoding="utf-8", newline="\n")
+    client.app.dependency_overrides[evaluation_dir] = lambda: tmp_path  # type: ignore[attr-defined]
+    kinds = {r["run_id"]: r["kind"] for r in client.get("/api/v1/benchmarks").json()}
+    assert kinds == {PRE: "PRE_REGISTERED", later_inputs: "LATER_RUN", outside_git: "LATER_RUN"}
