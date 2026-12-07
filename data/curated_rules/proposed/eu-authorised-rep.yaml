@@ -1,0 +1,52 @@
+# PROPOSED rule (ADR-023): NOT loaded as an active rule. It enters only through a `rule_add`
+# change request, so the frozen Phase 7 benchmark is unchanged.
+# Closes coverage gap M-11 (23.2(d)): the fictional manufacturer is in India, outside the Union.
+# Written by Claude at the user's request, 7 Dec 2026; provisional per ADR-015 (backlog H-13).
+id: EU-AUTHORISED-REP
+version: "1.0"
+title: Name and address of the EU authorised representative (non-EU manufacturer)
+jurisdiction: EU
+effective_from: 2026-01-01
+source:
+  document_id: EU-MDR-2017-745
+  authority: European Union
+  citation: "Regulation (EU) 2017/745 Annex I, Chapter III, Section 23.2(d)"
+  url: https://eur-lex.europa.eu/eli/reg/2017/745/oj
+  basis: regulation
+  exact_clause: "Regulation (EU) 2017/745 Annex I 23.2(d)"
+  verified_at: 2026-12-07
+  verified_by: "Claude (AI source check; provisional per ADR-015)"
+  evidence_ref: "data/sources/eu-mdr-2017-745.json#Annex I 23.2"
+  verification_notes: "23.2(d): 'if the manufacturer has its registered place of business outside the Union, the name of the authorised representative and address of the registered place of business of the authorised representative'. Text is required; the authorised-representative symbol is optional. If a symbol is added later, ISO 15223-1:2021/Amd 1:2025 replaced 'EC REP' with a non-country-specific design (not modelled; licensed artwork)."
+applicability:
+  all:
+    - {fact: manufacturer_outside_eu, eq: true}
+    - {fact: in_package_form, eq: true}
+obligations:
+  - element_key: AUTHORISED_REP_NAME
+    element_type: text
+    required_from_fact: authorised_rep_name
+    severity: blocking
+  - element_key: AUTHORISED_REP_ADDRESS
+    element_type: text
+    required_from_fact: authorised_rep_address
+    severity: blocking
+fixtures:
+  - name: non-EU manufacturer, unit pouch
+    facts: {manufacturer_outside_eu: true, in_package_form: true, authorised_rep_name: Example Rep, authorised_rep_address: 1 Example Street}
+    context: {market: EU, pack_level: unit}
+    expected: REQUIRED
+  - name: EU-based manufacturer
+    facts: {manufacturer_outside_eu: false, in_package_form: true}
+    context: {market: EU, pack_level: shelf}
+    expected: NOT_APPLICABLE
+  - name: manufacturer location unknown
+    facts: {in_package_form: true}
+    context: {market: EU, pack_level: unit}
+    expected: UNKNOWN
+review:
+  approved_by: "Claude (provisional, ADR-015)"
+  approved_at: 2026-12-07
+  activated: true
+  reviewer_kind: ai_provisional
+  notes: "Provisional AI review (H-13). A human must read 23.2(d) and sign off. The representative's name and address are FICTIONAL synthetic facts."

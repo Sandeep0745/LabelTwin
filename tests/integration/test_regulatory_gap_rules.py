@@ -1,0 +1,127 @@
+"""Coverage gaps M-11 closed through the governed path (ADR-023), 7 Dec 2026.
+
+Four reviewed (ai_provisional, backlog H-13) rules sit in curated_rules/proposed/ and are NOT
+active: EU-USE-BY-DATE (MDR Annex I 23.2(i)), US-DATE-FORMAT (21 CFR 801.18(a), presence is demo
+policy), EU-AUTHORISED-REP (23.2(d)) and EU-MD-INDICATION (23.2(q)). Each enters only through a
+rule_add change; the active rule set, and so the frozen Phase 7 benchmark, never changes.
+
+Expected counts come from the product facts, not from compiler output: the CVC-7020 family has
+4 SKUs x 2 pack levels; US labels are English only (8 variants); EU labels are EN/DE/FR (24
+variants). Every SKU has a use-by date, is in package form, and its fictional manufacturer is in
+India (outside the Union).
+"""
+
+import re
+from typing import Any
+
+import pymupdf
+import pytest
+import yaml
+
+from labeltwin.compiler.model import RuleSet
+from labeltwin.rules.loader import DATA_DIR, load_dataset, load_proposed_rule
+from labeltwin.rules.schema import Rule
+from tests.conftest import idem
+from tests.integration.conftest import Env
+from tests.integration.test_governance_api import approve_siblings, release, sign
+
+EU_UNIT_DE = "CVC-7020-15-3L:unit:EU-de"
+US_UNIT = "CVC-7020-20-1L:unit:US-en"
+ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+CASES = [
+    ("eu-use-by-date.yaml", "EU-USE-BY-DATE@1.0", ":EU-", 24, {"USE_BY_DATE"}),
+    ("us-date-format.yaml", "US-DATE-FORMAT@1.0", ":US-", 8, {"USE_BY_DATE"}),
+    (
+        "eu-authorised-rep.yaml",
+        "EU-AUTHORISED-REP@1.0",
+        ":EU-",
+        24,
+        {"AUTHORISED_REP_NAME", "AUTHORISED_REP_ADDRESS"},
+    ),
+    ("eu-md-indication.yaml", "EU-MD-INDICATION@1.0", ":EU-", 24, {"MEDICAL_DEVICE_INDICATION"}),
+]
+
+
+def rule_add(rule_file: str) -> dict[str, Any]:
+    raw = yaml.safe_load((DATA_DIR / "curated_rules/proposed" / rule_file).read_text("utf-8"))
+    return {
+        "type": "rule_add",
+        "rule_file": rule_file,
+        "content_hash": Rule.model_validate(raw).content_hash,
+    }
+
+
+def simulate(env: Env, rule_file: str) -> dict[str, Any]:
+    env.as_user("engineer")
+    r = env.c.post(
+        "/api/v1/changes/simulate",
+        json={"change": rule_add(rule_file), "effective_at": "2026-12-07T00:00:00Z"},
+    )
+    assert r.status_code == 201, r.text
+    body: dict[str, Any] = r.json()
+    return body
+
+
+@pytest.mark.parametrize(("rule_file", "rule_key", "market", "n", "created"), CASES)
+def test_each_gap_rule_loads_and_is_provisional_until_a_human_signs(
+    rule_file: str, rule_key: str, market: str, n: int, created: set[str]
+) -> None:
+    """FR-12, ADR-015: fixtures pass, citation verified, review never recorded as human."""
+    rule = load_proposed_rule(rule_file)
+    assert rule.key == rule_key
+    assert rule.review.reviewer_kind == "ai_provisional"
+    assert rule.source.is_verified and rule.source.evidence_ref
+    assert rule.key not in {r.key for r in load_dataset().rules}  # never active by itself
+
+
+@pytest.mark.parametrize(("rule_file", "rule_key", "market", "n", "created"), CASES)
+def test_rule_add_names_every_affected_variant_and_the_new_elements(
+    env: Env, rule_file: str, rule_key: str, market: str, n: int, created: set[str]
+) -> None:
+    """FR-22/FR-30: the new elements exist on no current label, so only closure can name them."""
+    active_before = RuleSet.active(load_dataset().rules).hash
+    body = simulate(env, rule_file)
+    affected = {v["variant_id"]: v for v in body["affected"]}
+    assert len(affected) == n and all(market in v for v in affected)
+    assert all(set(v["created"]) == created for v in affected.values())
+    assert all(v["why"][0]["rules"] == [rule_key] for v in affected.values())
+    assert set(body["where_used_baseline"]["new_elements_not_findable"]) == set(affected)
+    assert RuleSet.active(load_dataset().rules).hash == active_before
+
+
+def test_use_by_date_is_printed_iso_and_released_through_the_gate(env: Env) -> None:
+    """23.2(i) end to end: draft -> redline -> verify -> RA + QA -> release -> trace."""
+    cid = simulate(env, "eu-use-by-date.yaml")["change_id"]
+    assert env.c.post(f"/api/v1/changes/{cid}/commit", headers=idem()).status_code == 200
+    revs = env.c.post(f"/api/v1/changes/{cid}/draft-labels").json()["revisions"]
+    assert len(revs) == 24
+    rev = next(x["revision_id"] for x in revs if x["variant_id"] == EU_UNIT_DE)
+
+    red = env.c.get(f"/api/v1/labels/{rev}/redline").json()
+    assert red["added"] == ["USE_BY_DATE"] and red["removed"] == [] and red["changed"] == []
+
+    v = env.c.post(f"/api/v1/labels/{rev}/verify").json()
+    assert v["status"] == "PENDING_RA", v
+
+    pdf = env.c.get(f"/api/v1/labels/{rev}/artwork", params={"format": "pdf"})
+    assert pdf.status_code == 200, pdf.text
+    words = [w[4] for w in pymupdf.open(stream=pdf.content, filetype="pdf")[0].get_text("words")]
+    dates = [w for w in words if ISO_DATE.match(w)]
+    assert len(dates) == 1, words  # one printed use-by date, YYYY-MM-DD (801.18(a) format)
+
+    assert sign(env, "ra", rev, v["artifact_hash"]).json()["status"] == "PENDING_QA"
+    assert sign(env, "qa", rev, v["artifact_hash"]).json()["status"] == "APPROVED"
+    approve_siblings(env, cid, rev)  # ADR-037: the shelf box of the same change releases with it
+    assert release(env, rev).status_code == 200
+    t = env.c.get(f"/api/v1/labels/{rev}/trace/USE_BY_DATE").json()
+    assert t["missing_links"] == [], t["missing_links"]
+    assert t["rules"][0]["rule"] == "EU-USE-BY-DATE@1.0"
+
+
+def test_us_and_eu_date_rules_agree_on_one_element(env: Env) -> None:
+    """FR-21: the US date-format rule adds USE_BY_DATE to US labels only; values agree (one
+    symbol), so a later EU rule never conflicts with it."""
+    body = simulate(env, "us-date-format.yaml")
+    assert US_UNIT in {v["variant_id"] for v in body["affected"]}
+    assert not body.get("conflicts")

@@ -36,7 +36,10 @@ def proposed_family(family: ProductFamily, change: PouchProposal, revision: str)
     donor = family.sku(f"CVC-7020-{change.length_cm}-{change.lumen_count}L")
     identity = f"CVC-7020-{change.french_size}F-{change.length_cm}-{change.lumen_count}L"
     facts = family.fact_view(donor.id, revision, "unit")
-    sku_facts = {k: v for k, v in facts.items() if k not in PACK_FACTS}
+    # Pack facts come from the pack level, operator facts from the family: neither is a SKU fact.
+    sku_facts = {
+        k: v for k, v in facts.items() if k not in PACK_FACTS and k not in family.operator_facts
+    }
     sku_facts.update(change.model_dump())
     snapshot = {"revision": revision, "facts": sku_facts, "effective_at": datetime.now(UTC)}
     packs = []

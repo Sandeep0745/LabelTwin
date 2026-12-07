@@ -1,0 +1,45 @@
+# PROPOSED rule (ADR-023): NOT loaded as an active rule. It enters only through a `rule_add`
+# change request, so the frozen Phase 7 benchmark is unchanged.
+# Closes coverage gap M-11 (23.2(q)); the AODCL demo (H-5) used the same clause as a candidate.
+# Written by Claude at the user's request, 7 Dec 2026; provisional per ADR-015 (backlog H-13).
+id: EU-MD-INDICATION
+version: "1.0"
+title: Indication that the device is a medical device (EU label)
+jurisdiction: EU
+effective_from: 2026-01-01
+source:
+  document_id: EU-MDR-2017-745
+  authority: European Union
+  citation: "Regulation (EU) 2017/745 Annex I, Chapter III, Section 23.2(q)"
+  url: https://eur-lex.europa.eu/eli/reg/2017/745/oj
+  basis: regulation
+  exact_clause: "Regulation (EU) 2017/745 Annex I 23.2(q)"
+  verified_at: 2026-12-07
+  verified_by: "Claude (AI source check; provisional per ADR-015)"
+  evidence_ref: "data/sources/eu-mdr-2017-745.json#Annex I 23.2"
+  verification_notes: "23.2(q): 'an indication that the device is a medical device. If the device is intended for clinical investigation only, the words exclusively for clinical investigation'. Shown with the MD symbol (ISO 15223-1 reference unverified, H-4). Custom-made devices carry 23.2(p) wording instead of CE marking; this rule still applies to them, but neither 23.2(p) nor investigational devices are modelled."
+applicability: {fact: in_package_form, eq: true}
+obligations:
+  - element_key: MEDICAL_DEVICE_INDICATION
+    element_type: symbol
+    required_symbol: MEDICAL_DEVICE
+    severity: blocking
+fixtures:
+  - name: packaged device, unit pouch
+    facts: {in_package_form: true}
+    context: {market: EU, pack_level: unit, language: de}
+    expected: REQUIRED
+  - name: packaged device, shelf pack
+    facts: {in_package_form: true}
+    context: {market: EU, pack_level: shelf}
+    expected: REQUIRED
+  - name: not in package form (not modelled)
+    facts: {in_package_form: false}
+    context: {market: EU, pack_level: unit}
+    expected: NOT_APPLICABLE
+review:
+  approved_by: "Claude (provisional, ADR-015)"
+  approved_at: 2026-12-07
+  activated: true
+  reviewer_kind: ai_provisional
+  notes: "Provisional AI review (H-13). A human must read 23.2(q) and sign off."

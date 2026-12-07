@@ -109,7 +109,7 @@ def load_rules(rules_dir: Path) -> tuple[list[Rule], dict[str, Path]]:
 def cross_validate(ds: Dataset) -> list[str]:
     """Return every consistency problem (an empty list means the dataset is consistent)."""
     problems: list[str] = []
-    vocab = ds.family.fact_vocabulary
+    vocab = ds.family.all_vocabulary
     rule_keys = {r.key for r in ds.rules}
     languages = {m.jurisdiction.value: m.languages for m in ds.family.markets}
 

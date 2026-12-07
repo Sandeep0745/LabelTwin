@@ -187,13 +187,26 @@ def resolve_slots(
                 issues.append((key, f"unknown symbol {value['symbol_key']}"))
                 continue
             # Symbols are language-neutral: never print an English meaning on a DE/FR label.
-            caption = (
-                production.lot
-                if sym.key == "LOT"
-                else "CE"
-                if sym.key == "CE_MARK"
-                else f"[{sym.key}]"
-            )
+            if sym.key == "USE_BY":
+                # The use-by date as YYYY-MM-DD (21 CFR 801.18(a); also meets MDR 23.2(i)'s
+                # 'at least year and month'), from the same expiry the barcode's AI (17) carries.
+                shelf_life = facts.get("shelf_life_months")
+                if not isinstance(shelf_life, int):
+                    issues.append((key, "no shelf_life_months: the use-by date cannot be printed"))
+                    continue
+                try:
+                    caption = production.expiry(shelf_life).isoformat()
+                except (ValueError, OverflowError):
+                    issues.append((key, "shelf life produces an invalid expiry date"))
+                    continue
+            else:
+                caption = (
+                    production.lot
+                    if sym.key == "LOT"
+                    else "CE"
+                    if sym.key == "CE_MARK"
+                    else f"[{sym.key}]"
+                )
             slots.append(
                 Slot(
                     key,

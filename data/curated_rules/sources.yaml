@@ -9,6 +9,15 @@ sources:
     provenance: PUBLIC_VERIFIED_SOURCE
     local_snapshot: data/sources/ecfr-21-801.json
 
+  - id: ECFR-21-801-18
+    source_type: regulation
+    title: "21 CFR 801.18 - Format of dates provided on a medical device label (eCFR as of 2026-12-03)"
+    public_url: https://www.ecfr.gov/current/title-21/chapter-I/subchapter-H/part-801/subpart-A/section-801.18
+    license: US Government work (public domain)
+    provenance: PUBLIC_VERIFIED_SOURCE
+    local_snapshot: data/sources/ecfr-21-801-18.json
+    note: Saved separately so the snapshot cited by the ten active rules is unchanged.
+
   - id: EU-MDR-2017-745
     source_type: regulation
     title: "Regulation (EU) 2017/745 on medical devices (snapshot: original OJ text, CELEX 32017R0745)"

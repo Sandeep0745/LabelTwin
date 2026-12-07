@@ -41,7 +41,11 @@ If they don't match, tell Claude; the rule is fixed and its `version` bumped.
 | 8 | EU-SINGLE-USE@1.0 | regulation | ACTIVE_FOR_DEMO | Regulation (EU) 2017/745 Annex I 23.2(n) | human |
 | 9 | EU-STERILE-INDICATION@1.0 | regulation | ACTIVE_FOR_DEMO | Regulation (EU) 2017/745 Annex I 23.2(l) | human |
 | 10 | EU-UDI-CARRIER@1.0 | regulation | ACTIVE_FOR_DEMO | Regulation (EU) 2017/745 Art. 27(1)(a), 27(4); Annex I 23.2(h); Annex VI Part C | human |
-| 11 | EU-MFR-NAME-ADDRESS@1.0 | regulation | PROPOSED (not active) | Regulation (EU) 2017/745 Annex I 23.2(c) | human |
+| 11 | EU-AUTHORISED-REP@1.0 | regulation | PROPOSED (not active) | Regulation (EU) 2017/745 Annex I 23.2(d) | **AI-provisional** |
+| 12 | EU-MD-INDICATION@1.0 | regulation | PROPOSED (not active) | Regulation (EU) 2017/745 Annex I 23.2(q) | **AI-provisional** |
+| 13 | EU-MFR-NAME-ADDRESS@1.0 | regulation | PROPOSED (not active) | Regulation (EU) 2017/745 Annex I 23.2(c) | human |
+| 14 | EU-USE-BY-DATE@1.0 | regulation | PROPOSED (not active) | Regulation (EU) 2017/745 Annex I 23.2(i) | **AI-provisional** |
+| 15 | US-DATE-FORMAT@1.0 | demo | PROPOSED (not active) | 21 CFR 801.18(a); exceptions 801.18(b)(1) NDC combination products, (b)(2) subchapter J electronic products | **AI-provisional** |
 
 ## 1. US-MFR-NAME-PLACE@1.0: Name and place of business of the manufacturer
 
@@ -297,7 +301,54 @@ Article 27 Unique Device Identification system 1. The Unique Device Identificati
 
 Human sign-off: [ ] scope  [ ] requirement  [ ] exceptions  [ ] recorded
 
-## 11. EU-MFR-NAME-ADDRESS@1.0: Name and address of the manufacturer (EU label)
+## 11. EU-AUTHORISED-REP@1.0: Name and address of the EU authorised representative (non-EU manufacturer)
+
+- **File:** `data/curated_rules/proposed/eu-authorised-rep.yaml`
+- **Basis:** regulation  ·  **Authority:** European Union
+- **Exact clause:** Regulation (EU) 2017/745 Annex I 23.2(d)
+- **Verified:** 2026-12-07 by Claude (AI source check; provisional per ADR-015)
+- **Evidence:** `data/sources/eu-mdr-2017-745.json#Annex I 23.2`
+- **Applies when:** `{"all": [{"fact": "manufacturer_outside_eu", "eq": true}, {"fact": "in_package_form", "eq": true}]}`
+- **Requires:**
+  - `AUTHORISED_REP_NAME` (text): value of fact `authorised_rep_name`, blocking
+  - `AUTHORISED_REP_ADDRESS` (text): value of fact `authorised_rep_address`, blocking
+- **Fixtures:** REQUIRED: non-EU manufacturer, unit pouch; NOT_APPLICABLE: EU-based manufacturer; UNKNOWN: manufacturer location unknown
+- **Verification notes:** 23.2(d): 'if the manufacturer has its registered place of business outside the Union, the name of the authorised representative and address of the registered place of business of the authorised representative'. Text is required; the authorised-representative symbol is optional. If a symbol is added later, ISO 15223-1:2021/Amd 1:2025 replaced 'EC REP' with a non-country-specific design (not modelled; licensed artwork).
+- **Official text (saved excerpt):**
+  > **Annex I 23.2, cited clause:** (d) if the manufacturer has its registered place of business outside the Union, the name of the authorised representative and address of the registered place of business of the authorised representative;
+
+<details><summary>Full saved excerpt: Annex I 23.2</summary>
+
+23.2. Information on the label The label shall bear all of the following particulars: (a) the name or trade name of the device; (b) the details strictly necessary for a user to identify the device, the contents of the packaging and, where it is not obvious for the user, the intended purpose of the device; (c) the name, registered trade name or registered trade mark of the manufacturer and the address of its registered place of business; (d) if the manufacturer has its registered place of business outside the Union, the name of the authorised representative and address of the registered place of business of the authorised representative; (e) where applicable, an indication that the device contains or incorporates: — a medicinal substance, including a human blood or plasma derivative, or — tissues or cells, or their derivatives, of human origin, or — tissues or cells of animal origin, or their derivatives, as referred to in Regulation (EU) No 722/2012; (f) where applicable, information labelled in accordance with Section 10.4.5.; (g) the lot number or the serial number of the device preceded by the words LOT NUMBER or SERIAL NUMBER or an equivalent symbol, as appropriate; (h) the UDI carrier referred to in Article 27(4) and Part C of Annex VII; (i) an unambiguous indication of t the time limit for using or implanting the device safely, expressed at least in terms of year and month, where this is relevant; (j) where there is no indication of the date until when it may be used safely, the date of manufacture. This date of manufacture may be included as part of the lot number or serial number, provided the date is clearly identifiable; (k) an indication of any special storage and/or handling condition that applies; (l) if the device is supplied sterile, an indication of its sterile state and the sterilisation method; (m) warnings or precautions to be taken that need to be brought to the immediate attention of the user of the device, and to any other person. This information may be kept to a minimum in which case more detailed information shall appear in the instructions for use, taking into account the intended users; (n) if the device is intended for single use, an indication of that fact. A manufacturer's indication of single use shall be consistent across the Union; (o) if the device is a single-use device that has been reprocessed, an indication of that fact, the number of reprocessing cycles already performed, and any limitation as regards the number of reprocessing cycles; (p) if the device is custom-made, the words ‘custom-made device’; (q) an indication that the device is a medical device. If the device is intended for clinical investigation only, the words ‘exclusively for clinical investigation’; (r) in the case of devices that are composed of substances or of combinations of substances that are intended to be introduced into the human body via a body orifice or applied to the skin and that are absorbed by or locally dispersed in the human body, the overall qualitative composition of the device and quantitative information on the main constituent or constituents responsible for achieving the principal intended action; (s) for active implantable devices, the serial number, and for other implantable devices, the serial number or the lot number.
+
+</details>
+
+Human sign-off: [ ] scope  [ ] requirement  [ ] exceptions  [ ] recorded
+
+## 12. EU-MD-INDICATION@1.0: Indication that the device is a medical device (EU label)
+
+- **File:** `data/curated_rules/proposed/eu-md-indication.yaml`
+- **Basis:** regulation  ·  **Authority:** European Union
+- **Exact clause:** Regulation (EU) 2017/745 Annex I 23.2(q)
+- **Verified:** 2026-12-07 by Claude (AI source check; provisional per ADR-015)
+- **Evidence:** `data/sources/eu-mdr-2017-745.json#Annex I 23.2`
+- **Applies when:** `{"fact": "in_package_form", "eq": true}`
+- **Requires:**
+  - `MEDICAL_DEVICE_INDICATION` (symbol): symbol `MEDICAL_DEVICE`, blocking
+- **Fixtures:** REQUIRED: packaged device, unit pouch; REQUIRED: packaged device, shelf pack; NOT_APPLICABLE: not in package form (not modelled)
+- **Verification notes:** 23.2(q): 'an indication that the device is a medical device. If the device is intended for clinical investigation only, the words exclusively for clinical investigation'. Shown with the MD symbol (ISO 15223-1 reference unverified, H-4). Custom-made devices carry 23.2(p) wording instead of CE marking; this rule still applies to them, but neither 23.2(p) nor investigational devices are modelled.
+- **Official text (saved excerpt):**
+  > **Annex I 23.2, cited clause:** (q) an indication that the device is a medical device. If the device is intended for clinical investigation only, the words ‘exclusively for clinical investigation’;
+
+<details><summary>Full saved excerpt: Annex I 23.2</summary>
+
+23.2. Information on the label The label shall bear all of the following particulars: (a) the name or trade name of the device; (b) the details strictly necessary for a user to identify the device, the contents of the packaging and, where it is not obvious for the user, the intended purpose of the device; (c) the name, registered trade name or registered trade mark of the manufacturer and the address of its registered place of business; (d) if the manufacturer has its registered place of business outside the Union, the name of the authorised representative and address of the registered place of business of the authorised representative; (e) where applicable, an indication that the device contains or incorporates: — a medicinal substance, including a human blood or plasma derivative, or — tissues or cells, or their derivatives, of human origin, or — tissues or cells of animal origin, or their derivatives, as referred to in Regulation (EU) No 722/2012; (f) where applicable, information labelled in accordance with Section 10.4.5.; (g) the lot number or the serial number of the device preceded by the words LOT NUMBER or SERIAL NUMBER or an equivalent symbol, as appropriate; (h) the UDI carrier referred to in Article 27(4) and Part C of Annex VII; (i) an unambiguous indication of t the time limit for using or implanting the device safely, expressed at least in terms of year and month, where this is relevant; (j) where there is no indication of the date until when it may be used safely, the date of manufacture. This date of manufacture may be included as part of the lot number or serial number, provided the date is clearly identifiable; (k) an indication of any special storage and/or handling condition that applies; (l) if the device is supplied sterile, an indication of its sterile state and the sterilisation method; (m) warnings or precautions to be taken that need to be brought to the immediate attention of the user of the device, and to any other person. This information may be kept to a minimum in which case more detailed information shall appear in the instructions for use, taking into account the intended users; (n) if the device is intended for single use, an indication of that fact. A manufacturer's indication of single use shall be consistent across the Union; (o) if the device is a single-use device that has been reprocessed, an indication of that fact, the number of reprocessing cycles already performed, and any limitation as regards the number of reprocessing cycles; (p) if the device is custom-made, the words ‘custom-made device’; (q) an indication that the device is a medical device. If the device is intended for clinical investigation only, the words ‘exclusively for clinical investigation’; (r) in the case of devices that are composed of substances or of combinations of substances that are intended to be introduced into the human body via a body orifice or applied to the skin and that are absorbed by or locally dispersed in the human body, the overall qualitative composition of the device and quantitative information on the main constituent or constituents responsible for achieving the principal intended action; (s) for active implantable devices, the serial number, and for other implantable devices, the serial number or the lot number.
+
+</details>
+
+Human sign-off: [ ] scope  [ ] requirement  [ ] exceptions  [ ] recorded
+
+## 13. EU-MFR-NAME-ADDRESS@1.0: Name and address of the manufacturer (EU label)
 
 - **File:** `data/curated_rules/proposed/eu-mfr-name-address.yaml`
 - **Basis:** regulation  ·  **Authority:** European Union
@@ -317,6 +368,54 @@ Human sign-off: [ ] scope  [ ] requirement  [ ] exceptions  [ ] recorded
 <details><summary>Full saved excerpt: Annex I 23.2</summary>
 
 23.2. Information on the label The label shall bear all of the following particulars: (a) the name or trade name of the device; (b) the details strictly necessary for a user to identify the device, the contents of the packaging and, where it is not obvious for the user, the intended purpose of the device; (c) the name, registered trade name or registered trade mark of the manufacturer and the address of its registered place of business; (d) if the manufacturer has its registered place of business outside the Union, the name of the authorised representative and address of the registered place of business of the authorised representative; (e) where applicable, an indication that the device contains or incorporates: — a medicinal substance, including a human blood or plasma derivative, or — tissues or cells, or their derivatives, of human origin, or — tissues or cells of animal origin, or their derivatives, as referred to in Regulation (EU) No 722/2012; (f) where applicable, information labelled in accordance with Section 10.4.5.; (g) the lot number or the serial number of the device preceded by the words LOT NUMBER or SERIAL NUMBER or an equivalent symbol, as appropriate; (h) the UDI carrier referred to in Article 27(4) and Part C of Annex VII; (i) an unambiguous indication of t the time limit for using or implanting the device safely, expressed at least in terms of year and month, where this is relevant; (j) where there is no indication of the date until when it may be used safely, the date of manufacture. This date of manufacture may be included as part of the lot number or serial number, provided the date is clearly identifiable; (k) an indication of any special storage and/or handling condition that applies; (l) if the device is supplied sterile, an indication of its sterile state and the sterilisation method; (m) warnings or precautions to be taken that need to be brought to the immediate attention of the user of the device, and to any other person. This information may be kept to a minimum in which case more detailed information shall appear in the instructions for use, taking into account the intended users; (n) if the device is intended for single use, an indication of that fact. A manufacturer's indication of single use shall be consistent across the Union; (o) if the device is a single-use device that has been reprocessed, an indication of that fact, the number of reprocessing cycles already performed, and any limitation as regards the number of reprocessing cycles; (p) if the device is custom-made, the words ‘custom-made device’; (q) an indication that the device is a medical device. If the device is intended for clinical investigation only, the words ‘exclusively for clinical investigation’; (r) in the case of devices that are composed of substances or of combinations of substances that are intended to be introduced into the human body via a body orifice or applied to the skin and that are absorbed by or locally dispersed in the human body, the overall qualitative composition of the device and quantitative information on the main constituent or constituents responsible for achieving the principal intended action; (s) for active implantable devices, the serial number, and for other implantable devices, the serial number or the lot number.
+
+</details>
+
+Human sign-off: [ ] scope  [ ] requirement  [ ] exceptions  [ ] recorded
+
+## 14. EU-USE-BY-DATE@1.0: Use-by date (time limit for safe use), EU label
+
+- **File:** `data/curated_rules/proposed/eu-use-by-date.yaml`
+- **Basis:** regulation  ·  **Authority:** European Union
+- **Exact clause:** Regulation (EU) 2017/745 Annex I 23.2(i)
+- **Verified:** 2026-12-07 by Claude (AI source check; provisional per ADR-015)
+- **Evidence:** `data/sources/eu-mdr-2017-745.json#Annex I 23.2`
+- **Applies when:** `{"all": [{"fact": "has_expiration_date", "eq": true}, {"fact": "in_package_form", "eq": true}]}`
+- **Requires:**
+  - `USE_BY_DATE` (symbol): symbol `USE_BY`, blocking, constraint `use_by_date_next_to_symbol_yyyy_mm_dd`
+- **Fixtures:** REQUIRED: sterile device with a shelf life, unit pouch; REQUIRED: shelf pack with a shelf life; NOT_APPLICABLE: device with no use-by date (not relevant); UNKNOWN: use-by status unknown
+- **Verification notes:** 23.2(i): 'an unambiguous indication of the time limit for using or implanting the device safely, expressed at least in terms of year and month, where this is relevant'. Interpretation (engineering, H-5 style): 'where this is relevant' = the device has a use-by date (fact has_expiration_date, GUDID field). The label prints the date in full (YYYY-MM-DD), which also satisfies 'at least year and month'. The saved excerpt contains the source's typo 't the'.
+- **Official text (saved excerpt):**
+  > **Annex I 23.2, cited clause:** (i) an unambiguous indication of t the time limit for using or implanting the device safely, expressed at least in terms of year and month, where this is relevant;
+
+- **Rule notes:** The date is computed from the production date and shelf_life_months (M-6) and printed next to the use-by symbol (schematic placeholder; ISO 15223-1 reference unverified, H-4). The GS1 barcode already carries AI (17); this rule requires the human-readable indication for users.
+<details><summary>Full saved excerpt: Annex I 23.2</summary>
+
+23.2. Information on the label The label shall bear all of the following particulars: (a) the name or trade name of the device; (b) the details strictly necessary for a user to identify the device, the contents of the packaging and, where it is not obvious for the user, the intended purpose of the device; (c) the name, registered trade name or registered trade mark of the manufacturer and the address of its registered place of business; (d) if the manufacturer has its registered place of business outside the Union, the name of the authorised representative and address of the registered place of business of the authorised representative; (e) where applicable, an indication that the device contains or incorporates: — a medicinal substance, including a human blood or plasma derivative, or — tissues or cells, or their derivatives, of human origin, or — tissues or cells of animal origin, or their derivatives, as referred to in Regulation (EU) No 722/2012; (f) where applicable, information labelled in accordance with Section 10.4.5.; (g) the lot number or the serial number of the device preceded by the words LOT NUMBER or SERIAL NUMBER or an equivalent symbol, as appropriate; (h) the UDI carrier referred to in Article 27(4) and Part C of Annex VII; (i) an unambiguous indication of t the time limit for using or implanting the device safely, expressed at least in terms of year and month, where this is relevant; (j) where there is no indication of the date until when it may be used safely, the date of manufacture. This date of manufacture may be included as part of the lot number or serial number, provided the date is clearly identifiable; (k) an indication of any special storage and/or handling condition that applies; (l) if the device is supplied sterile, an indication of its sterile state and the sterilisation method; (m) warnings or precautions to be taken that need to be brought to the immediate attention of the user of the device, and to any other person. This information may be kept to a minimum in which case more detailed information shall appear in the instructions for use, taking into account the intended users; (n) if the device is intended for single use, an indication of that fact. A manufacturer's indication of single use shall be consistent across the Union; (o) if the device is a single-use device that has been reprocessed, an indication of that fact, the number of reprocessing cycles already performed, and any limitation as regards the number of reprocessing cycles; (p) if the device is custom-made, the words ‘custom-made device’; (q) an indication that the device is a medical device. If the device is intended for clinical investigation only, the words ‘exclusively for clinical investigation’; (r) in the case of devices that are composed of substances or of combinations of substances that are intended to be introduced into the human body via a body orifice or applied to the skin and that are absorbed by or locally dispersed in the human body, the overall qualitative composition of the device and quantitative information on the main constituent or constituents responsible for achieving the principal intended action; (s) for active implantable devices, the serial number, and for other implantable devices, the serial number or the lot number.
+
+</details>
+
+Human sign-off: [ ] scope  [ ] requirement  [ ] exceptions  [ ] recorded
+
+## 15. US-DATE-FORMAT@1.0: Printed use-by date in YYYY-MM-DD format (demo policy; format from 21 CFR 801.18)
+
+- **File:** `data/curated_rules/proposed/us-date-format.yaml`
+- **Basis:** demo  ·  **Authority:** FDA
+- **Exact clause:** 21 CFR 801.18(a); exceptions 801.18(b)(1) NDC combination products, (b)(2) subchapter J electronic products
+- **Verified:** 2026-12-07 by Claude (AI source check; provisional per ADR-015)
+- **Evidence:** `data/sources/ecfr-21-801-18.json#801.18`
+- **Applies when:** `{"all": [{"fact": "has_expiration_date", "eq": true}, {"fact": "in_package_form", "eq": true}]}`
+- **Requires:**
+  - `USE_BY_DATE` (symbol): symbol `USE_BY`, blocking, constraint `use_by_date_next_to_symbol_yyyy_mm_dd`
+- **Fixtures:** REQUIRED: device with an expiration date; NOT_APPLICABLE: device without an expiration date
+- **Verification notes:** 801.18(a): 'Whenever the label of a medical device includes a printed expiration date ... the date must be presented ... year, using four digits; followed by the month, using two digits; followed by the day, using two digits; each separated by hyphens.' Exceptions (b)(1)/(b)(2) do not apply to this fictional catheter (no NDC, not a subchapter J electronic product); neither is modelled as a fact.
+- **Official text (saved excerpt):**
+  > **801.18, cited clause:** (a) In general. Whenever the label of a medical device includes a printed expiration date, date of manufacture, or any other date intended to be brought to the attention of the user of the device, the date must be presented in the following format: The year, using four digits; followed by the month, using two digits; followed by the day, using two digits; each separated by hyphens. For example, January 2, 2014, must be presented as 2014-01-02.
+  > **801.18, cited clause:** (b) Exceptions. (1) A combination product that properly bears a National Drug Code (NDC) number is not subject to the requirements of paragraph (a) of this section. (2) If the device is an electronic product to which a standard is applicable under subchapter J of this chapter, Radiological Health, the date of manufacture shall be presented as required by § 1010.3(a)(2)(ii) of this chapter. [78 FR 58818, Sept. 24, 2013]
+
+<details><summary>Full saved excerpt: 801.18</summary>
+
+§ 801.18 Format of dates provided on a medical device label. (a) In general. Whenever the label of a medical device includes a printed expiration date, date of manufacture, or any other date intended to be brought to the attention of the user of the device, the date must be presented in the following format: The year, using four digits; followed by the month, using two digits; followed by the day, using two digits; each separated by hyphens. For example, January 2, 2014, must be presented as 2014-01-02. (b) Exceptions. (1) A combination product that properly bears a National Drug Code (NDC) number is not subject to the requirements of paragraph (a) of this section. (2) If the device is an electronic product to which a standard is applicable under subchapter J of this chapter, Radiological Health, the date of manufacture shall be presented as required by § 1010.3(a)(2)(ii) of this chapter. [78 FR 58818, Sept. 24, 2013]
 
 </details>
 

@@ -42,6 +42,19 @@ fact_vocabulary:
   approved_gtin: {type: str, description: Approved GTIN-14 (UDI-DI) of the pack level}
   units_per_pack: {type: int, description: Devices per package}
 
+# Economic-operator facts (who places the device on the EU market), kept apart from the device's
+# own attributes; read by EU-AUTHORISED-REP (proposed, 7 Dec). FICTIONAL.
+operator_vocabulary:
+  manufacturer_outside_eu:
+    type: bool
+    description: Registered place of business is outside the EU (MDR Annex I 23.2(d), Art. 11)
+  authorised_rep_name: {type: str, description: EU authorised representative name}
+  authorised_rep_address: {type: str, description: EU authorised representative registered place of business}
+operator_facts:
+  manufacturer_outside_eu: true
+  authorised_rep_name: Zenith Demo EU Representative B.V. (FICTIONAL)
+  authorised_rep_address: 1 Voorbeeldstraat, 1000 AA Amsterdam, Netherlands (FICTIONAL)
+
 family_facts:
   device_name: CentraLine Demo CVC
   french_size: 7

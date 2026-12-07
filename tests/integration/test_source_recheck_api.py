@@ -40,7 +40,15 @@ def test_list_shows_cited_clauses_and_saved_versions(env: Env) -> None:
     assert r.status_code == 200, r.text
     body = r.json()
     by_name = {s["source"]: s for s in body["sources"]}
-    assert set(by_name) == {"ecfr-21-801", "eu-mdr-2017-745", "fda-mr-guidance-2023"}
+    assert set(by_name) == {
+        "ecfr-21-801",
+        "ecfr-21-801-18",  # 7 Dec: cited by the proposed US-DATE-FORMAT rule
+        "eu-mdr-2017-745",
+        "fda-mr-guidance-2023",
+    }
+    assert by_name["ecfr-21-801-18"]["cited_clauses"]["801.18"]["proposed_rules"] == [
+        "US-DATE-FORMAT@1.0"
+    ]
     ecfr = by_name["ecfr-21-801"]
     assert ecfr["integrity_ok"] and ecfr["provenance"] == "PUBLIC_VERIFIED_SOURCE"
     assert ecfr["cited_clauses"]["801.109"]["active_rules"] == ["US-RX-ONLY@1.0"]
@@ -56,7 +64,12 @@ def test_list_shows_cited_clauses_and_saved_versions(env: Env) -> None:
         "EU-SINGLE-USE@1.0",
         "EU-STERILE-INDICATION@1.0",
     ]
-    assert annex["proposed_rules"] == ["EU-MFR-NAME-ADDRESS@1.0"]
+    assert annex["proposed_rules"] == [
+        "EU-AUTHORISED-REP@1.0",
+        "EU-MD-INDICATION@1.0",
+        "EU-MFR-NAME-ADDRESS@1.0",
+        "EU-USE-BY-DATE@1.0",
+    ]
     mdr_versions = by_name["eu-mdr-2017-745"]["versions"]  # live fetch of 6 Dec
     assert [(v["name"], v["provenance"]) for v in mdr_versions] == [
         ("2026-01-01-FETCHED.json", "PUBLIC_FETCHED")

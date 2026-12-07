@@ -1,0 +1,58 @@
+# PROPOSED rule (ADR-023): NOT loaded as an active rule. It enters only through a `rule_add`
+# change request (simulate -> commit -> draft -> verify -> sign -> release), so the frozen
+# Phase 7 benchmark (10 active rules) is unchanged.
+# Closes coverage gap M-11 (23.2(i)). Written by Claude at the user's request, 7 Dec 2026;
+# provisional per ADR-015 until a human signs off (backlog H-13).
+id: EU-USE-BY-DATE
+version: "1.0"
+title: Use-by date (time limit for safe use), EU label
+jurisdiction: EU
+effective_from: 2026-01-01
+source:
+  document_id: EU-MDR-2017-745
+  authority: European Union
+  citation: "Regulation (EU) 2017/745 Annex I, Chapter III, Section 23.2(i)"
+  url: https://eur-lex.europa.eu/eli/reg/2017/745/oj
+  basis: regulation
+  exact_clause: "Regulation (EU) 2017/745 Annex I 23.2(i)"
+  verified_at: 2026-12-07
+  verified_by: "Claude (AI source check; provisional per ADR-015)"
+  evidence_ref: "data/sources/eu-mdr-2017-745.json#Annex I 23.2"
+  verification_notes: "23.2(i): 'an unambiguous indication of the time limit for using or implanting the device safely, expressed at least in terms of year and month, where this is relevant'. Interpretation (engineering, H-5 style): 'where this is relevant' = the device has a use-by date (fact has_expiration_date, GUDID field). The label prints the date in full (YYYY-MM-DD), which also satisfies 'at least year and month'. The saved excerpt contains the source's typo 't the'."
+notes: >-
+  The date is computed from the production date and shelf_life_months (M-6) and printed next to
+  the use-by symbol (schematic placeholder; ISO 15223-1 reference unverified, H-4). The GS1
+  barcode already carries AI (17); this rule requires the human-readable indication for users.
+applicability:
+  all:
+    - {fact: has_expiration_date, eq: true}
+    - {fact: in_package_form, eq: true}
+obligations:
+  - element_key: USE_BY_DATE
+    element_type: symbol
+    required_symbol: USE_BY
+    constraint: use_by_date_next_to_symbol_yyyy_mm_dd
+    severity: blocking
+fixtures:
+  - name: sterile device with a shelf life, unit pouch
+    facts: {has_expiration_date: true, in_package_form: true}
+    context: {market: EU, pack_level: unit, language: de}
+    expected: REQUIRED
+  - name: shelf pack with a shelf life
+    facts: {has_expiration_date: true, in_package_form: true}
+    context: {market: EU, pack_level: shelf, language: fr}
+    expected: REQUIRED
+  - name: device with no use-by date (not relevant)
+    facts: {has_expiration_date: false, in_package_form: true}
+    context: {market: EU, pack_level: unit}
+    expected: NOT_APPLICABLE
+  - name: use-by status unknown
+    facts: {in_package_form: true}
+    context: {market: EU, pack_level: unit}
+    expected: UNKNOWN
+review:
+  approved_by: "Claude (provisional, ADR-015)"
+  approved_at: 2026-12-07
+  activated: true
+  reviewer_kind: ai_provisional
+  notes: "Provisional AI review (H-13). A human must read 23.2(i) in docs/citation-review.md and sign off (reviewer_kind: human) before this rule is used for anything beyond the demo."

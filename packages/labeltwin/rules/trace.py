@@ -62,6 +62,7 @@ def trace_element(
         if rf is None:
             return FactLink(key, None, "MISSING", f"{base} (not defined)")
         where = {
+            "operator_facts": f"{base}#operator_facts/{key}",
             "family_facts": f"{base}#family_facts/{key}",
             "sku_snapshot": f"{base}#skus/{sku}/{revision}/{key}",
             "observations": f"{base}#observations/{sku}/{revision}/{key}",

@@ -218,6 +218,7 @@ def seed_skus(
             session.flush()
             for key, fact in resolved.items():
                 origin = {
+                    "operator_facts": "operator_facts",
                     "family_facts": "family_facts",
                     "sku_snapshot": f"skus/{sku.id}",
                     "observations": f"observations/{sku.id}",
@@ -228,7 +229,7 @@ def seed_skus(
                         snapshot_id=snap_id,
                         field_key=key,
                         typed_value_json=fact.value,
-                        unit=fam.fact_vocabulary[key].unit,
+                        unit=fam.all_vocabulary[key].unit,
                         resolution=fact.resolution,
                         source_document_id=source_id,
                         source_ref=f"{source_ref}#{origin}/{snap.revision}/{key}",

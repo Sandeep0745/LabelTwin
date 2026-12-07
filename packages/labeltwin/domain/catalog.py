@@ -119,7 +119,7 @@ class MarketSpec(_Strict):
 class ResolvedFact:
     value: Any  # None when UNKNOWN or CONFLICT
     resolution: FactResolution
-    origin: str  # "family_facts" | "sku_snapshot" | "observations"
+    origin: str  # "operator_facts" | "family_facts" | "sku_snapshot" | "observations"
     sources: tuple[tuple[str, Any], ...]  # (source_system, observed value)
 
 
@@ -131,6 +131,11 @@ class ProductFamily(_Strict):
     provenance: Provenance
     fact_vocabulary: dict[FactKey, FactSpec]
     family_facts: dict[FactKey, Any]
+    # Economic-operator facts (MDR Art. 11, Annex I 23.2(d)): who places the device on a market,
+    # not what the device is. Kept apart from fact_vocabulary so the device-attribute list frozen
+    # in the recorded AI prompts and the independent-challenge kit stays unchanged (7 Dec).
+    operator_vocabulary: dict[FactKey, FactSpec] = {}
+    operator_facts: dict[FactKey, Any] = {}
     observations: list[Observation] = []
     skus: Annotated[list[SkuSpec], Field(min_length=1)]
     markets: Annotated[list[MarketSpec], Field(min_length=1)]
@@ -141,6 +146,11 @@ class ProductFamily(_Strict):
     @property
     def header_template(self) -> str:
         return self.label_header or DEFAULT_HEADER
+
+    @property
+    def all_vocabulary(self) -> dict[str, FactSpec]:
+        """Every fact a rule may read: device attributes plus economic-operator facts."""
+        return {**self.fact_vocabulary, **self.operator_vocabulary}
 
     @model_validator(mode="after")
     def _consistency(self) -> "ProductFamily":
@@ -158,6 +168,13 @@ class ProductFamily(_Strict):
         for key in PACK_FACTS:
             if key not in vocab:
                 raise ValueError(f"fact vocabulary must define pack fact {key!r}")
+        overlap = sorted(set(vocab) & set(self.operator_vocabulary))
+        if overlap:
+            raise ValueError(f"{overlap} defined as both device and operator facts")
+        for key, value in self.operator_facts.items():
+            if key not in self.operator_vocabulary:
+                raise ValueError(f"unknown operator fact {key!r}")
+            self.operator_vocabulary[key].check(key, value)
         ids = [s.id for s in self.skus]
         if len(ids) != len(set(ids)):
             raise ValueError("duplicate SKU id")
@@ -212,6 +229,10 @@ class ProductFamily(_Strict):
         """
         snap = self.snapshot(sku_id, revision)
         out: dict[str, ResolvedFact] = {}
+        for key, value in self.operator_facts.items():
+            out[key] = ResolvedFact(
+                value, FactResolution.RESOLVED, "operator_facts", (("FIXTURE", value),)
+            )
         for key, value in self.family_facts.items():
             out[key] = ResolvedFact(
                 value, FactResolution.RESOLVED, "family_facts", (("FIXTURE", value),)

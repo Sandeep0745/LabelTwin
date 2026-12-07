@@ -154,7 +154,7 @@ def apply_change(
             if same.content_hash == rule.content_hash:
                 return family, rules  # already in effect (e.g. released earlier): no change
             raise ChangeError(f"rule {rule.id} already exists; use a rule_version change")
-        unknown = sorted(rule.facts_used() - set(family.fact_vocabulary))
+        unknown = sorted(rule.facts_used() - set(family.all_vocabulary))
         if unknown:
             raise ChangeError(f"{rule.id} uses facts the product does not model: {unknown}")
         return family, [*rules, rule]

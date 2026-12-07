@@ -81,6 +81,16 @@ symbols:
     standard_ref: "ISO 15223-1 ref. 5.1.5 (to verify)"
     asset_license: "ISO licensed artwork - not included; schematic placeholder"
     schematic_placeholder: true
+  - key: USE_BY
+    meaning: Use-by date
+    standard_ref: "ISO 15223-1 ref. 5.1.4 (to verify)"
+    asset_license: "ISO licensed artwork - not included; schematic placeholder"
+    schematic_placeholder: true
+  - key: MEDICAL_DEVICE
+    meaning: Medical device
+    standard_ref: "ISO 15223-1 ref. 5.7.7 (to verify)"
+    asset_license: "ISO licensed artwork - not included; schematic placeholder"
+    schematic_placeholder: true
   - key: CE_MARK
     meaning: CE marking of conformity
     standard_ref: "Regulation (EU) 2017/745 Annex V (confirmed against the public EU text, 1 Dec 2026, H-4 row 6)"
