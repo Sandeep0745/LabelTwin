@@ -1,5 +1,54 @@
 # Changelog
 
+## Unreleased — 2026-12-07 (b) · Ledger anchors, OCR fallback, CI, second AI-run kit
+
+- **Ledger anchoring (tamper evidence beyond the chain):** every release appends the ledger head
+  (seq, event_hash) to `ARTIFACT_DIR/ledger/anchors.jsonl`, outside the database; every evidence
+  pack carries `audit/ledger_head.json`. `/audit/verify-chain` and the pack's chain check now fail
+  when anchored events were deleted ("truncated or replaced") or rewritten, which the hash chain
+  alone cannot see (deleting the newest events leaves a valid chain). `/audit/verify-chain` also
+  accepts a head from an exported pack. Tests: unit + `test_t4_deleting_the_latest_events_...`.
+- **OCR fallback for image-only uploads** (`upload-check-0.2.0`): a page with no text layer is
+  read by the bundled Tesseract English model. OCR can only confirm text (UNKNOWN -> FOUND); what it
+  cannot read stays UNKNOWN for review, so it never passes a missing element and never blocks on a
+  misread; a scan is always REVIEW_REQUIRED. New report field `text_source`
+  (text_layer | ocr | none). DEV measurement over all 32 variants rasterised at 300 dpi
+  (`scripts/measure_upload_ocr.py`, benchmark.md §15): 64/104 text elements confirmed (en 40/56,
+  de 16/24, fr 8/24); 72 removed-element scans: 0 false passes, 0 blocks.
+- **CI** (`.github/workflows/ci.yml`): ruff (code dirs only), mypy, pytest, offline demo rehearsal,
+  web lint + build, and the opt-in Chromium end-to-end release test (`LABELTWIN_BROWSER_TEST=1`,
+  playwright-core installed only in the CI job). Not yet run: needs a push.
+- **Second pre-registered AI run, kit only** (`docs/ai-run-v2/README.md`): empty case template
+  `data/ai_corpus/blinded_v2_TEMPLATE.yaml` for an outside preparer, `scripts/freeze_blinded_cases.py`
+  (refuses placeholders, unknown sources, re-freezing), `run_blinded_ai.py --cases`. No case or
+  expected outcome was written by the system builder; v1 runs are unchanged.
+
+## Unreleased — 2026-12-07 · Coverage gaps as governed rules; reproducible setup and benchmark labels
+
+- **Four reviewed gap rules (M-11, backlog H-13, `reviewer_kind: ai_provisional`)** in
+  `data/curated_rules/proposed/`: EU-USE-BY-DATE (MDR Annex I 23.2(i)), US-DATE-FORMAT
+  (21 CFR 801.18(a): the printed date's format; printing it on US labels is demo policy),
+  EU-AUTHORISED-REP (23.2(d): the fictional manufacturer is in India) and EU-MD-INDICATION
+  (23.2(q)). Not active: each enters through a `rule_add` change (simulate, commit, draft, verify,
+  RA + QA, release), so the 10 active rules and the frozen Phase 7 benchmark are unchanged.
+- Supporting data: new saved source `data/sources/ecfr-21-801-18.json` (eCFR as of 2026-12-03,
+  fetched 7 Dec; the snapshot cited by the active rules is untouched); facts
+  `manufacturer_outside_eu`, `authorised_rep_name`, `authorised_rep_address` (FICTIONAL); symbols
+  USE_BY and MEDICAL_DEVICE (schematic placeholders, ISO references unverified, H-4); template
+  slots for the new elements. The use-by date prints as YYYY-MM-DD from the same expiry as GS1 AI (17).
+- Tests: `tests/integration/test_regulatory_gap_rules.py` (10): each rule loads with passing
+  fixtures and stays provisional; each rule_add names every affected variant (24 EU or 8 US) and
+  the new elements, which where-used cannot find; EU use-by date drafted, printed ISO, verified,
+  signed, released and traced.
+- **Setup:** `[tool.uv] default-groups = ["dev", "analysis"]`, so `uv sync` / `dev.py setup`
+  installs pandas and the full suite collects on a clean checkout (it stopped at
+  `tests/integration/test_stage9.py` before).
+- **Benchmark labels:** an untagged held-out run is PRE_REGISTERED only if clean, from a git commit
+  and its frozen data hash matches `PREREGISTRATION_phase7.json`; otherwise the new kind LATER_RUN.
+- **Later held-out run** `20261206-e680a43-20261122-heldout` on current code: recall 262/262,
+  precision 262/310 against key v1 (D-005, benchmark.md §14). v2 key template for an outside
+  preparer: `data/oracle_manifests/change_events_v2_TEMPLATE.yaml`, `docs/answer-key-v2/README.md`.
+
 ## Unreleased — 2026-12-06 · Pack levels must agree (ADR-037) and the two-halves deck story
 
 - **Release set (ADR-037 a):** when one change drafts more than one pack level of a SKU, market

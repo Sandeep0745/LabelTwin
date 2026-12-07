@@ -373,3 +373,47 @@ disagreements included, raw counts; published beside §10, never merged into it;
 expectation is edited after freezing. **Clause review:** `docs/independent-clause-review.md`,
 reviewer's role stated exactly (a peer review is never called a regulatory review).
 
+
+## 14. Later held-out run on current code (run `20261206-e680a43-20261122-heldout`, 7 Dec)
+
+**Kind: LATER_RUN** (not pre-registered; the Benchmark API now labels any untagged held-out run
+whose frozen inputs differ from `PREREGISTRATION_phase7.json`, or that is not from a clean commit,
+as LATER_RUN). Same frozen key v1, seed and split; code as of commit e680a43.
+
+| Metric | §10 pre-registered (22 Nov code) | This run (7 Dec code) |
+|---|---|---|
+| T2 variant recall F | 262/262 | 262/262 |
+| T2 variant precision F | 262/262 | **262/310** |
+| T2 newly unmet F vs B2 | 4/4 vs 0/4 | 4/4 vs 0/4 |
+| T2 existing elements F | 352/352 | 352/352 |
+| T1 faults blocked F | 191/192 | 192/192 (D-003 fix, as in the POST-HOC run) |
+| T1 false alarms F | 0/54 | 0/54 |
+
+The 48 extra variants are CE-11 (8), CE-17 (8) and CE-22 (32). They are discrepancy **D-005**:
+since the printed-change detection of 1 Dec (commit 1e04ae4), the code also reports changes to
+printed GS1 production identifiers (AI 17 from `has_expiration_date`, AI 10 from
+`has_lot_or_batch_number`) and to the header (length), which key v1's obligation-level
+definition of 'affected' does not count. Not a software error against the encoded rules; the key
+is frozen and not edited. A v2 key with a printed-label definition must be written by someone
+other than the rules/compiler author: template and instructions in
+`data/oracle_manifests/change_events_v2_TEMPLATE.yaml` and `docs/answer-key-v2/README.md`.
+**Slides that quote 'precision 262/262' must cite §10 (22 Nov code) or say 262/310 on current code with this note.**
+
+## 15. OCR fallback for image-only uploads (DEV measurement, `artifacts/evaluation/20261207-upload-ocr`, 7 Dec)
+
+**Kind: DEV_SELF_TEST** (not the frozen benchmark). Checker `upload-check-0.2.0`. Every one of the
+32 variants of the synthetic family was rendered, rasterised at 300 dpi into an image-only PDF and
+checked with OCR (bundled Tesseract, English model). Expected outcomes come from how each case was
+built (clean, or one text element removed with `mutations.remove_element`), not from checker
+output. Script: `scripts/measure_upload_ocr.py`.
+
+| Case | Result |
+|---|---|
+| Clean scans: text elements confirmed by OCR | 64/104 (en 40/56, de 16/24, fr 8/24) |
+| Clean scans that PASSED | 0/32 (a scan always goes to review) |
+| Removed-element scans: element reported FOUND, or scan PASSED (false pass) | 0/72 |
+| Removed-element scans BLOCKED on an OCR reading | 0/72 |
+
+Limits: synthetic clean rasters, not real scans (skew, noise, glare); English model only, so DE
+and FR confirmation is low; symbols on scans stay UNKNOWN. OCR reduces manual review; it never
+replaces it.

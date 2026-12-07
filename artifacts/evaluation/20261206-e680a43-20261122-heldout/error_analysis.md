@@ -1,0 +1,54 @@
+# Error analysis: split `heldout`, seed 20261122
+
+Every miss, wrong-reason block, false alarm and answer-key disagreement is listed. Nothing is filtered.
+
+T1: 192 fault instances, 54 clean labels.
+
+- T2 CE-11 variants_impacted: EXTRA CVC-7020-15-1L:shelf:US-en *
+- T2 CE-11 variants_impacted: EXTRA CVC-7020-15-1L:unit:US-en *
+- T2 CE-11 variants_impacted: EXTRA CVC-7020-15-3L:shelf:US-en *
+- T2 CE-11 variants_impacted: EXTRA CVC-7020-15-3L:unit:US-en *
+- T2 CE-11 variants_impacted: EXTRA CVC-7020-20-1L:shelf:US-en *
+- T2 CE-11 variants_impacted: EXTRA CVC-7020-20-1L:unit:US-en *
+- T2 CE-11 variants_impacted: EXTRA CVC-7020-20-3L:shelf:US-en *
+- T2 CE-11 variants_impacted: EXTRA CVC-7020-20-3L:unit:US-en *
+- T2 CE-17 variants_impacted: EXTRA CVC-7020-20-1L:shelf:EU-de *
+- T2 CE-17 variants_impacted: EXTRA CVC-7020-20-1L:shelf:EU-en *
+- T2 CE-17 variants_impacted: EXTRA CVC-7020-20-1L:shelf:EU-fr *
+- T2 CE-17 variants_impacted: EXTRA CVC-7020-20-1L:shelf:US-en *
+- T2 CE-17 variants_impacted: EXTRA CVC-7020-20-1L:unit:EU-de *
+- T2 CE-17 variants_impacted: EXTRA CVC-7020-20-1L:unit:EU-en *
+- T2 CE-17 variants_impacted: EXTRA CVC-7020-20-1L:unit:EU-fr *
+- T2 CE-17 variants_impacted: EXTRA CVC-7020-20-1L:unit:US-en *
+- T2 CE-22 variants_impacted: EXTRA CVC-7020-15-1L:shelf:EU-de *
+- T2 CE-22 variants_impacted: EXTRA CVC-7020-15-1L:shelf:EU-en *
+- T2 CE-22 variants_impacted: EXTRA CVC-7020-15-1L:shelf:EU-fr *
+- T2 CE-22 variants_impacted: EXTRA CVC-7020-15-1L:shelf:US-en *
+- T2 CE-22 variants_impacted: EXTRA CVC-7020-15-1L:unit:EU-de *
+- T2 CE-22 variants_impacted: EXTRA CVC-7020-15-1L:unit:EU-en *
+- T2 CE-22 variants_impacted: EXTRA CVC-7020-15-1L:unit:EU-fr *
+- T2 CE-22 variants_impacted: EXTRA CVC-7020-15-1L:unit:US-en *
+- T2 CE-22 variants_impacted: EXTRA CVC-7020-15-3L:shelf:EU-de *
+- T2 CE-22 variants_impacted: EXTRA CVC-7020-15-3L:shelf:EU-en *
+- T2 CE-22 variants_impacted: EXTRA CVC-7020-15-3L:shelf:EU-fr *
+- T2 CE-22 variants_impacted: EXTRA CVC-7020-15-3L:shelf:US-en *
+- T2 CE-22 variants_impacted: EXTRA CVC-7020-15-3L:unit:EU-de *
+- T2 CE-22 variants_impacted: EXTRA CVC-7020-15-3L:unit:EU-en *
+- T2 CE-22 variants_impacted: EXTRA CVC-7020-15-3L:unit:EU-fr *
+- T2 CE-22 variants_impacted: EXTRA CVC-7020-15-3L:unit:US-en *
+- T2 CE-22 variants_impacted: EXTRA CVC-7020-20-1L:shelf:EU-de *
+- T2 CE-22 variants_impacted: EXTRA CVC-7020-20-1L:shelf:EU-en *
+- T2 CE-22 variants_impacted: EXTRA CVC-7020-20-1L:shelf:EU-fr *
+- T2 CE-22 variants_impacted: EXTRA CVC-7020-20-1L:shelf:US-en *
+- T2 CE-22 variants_impacted: EXTRA CVC-7020-20-1L:unit:EU-de *
+- T2 CE-22 variants_impacted: EXTRA CVC-7020-20-1L:unit:EU-en *
+- T2 CE-22 variants_impacted: EXTRA CVC-7020-20-1L:unit:EU-fr *
+- T2 CE-22 variants_impacted: EXTRA CVC-7020-20-1L:unit:US-en *
+- T2 CE-22 variants_impacted: EXTRA CVC-7020-20-3L:shelf:EU-de *
+- T2 CE-22 variants_impacted: EXTRA CVC-7020-20-3L:shelf:EU-en *
+- T2 CE-22 variants_impacted: EXTRA CVC-7020-20-3L:shelf:EU-fr *
+- T2 CE-22 variants_impacted: EXTRA CVC-7020-20-3L:shelf:US-en *
+- T2 CE-22 variants_impacted: EXTRA CVC-7020-20-3L:unit:EU-de *
+- T2 CE-22 variants_impacted: EXTRA CVC-7020-20-3L:unit:EU-en *
+- T2 CE-22 variants_impacted: EXTRA CVC-7020-20-3L:unit:EU-fr *
+- T2 CE-22 variants_impacted: EXTRA CVC-7020-20-3L:unit:US-en *

@@ -1,0 +1,230 @@
+# ANSWER KEY v2 TEMPLATE (printed-label definition of 'affected'). NOT AN ANSWER KEY YET.
+#
+# Rules for whoever fills this in (oracle independence):
+#   * You must not have written LabelTwin's rules, compiler or first answer key.
+#   * Work only from: the 10 rule files in data/curated_rules/rules/, the product facts
+#     (data/synthetic_products/cvc-7020.yaml), the templates (data/templates/), the baseline labels
+#     (data/baseline_labels/revision_c.yaml) and the definition below. Do not run LabelTwin, open
+#     artifacts/, or read any earlier answer key.
+#   * Event titles are neutral on purpose: decide from the `change` payload only.
+#   * Replace every TO_FILL_BY_PREPARER. The team freezes the file (hash + git commit) before any run;
+#     it is never edited after the run.
+version: 2
+status: TEMPLATE_UNFILLED
+author: TO_FILL (not the rules/compiler author)
+ruleset: the 10 ACTIVE rules (proposed/ rules are excluded)
+baseline: data/baseline_labels/revision_c.yaml
+semantics:
+  affected_printed: A variant is affected if, after the change, ANY text, symbol or
+    barcode content printed on its label would differ from revision C, or if a required
+    element (v1 semantics) is created, retired, or changes value or justification.
+    Printed content includes the header line, GS1 AI (17) and (10) in the barcode
+    and its human-readable line.
+  expected_printed_format: 'list of {variant: <sku>:<pack>:<market>-<lang> or a selector,
+    reasons: [short words]}; [] = no variant affected'
+events:
+- id: CE-01
+  split: demo
+  title: Change event CE-01
+  change:
+    type: facts
+    skus: all
+    set:
+      mri_safety: MR Conditional
+  expected_printed: TO_FILL_BY_PREPARER
+- id: CE-02
+  split: dev
+  title: Change event CE-02
+  change:
+    type: facts
+    skus:
+    - CVC-7020-20-3L
+    set:
+      mri_safety: MR Conditional
+  expected_printed: TO_FILL_BY_PREPARER
+- id: CE-03
+  split: heldout
+  title: Change event CE-03
+  change:
+    type: facts
+    skus: all
+    set:
+      mri_safety: Labeling does not contain MRI Safety Information
+  expected_printed: TO_FILL_BY_PREPARER
+- id: CE-04
+  split: heldout
+  title: Change event CE-04
+  change:
+    type: facts
+    skus: all
+    set:
+      rx_device: false
+  expected_printed: TO_FILL_BY_PREPARER
+- id: CE-05
+  split: heldout
+  title: Change event CE-05
+  change:
+    type: facts
+    skus: all
+    set:
+      rx_device: null
+  expected_printed: TO_FILL_BY_PREPARER
+- id: CE-06
+  split: heldout
+  title: Change event CE-06
+  change:
+    type: facts
+    skus: all
+    set:
+      udi_exception_claimed: true
+  expected_printed: TO_FILL_BY_PREPARER
+- id: CE-07
+  split: heldout
+  title: Change event CE-07
+  change:
+    type: facts
+    skus: all
+    set:
+      custom_made_device: true
+  expected_printed: TO_FILL_BY_PREPARER
+- id: CE-08
+  split: heldout
+  title: Change event CE-08
+  change:
+    type: facts
+    skus: all
+    set:
+      sterilization_method: RADIATION
+  expected_printed: TO_FILL_BY_PREPARER
+- id: CE-09
+  split: heldout
+  title: Change event CE-09
+  change:
+    type: facts
+    skus: all
+    set:
+      sterile: false
+  expected_printed: TO_FILL_BY_PREPARER
+- id: CE-10
+  split: heldout
+  title: Change event CE-10
+  change:
+    type: facts
+    skus: all
+    set:
+      single_use: false
+  expected_printed: TO_FILL_BY_PREPARER
+- id: CE-11
+  split: heldout
+  title: Change event CE-11
+  change:
+    type: facts
+    skus: all
+    set:
+      has_lot_or_batch_number: false
+  expected_printed: TO_FILL_BY_PREPARER
+- id: CE-12
+  split: heldout
+  title: Change event CE-12
+  change:
+    type: facts
+    skus: all
+    set:
+      manufacturer_address: 22 New Campus Road, Kochi, Kerala, India (FICTIONAL)
+  expected_printed: TO_FILL_BY_PREPARER
+- id: CE-13
+  split: heldout
+  title: Change event CE-13
+  change:
+    type: facts
+    skus: all
+    set:
+      eu_notified_body_id: NB-DEMO-1111
+  expected_printed: TO_FILL_BY_PREPARER
+- id: CE-14
+  split: heldout
+  title: Change event CE-14
+  change:
+    type: facts
+    skus: all
+    set:
+      in_package_form: false
+  expected_printed: TO_FILL_BY_PREPARER
+- id: CE-15
+  split: heldout
+  title: Change event CE-15
+  change:
+    type: pack_gtin
+    sku: CVC-7020-15-1L
+    pack_level: unit
+    gtin: '00614141702053'
+  expected_printed: TO_FILL_BY_PREPARER
+- id: CE-16
+  split: heldout
+  title: Change event CE-16
+  change:
+    type: facts
+    skus:
+    - CVC-7020-15-3L
+    set:
+      mri_safety: MR Conditional
+      rx_device: false
+  expected_printed: TO_FILL_BY_PREPARER
+- id: CE-17
+  split: heldout
+  title: Change event CE-17
+  change:
+    type: observations
+    sku: CVC-7020-20-1L
+    field_key: length_cm
+    values:
+      PLM: 25
+      ERP: 25
+  expected_printed: TO_FILL_BY_PREPARER
+- id: CE-18
+  split: heldout
+  title: Change event CE-18
+  change:
+    type: observations
+    sku: CVC-7020-20-1L
+    field_key: length_cm
+    values:
+      PLM: 20
+      ERP: 25
+  expected_printed: TO_FILL_BY_PREPARER
+- id: CE-19
+  split: heldout
+  title: Change event CE-19
+  change:
+    type: facts
+    skus: all
+    set:
+      sterile: null
+  expected_printed: TO_FILL_BY_PREPARER
+- id: CE-20
+  split: heldout
+  title: Change event CE-20
+  change:
+    type: rule_version
+    rule_id: US-RX-ONLY
+    new_version: '1.1'
+  expected_printed: TO_FILL_BY_PREPARER
+- id: CE-21
+  split: heldout
+  title: Change event CE-21
+  change:
+    type: rule_version
+    rule_id: EU-SINGLE-USE
+    new_version: '1.1'
+    remove_obligations:
+    - DO_NOT_REUSE_SYMBOL
+  expected_printed: TO_FILL_BY_PREPARER
+- id: CE-22
+  split: heldout
+  title: Change event CE-22
+  change:
+    type: facts
+    skus: all
+    set:
+      has_expiration_date: false
+  expected_printed: TO_FILL_BY_PREPARER

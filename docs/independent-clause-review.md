@@ -2,7 +2,7 @@
 
 **For:** someone with regulatory-affairs or labelling experience who did not write LabelTwin's
 rules. If no such person is available, a peer reviewer (e.g. a fellow student) is fine; record that
-honestly in the role field. **Time:** about 45–60 minutes for all 11 rules; or choose the ones
+honestly in the role field. **Time:** about 60–75 minutes for all 15 rules; or choose the ones
 shown in the demo (marked ★) and state that scope.
 
 **What to read:** `docs/citation-review.md`. For each rule it shows when the rule applies, what it
@@ -19,7 +19,7 @@ and signed off by the project author (not an RA). The aim here is an outside vie
 | Name | |
 | Role and experience (e.g. "RA specialist, 4 years, EU MDR labelling" or "peer: final-year BME student") | |
 | Independent of the project? (did not write or review the rules) | yes / no |
-| Scope reviewed (all 11, or which numbers) | |
+| Scope reviewed (all 15, or which numbers) | |
 | Date | |
 
 ## Per rule
@@ -40,7 +40,11 @@ the rule should have? Use ✓, ✗ or "unsure", and write any correction in word
 | 8 | EU-SINGLE-USE (MDR Annex I 23.2(n)) | | | | | |
 | 9 ★ | EU-STERILE-INDICATION (MDR Annex I 23.2(l)) | | | | | |
 | 10 | EU-UDI-CARRIER (MDR Art. 27, Annex I 23.2(h)) | | | | | |
-| 11 ★ | EU-MFR-NAME-ADDRESS (MDR Annex I 23.2(c); AI-originated, proposed) | | | | | |
+| 11 | EU-AUTHORISED-REP (MDR Annex I 23.2(d); proposed, H-13) | | | | | |
+| 12 | EU-MD-INDICATION (MDR Annex I 23.2(q); proposed, H-13) | | | | | |
+| 13 ★ | EU-MFR-NAME-ADDRESS (MDR Annex I 23.2(c); AI-originated, proposed) | | | | | |
+| 14 | EU-USE-BY-DATE (MDR Annex I 23.2(i); proposed, H-13) | | | | | |
+| 15 | US-DATE-FORMAT (21 CFR 801.18(a) format; printing the date is demo policy; proposed, H-13) | | | | | |
 
 ★ = shown in the demo (Demo A, the symbol check and the BL-01 AI example).
 
