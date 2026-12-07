@@ -3,8 +3,11 @@
 Unlike `verify.verify_label`, the file may come from anywhere: another layout, page size or tool.
 So every check is position-independent. Required text must appear in the page's text layer; the
 GS1 DataMatrix is decoded from the page pixels; symbol pictures are read only where they follow
-this project's schematic convention. What cannot be read (no text layer, outside symbol artwork)
-is UNKNOWN and goes to review: it never passes. A green result means "selected checks passed",
+this project's schematic convention. A page with no text layer (a scan or outlined artwork) is read
+by OCR (bundled Tesseract, English model): OCR can only CONFIRM text (UNKNOWN -> FOUND); text it
+cannot read stays UNKNOWN for review, so an OCR error never passes a missing element and never
+blocks a correct one. What cannot be read (outside symbol artwork) is UNKNOWN and goes to review:
+it never passes. A green result means "selected checks passed",
 never "compliant". Deterministic: no AI, no network.
 """
 
@@ -14,6 +17,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date
 from difflib import SequenceMatcher
+from pathlib import Path
 from typing import Any, Literal
 
 import pymupdf
@@ -29,7 +33,9 @@ from labeltwin.domain.hashing import bytes_hash
 from labeltwin.verification.barcode import BarcodeNotFound, decode_gs1_datamatrix
 from labeltwin.verification.verify import APPROVED, Finding, Severity, read_symbol_pattern
 
-CHECKER_VERSION = "upload-check-0.1.0"
+CHECKER_VERSION = "upload-check-0.2.0"  # 0.2.0: OCR fallback for pages without a text layer
+TESSDATA = Path(__file__).parent.parent / "manufacturing" / "tessdata"
+OCR_DPI = 300
 Status = Literal["FOUND", "MISSING", "MISMATCH", "NOT_APPROVED", "UNKNOWN"]
 MatchKind = Literal["FOUND", "CASE", "NEAR", "ABSENT"]
 
@@ -166,6 +172,7 @@ class UploadReport:
     decoded: Mapping[str, Any] | None = None
     checker_version: str = CHECKER_VERSION
     counts: Mapping[str, int] = field(default_factory=dict)
+    text_source: Literal["text_layer", "ocr", "none"] = "text_layer"
 
     @property
     def verdict(self) -> str:
@@ -181,6 +188,7 @@ class UploadReport:
             "checker_version": self.checker_version,
             "pages": self.pages,
             "text_layer": self.text_layer,
+            "text_source": self.text_source,
             "symbol_mode": self.symbol_mode,
             "production_basis": self.production_basis,
             "counts": {
@@ -232,6 +240,15 @@ def _spans(page: pymupdf.Page) -> list[_Span]:
     return out
 
 
+def _ocr_words(page: pymupdf.Page) -> list[str]:
+    """Words read by Tesseract from the rendered page (bundled English model; deterministic)."""
+    try:
+        tp = page.get_textpage_ocr(language="eng", dpi=OCR_DPI, full=True, tessdata=str(TESSDATA))
+    except (RuntimeError, ValueError):  # no usable Tesseract: report UNKNOWN, never guess
+        return []
+    return [str(w[4]) for w in page.get_text("words", textpage=tp, sort=True)]
+
+
 def _page_png(page: pymupdf.Page) -> bytes:
     inches = (page.rect.width / 72) * (page.rect.height / 72)
     dpi = min(BARCODE_DPI, int((MAX_PIXELS / max(inches, 1e-6)) ** 0.5))
@@ -260,6 +277,7 @@ def check_upload(
     expiry: date | None = None,
     known_symbols: Iterable[str] = (),
     library: PhraseLibrary | None = None,
+    ocr: bool = True,
 ) -> UploadReport:
     """`lot` / `expiry`: the production record to compare the barcode with, if the user has one.
     `library`: approved phrases and symbols; any printed but not required goes to review."""
@@ -288,14 +306,23 @@ def check_upload(
             findings.append(
                 Finding("MULTI_PAGE", None, "review", f"only page 1 of {pages} was checked")
             )
+        text_source: Literal["text_layer", "ocr", "none"] = "text_layer"
         if not text_layer:
+            ocr_words = _ocr_words(page) if ocr else []
+            text_source = "ocr" if ocr_words else "none"
+            if ocr_words:
+                texts = [" ".join(ocr_words)]
             findings.append(
                 Finding(
                     "NO_TEXT_LAYER",
                     None,
                     "review",
-                    "the page has no text layer (a scan or outlined text): text cannot be checked "
-                    "without OCR, so every text element is UNKNOWN",
+                    "the page has no text layer (a scan or outlined text): text was read by OCR "
+                    "(English model); text OCR confirms counts as found, text it cannot read is "
+                    "UNKNOWN for review (OCR never passes a missing element or blocks on a misread)"
+                    if ocr_words
+                    else "the page has no text layer (a scan or outlined text) and OCR read "
+                    "nothing: every text element is UNKNOWN",
                 )
             )
         for key, problem in plan.issues:
@@ -350,7 +377,7 @@ def check_upload(
             caption_is_text = slot.kind != "symbol" or slot.phrase_key is not None
             expected_of[slot.element_key] = slot.text
             if caption_is_text:
-                _check_text(slot, texts, text_layer, sev_bad, findings)
+                _check_text(slot, texts, text_layer, sev_bad, findings, ocr=text_source == "ocr")
             if slot.phrase_key and slot.phrase_status != APPROVED:
                 findings.append(
                     Finding(
@@ -375,7 +402,15 @@ def check_upload(
 
     elements = tuple(_element(slot, expected_of, compiled, findings) for slot in plan.slots)
     return UploadReport(
-        sha, pages, text_layer, symbol_mode, basis, elements, tuple(findings), decoded
+        sha,
+        pages,
+        text_layer,
+        symbol_mode,
+        basis,
+        elements,
+        tuple(findings),
+        decoded,
+        text_source=text_source,
     )
 
 
@@ -386,9 +421,30 @@ def _needs_expiry(facts: Mapping[str, Any]) -> bool:
 
 
 def _check_text(
-    slot: Slot, texts: Sequence[str], text_layer: bool, sev: Severity, findings: list[Finding]
+    slot: Slot,
+    texts: Sequence[str],
+    text_layer: bool,
+    sev: Severity,
+    findings: list[Finding],
+    *,
+    ocr: bool = False,
 ) -> None:
     key, expected = slot.element_key, normalise(slot.text)
+    if ocr:
+        # OCR may confirm presence; it never proves absence or a wrong value.
+        m = locate(slot.text, texts)
+        if m.kind != "FOUND":
+            findings.append(
+                Finding(
+                    "TEXT_UNKNOWN",
+                    key,
+                    "review",
+                    "OCR could not confirm this text: check it by eye",
+                    expected,
+                    m.actual,
+                )
+            )
+        return
     if not text_layer:
         findings.append(
             Finding("TEXT_UNKNOWN", key, "review", "no text layer: confirm by eye", expected)

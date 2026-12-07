@@ -1,0 +1,22 @@
+{
+  "kind": "DEV_SELF_TEST",
+  "checker_version": "upload-check-0.2.0",
+  "measured_at": "2026-12-06T23:35:43+00:00",
+  "variants": 32,
+  "clean_scans": {
+    "text_elements_confirmed_by_ocr": "64/104",
+    "by_language": {
+      "de": "16/24",
+      "en": "40/56",
+      "fr": "8/24"
+    },
+    "scans_that_passed": []
+  },
+  "removed_element_scans": {
+    "cases": 72,
+    "false_passes": [],
+    "blocked_on_ocr": []
+  },
+  "seconds": 115.4,
+  "limits": "English Tesseract model only; synthetic 300-dpi rasters, not real scans"
+}

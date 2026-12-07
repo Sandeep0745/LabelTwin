@@ -384,15 +384,42 @@ def image_only(pdf: bytes) -> bytes:
     return doc.tobytes()
 
 
-def test_image_only_pdf_is_unknown_never_a_pass(ds: Dataset) -> None:
+def test_image_only_pdf_without_ocr_is_unknown_never_a_pass(ds: Dataset) -> None:
     lab = make(ds)
-    report = run(ds, lab, image_only(lab.pdf), **supplied(lab))
+    report = run(ds, lab, image_only(lab.pdf), ocr=False, **supplied(lab))
     assert not report.text_layer and "NO_TEXT_LAYER" in codes(report)
-    assert report.verdict == "REVIEW_REQUIRED"
+    assert report.text_source == "none" and report.verdict == "REVIEW_REQUIRED"
     assert status(report, "RX_STATEMENT") == "UNKNOWN"
     # The barcode is read from pixels, so it is still checked.
     assert report.decoded is not None and report.decoded["elements"]["10"] == DEMO_PRODUCTION.lot
     assert not {"UDI_NOT_DECODED", "UDI_DI_MISMATCH"} & codes(report)
+
+
+def test_ocr_confirms_text_on_a_scan_but_the_scan_still_goes_to_review(ds: Dataset) -> None:
+    """FR-45 (fix 4): OCR reads a scan; what it confirms is FOUND, the page stays in review."""
+    lab = make(ds)
+    report = run(ds, lab, image_only(lab.pdf), **supplied(lab))
+    assert report.text_source == "ocr" and report.as_dict()["text_source"] == "ocr"
+    assert status(report, "RX_STATEMENT") == "FOUND"
+    assert status(report, "MANUFACTURER_NAME") == "FOUND"
+    assert report.verdict == "REVIEW_REQUIRED"  # never PASS from a scan
+
+
+def test_ocr_never_passes_a_missing_element_and_never_blocks(ds: Dataset) -> None:
+    """Fail-safe: text removed from a scan is UNKNOWN for review, not FOUND and not BLOCKED."""
+    lab = make(ds)
+    pdf = M.remove_element(lab.pdf, lab.rendered.layout, "RX_STATEMENT")
+    report = run(ds, lab, image_only(pdf), **supplied(lab))
+    assert report.text_source == "ocr"
+    assert status(report, "RX_STATEMENT") == "UNKNOWN"
+    assert "TEXT_UNKNOWN" in codes(report, "RX_STATEMENT")
+    assert not {"TEXT_MISSING", "TEXT_MISMATCH"} & codes(report)
+    assert report.verdict == "REVIEW_REQUIRED"
+
+
+def test_a_text_layer_is_used_as_is_without_ocr(ds: Dataset) -> None:
+    lab = make(ds)
+    assert run(ds, lab, lab.pdf, **supplied(lab)).text_source == "text_layer"
 
 
 def test_extra_pages_are_reported(ds: Dataset) -> None:
