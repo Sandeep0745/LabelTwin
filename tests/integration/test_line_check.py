@@ -266,7 +266,7 @@ def test_reused_revision_code_on_other_artwork_is_held(env: Env) -> None:
 
 def test_a_photo_like_capture_is_not_judged_on_artwork(env: Env) -> None:
     """A capture whose shape is not the print job's is UNCONFIRMED: no artwork verdict either way,
-    so the revision-code decision stands alone (scope of the image check stated, not widened)."""
+    so it is never ACCEPT: with the revision code correct it is REVIEW_REQUIRED (v6 review)."""
     release_all_of_a(env)
     wo = work_order(env, "2026-11-21").json()["work_order_id"]
     job = print_job(env, wo)
@@ -282,3 +282,5 @@ def test_a_photo_like_capture_is_not_judged_on_artwork(env: Env) -> None:
     result = scan(env, wo, buf.getvalue(), "png")
     assert result["artwork"]["status"] == "UNCONFIRMED"
     assert "ARTWORK_MISMATCH" not in codes(result)
+    # Not judged on artwork is not a pass: the identity checks passed, so review is required.
+    assert result["outcome"] == "REVIEW_REQUIRED" and codes(result) == {"ARTWORK_UNCONFIRMED"}

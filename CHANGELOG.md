@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased — 2026-12-07 (e) · Line-check acceptance semantics
+
+- **Line check (ADR-025, three outcomes):** `decide()` now returns ACCEPT only when every identity
+  check passes **and** the artwork comparison is MATCH. An UNCONFIRMED comparison (photo-like,
+  rotated or cropped capture, or a small ambiguous difference) gives `REVIEW_REQUIRED` with
+  `ARTWORK_UNCONFIRMED`; a scan whose artwork was never compared gives `REVIEW_REQUIRED` with
+  `ARTWORK_NOT_COMPARED`. Blocking reasons (wrong barcode data, wrong or superseded revision,
+  `ARTWORK_MISMATCH`, stale work order) take precedence: HOLD, with review reasons still listed.
+  Previously an unconfirmed or missing comparison was ACCEPT. Reasons carry `severity`
+  (`blocking` / `review`); the ledger records `PACK_REVIEW_REQUIRED`; the Line Check screen shows
+  the amber outcome and the artwork status. Pair scans (pouch + carton barcodes) are unchanged.
+- **Tests:** 15 new (`tests/unit/test_line_decision.py`, `tests/integration/test_line_decision.py`):
+  exact match, incorrect artwork, photo-like, rotated and cropped captures, ambiguous difference,
+  unconfirmed artwork with correct barcode and revision, missing comparison, wrong revision and wrong
+  production data with correct artwork, and combined blocking + review findings. Full suite: 781
+  passed, 1 opt-in skipped.
+- **README:** test count, OCR before/after figures, held-out reproduction command.
+
 ## Unreleased — 2026-12-07 (d) · Engineering improvement pass (phases 1–6)
 
 - **Impact categories (D-004/D-005):** every impacted variant now carries structured

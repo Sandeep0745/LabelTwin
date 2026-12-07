@@ -1,9 +1,10 @@
 """Simulated line-side check service (review fix 7, ADR-025). Never real line clearance.
 
 Work orders and scans are hash-chained audit events (no table): a work order is the payload of its
-WORK_ORDER_CREATED event; each scan appends PACK_ACCEPTED or PACK_HELD to the same entity. The
-expected revision is the released revision in effect for the pack on the work order's date
-(ADR-021 starting point), pinned when the work order is issued and re-checked at every scan.
+WORK_ORDER_CREATED event; each scan appends PACK_ACCEPTED, PACK_REVIEW_REQUIRED or PACK_HELD to
+the same entity. The expected revision is the released revision in effect for the pack on the
+work order's date (ADR-021 starting point), pinned when the work order is issued and re-checked at
+every scan.
 """
 
 import base64
@@ -259,7 +260,9 @@ def scan(
         except Exception:  # unreadable capture or missing artifact: not judged, never a pass
             artwork = ArtworkCheck("UNCONFIRMED", note="artwork could not be compared")
     outcome, reasons = decide(pack, expected, artwork)
-    event = "PACK_ACCEPTED" if outcome == "ACCEPT" else "PACK_HELD"
+    event = {"ACCEPT": "PACK_ACCEPTED", "REVIEW_REQUIRED": "PACK_REVIEW_REQUIRED"}.get(
+        outcome, "PACK_HELD"
+    )
     ledger.append(
         session,
         f"{ENTITY}{wo_id}",

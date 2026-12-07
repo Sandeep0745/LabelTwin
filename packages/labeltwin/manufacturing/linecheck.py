@@ -142,13 +142,18 @@ def decode_pack(data: bytes, kind: str) -> DecodedPack:
     return out
 
 
+BLOCKING = "blocking"
+REVIEW = "review"
+
+
 @dataclass(frozen=True)
 class Reason:
     code: str
     message: str
+    severity: str = BLOCKING  # BLOCKING -> HOLD; REVIEW -> REVIEW_REQUIRED unless something blocks
 
     def as_dict(self) -> dict[str, str]:
-        return {"code": self.code, "message": self.message}
+        return {"code": self.code, "message": self.message, "severity": self.severity}
 
 
 @dataclass(frozen=True)
@@ -228,9 +233,34 @@ def compare_pack_artwork(data: bytes, kind: str, approved_pdf: bytes) -> Artwork
 def decide(
     pack: DecodedPack, exp: Expected, artwork: ArtworkCheck | None = None
 ) -> tuple[str, list[Reason]]:
-    """ACCEPT only when every check passes; otherwise HOLD with every reason found."""
+    """Three outcomes, blocking first (ADR-025 as amended in v6 review):
+
+    HOLD            any blocking reason (wrong barcode data, wrong/superseded revision, artwork
+                    MISMATCH, stale work order); review reasons are still listed alongside.
+    REVIEW_REQUIRED nothing blocks, but the visible artwork was not confirmed: the comparison
+                    was UNCONFIRMED or was never made. Never a full acceptance.
+    ACCEPT          every check passed AND the artwork comparison returned MATCH.
+    """
     reasons: list[Reason] = []
-    if artwork is not None and artwork.status == "MISMATCH":
+    if artwork is None:
+        reasons.append(
+            Reason(
+                "ARTWORK_NOT_COMPARED",
+                "the printed artwork was not compared with the approved artwork: route to the "
+                "required visual review before acceptance",
+                REVIEW,
+            )
+        )
+    elif artwork.status == "UNCONFIRMED":
+        reasons.append(
+            Reason(
+                "ARTWORK_UNCONFIRMED",
+                f"{artwork.note}: the printed artwork could not be confirmed against the approved "
+                "artwork; route to the required visual review before acceptance",
+                REVIEW,
+            )
+        )
+    elif artwork.status == "MISMATCH":
         reasons.append(
             Reason(
                 "ARTWORK_MISMATCH",
@@ -297,7 +327,14 @@ def decide(
         reasons.append(
             Reason("REVISION_CODE_MISMATCH", "revision code does not match the artwork's hash")
         )
-    return ("ACCEPT" if not reasons else "HOLD"), reasons
+    return outcome_of(reasons), reasons
+
+
+def outcome_of(reasons: list[Reason]) -> str:
+    """Blocking reasons take precedence over review reasons."""
+    if any(r.severity == BLOCKING for r in reasons):
+        return "HOLD"
+    return "REVIEW_REQUIRED" if reasons else "ACCEPT"
 
 
 def pair_revision_reasons(

@@ -1,6 +1,7 @@
 // Line check (ADR-025, review fix 7): SIMULATED line-side scan. A planner (engineer/QA) issues a
 // work order that pins the released revision in effect on its date; the operator prints the job
-// and scans a pack; ACCEPT or HOLD with reasons is written to the audit trail. Not line clearance.
+// and scans a pack; ACCEPT, REVIEW_REQUIRED (artwork not confirmed) or HOLD, with reasons, is written
+// to the audit trail. Blocking reasons take precedence over review reasons. Not line clearance.
 import { useEffect, useState } from 'react'
 import { fetchLabels, fetchVariants, type Variant } from '../api/labels'
 import {
@@ -176,15 +177,22 @@ export function LineCheck() {
             </div>
             {current.contents && <PairCheck key={current.work_order_id} order={current} enabled={me?.role === 'OPERATOR'} refresh={() => refresh(current.work_order_id)} />}
             {result && (
-              <div className={`rounded p-3 ${result.outcome === 'ACCEPT' ? 'bg-emerald-50 ring-1 ring-emerald-300' : 'bg-red-50 ring-1 ring-red-300'}`}>
-                <div className="font-semibold">{result.outcome === 'ACCEPT' ? 'ACCEPT: pack matches the work order and current revision' : 'HOLD'}</div>
+              <div className={`rounded p-3 ${OUTCOME_STYLE[result.outcome]}`}>
+                <div className="font-semibold">{OUTCOME_TEXT[result.outcome]}</div>
                 <ul className="mt-1 list-disc pl-5 text-xs">
                   {result.reasons.map((r) => (
                     <li key={r.code}>
-                      <span className="font-mono">{r.code}</span>: {r.message}
+                      <span className="font-mono">{r.code}</span>
+                      {r.severity === 'review' ? ' (review)' : ''}: {r.message}
                     </li>
                   ))}
                 </ul>
+                {result.artwork && (
+                  <div className="mt-1 text-xs">
+                    artwork comparison: <span className="font-mono">{result.artwork.status}</span>
+                    {result.artwork.diff_fraction != null ? ` (${(result.artwork.diff_fraction * 100).toFixed(2)}% of the label area differs)` : ''}
+                  </div>
+                )}
                 <div className="mt-2 font-mono text-xs text-slate-600">
                   decoded GS1 {JSON.stringify(result.decoded.product)} · revision code {result.decoded.revision_code?.revision_id ?? 'none'}
                 </div>
@@ -207,6 +215,18 @@ export function LineCheck() {
       {msg && <p className="text-sm text-red-700">{msg}</p>}
     </section>
   )
+}
+
+const OUTCOME_STYLE: Record<ScanResult['outcome'], string> = {
+  ACCEPT: 'bg-emerald-50 ring-1 ring-emerald-300',
+  REVIEW_REQUIRED: 'bg-amber-50 ring-1 ring-amber-300',
+  HOLD: 'bg-red-50 ring-1 ring-red-300',
+}
+
+const OUTCOME_TEXT: Record<ScanResult['outcome'], string> = {
+  ACCEPT: 'ACCEPT: pack matches the work order, the current revision and the approved artwork',
+  REVIEW_REQUIRED: 'REVIEW REQUIRED: identity checks passed, but the visible artwork is not confirmed; route to visual review',
+  HOLD: 'HOLD',
 }
 
 function PairCheck({ order, enabled, refresh }: { order: WorkOrder; enabled: boolean; refresh: () => void }) {

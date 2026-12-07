@@ -30,8 +30,9 @@ export interface WorkOrderEvent {
 
 export interface ScanResult {
   work_order_id: string
-  outcome: 'ACCEPT' | 'HOLD'
-  reasons: { code: string; message: string }[]
+  outcome: 'ACCEPT' | 'REVIEW_REQUIRED' | 'HOLD'
+  reasons: { code: string; message: string; severity: 'blocking' | 'review' }[]
+  artwork: { status: 'MATCH' | 'UNCONFIRMED' | 'MISMATCH'; diff_fraction: number | null; note: string } | null
   decoded: {
     product: Record<string, string> | null
     product_error: string | null

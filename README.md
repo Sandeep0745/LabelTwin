@@ -3,7 +3,7 @@
 [![CI](https://github.com/Sandeep0745/LabelTwin/actions/workflows/ci.yml/badge.svg)](https://github.com/Sandeep0745/LabelTwin/actions/workflows/ci.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB)
 ![TypeScript strict](https://img.shields.io/badge/typescript-strict-3178C6)
-![Tests](https://img.shields.io/badge/tests-705%20passing-2EA44F)
+![Tests](https://img.shields.io/badge/tests-781%20passing-2EA44F)
 
 **A compliance twin for medical-device labels.** When a product fact or a regulation changes,
 LabelTwin works out what every label variant *must* now contain, finds every label that no longer
@@ -86,7 +86,9 @@ Wilson intervals in [`context/benchmark.md`](context/benchmark.md) §10.
   with a printed-label definition is being prepared by an outside preparer.
 - Live AI run (Gemini 2.5 Flash, 10 frozen cases, pre-registered): 7/10 correct, **0 unsupported
   proposals passed the gates**; 1/4 supported changes proposed (§12).
-- OCR fallback on scanned labels: 64/104 text elements confirmed, **0/72 false passes** (§15).
+- OCR fallback on scanned labels: 102/104 text elements confirmed with English, German and French
+  models (64/104 with the English model alone, earlier figure), **0/72 false passes** (§15). These
+  are engineering runs on project renders, not held-out data.
 - Reviewer timing study: n = 2, no time saving observed yet. Reported as measured.
 
 ## Tech stack
@@ -98,7 +100,7 @@ Wilson intervals in [`context/benchmark.md`](context/benchmark.md) §10.
 | Web | React 19, TypeScript (strict), Vite, Tailwind |
 | Artwork | ReportLab (byte-identical PDFs), PyMuPDF, Zint / zxing-cpp (GS1 DataMatrix), Tesseract OCR |
 | Security | argon2id passwords, signed session cookie, CSRF guard, role-based access |
-| Quality | pytest (705 tests), ruff, mypy, GitHub Actions incl. a Chromium end-to-end release |
+| Quality | pytest (781 tests), ruff, mypy, GitHub Actions incl. a Chromium end-to-end release |
 
 ## Quickstart
 
@@ -116,7 +118,8 @@ python scripts/dev.py web          # UI   → http://localhost:5173
 |---|---|
 | `python scripts/dev.py check` | Lint, type check, full test suite, web build |
 | `python scripts/dev.py demo-check` | Offline rehearsal: two clean storyboard runs and one deliberate failure |
-| `python scripts/dev.py eval` | Benchmark harness on the dev split → `artifacts/evaluation/<run_id>/` |
+| `python scripts/dev.py eval` | Benchmark harness on the **dev split only** → `artifacts/evaluation/<run_id>/` |
+| `uv run python scripts/run_evaluation.py --split heldout --allow-heldout` | Held-out reproduction; run it at commit `ccbe61b` to reproduce the pre-registered run (writes a new run folder; see `context/benchmark.md`) |
 | `python scripts/dev.py test-pg` | Full suite on a local PostgreSQL |
 | `python scripts/dev.py demo-release` | Release the reference pouch so Line Check has a revision in effect |
 | `python scripts/dev.py trace` | Example trace: UDI-DI fact → rule → required output |
@@ -159,7 +162,8 @@ docs/                 citation review, reviews by outside people, deck, study pr
   change. Reviewed by the project author and peers, not yet by a regulatory professional.
 - **Symbols** are schematic placeholders; ISO 15223-1 reference numbers await verification.
 - **Integrations** (PLM, ERP, RIM) are simulated file adapters; the line check is simulated on
-  images and is never line clearance.
+  images and is never line clearance. A pack is ACCEPTed only when the artwork comparison is a
+  MATCH; an unconfirmed or missing comparison is REVIEW_REQUIRED, and any blocking reason is HOLD.
 - **Signatures** demonstrate Part 11-style controls; they are not validated electronic signatures.
 - AI-assisted work is labelled `ai_provisional` everywhere and listed in the humanisation backlog;
   it is never recorded as human review.
