@@ -1,8 +1,12 @@
 """Hash-chained audit ledger (PROJECT.md §3.7; FR-54).
 
 event_hash = sha256(previous_hash || canonical_json(event)); genesis previous_hash = 64 x "0".
-Tamper-EVIDENT only: anyone who can rewrite every row and hash can rebuild the chain. Production
-would need external anchoring, independent backups and validated systems.
+Tamper-EVIDENT only: anyone who can rewrite every row and hash can rebuild the chain. A chain
+check alone cannot see the LAST events deleted (the shorter chain still links), so the head is
+anchored outside the database (`check_anchors`): an anchor records (seq, event_hash) at a release
+or evidence export, and a later chain must still hold that event with that hash. Anchors are only
+as strong as their storage; production would need external anchoring (e.g. a timestamping
+service), independent backups and validated systems.
 """
 
 import hashlib
@@ -46,6 +50,7 @@ class ChainReport:
     events_checked: int
     first_bad_seq: int | None = None
     problem: str | None = None
+    anchors_checked: int = 0
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -53,9 +58,51 @@ class ChainReport:
             "events_checked": self.events_checked,
             "first_bad_seq": self.first_bad_seq,
             "problem": self.problem,
-            "limitation": "tamper-evident only: a database administrator could rewrite every "
-            "entry and hash; this is not legally immutable storage",
+            "anchors_checked": self.anchors_checked,
+            "limitation": "tamper-evident only: someone who can rewrite every entry and hash and "
+            "every anchor could rebuild the chain; this is not legally immutable storage",
         }
+
+
+@dataclass(frozen=True)
+class Anchor:
+    """A ledger head recorded outside the database: event `seq` had hash `event_hash`."""
+
+    seq: int
+    event_hash: str
+    reason: str = ""
+
+
+def check_anchors(
+    report: ChainReport, hashes_by_seq: Mapping[int, str], anchors: Iterable[Anchor]
+) -> ChainReport:
+    """Detect truncation and rewrites that a self-consistent chain hides: every anchored event
+    must still exist with the anchored hash. Run only on a chain that already verified."""
+    if not report.ok:
+        return report
+    n = 0
+    for a in sorted(anchors, key=lambda x: x.seq):
+        n += 1
+        held = hashes_by_seq.get(a.seq)
+        if held is None:
+            return ChainReport(
+                False,
+                report.events_checked,
+                a.seq,
+                f"anchored event {a.seq} is missing: the ledger was truncated or replaced"
+                f" (anchor: {a.reason or 'unnamed'})",
+                n,
+            )
+        if held != a.event_hash:
+            return ChainReport(
+                False,
+                report.events_checked,
+                a.seq,
+                f"anchored event {a.seq} has a different hash: the ledger was rewritten"
+                f" (anchor: {a.reason or 'unnamed'})",
+                n,
+            )
+    return ChainReport(True, report.events_checked, anchors_checked=n)
 
 
 def verify_chain(rows: Iterable[tuple[LedgerEvent, str, str]]) -> ChainReport:

@@ -518,6 +518,8 @@ def release(
         )
     change_closed = _maybe_close_change(session, ds, rev, user)
     session.commit()
+    # Witness the head outside the database, so deleting the latest events is detectable.
+    ledger.anchor(session, ledger.anchors_file(store.root), f"release:{rev.id}")
     return {
         "revision_id": rev.id,
         "status": rev.status,

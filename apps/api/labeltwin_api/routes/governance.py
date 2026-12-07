@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
 from labeltwin.domain.enums import Role
+from labeltwin.governance.ledger import Anchor, check_anchors
 from labeltwin.rules.loader import Dataset
 from labeltwin_api.auth import (
     CurrentUser,
@@ -135,8 +136,20 @@ def approvals(rev_id: str, session: DbSession) -> list[dict[str, Any]]:
 
 
 @router.get("/audit/verify-chain")
-def verify_chain(session: DbSession, _: CurrentUser) -> dict[str, Any]:
-    return ledger.verify(session).as_dict()
+def verify_chain(
+    session: DbSession,
+    store: Store,
+    _: CurrentUser,
+    seq: int | None = None,
+    event_hash: str | None = None,
+) -> dict[str, Any]:
+    """Chain + the stored anchors; optionally also a head from an exported evidence pack
+    (`audit/ledger_head.json`), which lives outside this server entirely."""
+    report = ledger.verify(session, ledger.anchors_file(store.root))
+    if seq is not None and event_hash is not None:
+        hashes = {e["seq"]: e["event_hash"] for e in ledger.all_heads(session)}
+        report = check_anchors(report, hashes, [Anchor(seq, event_hash, "exported evidence pack")])
+    return report.as_dict()
 
 
 @router.get("/audit/{rev_id}")

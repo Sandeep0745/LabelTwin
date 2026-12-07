@@ -219,7 +219,12 @@ def build(
             if records:
                 files["manufacturing/pair_checks.json"] = json_bytes(records)
     files["audit/ledger_excerpt.json"] = json_bytes(ledger.events_for(session, refs))
-    files["audit/chain_check.json"] = json_bytes(ledger.verify(session).as_dict())
+    files["audit/chain_check.json"] = json_bytes(
+        ledger.verify(session, ledger.anchors_file(store.root)).as_dict()
+    )
+    # The head at export: keep the pack, and GET /audit/verify-chain?seq=&event_hash= later shows
+    # whether the ledger still holds this event (truncation or rewrite since the export).
+    files["audit/ledger_head.json"] = json_bytes(ledger.head(session))
     for doc_id in sorted({r.source.document_id for r in rules}):
         src = next((s for s in ds.sources.sources if s.id == doc_id), None)
         if src is not None and src.local_snapshot:

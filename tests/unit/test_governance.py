@@ -11,7 +11,14 @@ import pytest
 
 from labeltwin.evidence.pack import build_pack, verify_pack
 from labeltwin.governance.gate import ApprovalSnapshot, GateSnapshot, Hashes, release_allowed
-from labeltwin.governance.ledger import GENESIS, LedgerEvent, chain_hash, verify_chain
+from labeltwin.governance.ledger import (
+    GENESIS,
+    Anchor,
+    LedgerEvent,
+    chain_hash,
+    check_anchors,
+    verify_chain,
+)
 from labeltwin.governance.states import (
     IllegalTransition,
     change_transition,
@@ -211,3 +218,21 @@ def test_evidence_pack_manifest_verifies_and_detects_changes() -> None:
     manifest["files"]["a.json"]["sha256"] = "sha256:" + "0" * 64
     problems = verify_pack(rewrite({"manifest.json": json.dumps(manifest).encode()}))
     assert "manifest file list does not match its own content hash" in problems
+
+
+def test_truncated_tail_passes_the_chain_but_fails_an_anchor() -> None:
+    """FR-54 (fix 9, 7 Dec): deleting the LAST events leaves a self-consistent chain; only an
+    anchor recorded outside the database (seq, hash) shows the truncation or a rewrite."""
+    rows = _chain(4)
+    hashes = {e.seq: h for e, _, h in rows}
+    anchor = Anchor(4, hashes[4], "release:rev-x")
+    truncated = rows[:3]
+    chain_only = verify_chain(truncated)
+    assert chain_only.ok  # the blind spot this fix closes
+    cut = {e.seq: h for e, _, h in truncated}
+    report = check_anchors(chain_only, cut, [anchor])
+    assert not report.ok and report.first_bad_seq == 4 and "truncated" in (report.problem or "")
+    rewritten = check_anchors(verify_chain(rows), {**hashes, 4: "f" * 64}, [anchor])
+    assert not rewritten.ok and "rewritten" in (rewritten.problem or "")
+    fine = check_anchors(verify_chain(rows), hashes, [anchor, Anchor(2, hashes[2])])
+    assert fine.ok and fine.anchors_checked == 2

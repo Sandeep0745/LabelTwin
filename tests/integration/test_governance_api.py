@@ -529,3 +529,27 @@ def test_operator_reset_keeps_ledger_and_removes_sandbox(env: Env) -> None:
         last = s.scalars(select(m.AuditEvent).order_by(m.AuditEvent.seq.desc())).first()
         assert last is not None and last.event_type == "DEMO_RESET" and last.actor_id == "operator"
     assert env.c.get("/api/v1/audit/verify-chain").json()["ok"] is True
+
+
+def test_t4_deleting_the_latest_events_is_detected_by_the_release_anchor(env: Env) -> None:
+    """FR-54 (fix 9): a release anchors the ledger head outside the database; deleting the
+    newest events afterwards (which keeps the chain self-consistent) is reported, and a head
+    taken from an exported evidence pack can be checked the same way."""
+    _, rid, _ = to_approved(env)
+    assert release(env, rid).status_code == 200
+    anchors = env.store_root.parent / "ledger" / "anchors.jsonl"
+    assert anchors.is_file() and f"release:{rid}" in anchors.read_text(encoding="utf-8")
+    env.as_user("auditor")
+    ok = env.c.get("/api/v1/audit/verify-chain").json()
+    assert ok["ok"] is True and ok["anchors_checked"] >= 1
+    pack = zipfile.ZipFile(io.BytesIO(env.c.get(f"/api/v1/evidence/{rid}/download").content))
+    exported = json.loads(pack.read("audit/ledger_head.json"))
+    with env.db() as s:
+        last = s.scalar(select(func.max(m.AuditEvent.seq)))
+        s.execute(m.AuditEvent.__table__.delete().where(m.AuditEvent.seq >= last - 1))
+        s.commit()
+    report = env.c.get("/api/v1/audit/verify-chain").json()
+    assert report["ok"] is False and "truncated" in report["problem"], report
+    anchors.unlink()  # even with the server-side anchors gone, the exported head still tells
+    r = env.c.get("/api/v1/audit/verify-chain", params=exported).json()
+    assert r["ok"] is False and "exported evidence pack" in r["problem"], r
