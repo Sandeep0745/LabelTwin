@@ -34,12 +34,21 @@ class BlindedCase:
     expected: Mapping[str, Any]
 
 
-def load_cases(root: Path = CORPUS_DIR) -> list[BlindedCase]:
+def frozen_entry(cases_file: str = CASES_FILE, root: Path = CORPUS_DIR) -> dict[str, Any]:
+    """The freeze record of a case file; raises if the file was never frozen."""
+    frozen = json.loads((root / FREEZE_FILE).read_text(encoding="utf-8"))
+    if cases_file not in frozen:
+        raise FrozenFileChanged(f"{cases_file} was never frozen: freeze it before any run")
+    entry: dict[str, Any] = frozen[cases_file]
+    return entry
+
+
+def load_cases(root: Path = CORPUS_DIR, cases_file: str = CASES_FILE) -> list[BlindedCase]:
     """The frozen cases; raises if the file no longer matches the hash recorded before any run."""
-    raw = (root / CASES_FILE).read_bytes()
-    frozen = json.loads((root / FREEZE_FILE).read_text(encoding="utf-8"))[CASES_FILE]["sha256"]
+    raw = (root / cases_file).read_bytes()
+    frozen = frozen_entry(cases_file, root)["sha256"]
     if f"sha256:{sha256_hex(raw)}" != frozen:
-        raise FrozenFileChanged(f"{CASES_FILE} differs from its frozen hash {frozen}")
+        raise FrozenFileChanged(f"{cases_file} differs from its frozen hash {frozen}")
     data = yaml.safe_load(raw.decode("utf-8"))
     return [
         BlindedCase(

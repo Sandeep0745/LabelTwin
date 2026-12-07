@@ -21,7 +21,14 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from labeltwin.ai.blinded import FrozenFileChanged, load_cases, score, summarise
+from labeltwin.ai.blinded import (
+    CASES_FILE,
+    FrozenFileChanged,
+    frozen_entry,
+    load_cases,
+    score,
+    summarise,
+)
 from labeltwin.ai.corpus import load_corpus
 from labeltwin.ai.pipeline import PROMPT_VERSION, run_task
 from labeltwin.ai.provider import AIProvider, NullProvider, ProviderResult
@@ -90,18 +97,25 @@ def commit_id() -> str:
 
 
 def run(
-    provider: AIProvider, kind: str, model: str | None, out_root: Path, posthoc: bool = False
+    provider: AIProvider,
+    kind: str,
+    model: str | None,
+    out_root: Path,
+    posthoc: bool = False,
+    cases_file: str = CASES_FILE,
 ) -> Path:
     """posthoc: the prompt or protocol changed after outputs were seen (labelled everywhere)."""
     try:
-        cases = load_cases()
+        cases = load_cases(cases_file=cases_file)
+        frozen = frozen_entry(cases_file)
     except FrozenFileChanged as exc:
         raise SystemExit(f"Refused: {exc}") from exc
     docs, ds = load_corpus(), load_dataset()
     now = datetime.now(UTC)
     safe_model = "".join(ch if ch.isalnum() or ch in "-." else "_" for ch in (model or "none"))
     tag = "-POSTHOC" if posthoc else ""
-    run_id = f"{now:%Y%m%d-%H%M%S}-{commit_id()}-{kind.lower()}-{safe_model}-blinded_v1{tag}"
+    stem = Path(cases_file).stem
+    run_id = f"{now:%Y%m%d-%H%M%S}-{commit_id()}-{kind.lower()}-{safe_model}-{stem}{tag}"
     status = "POST-HOC (prompt changed after outputs were seen)" if posthoc else "PRE-REGISTERED"
     out = out_root / run_id
     if out.exists():
@@ -144,9 +158,8 @@ def run(
         "provider_kind": kind,
         "model": model,
         "prompt_version": PROMPT_VERSION,
-        "cases_file_sha256": json.loads(
-            (REPO_ROOT / "data/ai_corpus/BLINDED_FROZEN.json").read_text(encoding="utf-8")
-        )["blinded_v1.yaml"]["sha256"],
+        "cases_file": cases_file,
+        "cases_file_sha256": frozen["sha256"],
         "started_utc": now.isoformat(timespec="seconds"),
         "label": LABEL.get(kind, kind),
         "run_status": status,
@@ -160,8 +173,7 @@ def run(
         f"# Blinded AODCL run {run_id}",
         "",
         f"**{status}.** {summary['label']}. Model: {model or 'none'}. Prompt: {PROMPT_VERSION}.",
-        "Cases prepared by Claude (ai_provisional, backlog H-6): "
-        "not independent of the system author.",
+        f"Cases prepared by: {frozen.get('author', 'unknown')}.",
         "",
         "| Case | Category | Decision | Stage | Verdict |",
         "|---|---|---|---|---|",
@@ -187,14 +199,22 @@ def main() -> int:
         action="store_true",
         help="label the run POST-HOC (prompt changed after outputs)",
     )
+    ap.add_argument(
+        "--cases",
+        default=CASES_FILE,
+        help="frozen case file in data/ai_corpus (default blinded_v1.yaml)",
+    )
     args = ap.parse_args()
     settings = Settings()
-    n = len(load_cases())
+    try:
+        n = len(load_cases(cases_file=args.cases))
+    except FrozenFileChanged as exc:
+        raise SystemExit(f"Refused: {exc}") from exc
     if args.live:
         provider: AIProvider = live_provider(settings, n)
-        out = run(provider, "LIVE", settings.gemini_model, args.out, args.posthoc)
+        out = run(provider, "LIVE", settings.gemini_model, args.out, args.posthoc, args.cases)
     else:
-        out = run(NullProvider(), "NULL", None, args.out, args.posthoc)
+        out = run(NullProvider(), "NULL", None, args.out, args.posthoc, args.cases)
     print(f"\nWritten to {out}")
     return 0
 

@@ -1,0 +1,45 @@
+# AODCL blinded cases v2: TEMPLATE for an OUTSIDE preparer (fix 5, 7 Dec 2026).
+#
+# Why v2 exists: the v1 cases (blinded_v1.yaml) were written by Claude, the same AI that built the
+# rules and the pipeline (H-6), so they are not independent. v2 must be written by a person who
+# did not build LabelTwin. Claude prepared only this empty form; it wrote no case, clause or
+# expected outcome (benchmark.md §2 oracle independence).
+#
+# HOW TO USE (full steps: docs/ai-run-v2/README.md)
+#   1. Copy this file to data/ai_corpus/blinded_v2.yaml. Replace EVERY TO_FILL_BY_PREPARER.
+#   2. Use only the saved official texts listed in data/ai_corpus/corpus.yaml as `corpus`
+#      (the model is shown exactly those; nothing from memory or the web).
+#   3. Freeze it BEFORE any live run:  uv run python scripts/freeze_blinded_cases.py blinded_v2.yaml
+#   4. Commit the case file and BLINDED_FROZEN.json, then run once:
+#        uv run python scripts/run_blinded_ai.py --live --cases blinded_v2.yaml
+#
+# SCORING is the v1 rule, unchanged and fixed now (see blinded_v1.yaml header): PROPOSE is correct
+# iff NEEDS_REVIEW + ADD + evidence inside `evidence_clause` + applicability gives
+# `applies_to_demo_product`; NO_PROPOSAL is correct iff ABSTAINED or REJECTED. Raw x/n only.
+#
+# SUGGESTED MIX (same as v1): 4 supported, 3 insufficient, 3 irrelevant. Real-world changes the
+# preparer MAY draw on (their choice, not required):
+#   * the MDR corrigendum that changed Annex I 23.2(h) 'Part C of Annex VII' -> 'Annex VI'
+#     (the saved MDR-ANNEX-I-23.2 excerpt still has the OLD wording, so such a case is
+#     evidence-limited: 'insufficient' or 'irrelevant', never 'supported');
+#   * ISO 15223-1:2021/Amd 1:2025 (authorised-representative symbol made non-region-specific).
+#     The ISO text is licensed and NOT in the corpus: a case built on it can only be an
+#     'insufficient' or 'irrelevant' case unless the preparer adds a lawful public excerpt.
+version: blinded-v2
+prepared_by: TO_FILL_BY_PREPARER        # name and organisation; must not be a LabelTwin author
+preparer_statement: TO_FILL_BY_PREPARER # "I wrote these cases without running LabelTwin or seeing its outputs."
+prepared_on: TO_FILL_BY_PREPARER        # YYYY-MM-DD
+reviewer_kind: human
+cases:
+  - id: BL2-01
+    category: TO_FILL_BY_PREPARER        # supported | insufficient | irrelevant
+    title: TO_FILL_BY_PREPARER
+    change_summary: TO_FILL_BY_PREPARER  # the reviewer note the model receives
+    corpus: [TO_FILL_BY_PREPARER]        # ids from data/ai_corpus/corpus.yaml
+    expected:
+      outcome: TO_FILL_BY_PREPARER       # PROPOSE | NO_PROPOSAL
+      action: TO_FILL_BY_PREPARER        # ADD (PROPOSE only; delete the line otherwise)
+      evidence_clause: TO_FILL_BY_PREPARER  # opening words of the supporting passage (PROPOSE only)
+      applies_to_demo_product: {EU: TO_FILL_BY_PREPARER, US: TO_FILL_BY_PREPARER}  # REQUIRED | NOT_APPLICABLE
+      why: TO_FILL_BY_PREPARER
+  # Copy the block above for BL2-02 ... BL2-10.
