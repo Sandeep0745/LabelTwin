@@ -58,7 +58,7 @@ const T2_ROWS: [string, string, string][] = [
 ]
 
 const T1_ROWS: [string, string, string][] = [
-  ['VariantSafe verifier: faults blocked', 'F_label_blocking_recall', 'F_label_blocking_recall'],
+  ['LabelTwin verifier: faults blocked', 'F_label_blocking_recall', 'F_label_blocking_recall'],
   ['… blocked for the expected reason', 'F_right_reason', ''],
   ['… correct labels wrongly blocked', 'F_false_alarm_rate', 'F_false_alarm_rate'],
   ['Artwork diff B1: faults flagged', 'B1_flag_recall', 'B1_flag_recall'],
@@ -164,7 +164,7 @@ export function BenchmarkDashboard() {
                 <thead className="bg-slate-50 text-xs text-slate-500">
                   <tr>
                     <th className="p-2">Metric</th>
-                    <th className="p-2">VariantSafe (F)</th>
+                    <th className="p-2">LabelTwin (F)</th>
                     <th className="p-2">Where-used (B2)</th>
                     {hasB3 && <th className="p-2">Rules re-run (B3, post-hoc)</th>}
                     {run.cluster_ci && <th className="p-2">F clustered 95% (post-hoc)</th>}

@@ -33,15 +33,25 @@ from labeltwin.domain.hashing import bytes_hash
 from labeltwin.verification.barcode import BarcodeNotFound, decode_gs1_datamatrix
 from labeltwin.verification.verify import APPROVED, Finding, Severity, read_symbol_pattern
 
-CHECKER_VERSION = "upload-check-0.2.0"  # 0.2.0: OCR fallback for pages without a text layer
+# 0.2.0: OCR fallback for pages without a text layer
+# 0.3.0: OCR model chosen from the variant's language; rendered-visibility check of text-layer text
+CHECKER_VERSION = "upload-check-0.3.0"
 TESSDATA = Path(__file__).parent.parent / "manufacturing" / "tessdata"
 OCR_DPI = 300
+# Variant language -> Tesseract model(s). English is added as a second model because headers, REF
+# numbers and GS1 text are printed the same way on every language variant.
+OCR_LANGUAGES: dict[str, str] = {"en": "eng", "de": "deu+eng", "fr": "fra+eng"}
+VISIBILITY_DPI = 150
+INK_DELTA = 60  # grey levels a pixel must differ from the region's background to count as ink
+MIN_INK_FRACTION = 0.01  # below this a word's box shows no printed mark
 Status = Literal["FOUND", "MISSING", "MISMATCH", "NOT_APPROVED", "UNKNOWN"]
 MatchKind = Literal["FOUND", "CASE", "NEAR", "ABSENT"]
 
 NEAR_RATIO = 0.8  # similarity at or above which absent text counts as altered, not missing
 MAX_PIXELS = 40_000_000  # cap for the page image the barcode is decoded from
 BARCODE_DPI = 300
+MAX_PAGES = 50  # a label proof, not a document: refuse before any page is rendered
+MAX_PAGE_PT = 3370.0  # longest page side (~A0, 1189 mm); larger is not a label
 _CAPTION_GAP = 2.0  # pt between a symbol box and its caption (authoring/render.py)
 
 _RANK: dict[Status, int] = {
@@ -58,10 +68,27 @@ _STATUS_OF: dict[str, Status] = {
     "UDI_PI_MISSING": "MISSING",
     "HRI_NOT_FOUND": "MISSING",
     "TEXT_UNKNOWN": "UNKNOWN",
+    "TEXT_NOT_VISIBLE": "MISSING",
+    "TEXT_OUTSIDE_PRINT_AREA": "MISSING",
     "SYMBOL_UNKNOWN": "UNKNOWN",
     "HRI_UNKNOWN": "UNKNOWN",
     "UNAPPROVED_PHRASE": "NOT_APPROVED",
 }
+
+
+_UDI_CODES = frozenset(
+    {
+        "UDI_NOT_DECODED",
+        "UDI_NOT_GS1",
+        "UDI_INVALID",
+        "UDI_DI_MISMATCH",
+        "UDI_PI_MISSING",
+        "UDI_PI_MISMATCH",
+        "HRI_UNKNOWN",
+        "HRI_NOT_FOUND",
+        "HRI_BARCODE_MISMATCH",
+    }
+)
 
 
 class UploadError(ValueError):
@@ -181,10 +208,45 @@ class UploadReport:
             return "BLOCKED"
         return "REVIEW_REQUIRED" if "review" in sev else "SELECTED_CHECKS_PASSED"
 
+    @property
+    def udi_verification(self) -> dict[str, str]:
+        """Three separate levels, so a barcode that merely decodes is never reported as verified
+        against production: (1) barcode integrity, (2) printed text = barcode, (3) barcode = an
+        independently SUPPLIED production record (lot/expiry). Level 3 is PRODUCTION_RECORD_MISSING
+        whenever no record was supplied, even if the barcode carries a lot and expiry."""
+        codes = {f.check_id for f in self.findings}
+        if self.decoded is None and not codes & _UDI_CODES:
+            return {
+                "barcode": "NOT_APPLICABLE",
+                "printed": "NOT_APPLICABLE",
+                "record": "NOT_APPLICABLE",
+            }
+        barcode = (
+            "BARCODE_INVALID"
+            if codes & {"UDI_NOT_DECODED", "UDI_NOT_GS1", "UDI_INVALID", "UDI_PI_MISSING"}
+            else "BARCODE_VALID"
+        )
+        if codes & {"HRI_NOT_FOUND", "HRI_BARCODE_MISMATCH"}:
+            printed = "PRINTED_CONTENT_MISMATCH"
+        elif "HRI_UNKNOWN" in codes or barcode != "BARCODE_VALID":
+            printed = "PRINTED_CONTENT_UNCONFIRMED"
+        else:
+            printed = "PRINTED_CONTENT_MATCHED"
+        if codes & {"UDI_DI_MISMATCH", "UDI_PI_MISMATCH"}:
+            record = "PRODUCTION_RECORD_MISMATCH"
+        elif self.production_basis != "supplied":
+            record = "PRODUCTION_RECORD_MISSING"
+        elif barcode != "BARCODE_VALID":
+            record = "PRODUCTION_RECORD_UNCONFIRMED"
+        else:
+            record = "PRODUCTION_RECORD_MATCHED"
+        return {"barcode": barcode, "printed": printed, "record": record}
+
     def as_dict(self) -> dict[str, Any]:
         return {
             "file_sha256": self.file_sha256,
             "verdict": self.verdict,
+            "udi_verification": self.udi_verification,
             "checker_version": self.checker_version,
             "pages": self.pages,
             "text_layer": self.text_layer,
@@ -225,6 +287,14 @@ def open_pdf(pdf: bytes) -> pymupdf.Document:
     if doc.page_count < 1:
         doc.close()
         raise UploadError("the PDF has no pages")
+    if doc.page_count > MAX_PAGES:
+        n = doc.page_count
+        doc.close()
+        raise UploadError(f"the PDF has {n} pages; at most {MAX_PAGES} are accepted")
+    first = doc[0].rect
+    if max(first.width, first.height) > MAX_PAGE_PT or min(first.width, first.height) < 1:
+        doc.close()
+        raise UploadError("the first page's size is not a plausible label size")
     return doc
 
 
@@ -240,13 +310,110 @@ def _spans(page: pymupdf.Page) -> list[_Span]:
     return out
 
 
-def _ocr_words(page: pymupdf.Page) -> list[str]:
-    """Words read by Tesseract from the rendered page (bundled English model; deterministic)."""
+def ocr_model(language: str, tessdata: Path = TESSDATA) -> tuple[str, bool]:
+    """The Tesseract model string for a variant language, and whether it is the intended one.
+    A language with no installed model falls back to English and says so (the caller reports it);
+    OCR can only confirm text, so the fallback can add review work but never a pass."""
+    wanted = OCR_LANGUAGES.get(language, "eng")
+    if all((tessdata / f"{m}.traineddata").is_file() for m in wanted.split("+")):
+        return wanted, True
+    return "eng", False
+
+
+def _ocr_words(page: pymupdf.Page, model: str = "eng") -> list[str]:
+    """Words read by Tesseract from the rendered page (bundled models; deterministic)."""
     try:
-        tp = page.get_textpage_ocr(language="eng", dpi=OCR_DPI, full=True, tessdata=str(TESSDATA))
+        tp = page.get_textpage_ocr(language=model, dpi=OCR_DPI, full=True, tessdata=str(TESSDATA))
     except (RuntimeError, ValueError):  # no usable Tesseract: report UNKNOWN, never guess
         return []
     return [str(w[4]) for w in page.get_text("words", textpage=tp, sort=True)]
+
+
+def _word_boxes(page: pymupdf.Page) -> list[tuple[str, pymupdf.Rect]]:
+    return [(normalise(str(w[4])), pymupdf.Rect(w[:4])) for w in page.get_text("words", sort=True)]
+
+
+def _locate_words(
+    expected: str, boxes: Sequence[tuple[str, pymupdf.Rect]]
+) -> list[pymupdf.Rect] | None:
+    """Boxes of the words that spell `expected` in reading order, or None if not found as a run."""
+    tokens = normalise(expected).split(" ")
+    if not tokens or not tokens[0]:
+        return None
+    words = [w for w, _ in boxes]
+    n = len(tokens)
+    for i in range(len(words) - n + 1):
+        if words[i : i + n] == tokens:
+            return [r for _, r in boxes[i : i + n]]
+    return None
+
+
+def _ink_fraction(gray: Any, rect: pymupdf.Rect, scale: float) -> float:
+    """Share of pixels in `rect` that differ clearly from the region's commonest grey level."""
+    box = (
+        int(rect.x0 * scale),
+        int(rect.y0 * scale),
+        max(int(rect.x1 * scale), int(rect.x0 * scale) + 1),
+        max(int(rect.y1 * scale), int(rect.y0 * scale) + 1),
+    )
+    region = gray.crop(box)
+    hist: list[int] = list(region.histogram())
+    total = sum(hist)
+    if total == 0:
+        return 0.0
+    bg = max(range(256), key=lambda i: hist[i])
+    ink: int = sum(c for i, c in enumerate(hist) if abs(i - bg) >= INK_DELTA)
+    return float(ink / total)
+
+
+def _visibility_findings(
+    page: pymupdf.Page, checks: Sequence[tuple[str, str, Severity]]
+) -> list[Finding]:
+    """Text found in the text layer must also be printed: inside the page, and visibly inked.
+    Catches invisible text (render mode 3, white on white), text covered by an opaque shape or
+    image, and text placed outside the page. A word box that cannot be located gives no verdict
+    here (the text check already found the words); one that is located and shows no ink is
+    reported, never passed."""
+    from PIL import Image
+
+    boxes = _word_boxes(page)
+    inches = (page.rect.width / 72) * (page.rect.height / 72)
+    dpi = max(36, min(VISIBILITY_DPI, int((MAX_PIXELS / max(inches, 1e-6)) ** 0.5)))
+    pix = page.get_pixmap(dpi=dpi, colorspace=pymupdf.csGRAY, alpha=False)
+    gray = Image.frombytes("L", (pix.width, pix.height), pix.samples)
+    scale = dpi / 72
+    area = page.rect
+    out: list[Finding] = []
+    for key, text, sev in checks:
+        rects = _locate_words(text, boxes)
+        if rects is None:
+            continue
+        outside = [r for r in rects if not area.contains(r)]
+        if outside:
+            out.append(
+                Finding(
+                    "TEXT_OUTSIDE_PRINT_AREA",
+                    key,
+                    sev,
+                    f"{len(outside)} of {len(rects)} word(s) of the required text lie outside the "
+                    "page (cut off when printed)",
+                    normalise(text),
+                )
+            )
+            continue
+        blank = [r for r in rects if _ink_fraction(gray, r, scale) < MIN_INK_FRACTION]
+        if blank:
+            out.append(
+                Finding(
+                    "TEXT_NOT_VISIBLE",
+                    key,
+                    sev,
+                    f"{len(blank)} of {len(rects)} word(s) are in the text layer but show no "
+                    "printed mark (invisible, same colour as the background, or covered)",
+                    normalise(text),
+                )
+            )
+    return out
 
 
 def _page_png(page: pymupdf.Page) -> bytes:
@@ -278,6 +445,7 @@ def check_upload(
     known_symbols: Iterable[str] = (),
     library: PhraseLibrary | None = None,
     ocr: bool = True,
+    visibility: bool = True,
 ) -> UploadReport:
     """`lot` / `expiry`: the production record to compare the barcode with, if the user has one.
     `library`: approved phrases and symbols; any printed but not required goes to review."""
@@ -304,11 +472,28 @@ def check_upload(
         )
         if pages > 1:
             findings.append(
-                Finding("MULTI_PAGE", None, "review", f"only page 1 of {pages} was checked")
+                Finding(
+                    "MULTI_PAGE",
+                    None,
+                    "review",
+                    f"one label per file is expected; only page 1 of {pages} was checked, so the "
+                    "file cannot pass as a whole",
+                )
             )
         text_source: Literal["text_layer", "ocr", "none"] = "text_layer"
+        model, intended = ocr_model(compiled.context.language)
         if not text_layer:
-            ocr_words = _ocr_words(page) if ocr else []
+            ocr_words = _ocr_words(page, model) if ocr else []
+            if ocr and not intended:
+                findings.append(
+                    Finding(
+                        "OCR_LANGUAGE_FALLBACK",
+                        None,
+                        "review",
+                        f"no OCR model for language {compiled.context.language!r} is installed; "
+                        "the English model was used, so fewer elements can be confirmed",
+                    )
+                )
             text_source = "ocr" if ocr_words else "none"
             if ocr_words:
                 texts = [" ".join(ocr_words)]
@@ -318,7 +503,7 @@ def check_upload(
                     None,
                     "review",
                     "the page has no text layer (a scan or outlined text): text was read by OCR "
-                    "(English model); text OCR confirms counts as found, text it cannot read is "
+                    f"(model {model}); text OCR confirms counts as found, text it cannot read is "
                     "UNKNOWN for review (OCR never passes a missing element or blocks on a misread)"
                     if ocr_words
                     else "the page has no text layer (a scan or outlined text) and OCR read "
@@ -395,6 +580,16 @@ def check_upload(
                 if slot.symbol_key == "LOT":
                     expected_of[slot.element_key] = caption or "the lot printed in the barcode"
                 _check_symbol(page, slot, caption, spans, symbol_mode, known, sev_bad, findings)
+        if visibility and text_layer:
+            visible_checks: list[tuple[str, str, Severity]] = [
+                (s.element_key, s.text, "blocking" if s.obligation else "review")
+                for s in plan.slots
+                if s.kind != "barcode"
+                and (s.kind != "symbol" or s.phrase_key is not None)
+                and s.text
+                and not any(f.element_key == s.element_key for f in findings)
+            ]
+            findings.extend(_visibility_findings(page, visible_checks))
         if library is not None and text_layer:
             _check_unexpected(
                 library, plan, compiled.context.language, texts, spans, symbol_mode, findings
@@ -431,8 +626,10 @@ def _check_text(
 ) -> None:
     key, expected = slot.element_key, normalise(slot.text)
     if ocr:
-        # OCR may confirm presence; it never proves absence or a wrong value.
-        m = locate(slot.text, texts)
+        # OCR may confirm presence; it never proves absence or a wrong value. Punctuation between
+        # words (the header's middle dots) is ignored on both sides: OCR reads it as '-', ':' or
+        # nothing. Words and numbers must still match exactly and in order.
+        m = locate(_drop_separators(slot.text), [_drop_separators(t) for t in texts])
         if m.kind != "FOUND":
             findings.append(
                 Finding(
@@ -477,6 +674,16 @@ def _check_text(
         findings.append(
             Finding("TEXT_MISSING", key, sev, "the required text is not on the label", expected)
         )
+
+
+_TOKEN = re.compile(r"\w+(?:[-./]\w+)*")
+
+
+def _drop_separators(text: str) -> str:
+    """OCR matching only: the text as its word/number tokens in order. Punctuation BETWEEN tokens
+    (separators, a colon OCR adds) is ignored; hyphens, dots and slashes INSIDE a token, letters,
+    accents and digits must match exactly."""
+    return " ".join(_TOKEN.findall(normalise(text)))
 
 
 def _caption_span(spans: Sequence[_Span], caption: str) -> _Span | None:

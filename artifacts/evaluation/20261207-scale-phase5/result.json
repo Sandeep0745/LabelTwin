@@ -1,0 +1,86 @@
+{
+  "kind": "DEV_PERFORMANCE_MEASUREMENT",
+  "measured_at": "2026-12-07T10:52:42+00:00",
+  "machine": "Windows-11-10.0.26300-SP0 | Intel64 Family 6 Model 154 Stepping 4, GenuineIntel | 12 CPUs",
+  "python": "3.12.15",
+  "operation": "simulate_change Demo A, full recompute (compile before+after, closure, printed diff), single process, no database, no rendering",
+  "memory_note": "tracemalloc peak of Python allocations during the call, not process RSS; tracemalloc also slows the call, so seconds are an upper bound",
+  "sizes": [
+    {
+      "variants": 32,
+      "skus": 4,
+      "runs": 3,
+      "seconds_median": 0.161,
+      "seconds_max": 0.164,
+      "seconds_all": [
+        0.16,
+        0.161,
+        0.164
+      ],
+      "ms_per_variant_median": 5.044,
+      "python_heap_peak_mb_max": 0.5,
+      "impacted_variants_informational": 8
+    },
+    {
+      "variants": 256,
+      "skus": 32,
+      "runs": 3,
+      "seconds_median": 1.295,
+      "seconds_max": 1.345,
+      "seconds_all": [
+        1.28,
+        1.295,
+        1.345
+      ],
+      "ms_per_variant_median": 5.059,
+      "python_heap_peak_mb_max": 3.4,
+      "impacted_variants_informational": 64
+    },
+    {
+      "variants": 1024,
+      "skus": 128,
+      "runs": 3,
+      "seconds_median": 5.491,
+      "seconds_max": 5.524,
+      "seconds_all": [
+        5.279,
+        5.491,
+        5.524
+      ],
+      "ms_per_variant_median": 5.363,
+      "python_heap_peak_mb_max": 13.6,
+      "impacted_variants_informational": 256
+    },
+    {
+      "variants": 4096,
+      "skus": 512,
+      "runs": 3,
+      "seconds_median": 26.062,
+      "seconds_max": 31.364,
+      "seconds_all": [
+        22.616,
+        26.062,
+        31.364
+      ],
+      "ms_per_variant_median": 6.363,
+      "python_heap_peak_mb_max": 54.1,
+      "impacted_variants_informational": 1024
+    },
+    {
+      "variants": 10000,
+      "skus": 1250,
+      "runs": 3,
+      "seconds_median": 86.013,
+      "seconds_max": 89.556,
+      "seconds_all": [
+        67.36,
+        86.013,
+        89.556
+      ],
+      "ms_per_variant_median": 8.601,
+      "python_heap_peak_mb_max": 132.1,
+      "impacted_variants_informational": 2500
+    }
+  ],
+  "limits": "synthetic clones of 4 demo SKUs; one machine; seeded label states reused for clones; written and run by the developer"
+}

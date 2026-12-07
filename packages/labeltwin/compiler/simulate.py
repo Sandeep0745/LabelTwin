@@ -29,6 +29,42 @@ from labeltwin.domain.hashing import content_hash
 from labeltwin.rules.loader import Dataset
 from labeltwin.rules.schema import Rule
 
+OBLIGATION_CHANGE = "OBLIGATION_CHANGE"
+VALUE_CHANGE = "VALUE_CHANGE"
+JUSTIFICATION_CHANGE = "JUSTIFICATION_CHANGE"
+CLOSURE_ISSUE = "CLOSURE_ISSUE"
+HEADER_CHANGE = "HEADER_CHANGE"
+BARCODE_CONTENT_CHANGE = "BARCODE_CONTENT_CHANGE"
+PRINTED_FIELD_CHANGE = "PRINTED_FIELD_CHANGE"
+IMPACT_CATEGORIES = (
+    OBLIGATION_CHANGE,
+    VALUE_CHANGE,
+    JUSTIFICATION_CHANGE,
+    CLOSURE_ISSUE,
+    HEADER_CHANGE,
+    BARCODE_CONTENT_CHANGE,
+    PRINTED_FIELD_CHANGE,
+)
+OBLIGATION_LEVEL = frozenset({OBLIGATION_CHANGE, VALUE_CHANGE, JUSTIFICATION_CHANGE, CLOSURE_ISSUE})
+
+
+def printed_category(field: str) -> str:
+    """Map a printable-field name from SlotPlan.printable_fields to its category."""
+    if field.startswith("Barcode"):
+        return BARCODE_CONTENT_CHANGE
+    if field == "Printed header":
+        return HEADER_CHANGE
+    return PRINTED_FIELD_CHANGE
+
+
+_DERIVED = frozenset({"impact_categories", "explanations"})
+
+
+def _hashed(d: dict[str, Any]) -> dict[str, Any]:
+    # impact_categories is derived from the other fields; keep it out of the hash so impact hashes
+    # recorded before it existed (benchmark runs, ledger) stay comparable.
+    return {k: v for k, v in d.items() if k not in _DERIVED}
+
 
 @dataclass(frozen=True)
 class VariantImpact:
@@ -45,6 +81,63 @@ class VariantImpact:
     before: CompiledSet
     after: CompiledSet
     printed_changes: dict[str, dict[str, tuple[str | None, str | None]]]
+
+    @property
+    def impact_categories(self) -> tuple[str, ...]:
+        """Why this variant is flagged, as structured categories (D-005): obligation-level changes
+        are kept apart from printed-only changes so a reviewer can see which kind of 'affected'
+        applies. Derived from the fields above; adds no new decision."""
+        cats: set[str] = set()
+        if self.created or self.retired:
+            cats.add(OBLIGATION_CHANGE)
+        if self.value_changed:
+            cats.add(VALUE_CHANGE)
+        if self.justification_changed:
+            cats.add(JUSTIFICATION_CHANGE)
+        if self.new_issues:
+            cats.add(CLOSURE_ISSUE)
+        for fields in self.printed_changes.values():
+            for field in fields:
+                cats.add(printed_category(field))
+        return tuple(c for c in IMPACT_CATEGORIES if c in cats)
+
+    def explanations(self) -> list[dict[str, Any]]:
+        """One row per reason, in plain terms, for the impact report (category, element, detail)."""
+        rows: list[dict[str, Any]] = []
+        for k in self.created:
+            rows.append(
+                {"category": OBLIGATION_CHANGE, "element_key": k, "detail": "newly required"}
+            )
+        for k in self.retired:
+            rows.append(
+                {"category": OBLIGATION_CHANGE, "element_key": k, "detail": "no longer required"}
+            )
+        for k in self.value_changed:
+            rows.append(
+                {"category": VALUE_CHANGE, "element_key": k, "detail": "required value changed"}
+            )
+        for k in self.justification_changed:
+            rows.append(
+                {
+                    "category": JUSTIFICATION_CHANGE,
+                    "element_key": k,
+                    "detail": "justifying rules changed",
+                }
+            )
+        for cls, k in self.new_issues:
+            rows.append({"category": CLOSURE_ISSUE, "element_key": k, "detail": cls})
+        for k, fields in sorted(self.printed_changes.items()):
+            for field, (old, new) in sorted(fields.items()):
+                rows.append(
+                    {
+                        "category": printed_category(field),
+                        "element_key": k,
+                        "detail": field,
+                        "old": old,
+                        "new": new,
+                    }
+                )
+        return rows
 
     @property
     def impacted(self) -> bool:
@@ -73,6 +166,8 @@ class VariantImpact:
             "resolved": [list(p) for p in self.resolved],
             "why": _why(self),
             **({"printed_changes": self.printed_changes} if self.printed_changes else {}),
+            "impact_categories": list(self.impact_categories),
+            "explanations": self.explanations(),
         }
 
 
@@ -117,7 +212,8 @@ class ImpactReport:
             {
                 "change": dict(self.change),
                 "variants": [
-                    {**v.as_dict(), "after_hash": v.after.content_hash} for v in self.variants
+                    {**_hashed(v.as_dict()), "after_hash": v.after.content_hash}
+                    for v in self.variants
                 ],
                 "rulesets": [self.before_ruleset_hash, self.after_ruleset_hash],
             }

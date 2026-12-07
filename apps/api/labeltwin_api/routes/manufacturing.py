@@ -78,9 +78,9 @@ def print_job(wo_id: str, session: DbSession, store: Store, _: LineUser) -> Resp
 
 @router.post("/work-orders/{wo_id}/scan")
 def scan(
-    wo_id: str, req: ScanRequest, session: DbSession, ds: Data, user: Operator
+    wo_id: str, req: ScanRequest, session: DbSession, ds: Data, store: Store, user: Operator
 ) -> dict[str, Any]:
-    return gov.guard(lambda: svc.scan(session, ds, user, wo_id, req.file_b64, req.kind))
+    return gov.guard(lambda: svc.scan(session, ds, user, wo_id, req.file_b64, req.kind, store))
 
 
 class PairRequest(BaseModel):

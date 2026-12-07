@@ -111,7 +111,7 @@ export function ArtworkCompare() {
           </label>
           <label className="flex items-center gap-1">
             <input type="radio" checked={mode === 'revision'} onChange={() => { setMode('revision'); reset() }} />
-            a released VariantSafe revision
+            a released LabelTwin revision
           </label>
         </div>
         {mode === 'upload' ? (
@@ -123,7 +123,7 @@ export function ArtworkCompare() {
           <label className="grid gap-1">
             Released revision
             <select className="rounded border px-2 py-1" value={revisionId} onChange={(e) => { setRevisionId(e.target.value); reset() }}>
-              {released.length === 0 && <option value="">No released VariantSafe artwork yet</option>}
+              {released.length === 0 && <option value="">No released LabelTwin artwork yet</option>}
               {released.map((l) => (
                 <option key={l.revision_id} value={l.revision_id}>
                   {l.variant_id} · {l.revision_id} · {l.status}

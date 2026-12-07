@@ -168,9 +168,76 @@ class Expected:
     expiry_ai17: str | None = None
 
 
-def decide(pack: DecodedPack, exp: Expected) -> tuple[str, list[Reason]]:
+ARTWORK_WIDTH_PX = 300  # both images are area-averaged to this width before comparing
+ARTWORK_CELL_PX = 8  # compared in cells of this size (after resizing)
+ARTWORK_CELL_DELTA = 25.0  # mean grey difference at which a cell counts as different
+ARTWORK_ASPECT_TOL = 0.01  # a capture whose shape differs more is not a flat digital scan
+ARTWORK_MATCH_MAX = 0.001  # tuned 7 Dec on 64 genuine dev captures (max 0.0) and 24 defects
+ARTWORK_MISMATCH_MIN = 0.002  # smallest dev defect (one removed symbol or statement): 0.0043
+
+
+@dataclass(frozen=True)
+class ArtworkCheck:
+    """Visible label artwork on the pack vs the approved artwork the revision code points to.
+
+    MATCH / MISMATCH only for a flat digital capture of a print job (same page shape); a photo,
+    rotated or cropped capture is UNCONFIRMED (not judged: the revision code is still checked).
+    """
+
+    status: str  # MATCH | MISMATCH | UNCONFIRMED
+    diff_fraction: float | None = None
+    note: str = ""
+
+    def as_dict(self) -> dict[str, Any]:
+        return {"status": self.status, "diff_fraction": self.diff_fraction, "note": self.note}
+
+
+def _cells(img: Image.Image, width: int, height: int) -> np.ndarray:
+    g = np.asarray(img.convert("L").resize((width, height), Image.Resampling.BOX), dtype=float)
+    c = ARTWORK_CELL_PX
+    h, w = (g.shape[0] // c) * c, (g.shape[1] // c) * c
+    return g[:h, :w].reshape(h // c, c, w // c, c).mean(axis=(1, 3))
+
+
+def compare_pack_artwork(data: bytes, kind: str, approved_pdf: bytes) -> ArtworkCheck:
+    """Compare the label area of a captured print job with the approved label render."""
+    with pymupdf.open(stream=approved_pdf, filetype="pdf") as doc:
+        w, h = doc[0].rect.width, doc[0].rect.height
+        ref = Image.open(io.BytesIO(doc[0].get_pixmap(dpi=150).tobytes("png")))
+    img = pack_image(data, kind)
+    expected_aspect = (h + STRIP_PT) / w
+    if abs(img.height / img.width - expected_aspect) > ARTWORK_ASPECT_TOL * expected_aspect:
+        return ArtworkCheck(
+            "UNCONFIRMED", note="capture is not a flat print-job image; artwork not compared"
+        )
+    label = img.crop((0, 0, img.width, round(img.width * h / w)))
+    size = (ARTWORK_WIDTH_PX, round(ARTWORK_WIDTH_PX * h / w))
+    a, b = _cells(label, *size), _cells(ref, *size)
+    diff = float(np.mean(np.abs(a - b) >= ARTWORK_CELL_DELTA))
+    if diff <= ARTWORK_MATCH_MAX:
+        return ArtworkCheck("MATCH", round(diff, 5))
+    if diff >= ARTWORK_MISMATCH_MIN:
+        return ArtworkCheck(
+            "MISMATCH",
+            round(diff, 5),
+            "the printed artwork differs from the approved artwork for this revision",
+        )
+    return ArtworkCheck("UNCONFIRMED", round(diff, 5), "small difference: inspect by eye")
+
+
+def decide(
+    pack: DecodedPack, exp: Expected, artwork: ArtworkCheck | None = None
+) -> tuple[str, list[Reason]]:
     """ACCEPT only when every check passes; otherwise HOLD with every reason found."""
     reasons: list[Reason] = []
+    if artwork is not None and artwork.status == "MISMATCH":
+        reasons.append(
+            Reason(
+                "ARTWORK_MISMATCH",
+                f"{artwork.note} ({artwork.diff_fraction:.1%} of the label area differs): the "
+                "revision code may have been reused on other artwork",
+            )
+        )
     if exp.current_revision_id != exp.revision_id:
         reasons.append(
             Reason(

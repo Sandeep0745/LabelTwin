@@ -30,6 +30,17 @@ const CLASS_STYLE: Record<ClosureClass, string> = {
 
 const DEMO_A = { type: 'facts', skus: 'all', set: { mri_safety: 'MR Conditional' } }
 
+const PRINTED_ONLY = new Set(['HEADER_CHANGE', 'BARCODE_CONTENT_CHANGE', 'PRINTED_FIELD_CHANGE'])
+const CATEGORY_HELP: Record<string, string> = {
+  OBLIGATION_CHANGE: 'A required element is newly required or no longer required',
+  VALUE_CHANGE: 'The required value of an element changed',
+  JUSTIFICATION_CHANGE: 'The rules justifying an element changed',
+  CLOSURE_ISSUE: 'A new closure issue (UNMET, ORPHAN, DRIFT, UNKNOWN, CONFLICT) appears',
+  HEADER_CHANGE: 'Printed header text (device name, REF, size) changes; no obligation changes',
+  BARCODE_CONTENT_CHANGE: 'GS1 barcode content (e.g. AI 17 expiry, AI 10 lot) changes',
+  PRINTED_FIELD_CHANGE: 'Other printed text or symbol changes',
+}
+
 function parseValue(raw: string): unknown {
   const t = raw.trim()
   if (t === 'true') return true
@@ -159,7 +170,17 @@ function VariantGroup({ variants, result }: { variants: AffectedVariant[]; resul
       </div>
       <div className="grid gap-4 p-4 md:grid-cols-2">
         <div className="space-y-2 text-sm">
-          <div className="text-xs font-semibold tracking-wide text-slate-500">VARIANTSAFE (compiled obligations)</div>
+          <div className="text-xs font-semibold tracking-wide text-slate-500">LABELTWIN (compiled obligations)</div>
+          {(v.impact_categories ?? []).length > 0 && (
+            <div className="flex flex-wrap gap-1" aria-label="Impact categories">
+              {(v.impact_categories ?? []).map((c) => (
+                <span key={c} title={CATEGORY_HELP[c] ?? c}
+                  className={`rounded px-1.5 py-0.5 font-mono text-[11px] ${PRINTED_ONLY.has(c) ? 'bg-slate-100 text-slate-700' : 'bg-teal-50 text-teal-800'}`}>
+                  {c}
+                </span>
+              ))}
+            </div>
+          )}
           {v.created.length > 0 && <p><span className="text-slate-500">New requirements:</span> <span className="font-mono">{v.created.join(', ')}</span></p>}
           {v.retired.length > 0 && <p><span className="text-slate-500">No longer required:</span> <span className="font-mono">{v.retired.join(', ')}</span></p>}
           {v.value_changed.length > 0 && <p><span className="text-slate-500">Value changed:</span> <span className="font-mono">{v.value_changed.join(', ')}</span></p>}

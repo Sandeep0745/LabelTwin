@@ -96,8 +96,8 @@ def test_candidate_cannot_publish_without_review(env: Env, ds: Dataset) -> None:
     assert draft.startswith("# AODCL draft (NOT a rule)") and "INCOMPLETE DRAFT" in draft
     assert RuleSet.active(load_dataset().rules).hash == before  # nothing reached the compiler
     assert not list(Path(ds.root / "curated_rules" / "rules").glob("ai-*"))
-    paths = {getattr(rt, "path", "") for rt in env.app.routes}
-    assert not any("activate" in p for p in paths)
+    paths = set(env.app.openapi()["paths"])  # included routers hide .path on app.routes
+    assert paths and not any("activate" in p for p in paths)
     assert env.c.post(f"/api/v1/ai/candidates/{rid}/review", json=review).status_code == 409
 
 

@@ -1,5 +1,39 @@
 # Changelog
 
+## Unreleased — 2026-12-07 (d) · Engineering improvement pass (phases 1–6)
+
+- **Impact categories (D-004/D-005):** every impacted variant now carries structured
+  `impact_categories` (OBLIGATION_CHANGE, VALUE_CHANGE, JUSTIFICATION_CHANGE, CLOSURE_ISSUE,
+  HEADER_CHANGE, BARCODE_CONTENT_CHANGE, PRINTED_FIELD_CHANGE) and `explanations`; the impact hash
+  is unchanged (derived fields are excluded). New change type `catalog_no`. The Impact Workspace
+  shows the categories. `scripts/d005_adjudication.py` lists the 48 flags beyond frozen key v1
+  (CE-11 8, CE-17 8, CE-22 32; all printed-only, none obligation-level) for an independent
+  reviewer; the frozen key is read, never written. Adjudication itself is NOT done.
+- **Uploaded-label check `upload-check-0.3.0`:** German and French Tesseract models (tessdata_fast,
+  pinned sha256, Apache-2.0); rendered-visibility check (`TEXT_NOT_VISIBLE`,
+  `TEXT_OUTSIDE_PRINT_AREA`: covered, white-on-white, invisible-mode and cropped text no longer
+  pass on the text layer); token-sequence OCR matching; page-count and page-size limits; GS1
+  verification reported at three levels (barcode / printed content / production record).
+  `scripts/measure_upload_ocr.py` fixed (it compared against "PASS") and extended with degraded
+  conditions; DEV_SELF_TEST runs in `artifacts/evaluation/20261207-upload-ocr-*` (the matcher was
+  tuned on these renders: development data, not held-out).
+- **Line check:** the printed artwork is compared with the approved PDF (`ARTWORK_MISMATCH` holds
+  a pack whose revision code is genuine but whose artwork is not); photo-like captures are
+  UNCONFIRMED, never judged. The manufacturing challenge harness accepts capture-condition columns
+  and reports results by condition.
+- **Concurrency:** parallel-thread tests for releases (fresh keys and one key), signatures and
+  conflicting decisions (`tests/integration/test_concurrency.py`).
+- **Source monitoring intake** (`labeltwin.rules.source_monitor`): schedule, integrity and
+  source-id checks, de-duplication by excerpts hash, review queue naming the rules citing changed
+  clauses; never activates a rule.
+- **PLM/ERP adapter** (`labeltwin.compiler.source_adapter`): schema checks, re-delivery
+  de-duplication, record-id reuse and same-system conflicts refused; cross-system disagreement is
+  passed to the compiler as CONFLICT.
+- **AI boundary contract test:** AI modules import nothing that signs, releases or commits; no AI
+  route activates, signs or releases. The existing AODCL "no activate route" assertion inspected
+  `app.routes`, which hides included routers, so it checked nothing; it now uses the OpenAPI paths.
+- **Scalability benchmark** `scripts/scale_bench.py` (32 to 10,000 synthetic variants).
+
 ## Unreleased — 2026-12-07 (c) · Repository presentation and browser test
 
 - README rewritten as the project's front page: problem, pipeline, results, stack, quickstart,

@@ -32,6 +32,17 @@ class PackGtinChange(_Strict):
     gtin: str
 
 
+class CatalogNumberChange(_Strict):
+    """A SKU's catalogue (REF) number changes. It is printed in the label header, so the change is
+    found by the printed-field comparison; it is never treated as a device-name change."""
+
+    type: Literal["catalog_no"]
+    sku: str
+    catalog_no: Annotated[
+        str, Field(min_length=1, max_length=40, pattern=r"^[A-Za-z0-9][A-Za-z0-9.\-/]*$")
+    ]
+
+
 class ObservationsChange(_Strict):
     type: Literal["observations"]
     sku: str
@@ -56,7 +67,12 @@ class RuleAddChange(_Strict):
 
 
 ChangeSpec = Annotated[
-    FactsChange | PackGtinChange | ObservationsChange | RuleVersionChange | RuleAddChange,
+    FactsChange
+    | PackGtinChange
+    | CatalogNumberChange
+    | ObservationsChange
+    | RuleVersionChange
+    | RuleAddChange,
     Discriminator("type"),
 ]
 
@@ -77,7 +93,7 @@ def changed_skus(family: ProductFamily, change: ChangeSpec) -> set[str]:
     all_skus = {s.id for s in family.skus}
     if isinstance(change, FactsChange):
         return all_skus if change.skus == "all" else set(change.skus)
-    if isinstance(change, PackGtinChange | ObservationsChange):
+    if isinstance(change, PackGtinChange | ObservationsChange | CatalogNumberChange):
         return {change.sku}
     return all_skus  # a rule change can touch every SKU
 
@@ -114,6 +130,15 @@ def apply_change(
         if pack is None:
             raise ChangeError(f"{change.sku} has no {change.pack_level.value} pack level")
         pack["gtin"] = change.gtin
+        return _revalidate(raw), rules
+
+    if isinstance(change, CatalogNumberChange):
+        sku = _sku(raw, change.sku)
+        if sku["catalog_no"] == change.catalog_no:
+            raise ChangeError(f"{change.sku} already has catalogue number {change.catalog_no}")
+        if any(s["catalog_no"] == change.catalog_no for s in raw["skus"] if s["id"] != change.sku):
+            raise ChangeError(f"catalogue number {change.catalog_no} belongs to another SKU")
+        sku["catalog_no"] = change.catalog_no
         return _revalidate(raw), rules
 
     if isinstance(change, ObservationsChange):

@@ -36,6 +36,18 @@ CLASSES = {
 SOURCES = {"digital", "printed_capture"}
 LIMIT = 8 * 1024 * 1024
 COLUMNS = ("case_id", "fault_class", "source", *SLOTS)
+# Optional capture conditions for photographs of printed packs (7 Dec 2026). Recorded as given by
+# whoever took the photo; never inferred from the image. Scored per condition in `metrics`.
+CONDITION_COLUMNS = (
+    "captured_by",
+    "device",
+    "lighting",
+    "distance_cm",
+    "rotation_deg",
+    "blur",
+    "glare",
+    "obstruction",
+)
 
 
 def validate_manifest(m):
@@ -66,6 +78,15 @@ def validate_manifest(m):
             hashes.append(ref["hash"])
         if tuple(hashes) in inputs:
             raise ValueError("duplicate three-capture case")
+        cond = c.get("conditions")
+        if cond is not None and (
+            not isinstance(cond, dict)
+            or not set(cond) <= set(CONDITION_COLUMNS)
+            or not all(isinstance(v, str) and len(v) <= 80 for v in cond.values())
+        ):
+            raise ValueError("invalid capture conditions")
+        if cond and c["source"] != "printed_capture":
+            raise ValueError("capture conditions describe printed captures only")
         ids.add(c["case_id"])
         inputs.add(tuple(hashes))
 
@@ -75,8 +96,16 @@ def freeze(csv_path, out, wo, injector, origin):
     cases = []
     with csv_path.open(encoding="utf-8-sig", newline="") as stream:
         reader = csv.DictReader(stream)
-        if tuple(reader.fieldnames or ()) != COLUMNS:
-            raise ValueError("expected CSV header " + ",".join(COLUMNS))
+        header = tuple(reader.fieldnames or ())
+        extra = header[len(COLUMNS) :]
+        if header[: len(COLUMNS)] != COLUMNS or not set(extra) <= set(CONDITION_COLUMNS):
+            raise ValueError(
+                "expected CSV header "
+                + ",".join(COLUMNS)
+                + " [+ any of "
+                + ",".join(CONDITION_COLUMNS)
+                + "]"
+            )
         for row in reader:
             c = {k: row[k] for k in COLUMNS[:3]}
             captures = {}
@@ -103,7 +132,8 @@ def freeze(csv_path, out, wo, injector, origin):
                 digest = bytes_hash(data)
                 captures[slot] = dict(kind=kind, hash=digest)
                 assets[digest] = data
-            cases.append(dict(**c, captures=captures))
+            cond = {k: row[k].strip() for k in extra if (row[k] or "").strip()}
+            cases.append(dict(**c, captures=captures, **({"conditions": cond} if cond else {})))
     manifest = dict(version=1, work_order_id=wo, injector=injector, origin=origin, cases=cases)
     validate_manifest(manifest)
     buffer = io.BytesIO()
@@ -218,9 +248,28 @@ def metrics(rows):
     diff = sum(
         int(r["line"]["outcome"] == "HOLD") - int(r["ocr"]["outcome"] == "HOLD") for r in faults
     )
+    by_condition = {}
+    for key in CONDITION_COLUMNS[2:]:
+        groups = {}
+        for r in rows:
+            value = (r.get("conditions") or {}).get(key)
+            if value:
+                groups.setdefault(value, []).append(r)
+        if groups:
+            by_condition[key] = {
+                v: dict(
+                    cases=len(g),
+                    line_correct=sum(
+                        (x["line"]["outcome"] == "HOLD") == (x["fault_class"] != "correct")
+                        for x in g
+                    ),
+                )
+                for v, g in sorted(groups.items())
+            }
     return dict(
         cases=len(rows),
         methods=methods,
+        **({"by_capture_condition": by_condition} if by_condition else {}),
         recall_difference=diff / len(faults) if faults else None,
         paired_verdicts=dict(
             Counter(r["line"]["outcome"] + "/" + r["ocr"]["outcome"] for r in rows)
@@ -297,6 +346,7 @@ def score(m, assets, evidence):
                 case_id=c["case_id"],
                 fault_class=c["fault_class"],
                 source=c["source"],
+                conditions=c.get("conditions"),
                 input_hashes=hashes,
                 line=dict(
                     outcome=p["outcome"],

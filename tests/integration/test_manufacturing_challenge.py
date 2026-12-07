@@ -74,3 +74,77 @@ def test_replay_resumes_only_tagged_cases_and_incomplete_score(tmp_path):
     rows[1]["event_hash"] = GENESIS
     with pytest.raises(ValueError, match="event hash"):
         challenge.score(manifest, assets, evidence())
+
+
+def test_capture_conditions_are_frozen_validated_and_scored(tmp_path):
+    """Phase 3: photographs carry who/what/how they were captured; conditions are only for printed
+    captures, are frozen with the manifest, and results are grouped by condition."""
+    Image.new("RGB", (8, 8)).save(tmp_path / "a.png")
+    Image.new("RGB", (9, 9)).save(tmp_path / "b.png")
+    csv_path = tmp_path / "cases.csv"
+    cols = [*challenge.COLUMNS, "captured_by", "device", "lighting", "glare"]
+    with csv_path.open("w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(cols)
+        w.writerow(
+            ["P1", "correct", "printed_capture", *(["a.png"] * 3), "T-01", "phone", "dim", ""]
+        )
+        w.writerow(
+            [
+                "P2",
+                "lot_mismatch",
+                "printed_capture",
+                *(["b.png"] * 3),
+                "T-01",
+                "phone",
+                "office",
+                "yes",
+            ]
+        )
+    frozen = tmp_path / "c.zip"
+    pin = challenge.freeze(csv_path, frozen, "wo-demo", "tester", "independent")
+    manifest, _ = challenge.load(frozen, pin)
+    assert manifest["cases"][0]["conditions"] == {
+        "captured_by": "T-01",
+        "device": "phone",
+        "lighting": "dim",
+    }
+    assert manifest["cases"][1]["conditions"]["glare"] == "yes"
+
+    bad = {**manifest, "cases": [{**manifest["cases"][0], "source": "digital"}]}
+    with pytest.raises(ValueError, match="printed captures only"):
+        challenge.validate_manifest(bad)
+    bad = {**manifest, "cases": [{**manifest["cases"][0], "conditions": {"weather": "x"}}]}
+    with pytest.raises(ValueError, match="invalid capture conditions"):
+        challenge.validate_manifest(bad)
+
+    rows = [
+        dict(
+            fault_class="correct",
+            conditions={"lighting": "dim"},
+            line={"outcome": "ACCEPT"},
+            ocr={"outcome": "ACCEPT"},
+        ),
+        dict(
+            fault_class="lot_mismatch",
+            conditions={"lighting": "office"},
+            line={"outcome": "HOLD"},
+            ocr={"outcome": "ACCEPT"},
+        ),
+    ]
+    m = challenge.metrics(rows)
+    assert m["by_capture_condition"]["lighting"] == {
+        "dim": {"cases": 1, "line_correct": 1},
+        "office": {"cases": 1, "line_correct": 1},
+    }
+
+
+def test_wrong_header_is_still_refused(tmp_path):
+    Image.new("RGB", (8, 8)).save(tmp_path / "a.png")
+    csv_path = tmp_path / "cases.csv"
+    with csv_path.open("w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow([*challenge.COLUMNS, "weather"])
+        w.writerow(["P1", "correct", "printed_capture", *(["a.png"] * 3), "rain"])
+    with pytest.raises(ValueError, match="expected CSV header"):
+        challenge.freeze(csv_path, tmp_path / "c.zip", "wo-demo", "t", "independent")

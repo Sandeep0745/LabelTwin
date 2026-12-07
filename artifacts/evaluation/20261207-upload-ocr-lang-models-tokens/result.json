@@ -1,0 +1,95 @@
+{
+  "kind": "DEV_SELF_TEST",
+  "checker_version": "upload-check-0.3.0",
+  "ocr_models": {
+    "en": "eng",
+    "de": "deu+eng",
+    "fr": "fra+eng"
+  },
+  "measured_at": "2026-12-07T04:49:27+00:00",
+  "variants": 32,
+  "conditions": {
+    "none": {
+      "clean_scans": {
+        "text_elements_confirmed_by_ocr": "102/104",
+        "confirmation_rate": 0.9808,
+        "by_language": {
+          "de": "24/24",
+          "en": "56/56",
+          "fr": "22/24"
+        },
+        "scans_with_any_unconfirmed_text": "2/32",
+        "scans_that_passed": [],
+        "seconds_per_scan_median": 0.416,
+        "seconds_per_scan_p95": 0.772
+      },
+      "removed_element_scans": {
+        "cases": 72,
+        "false_passes": [],
+        "blocked_on_ocr": []
+      }
+    },
+    "rotate2": {
+      "clean_scans": {
+        "text_elements_confirmed_by_ocr": "90/104",
+        "confirmation_rate": 0.8654,
+        "by_language": {
+          "de": "22/24",
+          "en": "51/56",
+          "fr": "17/24"
+        },
+        "scans_with_any_unconfirmed_text": "14/32",
+        "scans_that_passed": [],
+        "seconds_per_scan_median": 0.632,
+        "seconds_per_scan_p95": 1.041
+      },
+      "removed_element_scans": {
+        "cases": 72,
+        "false_passes": [],
+        "blocked_on_ocr": []
+      }
+    },
+    "blur": {
+      "clean_scans": {
+        "text_elements_confirmed_by_ocr": "96/104",
+        "confirmation_rate": 0.9231,
+        "by_language": {
+          "de": "24/24",
+          "en": "55/56",
+          "fr": "17/24"
+        },
+        "scans_with_any_unconfirmed_text": "8/32",
+        "scans_that_passed": [],
+        "seconds_per_scan_median": 0.429,
+        "seconds_per_scan_p95": 0.61
+      },
+      "removed_element_scans": {
+        "cases": 72,
+        "false_passes": [],
+        "blocked_on_ocr": []
+      }
+    },
+    "low_contrast": {
+      "clean_scans": {
+        "text_elements_confirmed_by_ocr": "101/104",
+        "confirmation_rate": 0.9712,
+        "by_language": {
+          "de": "24/24",
+          "en": "56/56",
+          "fr": "21/24"
+        },
+        "scans_with_any_unconfirmed_text": "3/32",
+        "scans_that_passed": [],
+        "seconds_per_scan_median": 0.405,
+        "seconds_per_scan_p95": 1.056
+      },
+      "removed_element_scans": {
+        "cases": 72,
+        "false_passes": [],
+        "blocked_on_ocr": []
+      }
+    }
+  },
+  "seconds": 204.8,
+  "limits": "synthetic 300-dpi rasters of the project's own renders (degraded by software), not scans or photographs of printed stock; written and run by the developer"
+}

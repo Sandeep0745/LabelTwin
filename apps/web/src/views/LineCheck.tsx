@@ -83,14 +83,14 @@ export function LineCheck() {
         </h2>
         <p className="text-sm text-slate-600">
           A work order pins the released artwork revision in effect on its date. The print job adds a revision code outside the label, because two
-          revisions share one GS1 barcode. The operator scans a pack; VariantSafe reads both codes from the pixels and accepts or holds it. Every
+          revisions share one GS1 barcode. The operator scans a pack; LabelTwin reads both codes from the pixels and accepts or holds it. Every
           work order and scan is in the audit trail.
         </p>
       </div>
 
       {released !== null && packs.length === 0 && (
         <div className="space-y-1 rounded-md border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
-          <div className="font-semibold">No label has released VariantSafe artwork yet, so there is nothing to print or scan.</div>
+          <div className="font-semibold">No label has released LabelTwin artwork yet, so there is nothing to print or scan.</div>
           <p>A work order pins released artwork, and the seeded labels are data only. To release one:</p>
           <ol className="list-decimal space-y-0.5 pl-5">
             <li>Label Studio (engineer): draft a label, for example CVC-7020-20-1L:unit:US-en.</li>
@@ -105,7 +105,7 @@ export function LineCheck() {
       )}
       <div className="flex flex-wrap items-end gap-2 rounded-md border border-slate-200 bg-white p-4 text-sm">
         <label className="flex flex-col">
-          <span className="text-xs text-slate-500" title="Only labels with released VariantSafe artwork are listed">Pack (label)</span>
+          <span className="text-xs text-slate-500" title="Only labels with released LabelTwin artwork are listed">Pack (label)</span>
           <select
             value={chosen}
             onChange={(e) => setVariant(e.target.value)}

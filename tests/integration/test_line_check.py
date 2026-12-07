@@ -232,3 +232,53 @@ def test_pair_check_holds_a_pack_level_that_is_not_in_effect(env: Env) -> None:
     assert old_carton["reasons"] == ["CARTON_REVISION_SUPERSEDED"], old_carton
     # Effectivity: on 21 Nov the A pair is still the right pair.
     assert pair(env, shelf_a, pouch_a, carton_a)["outcome"] == "ACCEPT"
+
+
+def _blank_label_text(job: bytes, words: str) -> bytes:
+    """A counterfeit: the genuine revision strip kept, part of the label artwork removed."""
+    doc = pymupdf.open(stream=job, filetype="pdf")
+    page = doc[0]
+    hits = page.search_for(words)
+    assert hits, words
+    for r in hits:
+        page.draw_rect(
+            pymupdf.Rect(r.x0, r.y0, r.x1 + 160, r.y1 + 24), color=(1, 1, 1), fill=(1, 1, 1)
+        )
+    out: bytes = doc.tobytes()
+    return out
+
+
+def test_reused_revision_code_on_other_artwork_is_held(env: Env) -> None:
+    """Phase 3: a correct revision code no longer suffices; the visible label artwork of a flat
+    print-job capture must match the approved artwork the code points to."""
+    release_all_of_a(env)
+    wo = work_order(env, "2026-11-21").json()["work_order_id"]
+    job = print_job(env, wo)
+    genuine = scan(env, wo, job)
+    assert genuine["outcome"] == "ACCEPT" and genuine["artwork"]["status"] == "MATCH", genuine
+    assert scan(env, wo, pdf_to_png(job, 200), "png")["artwork"]["status"] == "MATCH"
+
+    fake = scan(env, wo, _blank_label_text(job, "Zenith Demo Medical"), "pdf")
+    assert fake["decoded"]["revision_code"] is not None  # the code itself is genuine
+    assert fake["outcome"] == "HOLD" and "ARTWORK_MISMATCH" in codes(fake), fake
+    assert fake["artwork"]["status"] == "MISMATCH"
+
+
+def test_a_photo_like_capture_is_not_judged_on_artwork(env: Env) -> None:
+    """A capture whose shape is not the print job's is UNCONFIRMED: no artwork verdict either way,
+    so the revision-code decision stands alone (scope of the image check stated, not widened)."""
+    release_all_of_a(env)
+    wo = work_order(env, "2026-11-21").json()["work_order_id"]
+    job = print_job(env, wo)
+    import io
+
+    from PIL import Image
+
+    img = Image.open(io.BytesIO(pdf_to_png(job, 200)))
+    padded = Image.new("RGB", (img.width + 200, img.height), "white")
+    padded.paste(img, (100, 0))
+    buf = io.BytesIO()
+    padded.save(buf, "PNG")
+    result = scan(env, wo, buf.getvalue(), "png")
+    assert result["artwork"]["status"] == "UNCONFIRMED"
+    assert "ARTWORK_MISMATCH" not in codes(result)

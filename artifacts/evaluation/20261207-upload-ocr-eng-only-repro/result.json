@@ -1,0 +1,33 @@
+{
+  "kind": "DEV_SELF_TEST",
+  "checker_version": "upload-check-0.3.0",
+  "ocr_models": {
+    "en": "eng"
+  },
+  "measured_at": "2026-12-07T04:31:11+00:00",
+  "variants": 32,
+  "conditions": {
+    "none": {
+      "clean_scans": {
+        "text_elements_confirmed_by_ocr": "64/104",
+        "confirmation_rate": 0.6154,
+        "by_language": {
+          "de": "16/24",
+          "en": "40/56",
+          "fr": "8/24"
+        },
+        "scans_with_any_unconfirmed_text": "32/32",
+        "scans_that_passed": [],
+        "seconds_per_scan_median": 0.439,
+        "seconds_per_scan_p95": 1.226
+      },
+      "removed_element_scans": {
+        "cases": 72,
+        "false_passes": [],
+        "blocked_on_ocr": []
+      }
+    }
+  },
+  "seconds": 70.1,
+  "limits": "synthetic 300-dpi rasters of the project's own renders (degraded by software), not scans or photographs of printed stock; written and run by the developer"
+}

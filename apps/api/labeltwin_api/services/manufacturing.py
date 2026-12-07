@@ -21,10 +21,12 @@ from labeltwin.domain.hashing import bytes_hash
 from labeltwin.manufacturing.identity import read_gauge, read_token
 from labeltwin.manufacturing.linecheck import (
     NOTICE,
+    ArtworkCheck,
     DecodedPack,
     Expected,
     RevisionCode,
     build_print_job,
+    compare_pack_artwork,
     decide,
     decode_pack,
     pair_revision_reasons,
@@ -222,7 +224,13 @@ def _decode_upload(file_b64: str, kind: str) -> tuple[bytes, DecodedPack]:
 
 
 def scan(
-    session: Session, ds: Dataset, user: m.User, wo_id: str, file_b64: str, kind: str
+    session: Session,
+    ds: Dataset,
+    user: m.User,
+    wo_id: str,
+    file_b64: str,
+    kind: str,
+    store: LocalArtifactStore | None = None,
 ) -> dict[str, Any]:
     wo = load_work_order(session, wo_id)
     data, pack = _decode_upload(file_b64, kind)
@@ -244,7 +252,13 @@ def scan(
         expiry_required=wo.get("expiry_required"),
         expiry_ai17=wo.get("expiry_ai17"),
     )
-    outcome, reasons = decide(pack, expected)
+    artwork = None
+    if store is not None and pack.revision_code is not None:
+        try:
+            artwork = compare_pack_artwork(data, kind, store.get(wo["artifact_hash"], "pdf"))
+        except Exception:  # unreadable capture or missing artifact: not judged, never a pass
+            artwork = ArtworkCheck("UNCONFIRMED", note="artwork could not be compared")
+    outcome, reasons = decide(pack, expected, artwork)
     event = "PACK_ACCEPTED" if outcome == "ACCEPT" else "PACK_HELD"
     ledger.append(
         session,
@@ -257,6 +271,7 @@ def scan(
             "pack_sha256": bytes_hash(data),
             "kind": kind,
             "decoded": pack.as_dict(),
+            **({"artwork": artwork.as_dict()} if artwork else {}),
         },
     )
     session.commit()
@@ -265,6 +280,7 @@ def scan(
         "outcome": outcome,
         "reasons": [r.as_dict() for r in reasons],
         "decoded": pack.as_dict(),
+        "artwork": artwork.as_dict() if artwork else None,
         "expected": {
             "gtin": wo["gtin"],
             "lot": wo["lot"],

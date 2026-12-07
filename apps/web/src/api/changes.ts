@@ -36,6 +36,7 @@ export interface AffectedVariant {
   value_changed: string[]
   justification_changed: string[]
   printed_changes?: Record<string, Record<string, [string | null, string | null]>>
+  impact_categories?: string[]
   closure_after: Partial<Record<ClosureClass, string[]>>
   new_issues: [ClosureClass, string][]
   pre_existing: [ClosureClass, string][]
