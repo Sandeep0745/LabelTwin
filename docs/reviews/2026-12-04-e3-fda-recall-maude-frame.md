@@ -1,6 +1,6 @@
 # Evidence record: E3 recall and MAUDE frame, received 4 Dec 2026 (NOT FROZEN)
 
-**Evidence item:** E3 (`docs/your-pending-tasks.md`). **Data label:** PUBLIC (FDA openFDA device
+**Evidence item:** E3 (`docs/open-evidence-items.md`). **Data label:** PUBLIC (FDA openFDA device
 recall and MAUDE records), with PROVISIONAL automated screening.
 **Received:** folder `FDA-Recall-MAUDE-2020-2025-qlaqm337` from the project author's Downloads,
 files dated 4 Dec 2026 16:04–16:10 IST.

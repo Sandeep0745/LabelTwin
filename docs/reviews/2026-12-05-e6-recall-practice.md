@@ -1,6 +1,6 @@
 # Evidence record: E6 recall/MAUDE reviews, PRACTICE ONLY (5 Dec 2026)
 
-**Evidence item:** E6, recall/MAUDE reviews (`docs/your-pending-tasks.md`; kits
+**Evidence item:** E6, recall/MAUDE reviews (`docs/open-evidence-items.md`; kits
 `artifacts/step6-kits/recall-R1.zip`, `recall-R2.zip`).
 **Counted as:** practice forms only, on the project author's decision of 5 Dec 2026. The author
 confirmed that the two reviewers did the practice forms themselves. **Practice is never scored: no

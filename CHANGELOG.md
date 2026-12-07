@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — 2026-12-07 (c) · Repository presentation and browser test
+
+- README rewritten as the project's front page: problem, pipeline, results, stack, quickstart,
+  layout and limitations.
+- Browser end-to-end test: the reference 7 Fr pouch is now a print job carrying its revision code
+  (ADR-037), and the 9 Fr case expects `POUCH_REVISION_NOT_CURRENT`. The test had not been updated
+  when ADR-037 added the pairing check; CI found it on its first run.
+- `docs/your-pending-tasks.md` renamed `docs/open-evidence-items.md`; internal tester packs and an
+  empty `tests/e2e/` placeholder removed from the repository.
+
 ## Unreleased — 2026-12-07 (b) · Ledger anchors, OCR fallback, CI, second AI-run kit
 
 - **Ledger anchoring (tamper evidence beyond the chain):** every release appends the ledger head

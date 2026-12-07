@@ -32,3 +32,6 @@ apps/web/dist/
 Thumbs.db
 .vscode/
 .idea/
+
+# Internal tester coordination packs (shared privately with testers, not published)
+docs/tester-packs/

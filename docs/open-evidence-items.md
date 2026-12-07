@@ -1,7 +1,8 @@
-# Your pending tasks (things only you can do or decide)
+# Open evidence items
 
-Claude keeps this list current: when a step needs you, it is added here instead of blocking the
-work. Ask for any item when you are ready. Last updated 4 Dec 2026.
+Evidence that needs people outside the build team (reviewers, testers, participants) or an owner
+decision. Each row links to the record it produced. Items E1-E8 are referenced from
+`docs/reviews/`. Last updated 4 Dec 2026.
 
 ## People to find or ask
 

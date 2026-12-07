@@ -1,6 +1,6 @@
 # Review record: independent designer commentary, evidence item E1 (4 Dec 2026)
 
-**Evidence item:** E1, independent designer artwork (`docs/your-pending-tasks.md`; ADR-027).
+**Evidence item:** E1, independent designer artwork (`docs/open-evidence-items.md`; ADR-027).
 **Recorded by:** Claude, on the project author's instruction of 4 Dec 2026 to record and lock
 the file as received.
 **Source file:** `Designer-Review.md` from the project author's local folder, saved 4 Dec 2026

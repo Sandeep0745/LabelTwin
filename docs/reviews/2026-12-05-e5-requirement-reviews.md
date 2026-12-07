@@ -6,7 +6,7 @@ confirmed real by the author. Disclosed with it: the two reviews were not return
 reviewer's role, independence and review date are not stated; the author of the combined sections
 is not stated. Any result that uses E5 must carry these gaps.
 
-**Evidence item:** E5, requirement reviews, 2 reviewers × 14 entries (`docs/your-pending-tasks.md`;
+**Evidence item:** E5, requirement reviews, 2 reviewers × 14 entries (`docs/open-evidence-items.md`;
 kits `artifacts/step6-kits/requirements-R1.zip`, `requirements-R2.zip`).
 **Data label:** human review, combined document (gaps disclosed below).
 **Recorded by:** Claude, after the project author confirmed on 5 Dec 2026 that these are real
