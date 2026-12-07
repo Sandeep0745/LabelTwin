@@ -17,6 +17,7 @@ from starlette.staticfiles import StaticFiles
 from labeltwin.domain.hashing import bytes_hash
 from labeltwin.evidence.pack import verify_pack
 from labeltwin.manufacturing.identity import mock_token_png
+from labeltwin.manufacturing.linecheck import RevisionCode, build_print_job
 from labeltwin_api.config import REPO_ROOT
 from labeltwin_api.seed import add_ruler
 from tests.integration.test_governance_api import release, sign
@@ -37,8 +38,12 @@ def test_two_product_browser_release(env, base_ds, tmp_path):
         sign(env, "qa", rid, digest)
         assert release(env, rid).json()["status"] == "RELEASED"
         if level == "unit":
+            # ADR-037: a pouch on the line carries its revision code, so the reference 7 Fr
+            # pouch is a print job of the released artwork, not the bare proof.
+            artwork = env.c.get(f"/api/v1/labels/{rid}/artwork").content
+            code = RevisionCode.for_revision(rid, digest, "WO-REFERENCE-7FR")
             (tmp_path / "7fr-proof.pdf").write_bytes(
-                env.c.get(f"/api/v1/labels/{rid}/artwork").content
+                build_print_job(artwork, code, "reference 7 Fr pouch")
             )
     for size, sku in [(7, "CVC-7020-20-1L"), (9, "CVC-7020-9F-20-1L")]:
         (tmp_path / f"{size}fr-token.png").write_bytes(mock_token_png(sku))

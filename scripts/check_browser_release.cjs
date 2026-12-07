@@ -181,7 +181,7 @@ async function run() {
     for (const [file, token, reasons] of [
       ['7fr-proof.pdf','7fr-token.png',[]],
       ['7fr-proof.pdf','9fr-token.png',['MOCK_PRODUCT_SKU_MISMATCH']],
-      ['9fr-job.pdf','9fr-token.png',['POUCH_GAUGE_MISMATCH','POUCH_GTIN_MISMATCH','MOCK_PRODUCT_SKU_MISMATCH']],
+      ['9fr-job.pdf','9fr-token.png',['POUCH_GAUGE_MISMATCH','POUCH_GTIN_MISMATCH','MOCK_PRODUCT_SKU_MISMATCH','POUCH_REVISION_NOT_CURRENT']],
     ]) {
       await operator.getByLabel('Pouch scan').setInputFiles(path.join(output,file))
       await operator.getByLabel('Mock product token').setInputFiles(path.join(output,token))
