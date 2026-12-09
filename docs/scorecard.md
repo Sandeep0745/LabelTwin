@@ -29,7 +29,10 @@ This is a self-estimate. The case study gives no weights and the judges may scor
 | 7 | Traceability and auditability | 9.5 | 9.5 |
 | | **Total** | **54.5 / 70 = 78%** | **58.5 / 70 = 84%** |
 
-**Now (8 Dec; all checks except D2 passed): criterion 3 = 7.5, criterion 4 = 8.5, total 57.5 / 70 = 82%.**
+**Current self-estimate (10 Dec 2026): about 89 / 100.** It covers the eight improvement phases, the
+outside regulatory-affairs review and the completed Timing Study v2 (see `CHANGELOG.md`). It is an
+estimate on the 100-point judging scale made with the AI assistant, not a judge's score, and it replaces
+the 8 Dec figure on this sheet. On 8 Dec all checks except D2 had passed: criterion 3 = 7.5, criterion 4 = 8.5.
 
 Criteria 1, 4, 5, 6 and 7 keep their earlier scores, because nothing in them got worse. Criteria 2
 and 3 rose by 0.5 each for the EU label and layout work of 7-8 Dec.
