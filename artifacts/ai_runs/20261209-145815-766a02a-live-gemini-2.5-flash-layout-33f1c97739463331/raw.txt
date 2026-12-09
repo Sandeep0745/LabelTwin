@@ -1,0 +1,35 @@
+{
+  "options": [
+    {
+      "name": "manufacturer-at-bottom-ce-top",
+      "reason": "Places manufacturer info at the bottom and keeps CE mark near the top.",
+      "columns": [
+        [
+          "CE_MARK",
+          "CE_NOTIFIED_BODY_ID",
+          "AUTHORISED_REP_NAME",
+          "AUTHORISED_REP_ADDRESS",
+          "STERILE_INDICATION",
+          "SINGLE_USE_STATEMENT",
+          "DO_NOT_REUSE_SYMBOL",
+          "LOT_NUMBER",
+          "USE_BY_DATE",
+          "MEDICAL_DEVICE_INDICATION"
+        ],
+        [
+          "MANUFACTURER_NAME",
+          "MANUFACTURER_ADDRESS"
+        ]
+      ],
+      "first_column_percent": 60,
+      "barcode": "bottom_right",
+      "emphasis": [],
+      "bottom": [
+        "MANUFACTURER_NAME",
+        "MANUFACTURER_ADDRESS"
+      ]
+    }
+  ],
+  "ignored": [],
+  "abstain": false
+}

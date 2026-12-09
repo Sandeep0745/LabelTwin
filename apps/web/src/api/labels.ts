@@ -32,7 +32,13 @@ export interface LabelDetail {
   renderer_version: string | null
   font_size: number | null
   blocked_reason: string | null
-  layout: { columns: string[][]; first_column_percent: number | null; barcode: string } | null
+  layout: {
+    columns: string[][]
+    first_column_percent: number | null
+    barcode: string
+    emphasis?: string[] // ADR-051: bold and larger
+    bottom?: string[] // ADR-051: at the bottom of their column
+  } | null
   elements: LabelElement[]
   latest_validation: { run_id: string; verdict: string; artifact_hash: string } | null
 }

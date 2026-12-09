@@ -1,0 +1,32 @@
+{
+  "options": [
+    {
+      "name": "bottom_left_barcode",
+      "reason": "Moves the barcode to the bottom left corner as requested.",
+      "columns": [
+        [
+          "MANUFACTURER_NAME",
+          "MANUFACTURER_ADDRESS",
+          "AUTHORISED_REP_NAME",
+          "AUTHORISED_REP_ADDRESS",
+          "STERILE_INDICATION",
+          "SINGLE_USE_STATEMENT",
+          "DO_NOT_REUSE_SYMBOL"
+        ],
+        [
+          "LOT_NUMBER",
+          "USE_BY_DATE",
+          "CE_MARK",
+          "CE_NOTIFIED_BODY_ID",
+          "MEDICAL_DEVICE_INDICATION"
+        ]
+      ],
+      "first_column_percent": 50,
+      "barcode": "bottom_left",
+      "emphasis": [],
+      "bottom": []
+    }
+  ],
+  "ignored": [],
+  "abstain": false
+}

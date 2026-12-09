@@ -1,8 +1,9 @@
 """Fixed checks on a suggested label layout (FR-67, ADR-039).
 
 A suggestion, from a model or from the fixed search, is only a proposal. It is accepted only if
-1. it is a valid LayoutSpec that places every planned element exactly once and keeps together the
-   elements that belong together,
+1. it is a valid LayoutSpec that places every planned element exactly once, keeps together the
+   elements that belong together, emphasises only elements on the label and moves to the bottom
+   only the last elements of a column (never one of a pair without the other),
 2. it fits at the approved minimum font size (the renderer blocks, it never shrinks further),
 3. the measured boxes stay inside the margins, do not overlap and leave the barcode clear, and the
    text is not smaller than on the standard layout, and
@@ -80,6 +81,30 @@ def spec_problems(spec: LayoutSpec, plan: SlotPlan) -> list[Problem]:
     ]
     out += [
         Problem("DUPLICATE_ELEMENT", f"{k} is placed {n} times") for k, n in got.items() if n > 1
+    ]
+    out += [
+        Problem("UNKNOWN_EMPHASIS", f"{k} is emphasised but is not placed in the layout")
+        for k in spec.emphasis
+        if k not in got
+    ]
+    out += [
+        Problem("UNKNOWN_BOTTOM", f"{k} is put at the bottom but is not placed in the layout")
+        for k in spec.bottom
+        if k not in got
+    ]
+    for no, column in enumerate(spec.columns, 1):
+        tail = [k for k in column if k in spec.bottom]
+        if tail and list(column[len(column) - len(tail) :]) != tail:
+            out.append(
+                Problem(
+                    "BOTTOM_NOT_LAST",
+                    f"in column {no}, the elements put at the bottom must be its last ones",
+                )
+            )
+    out += [
+        Problem("SEPARATED_PAIR", f"{a} and {b} must both be at the bottom, or neither")
+        for a, b in KEEP_TOGETHER
+        if (a in spec.bottom) != (b in spec.bottom) and a in got and b in got
     ]
     neighbours = {pair for column in spec.columns for pair in pairwise(column)}
     out += [
@@ -223,8 +248,8 @@ class LayoutChecker:
         for percent in COLUMN_PERCENTS if len(spec.columns) == 2 else (None,):
             for place in BARCODE_PLACES:
                 try:
-                    other = LayoutSpec(
-                        columns=spec.columns, first_column_percent=percent, barcode=place
+                    other = LayoutSpec.model_validate(
+                        {**spec.model_dump(), "first_column_percent": percent, "barcode": place}
                     )
                     layout = layout_label(self.plan, self.template, spec=other)
                 except (ValidationError, LayoutBlocked):  # not a layout, or too high

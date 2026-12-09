@@ -97,8 +97,15 @@ def words(plan: SlotPlan, layout: Layout) -> dict[str, str]:
 
 
 def test_a_layout_has_no_place_for_text_size_or_coordinates() -> None:
-    assert set(LayoutSpec.model_fields) == {"columns", "first_column_percent", "barcode"}
-    for extra in ("text", "font_pt", "x"):
+    # emphasis and bottom name elements only: bold and EMPHASIS_PT larger, or lower in the column.
+    assert set(LayoutSpec.model_fields) == {
+        "columns",
+        "first_column_percent",
+        "barcode",
+        "emphasis",
+        "bottom",
+    }
+    for extra in ("text", "font_pt", "x", "y"):
         with pytest.raises(ValidationError):
             two(**{extra: 1})
 

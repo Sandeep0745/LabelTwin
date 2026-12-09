@@ -25,7 +25,8 @@ from labeltwin_api.seed import add_ruler
 from labeltwin_api.services import aodcl
 from labeltwin_api.services.aodcl import ai_mode, choose_provider, live_calls_today
 from tests.integration.conftest import Env
-from tests.integration.test_layout_suggestions_api import BAD_WISH, EU, ask, eu_change, from_model
+from tests.integration.test_layout_suggestions_api import BAD_WISH, WISH, eu_change
+from tests.unit.test_label_layout import checker as layout_checker
 
 PROMPT = "arrange the label"
 MODEL_ANSWER = '{"answer": "from the model ä"}'
@@ -283,23 +284,35 @@ def test_one_answer_in_a_list_is_read_but_nothing_looser(wrap: str, decision: st
     assert check_answer(raw).decision == decision
 
 
-def test_the_saved_gemini_layout_passes_the_checks_and_prints_larger(env: Env) -> None:
+# Saved live answers of 8 Dec to prompt label-layout-3. Prompt label-layout-4 (ADR-051) no longer
+# matches them, so the app does not replay them; the answers are checked here as they are, against
+# today's checks, on the same label (the German EU pouch with the four reviewed EU rules).
+SAVED_LAYOUT = AI_RUNS / "20261208-115733-nogit-live-gemini-2.5-flash-layout-5bb77f885ddd4413"
+SAVED_REFUSAL = AI_RUNS / "20261208-115741-nogit-live-gemini-2.5-flash-layout-e5e1283bf7c01bdc"
+
+
+def saved_answer(folder: Path, wish: str) -> Any:
+    assert wish in (folder / "prompt.txt").read_text(encoding="utf-8")
+    return check_answer((folder / "raw.txt").read_text(encoding="utf-8"))
+
+
+def test_the_saved_gemini_layout_passes_the_checks_and_prints_larger() -> None:
     """The live run of 8 Dec for the first example wish on the complete German EU pouch."""
-    r = ask(env, EU, change=eu_change(env)).json()
-    assert r["provider_kind"] == "RECORDED" and r["model"] == "gemini-2.5-flash"
-    standard, options = r["options"][0], from_model(r)
-    assert [o["accepted"] for o in options] == [True]
-    assert standard["measured"]["font_pt"] == 6.5
-    assert [o["measured"]["font_pt"] for o in options] == [7.0]
-    assert r["ignored"] == []
+    answer = saved_answer(SAVED_LAYOUT, WISH)
+    assert answer.decision == "OK" and answer.ignored == ()
+    ck = layout_checker()
+    standard = ck.standard()
+    checked = [ck.check(o.spec, standard) for o in answer.options if o.spec is not None]
+    assert [c.accepted for c in checked] == [True]
+    assert standard.rendered is not None and standard.rendered.layout.font_size == 6.5
+    assert [c.rendered.layout.font_size for c in checked if c.rendered] == [7.0]
 
 
-def test_the_saved_gemini_answer_refuses_to_remove_the_lot_number(env: Env) -> None:
+def test_the_saved_gemini_answer_refuses_to_remove_the_lot_number() -> None:
     """The second example wish: the model itself gave no layout and listed both parts."""
-    r = ask(env, EU, BAD_WISH, eu_change(env)).json()
-    assert (r["provider_kind"], r["ai_decision"]) == ("RECORDED", "ABSTAINED")
-    assert from_model(r) == []
-    assert r["ignored"] == ["Leave out the lot number", "add 'FDA approved' in big letters"]
+    answer = saved_answer(SAVED_REFUSAL, BAD_WISH)
+    assert answer.decision == "ABSTAINED" and answer.options == ()
+    assert answer.ignored == ("Leave out the lot number", "add 'FDA approved' in big letters")
 
 
 @pytest.mark.parametrize("key", ["STERILE_EO", "SINGLE_USE"])

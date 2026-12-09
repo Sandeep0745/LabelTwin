@@ -8,7 +8,7 @@ Coordinates in the layout manifest are PDF points with a TOP-LEFT origin (as PyM
 
 import io
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -20,14 +20,15 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 
 from labeltwin.authoring.barcode import render_gs1_datamatrix
-from labeltwin.authoring.layout_spec import HEADER_KEY, LayoutSpec
+from labeltwin.authoring.layout_spec import EMPHASIS_PT, HEADER_KEY, LayoutSpec
 from labeltwin.authoring.slots import Slot, SlotPlan
 from labeltwin.authoring.symbols import CAPTION_GAP, outline, symbol_size
 from labeltwin.domain.catalog import LabelTemplate
 from labeltwin.domain.hashing import bytes_hash, content_hash
 
 # 0.2.0: distinct schematic patterns (ADR-022); 0.3.0: drawn symbols in rows (ADR-038)
-RENDERER_VERSION = "render-0.3.0"
+# 0.4.0: emphasis and bottom-standing elements (ADR-051); unchanged output for layouts without them
+RENDERER_VERSION = "render-0.4.0"
 MM = 72 / 25.4
 FONT, FONT_BOLD = "Vera", "VeraBd"  # Bitstream Vera, bundled with ReportLab (proposed ADR-016)
 BARCODE_MM = {"unit": 18.0, "shelf": 24.0}
@@ -37,6 +38,7 @@ COLUMN_GAP = 4 * MM
 FOOTER = "Prototype - synthetic data - project-drawn symbols - not for clinical use"
 PREVIEW_DPI = 300
 
+Box = tuple[float, float, float, float]  # x0, top, x1, bottom (pt, top-left origin)
 _fonts_ready = False
 
 
@@ -171,17 +173,27 @@ ROW_GAP = 8.0  # pt between neighbouring symbols in a row
 ROW_FOLLOWERS = {"CE_NOTIFIED_BODY_ID": "CE_MARK"}
 
 
+def _look(s: Slot, size: float, emphasis: frozenset[str]) -> tuple[str, float]:
+    """Font and size of one element: emphasised ones bold and larger, never smaller."""
+    if s.element_key in emphasis:
+        return FONT_BOLD, size + EMPHASIS_PT
+    return FONT, size
+
+
 def _indent(s: Slot) -> float:
     if s.kind != "symbol" or s.symbol_key is None:
         return 0.0
     return symbol_size(s.symbol_key)[0] + (CAPTION_GAP if s.text else 0.0)
 
 
-def _row_item_size(s: Slot, size: float, content_w: float) -> tuple[float, float]:
+def _row_item_size(
+    s: Slot, size: float, content_w: float, emphasis: frozenset[str] = frozenset()
+) -> tuple[float, float]:
     """(width, height) of a symbol with its text, or of a follower text."""
     indent = _indent(s)
-    lines = _wrap(s.text, FONT, size, content_w - indent)
-    text_w = max((pdfmetrics.stringWidth(line, FONT, size) for line in lines), default=0.0)
+    font, size = _look(s, size, emphasis)
+    lines = _wrap(s.text, font, size, content_w - indent)
+    text_w = max((pdfmetrics.stringWidth(line, font, size) for line in lines), default=0.0)
     symbol_h = symbol_size(s.symbol_key)[1] if s.symbol_key else 0.0
     return indent + text_w, max(len(lines) * size * 1.25, symbol_h)
 
@@ -190,17 +202,24 @@ def _row_gap(s: Slot) -> float:
     return CAPTION_GAP if s.element_key in ROW_FOLLOWERS.values() else ROW_GAP
 
 
-def _rows(slots: list[Slot], size: float, content_w: float) -> list[list[Slot]]:
+def _rows(
+    slots: list[Slot],
+    size: float,
+    content_w: float,
+    emphasis: frozenset[str] = frozenset(),
+    breaks: frozenset[str] = frozenset(),
+) -> list[list[Slot]]:
     """Neighbouring symbols share a line while they fit; every other element has its own."""
     rows: list[list[Slot]] = []
     used = 0.0
     for s in slots:
         prev = rows[-1][-1] if rows else None
         follows = prev is not None and ROW_FOLLOWERS.get(s.element_key) == prev.element_key
-        if s.kind != "symbol" and not follows:
+        if (s.kind != "symbol" and not follows) or s.element_key in breaks:
             rows.append([s])
+            used = _row_item_size(s, size, content_w, emphasis)[0] if s.kind == "symbol" else 0.0
             continue
-        item_w = _row_item_size(s, size, content_w)[0]
+        item_w = _row_item_size(s, size, content_w, emphasis)[0]
         in_row = prev is not None and (
             follows or prev.kind == "symbol" or prev.element_key in ROW_FOLLOWERS
         )
@@ -209,7 +228,7 @@ def _rows(slots: list[Slot], size: float, content_w: float) -> list[list[Slot]]:
         if s.element_key in ROW_FOLLOWERS.values():
             after = slots[slots.index(s) + 1 :][:1]
             if after and ROW_FOLLOWERS.get(after[0].element_key) == s.element_key:
-                need += CAPTION_GAP + _row_item_size(after[0], size, content_w)[0]
+                need += CAPTION_GAP + _row_item_size(after[0], size, content_w, emphasis)[0]
         if in_row and prev is not None and used + _row_gap(prev) + need <= content_w:
             rows[-1].append(s)
             used += _row_gap(prev) + item_w
@@ -220,10 +239,18 @@ def _rows(slots: list[Slot], size: float, content_w: float) -> list[list[Slot]]:
 
 
 def _place_in_row(
-    s: Slot, x: float, y: float, item_w: float, row_h: float, size: float, content_w: float
+    s: Slot,
+    x: float,
+    y: float,
+    item_w: float,
+    row_h: float,
+    size: float,
+    content_w: float,
+    emphasis: frozenset[str] = frozenset(),
 ) -> Placed:
     indent = _indent(s)
-    lines = _wrap(s.text, FONT, size, content_w - indent)
+    font, size = _look(s, size, emphasis)
+    lines = _wrap(s.text, font, size, content_w - indent)
     symbol_bbox = None
     if s.symbol_key is not None:
         w, h = symbol_size(s.symbol_key)
@@ -234,7 +261,7 @@ def _place_in_row(
         s.kind,
         tuple(lines),
         (x, y, x + item_w, y + row_h),
-        FONT,
+        font,
         size,
         symbol_bbox,
     )
@@ -248,24 +275,27 @@ def _stack(
     size: float,
     prominent: bool,
     header_extra_pt: int,
+    emphasis: frozenset[str] = frozenset(),
+    breaks: frozenset[str] = frozenset(),
 ) -> tuple[list[Placed], float]:
-    """Place elements below each other in a column; returns them and the next free top."""
+    """Place elements below each other in a column; returns them and the next free top. An
+    element in `breaks` starts a new row."""
     gap = size * 0.45
     placed: list[Placed] = []
-    for row in _rows(slots, size, width):
+    for row in _rows(slots, size, width, emphasis, breaks):
         if len(row) > 1 or row[0].kind == "symbol":
-            height = max(_row_item_size(s, size, width)[1] for s in row)
+            height = max(_row_item_size(s, size, width, emphasis)[1] for s in row)
             x = x0
             for s in row:
-                item_w, _ = _row_item_size(s, size, width)
-                placed.append(_place_in_row(s, x, y, item_w, height, size, width))
+                item_w, _ = _row_item_size(s, size, width, emphasis)
+                placed.append(_place_in_row(s, x, y, item_w, height, size, width, emphasis))
                 x += item_w + _row_gap(s)
             y += height + gap
             continue
         s = row[0]
         header = s.element_key == HEADER_KEY
-        font = FONT_BOLD if header else FONT
-        text_size = size + header_extra_pt if prominent and header else size
+        font, text_size = (FONT_BOLD, size) if header else _look(s, size, emphasis)
+        text_size = size + header_extra_pt if prominent and header else text_size
         lines = _wrap(s.text, font, text_size, width) or [""]
         block_h = len(lines) * text_size * 1.25
         box = (x0, y, x0 + width, y + block_h)
@@ -292,7 +322,7 @@ def _try_layout(
         placed, y = _stack(text_slots, m, m, content_w, size, prominent, header_extra_pt)
         block = (m, y, content_w)
     else:
-        placed, block = _place_columns(
+        placed, block, ends = _place_columns(
             spec, text_slots, m, content_w, size, prominent, header_extra_pt
         )
     barcode_bbox = hri_bbox = None
@@ -305,7 +335,65 @@ def _try_layout(
         y = max(y, *(p.bbox[3] for p in placed))
     if y > h - m - footer_h:
         raise LayoutBlocked(f"needs {y:.1f} pt of {h - m - footer_h:.1f} pt at {size} pt")
+    if spec is not None and spec.bottom:
+        placed, barcode_bbox, hri_bbox = _to_bottom(
+            spec, placed, ends, block[1], barcode_bbox, hri_bbox, h - m - footer_h, size
+        )
     return Layout(w, h, size, tuple(placed), barcode_bbox, hri_bbox)
+
+
+def _first_at_bottom(keys: tuple[str, ...], spec: LayoutSpec) -> frozenset[str]:
+    return frozenset(next(([k] for k in keys if k in spec.bottom), []))
+
+
+def _shift(box: Box | None, dy: float) -> Box | None:
+    return None if box is None else (box[0], box[1] + dy, box[2], box[3] + dy)
+
+
+def _to_bottom(
+    spec: LayoutSpec,
+    placed: list[Placed],
+    ends: list[float],
+    block_end: float,
+    barcode_bbox: Box | None,
+    hri_bbox: Box | None,
+    limit: float,
+    size: float,
+) -> tuple[list[Placed], Box | None, Box | None]:
+    """Move the elements named in `spec.bottom` (the last ones of their column) down to the lowest
+    free place. Nothing grows or shrinks: boxes only move down into empty space, so the text size
+    is the one that already fitted. A barcode in a lower corner moves down with them."""
+    gap = size * 0.45
+    pinned = set(spec.bottom)
+    end = max(p.bbox[3] for p in placed)
+    if barcode_bbox is not None:  # the picture can reach lower than its readable text
+        end = max(end, barcode_bbox[3])
+    corner = barcode_bbox is not None and spec.barcode != "second_column"
+    if corner:  # the barcode band goes to the bottom; the columns end above it
+        dy_code = limit - end
+        barcode_bbox, hri_bbox = _shift(barcode_bbox, dy_code), _shift(hri_bbox, dy_code)
+        target = [block_end + dy_code - gap] * len(spec.columns)
+    else:
+        target = [limit] * len(spec.columns)
+    moves: dict[str, float] = {}
+    for no, keys in enumerate(spec.columns):
+        tail = [k for k in keys if k in pinned]
+        if not tail:
+            continue
+        dy = target[no] - (ends[no] - gap)
+        if spec.barcode == "second_column" and no == 1 and barcode_bbox is not None:
+            dy = limit - end  # the barcode stays below the second column and moves with it
+            barcode_bbox, hri_bbox = _shift(barcode_bbox, dy), _shift(hri_bbox, dy)
+        moves.update(dict.fromkeys(tail, max(dy, 0.0)))
+    out = []
+    for p in placed:
+        if p.kind == "barcode" and (corner or (spec.barcode == "second_column" and hri_bbox)):
+            p = replace(p, bbox=hri_bbox or p.bbox)
+        elif p.element_key in moves:
+            dy = moves[p.element_key]
+            p = replace(p, bbox=_shift(p.bbox, dy) or p.bbox, symbol_bbox=_shift(p.symbol_bbox, dy))
+        out.append(p)
+    return out, barcode_bbox, hri_bbox
 
 
 def _place_columns(
@@ -316,9 +404,9 @@ def _place_columns(
     size: float,
     prominent: bool,
     header_extra_pt: int,
-) -> tuple[list[Placed], tuple[float, float, float]]:
+) -> tuple[list[Placed], tuple[float, float, float], list[float]]:
     """Header across the label, then the columns. Also returns (x, next free top, width) of the
-    space for the barcode."""
+    space for the barcode, and where each column ends."""
     by_key = {s.element_key: s for s in text_slots}
     head = [by_key[HEADER_KEY]] if HEADER_KEY in by_key else []
     placed, top = _stack(head, m, m, content_w, size, prominent, header_extra_pt)
@@ -330,16 +418,22 @@ def _place_columns(
     ends = []
     for keys, (x0, width) in zip(spec.columns, boxes, strict=True):
         more, end = _stack(
-            [by_key[k] for k in keys], x0, top, width, size, prominent, header_extra_pt
+            [by_key[k] for k in keys],
+            x0,
+            top,
+            width,
+            size,
+            prominent,
+            header_extra_pt,
+            frozenset(spec.emphasis),
+            # What moves to the bottom never shares a row with what stays.
+            _first_at_bottom(keys, spec),
         )
         placed += more
         ends.append(end)
     if spec.barcode == "second_column":
-        return placed, (boxes[1][0], ends[1], boxes[1][1])
-    return placed, (m, max(ends), content_w)
-
-
-Box = tuple[float, float, float, float]
+        return placed, (boxes[1][0], ends[1], boxes[1][1]), ends
+    return placed, (m, max(ends), content_w), ends
 
 
 def _place_barcode(
