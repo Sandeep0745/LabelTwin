@@ -35,6 +35,7 @@ from labeltwin.governance.gate import (
 )
 from labeltwin.governance.states import IllegalTransition
 from labeltwin.rules.loader import Dataset
+from labeltwin_api import signing
 from labeltwin_api.auth import check_password
 from labeltwin_api.db import models as m
 from labeltwin_api.routes.errors import ApiError
@@ -390,6 +391,7 @@ def decide(
         signed_at=datetime.now(UTC),
     )
     session.add(approval)
+    signing.sign(session, user, password, approval)  # ADR-052: only with the re-entered password
     target = DECISIONS[decision] or ("PENDING_QA" if role == "RA" else "APPROVED")
     manifestation = signature_manifestation(approval, user)
     move_revision(session, rev, target, user.id, "SIGNATURE", manifestation)
@@ -414,13 +416,22 @@ def signature_manifestation(a: m.Approval, user: m.User | None) -> dict[str, Any
         "phrase_hash": a.signed_phrase_hash,
         "verifier_version": a.verifier_version,
         "validation_run_id": a.validation_run_id,
+        # ADR-052: checkable outside the app with the signer's public key
+        "algorithm": signing.ALGORITHM if a.signature else None,
+        "signing_key_id": a.signing_key_id,
+        "manifest_hash": a.manifest_hash,
+        "signature": a.signature,
         "control": "Part 11-style demonstration control (not a validated e-signature)",
     }
 
 
 def approvals_view(session: Session, rev_id: str) -> list[dict[str, Any]]:
     return [
-        signature_manifestation(a, session.get(m.User, a.actor_id))
+        {
+            **signature_manifestation(a, session.get(m.User, a.actor_id)),
+            "public_key": signing.public_record(session, a)["public_key"],
+            "signature_check": signing.check(session, a),
+        }
         for a in _approvals(session, rev_id)
     ]
 
@@ -459,6 +470,23 @@ def release(
                 raise WorkflowError(
                     409, "RISK_APPROVAL_STALE", "The shelf requires a current risk decision.", check
                 )
+    # ADR-052: a signature that no longer checks out (a changed row, key or signature) blocks the
+    # release of this label and of every label that would go out with it.
+    broken = [
+        {"approval_id": a.id, "revision_id": r.id}
+        for r in [rev, *release_set(session, rev)]
+        for a in _approvals(session, r.id)
+        if signing.check(session, a) == "INVALID"
+    ]
+    if broken:
+        ledger.append(session, f"revision:{rev.id}", user.id, "RELEASE_REFUSED", {"broken": broken})
+        session.commit()
+        raise WorkflowError(
+            409,
+            "SIGNATURE_INVALID",
+            "a signature does not match what was signed",
+            {"broken": broken},
+        )
     snap = gate_snapshot(session, ds, store, rev)
     result = release_allowed(snap)
     if not result.allowed:

@@ -465,6 +465,26 @@ class Approval(Base):
     verifier_version: Mapped[str] = mapped_column(String(40))
     validation_run_id: Mapped[str] = mapped_column(ForeignKey("validation_runs.id"))
     signed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    # ADR-052: Ed25519 signature over the manifest hash; NULL for approvals made before 0016
+    signing_key_id: Mapped[str | None] = mapped_column(ForeignKey("signing_keys.id"))
+    manifest_hash: Mapped[str | None] = mapped_column(String(80))
+    signature: Mapped[str | None] = mapped_column(String(120))
+
+
+class SigningKey(Base):
+    """One signer's Ed25519 key (ADR-052). The private key is stored only encrypted with a key
+    derived from the signer's password (scrypt + AES-GCM), so it signs only when they re-enter
+    it. A key is retired, never deleted, so old signatures stay checkable."""
+
+    __tablename__ = "signing_keys"
+
+    id: Mapped[str] = mapped_column(String(60), primary_key=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    public_key: Mapped[str] = mapped_column(String(80))  # base64, 32 bytes
+    wrapped_key: Mapped[str] = mapped_column(String(200))  # base64: nonce + ciphertext
+    salt: Mapped[str] = mapped_column(String(60))  # base64
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    retired_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class EcoRecord(Base):
