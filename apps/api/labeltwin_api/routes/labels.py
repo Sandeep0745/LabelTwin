@@ -24,6 +24,7 @@ from labeltwin_api.services import governance as gov
 from labeltwin_api.services import label_prompts as prompts
 from labeltwin_api.services import labels as svc
 from labeltwin_api.services import layout_suggestions as layouts
+from labeltwin_api.services import print_ready as printsvc
 from labeltwin_api.storage import LocalArtifactStore
 
 router = APIRouter(prefix="/api/v1", tags=["labels"])
@@ -152,6 +153,15 @@ def redline(rev_id: str, session: DbSession, ds: Data, store: Store) -> dict[str
 def redline_png(rev_id: str, session: DbSession, ds: Data, store: Store) -> Response:
     data = _guard(lambda: svc.redline(session, ds, store, rev_id, image=True))
     return Response(content=data, media_type="image/png")
+
+
+@router.get("/labels/{rev_id}/print-ready.pdf")
+def print_ready(rev_id: str, session: DbSession, store: Store) -> Response:
+    """FR-81: the released artwork, unchanged, with trim and bleed boxes, crop marks and a slug."""
+    data = _guard(lambda: printsvc.print_ready(session, store, rev_id))
+    rev = session.get(m.LabelRevision, rev_id)
+    headers = {"X-Artifact-Hash": rev.artifact_hash} if rev and rev.artifact_hash else {}
+    return Response(content=data, media_type="application/pdf", headers=headers)
 
 
 @router.post("/labels/{rev_id}/verify")

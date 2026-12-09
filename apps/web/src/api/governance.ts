@@ -113,6 +113,8 @@ export const fetchTrace = async (rev: string, key: string) => json<Trace>(await 
 export const fetchAudit = async (rev: string) => json<{ events: LedgerEntry[] }>(await fetch(`/api/v1/audit/${enc(rev)}`))
 export const verifyChain = async () => json<ChainCheck>(await fetch('/api/v1/audit/verify-chain'))
 export const evidenceUrl = (rev: string) => `/api/v1/evidence/${enc(rev)}/download`
+// FR-81: released artwork with trim and bleed boxes, crop marks and a slug, after preflight
+export const printReadyUrl = (rev: string) => `/api/v1/labels/${enc(rev)}/print-ready.pdf`
 
 export async function decide(
   rev: string,

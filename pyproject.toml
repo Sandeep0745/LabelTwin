@@ -82,6 +82,7 @@ ignore_missing_imports = true
 # PyMuPDF exposes untyped functions; allow calling them only in the modules that read/modify PDFs.
 [[tool.mypy.overrides]]
 module = [
+    "labeltwin.authoring.print_ready",
     "labeltwin.authoring.render",
     "labeltwin.verification.verify",
     "labeltwin.verification.symbol_image",

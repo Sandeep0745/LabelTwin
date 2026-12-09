@@ -3,7 +3,7 @@
 // Signatures are Part 11-style demonstration controls, never "Part 11 compliant".
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
-  evidenceUrl, fetchApprovals, fetchAudit, fetchGate, releaseLabel, verifyChain,
+  evidenceUrl, printReadyUrl, fetchApprovals, fetchAudit, fetchGate, releaseLabel, verifyChain,
   type ChainCheck, type Gate, type LedgerEntry, type Signature,
 } from '../api/governance'
 import { fetchLabel, fetchLabels, hashParam, type LabelDetail, type LabelSummary } from '../api/labels'
@@ -190,7 +190,12 @@ export function ReviewEvidence() {
           </p>
         </div>
         {me && rev && (
-          <a href={evidenceUrl(rev)} className="rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-900 hover:border-accent hover:text-accent">Download evidence pack</a>
+          <div className="flex flex-wrap gap-2">
+            {gate?.state === 'RELEASED' && (
+              <a href={printReadyUrl(rev)} className="rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-900 hover:border-accent hover:text-accent">Print-ready PDF</a>
+            )}
+            <a href={evidenceUrl(rev)} className="rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-900 hover:border-accent hover:text-accent">Download evidence pack</a>
+          </div>
         )}
       </div>
       {loaded && labels.length === 0 && (
