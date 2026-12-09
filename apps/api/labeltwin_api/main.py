@@ -2,10 +2,12 @@
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Annotated, Any
 
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, sessionmaker
@@ -123,6 +125,10 @@ def create_app() -> FastAPI:
     app.include_router(change_prompts.router)
     app.include_router(layout_suggestions.router)
     app.include_router(agent_runs.router)
+    web = Path(settings.web_dist_dir) if settings.web_dist_dir else None
+    if web is not None and (web / "index.html").is_file():
+        # Last, so every API route above wins; "/" and unknown paths get the web app.
+        app.mount("/", StaticFiles(directory=web, html=True), name="web")
     return app
 
 

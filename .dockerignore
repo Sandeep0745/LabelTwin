@@ -1,0 +1,16 @@
+.git
+.venv
+node_modules
+apps/web/node_modules
+apps/web/dist
+.env
+*.db
+*.db-journal
+backups/
+artifacts/demo-users.txt
+artifacts/store/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+PROJECT_CONTEXT.md

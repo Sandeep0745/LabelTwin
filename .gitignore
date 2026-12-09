@@ -26,6 +26,8 @@ artifacts/*
 !artifacts/cost_model/
 !artifacts/ifu_impact/
 !artifacts/scale/
+!artifacts/symbol_detection/
+!artifacts/model_comparison/
 
 # Node
 node_modules/

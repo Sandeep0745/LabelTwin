@@ -1,0 +1,11 @@
+rule,market,applies_when,requires,cited_clause
+EU-CE-MARK@1.0,EU,"{""fact"": ""custom_made_device"", ""eq"": false}",CE_MARK (CE_MARK); CE_NOTIFIED_BODY_ID (eu_notified_body_id),Regulation (EU) 2017/745 Article 20; Annex V (custom-made devices do not bear CE marking)
+EU-LOT-NUMBER@1.0,EU,"{""fact"": ""has_lot_or_batch_number"", ""eq"": true}",LOT_NUMBER (LOT),"Regulation (EU) 2017/745 Annex I, Chapter III, Section 23.2(g)"
+EU-SINGLE-USE@1.0,EU,"{""fact"": ""single_use"", ""eq"": true}",SINGLE_USE_STATEMENT (SINGLE_USE); DO_NOT_REUSE_SYMBOL (DO_NOT_REUSE),"Regulation (EU) 2017/745 Annex I, Chapter III, Section 23.2(n) (symbol: company policy)"
+EU-STERILE-INDICATION@1.0,EU,"{""fact"": ""sterile"", ""eq"": true}",STERILE_INDICATION (sterilization_method),"Regulation (EU) 2017/745 Annex I, Chapter III, Section 23.2(l)"
+EU-UDI-CARRIER@1.0,EU,"{""all"": [{""context"": ""pack_level"", ""in_"": [""unit"", ""shelf""]}, {""fact"": ""custom_made_device"", ""eq"": false}]}",UDI_DI (approved_gtin),Regulation (EU) 2017/745 Article 27(4); Annex VI Part C (custom-made devices excluded)
+US-MFR-NAME-PLACE@1.0,US,"{""fact"": ""in_package_form"", ""eq"": true}",MANUFACTURER_NAME (manufacturer_name); MANUFACTURER_ADDRESS (manufacturer_address),21 CFR 801.1 (name and place of business on the label of a device in package form)
+US-MR-CONDITIONAL-DEMO@1.0,US,"{""fact"": ""mri_safety"", ""eq"": ""MR Conditional""}",MR_CONDITIONAL_SYMBOL (MR_CONDITIONAL); MR_CONDITIONS_STATEMENT (MR_CONDITIONAL_STATEMENT),"FDA MR guidance (Oct 2023) - MRI Safety Labeling, MR Conditional"
+US-MR-UNSAFE-DEMO@1.0,US,"{""fact"": ""mri_safety"", ""eq"": ""MR Unsafe""}",MR_UNSAFE_SYMBOL (MR_UNSAFE),"FDA MR guidance (Oct 2023) - MRI Safety Labeling, MR Unsafe"
+US-RX-ONLY@1.0,US,"{""fact"": ""rx_device"", ""eq"": true}",RX_STATEMENT (RX_ONLY),21 CFR 801.109(b)(1) ('Rx only' or the caution statement)
+US-UDI-LABEL@1.0,US,"{""context"": ""pack_level"", ""in_"": [""unit"", ""shelf""]}",UDI_DI (approved_gtin),21 CFR 801.20(a) (label and every device package bear a UDI); 801.40 (plain-text + AIDC; production identifier when lot/expiry on label); exceptions per 801.20(b)

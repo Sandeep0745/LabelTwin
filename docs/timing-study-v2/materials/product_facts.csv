@@ -1,0 +1,101 @@
+sku,pack_level,fact,value
+CVC-7020-15-1L,all,authorised_rep_address,"1 Voorbeeldstraat, 1000 AA Amsterdam, Netherlands (FICTIONAL)"
+CVC-7020-15-1L,all,authorised_rep_name,Zenith Demo EU Representative B.V. (FICTIONAL)
+CVC-7020-15-1L,all,custom_made_device,False
+CVC-7020-15-1L,all,device_name,CentraLine Demo CVC
+CVC-7020-15-1L,all,eu_notified_body_id,NB-DEMO-0000
+CVC-7020-15-1L,all,french_size,7
+CVC-7020-15-1L,all,has_expiration_date,True
+CVC-7020-15-1L,all,has_lot_or_batch_number,True
+CVC-7020-15-1L,all,in_package_form,True
+CVC-7020-15-1L,all,length_cm,15
+CVC-7020-15-1L,all,lumen_count,1
+CVC-7020-15-1L,all,manufacturer_address,"1 Example Road, Kottayam, Kerala, India (FICTIONAL)"
+CVC-7020-15-1L,all,manufacturer_name,Zenith Demo Medical Pvt. Ltd. (FICTIONAL)
+CVC-7020-15-1L,all,manufacturer_outside_eu,True
+CVC-7020-15-1L,all,mri_safety,MR Unsafe
+CVC-7020-15-1L,all,rx_device,True
+CVC-7020-15-1L,all,shelf_life_months,24
+CVC-7020-15-1L,all,single_use,True
+CVC-7020-15-1L,all,sterile,True
+CVC-7020-15-1L,all,sterilization_method,EO
+CVC-7020-15-1L,all,udi_exception_claimed,False
+CVC-7020-15-1L,unit,approved_gtin,00614141702015
+CVC-7020-15-1L,unit,units_per_pack,1
+CVC-7020-15-1L,shelf,approved_gtin,10614141702012
+CVC-7020-15-1L,shelf,units_per_pack,5
+CVC-7020-15-3L,all,authorised_rep_address,"1 Voorbeeldstraat, 1000 AA Amsterdam, Netherlands (FICTIONAL)"
+CVC-7020-15-3L,all,authorised_rep_name,Zenith Demo EU Representative B.V. (FICTIONAL)
+CVC-7020-15-3L,all,custom_made_device,False
+CVC-7020-15-3L,all,device_name,CentraLine Demo CVC
+CVC-7020-15-3L,all,eu_notified_body_id,NB-DEMO-0000
+CVC-7020-15-3L,all,french_size,7
+CVC-7020-15-3L,all,has_expiration_date,True
+CVC-7020-15-3L,all,has_lot_or_batch_number,True
+CVC-7020-15-3L,all,in_package_form,True
+CVC-7020-15-3L,all,length_cm,15
+CVC-7020-15-3L,all,lumen_count,3
+CVC-7020-15-3L,all,manufacturer_address,"1 Example Road, Kottayam, Kerala, India (FICTIONAL)"
+CVC-7020-15-3L,all,manufacturer_name,Zenith Demo Medical Pvt. Ltd. (FICTIONAL)
+CVC-7020-15-3L,all,manufacturer_outside_eu,True
+CVC-7020-15-3L,all,mri_safety,MR Unsafe
+CVC-7020-15-3L,all,rx_device,True
+CVC-7020-15-3L,all,shelf_life_months,24
+CVC-7020-15-3L,all,single_use,True
+CVC-7020-15-3L,all,sterile,True
+CVC-7020-15-3L,all,sterilization_method,EO
+CVC-7020-15-3L,all,udi_exception_claimed,False
+CVC-7020-15-3L,unit,approved_gtin,00614141702022
+CVC-7020-15-3L,unit,units_per_pack,1
+CVC-7020-15-3L,shelf,approved_gtin,10614141702029
+CVC-7020-15-3L,shelf,units_per_pack,5
+CVC-7020-20-1L,all,authorised_rep_address,"1 Voorbeeldstraat, 1000 AA Amsterdam, Netherlands (FICTIONAL)"
+CVC-7020-20-1L,all,authorised_rep_name,Zenith Demo EU Representative B.V. (FICTIONAL)
+CVC-7020-20-1L,all,custom_made_device,False
+CVC-7020-20-1L,all,device_name,CentraLine Demo CVC
+CVC-7020-20-1L,all,eu_notified_body_id,NB-DEMO-0000
+CVC-7020-20-1L,all,french_size,7
+CVC-7020-20-1L,all,has_expiration_date,True
+CVC-7020-20-1L,all,has_lot_or_batch_number,True
+CVC-7020-20-1L,all,in_package_form,True
+CVC-7020-20-1L,all,length_cm,20
+CVC-7020-20-1L,all,lumen_count,1
+CVC-7020-20-1L,all,manufacturer_address,"1 Example Road, Kottayam, Kerala, India (FICTIONAL)"
+CVC-7020-20-1L,all,manufacturer_name,Zenith Demo Medical Pvt. Ltd. (FICTIONAL)
+CVC-7020-20-1L,all,manufacturer_outside_eu,True
+CVC-7020-20-1L,all,mri_safety,MR Unsafe
+CVC-7020-20-1L,all,rx_device,True
+CVC-7020-20-1L,all,shelf_life_months,24
+CVC-7020-20-1L,all,single_use,True
+CVC-7020-20-1L,all,sterile,True
+CVC-7020-20-1L,all,sterilization_method,EO
+CVC-7020-20-1L,all,udi_exception_claimed,False
+CVC-7020-20-1L,unit,approved_gtin,00614141702039
+CVC-7020-20-1L,unit,units_per_pack,1
+CVC-7020-20-1L,shelf,approved_gtin,10614141702036
+CVC-7020-20-1L,shelf,units_per_pack,5
+CVC-7020-20-3L,all,authorised_rep_address,"1 Voorbeeldstraat, 1000 AA Amsterdam, Netherlands (FICTIONAL)"
+CVC-7020-20-3L,all,authorised_rep_name,Zenith Demo EU Representative B.V. (FICTIONAL)
+CVC-7020-20-3L,all,custom_made_device,False
+CVC-7020-20-3L,all,device_name,CentraLine Demo CVC
+CVC-7020-20-3L,all,eu_notified_body_id,NB-DEMO-0000
+CVC-7020-20-3L,all,french_size,7
+CVC-7020-20-3L,all,has_expiration_date,True
+CVC-7020-20-3L,all,has_lot_or_batch_number,True
+CVC-7020-20-3L,all,in_package_form,True
+CVC-7020-20-3L,all,length_cm,20
+CVC-7020-20-3L,all,lumen_count,3
+CVC-7020-20-3L,all,manufacturer_address,"1 Example Road, Kottayam, Kerala, India (FICTIONAL)"
+CVC-7020-20-3L,all,manufacturer_name,Zenith Demo Medical Pvt. Ltd. (FICTIONAL)
+CVC-7020-20-3L,all,manufacturer_outside_eu,True
+CVC-7020-20-3L,all,mri_safety,MR Unsafe
+CVC-7020-20-3L,all,rx_device,True
+CVC-7020-20-3L,all,shelf_life_months,24
+CVC-7020-20-3L,all,single_use,True
+CVC-7020-20-3L,all,sterile,True
+CVC-7020-20-3L,all,sterilization_method,EO
+CVC-7020-20-3L,all,udi_exception_claimed,False
+CVC-7020-20-3L,unit,approved_gtin,00614141702046
+CVC-7020-20-3L,unit,units_per_pack,1
+CVC-7020-20-3L,shelf,approved_gtin,10614141702043
+CVC-7020-20-3L,shelf,units_per_pack,5

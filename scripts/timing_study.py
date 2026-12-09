@@ -34,12 +34,34 @@ from labeltwin.evaluation.timing import (
 from labeltwin.rules.loader import Dataset, load_dataset
 from labeltwin_api.config import REPO_ROOT
 
-TASKS = {"A": "CE-04", "B": "CE-12"}
+# Study v1 (2 reviewers, impact step only) and v2 (4 reviewers, the whole cycle: docs/timing-study-v2).
+STUDIES = {
+    "v1": {"tasks": {"A": "CE-04", "B": "CE-12"}, "docs": "timing-study", "data": "timing_study"},
+    "v2": {
+        "tasks": {"C": "CE-09", "D": "CE-13"},
+        "docs": "timing-study-v2",
+        "data": "timing_study_v2",
+    },
+}
+TASKS = dict(STUDIES["v1"]["tasks"])  # type: ignore[arg-type]
+STUDY = "v1"
+# v2 artwork step: the text a reviewer must write for an element, from the change notice itself.
+TASK_TEXT = {"D": {"CE_NOTIFIED_BODY_ID": "NB-DEMO-1111"}}
+V2_SHEET_FIELDS = ("minutes_impact", "minutes_artwork", "minutes_proofread", "confidence")
 TRAINING = "CE-01"  # Demo A: used for the untimed orientation in both methods
 ORACLE = REPO_ROOT / "data" / "oracle_manifests" / "change_events_v1.yaml"
 DOCS = REPO_ROOT / "docs" / "timing-study"
 DATA = REPO_ROOT / "data" / "timing_study"
 OUT_ROOT = REPO_ROOT / "artifacts" / "timing_study"
+
+
+def use_study(name: str) -> None:
+    """Point the module at study v1 (default) or v2: tasks and folders."""
+    global TASKS, STUDY, DOCS, DATA, OUT_ROOT
+    cfg = STUDIES[name]
+    STUDY, TASKS = name, dict(cfg["tasks"])  # type: ignore[arg-type]
+    DOCS, DATA = REPO_ROOT / "docs" / str(cfg["docs"]), REPO_ROOT / "data" / str(cfg["data"])
+    OUT_ROOT = REPO_ROOT / "artifacts" / ("timing_study" if name == "v1" else "timing_study_v2")
 
 
 def events(ds: Dataset) -> dict[str, OracleEvent]:
@@ -95,7 +117,25 @@ def materials(ds: Dataset) -> dict[str, str]:
             view = ds.family.fact_view(sku.id, ds.baseline.revision, pack.level.value)
             for k in ("approved_gtin", "units_per_pack"):
                 facts.append([sku.id, pack.level.value, k, view[k]])
-    return {"label_register.csv": _csv(register), "product_facts.csv": _csv(facts)}
+    files = {"label_register.csv": _csv(register), "product_facts.csv": _csv(facts)}
+    if STUDY == "v2":  # the by-hand arm proofreads against the rules (PROTOCOL.md)
+        table: list[list[Any]] = [["rule", "market", "applies_when", "requires", "cited_clause"]]
+        for r in sorted(ds.rules, key=lambda r: r.key):
+            requires = "; ".join(
+                f"{o.element_key} ({o.required_from_fact or o.required_phrase or o.required_symbol})"
+                for o in r.obligations
+            )
+            table.append(
+                [
+                    r.key,
+                    r.jurisdiction.value,
+                    json.dumps(r.applicability.model_dump(mode="json", exclude_none=True)),
+                    requires,
+                    r.source.citation,
+                ]
+            )
+        files["rule_table.csv"] = _csv(table)
+    return files
 
 
 def answers(ds: Dataset) -> str:
@@ -131,6 +171,18 @@ def answers(ds: Dataset) -> str:
             for vid, ch in sorted(exp.items())
         ]
         lines.append("")
+    if STUDY == "v2":
+        lines += [
+            "## Notes for scoring (v2)",
+            "",
+            "- Score as in v1 (labels found, element changes, decision) AND the artwork step: for Task D",
+            "  every affected label must carry the new notified body number NB-DEMO-1111 in its",
+            "  `requested_edit`; a label without it counts as a wording error.",
+            "- Task C removes the sterile indication on every label; there is no wording to check.",
+            "- Pre-existing issues the change does not cause are not part of the answer (as in v1).",
+            "- Record minutes per step and confidence (1-5) in the timing sheet; blank = not recorded.",
+        ]
+        return "\n".join(lines) + "\n"
     lines += [
         "## Notes for scoring",
         "",
@@ -212,13 +264,60 @@ def _table(
     return "\n".join(lines) + "\n"
 
 
-def status(data: Path = DATA) -> list[str]:
+def wording_errors(task: str, raw: dict[str, Any], event: OracleEvent) -> int | None:
+    """Task D: affected labels whose submission lacks the new notified body number. None if the
+    task has no wording to check."""
+    wanted = TASK_TEXT.get(task)
+    if not wanted:
+        return None
+    errors = 0
+    got = raw.get("affected") or {}
+    for vid, changes in expected_changes(event).items():
+        for _, element in changes:
+            text = wanted.get(element)
+            if text is None:
+                continue
+            edits = [
+                str(c.get("requested_edit") or "")
+                for c in got.get(vid) or []
+                if c.get("element") == element
+            ]
+            errors += not any(text.lower() in e.lower() for e in edits)
+    return errors
+
+
+def _cell(x: dict[str, Any], key: str) -> str:
+    return "blank" if x.get(key) is None else str(x[key])
+
+
+def _extras_table(scores: list[SessionScore], extras: dict[tuple[str, str], dict[str, Any]]) -> str:
+    lines = [
+        "",
+        "## Whole-cycle detail (study v2)",
+        "",
+        "| Reviewer | Task | Method | Impact min | Artwork min | Proofread min | Wording errors "
+        "| Confidence (1-5) |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for s in sorted(scores, key=lambda s: (s.reviewer, s.order)):
+        x = extras.get((s.reviewer, s.task), {})
+        wording = "n/a" if x.get("wording_errors") is None else x["wording_errors"]
+        lines.append(
+            f"| {s.reviewer} | {s.task} | {s.method} | {_cell(x, 'minutes_impact')} | "
+            f"{_cell(x, 'minutes_artwork')} | {_cell(x, 'minutes_proofread')} | {wording} | "
+            f"{_cell(x, 'confidence')} |"
+        )
+    return "\n".join(lines) + "\n"
+
+
+def status(data: Path | None = None) -> list[str]:
     """Exactly which reviewer, task and field are still missing (blank values are left blank)."""
+    data = data or DATA
     missing: list[str] = []
     sheet = list(csv.DictReader((data / "timing_sheet.csv").read_text("utf-8").splitlines()))
     for row in sheet:
         who = f"{row['reviewer']} task {row['task']} ({row['method']})"
-        for f in SHEET_FIELDS:
+        for f in SHEET_FIELDS + (V2_SHEET_FIELDS if STUDY == "v2" else ()):
             if not (row.get(f) or "").strip():
                 missing.append(f"{who}: timing sheet '{f}'")
         sub_path = data / "submissions" / f"{row['reviewer']}-{row['task']}.yaml"
@@ -238,23 +337,26 @@ def status(data: Path = DATA) -> list[str]:
 
 def score(
     ds: Dataset,
-    data: Path = DATA,
-    out_root: Path = OUT_ROOT,
+    data: Path | None = None,
+    out_root: Path | None = None,
     rehearsal: bool = False,
 ) -> Path:
     """Scores every session that has a submission; sessions without one are listed as not
     collected. A malformed submission is refused, never repaired."""
+    data, out_root = data or DATA, out_root or OUT_ROOT
     ev = events(ds)
     variants = list(baseline_label_states(ds))
     sheet = list(csv.DictReader((data / "timing_sheet.csv").read_text("utf-8").splitlines()))
     scores, roles, problems, not_collected = [], {}, [], []
+    extras: dict[tuple[str, str], dict[str, Any]] = {}
     for row in sheet:
         sub_path = data / "submissions" / f"{row['reviewer']}-{row['task']}.yaml"
         if not sub_path.is_file():
             not_collected.append(f"{row['reviewer']} task {row['task']} ({row['method']})")
             continue
+        raw = yaml.safe_load(sub_path.read_text("utf-8"))
         try:
-            sub = parse_submission(yaml.safe_load(sub_path.read_text("utf-8")), variants)
+            sub = parse_submission(raw, variants)
         except SubmissionError as exc:
             problems.append(f"{sub_path.name}: {exc}")
             continue
@@ -264,6 +366,11 @@ def score(
         if (row.get("reviewer_role") or "").strip():  # a blank cell never erases a role
             roles[row["reviewer"]] = row["reviewer_role"].strip()
         scores.append(score_session(ev[TASKS[row["task"]]], sub, row))
+        if STUDY == "v2":
+            extras[(row["reviewer"], row["task"])] = {
+                "wording_errors": wording_errors(row["task"], raw, ev[TASKS[row["task"]]]),
+                **{f: (row.get(f) or "").strip() or None for f in V2_SHEET_FIELDS},
+            }
     if problems:
         raise SystemExit("Refused:\n  - " + "\n  - ".join(problems))
     if not scores:
@@ -283,9 +390,15 @@ def score(
         "utf-8",
         newline="\n",
     )
-    (out / "results.md").write_text(
-        _table(scores, roles, not_collected, rehearsal), "utf-8", newline="\n"
-    )
+    md = _table(scores, roles, not_collected, rehearsal)
+    if extras:
+        (out / "extras.json").write_text(
+            json.dumps({f"{r}-{t}": v for (r, t), v in sorted(extras.items())}, indent=2) + "\n",
+            "utf-8",
+            newline="\n",
+        )
+        md += _extras_table(scores, extras)
+    (out / "results.md").write_text(md, "utf-8", newline="\n")
     return out
 
 
@@ -351,20 +464,23 @@ def rehearsal(csv_path: Path, minutes_by_session: dict[tuple[str, str], int], ou
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("command", choices=["materials", "answers", "status", "score", "rehearsal"])
+    ap.add_argument("--study", choices=sorted(STUDIES), default="v1", help="v1 (2 reviewers) or v2")
     ap.add_argument("--csv", type=Path, help="rehearsal CSV")
     ap.add_argument(
         "--minutes", default="", help="rehearsal minutes, e.g. R1-A=15,R1-B=22,R2-A=21,R2-B=16"
     )
     args = ap.parse_args()
+    use_study(args.study)
     ds = load_dataset()
+    folder = STUDIES[args.study]["docs"]
     if args.command == "materials":
         (DOCS / "materials").mkdir(parents=True, exist_ok=True)
         for name, text in materials(ds).items():
             (DOCS / "materials" / name).write_text(text, "utf-8", newline="\n")
-            print(f"wrote docs/timing-study/materials/{name}")
+            print(f"wrote docs/{folder}/materials/{name}")
     elif args.command == "answers":
         (DOCS / "ANSWER-KEY-facilitator-only.md").write_text(answers(ds), "utf-8", newline="\n")
-        print("wrote docs/timing-study/ANSWER-KEY-facilitator-only.md")
+        print(f"wrote docs/{folder}/ANSWER-KEY-facilitator-only.md")
     elif args.command == "status":
         missing = status()
         print("\n".join(f"- {m}" for m in missing) or "Everything collected.")

@@ -1,5 +1,39 @@
 # Changelog
 
+## Unreleased — 2026-12-10 · Kits for the two outside checks: RA review and the whole-cycle timing study
+
+- **RA review packet** (`scripts/ra_packet.py` -> `docs/ra-review/`, 23-page `RA_REVIEW_PACKET.pdf`): a cover note, an
+  answer sheet for all 18 rules (10 active + 8 proposed, scope / requirement / exceptions / clause), 12 open
+  interpretations, every phrase in every language with who wrote and reviewed it (the Greek and "custom-made"
+  wording marked AI-written, never reviewed), a sign-off form, and the rules with the saved official text. Generated
+  from the rule files, so it cannot drift. It claims no review that has not happened.
+- **Timing study v2 kit** (`scripts/timing_study.py --study v2`): Tasks C (CE-09) and D (CE-13), change notices,
+  submission form (redline sheet, confidence), facilitator script, printed materials plus a rule table, the
+  facilitator-only answer key, the 8-session crossover sheet (`data/timing_study_v2/`). Scoring adds minutes per step,
+  confidence and wording errors (Task D: the new notified body number). v1 behaviour and files are unchanged.
+- Protocol deviation recorded before any session: the "seeded faults" paragraph is not run in this round (see
+  `docs/timing-study-v2/PROTOCOL.md`, Deviations).
+- No sessions have been run and no outside review has been received: both kits are ready to use, not results.
+
+## Unreleased — 2026-12-09 · Blind symbol finder, model comparison and a hosted-demo image (scorecard phase 6, ADR-057)
+
+- **Blind symbol finder** (`labeltwin.verification.symbol_find`): finds which of the project's own symbols are in
+  a picture and where, with no layout needed (the live scanner needs one). Classical template matching in plain
+  numpy: no model, no network, no new dependency, deterministic. About 5 s per label picture.
+- **Measured on damaged pictures** (`scripts/symbol_detection_study.py`, `artifacts/symbol_detection/20261209-181552`):
+  8 labels, 26 placed symbols per condition. 100% found, 0 wrong symbols, at most 0.12 false hits per label on clean,
+  blur, noise, shrunk to 40% and JPEG quality 30. **Turned 3 degrees: 65%. All damage together: 77%.** A symbol
+  painted out was reported 0 of 9 times. Simulated damage of our own exports, not photos; the finder knows only
+  this project's schematic drawings, not the licensed ISO artwork. Turning is its known weakness.
+- **Model comparison** (`scripts/compare_models.py`): one table per model next to the two no-AI baselines (standard
+  layout, fixed search). From saved runs it shows gemini-2.5-flash with prompt v3 following 7 of 10 wishes against
+  2 for the fixed search and 4 for the standard layout. `--live --models a,b` asks other models (uses quota; not
+  run yet, because no live call has been approved).
+- **Hosted demo:** the API serves the built web app at `/` when `WEB_DIST_DIR` is set (off by default). A
+  `Dockerfile`, `.dockerignore`, `deploy/start.sh` and `docs/hosted-demo.md` describe one container for the whole
+  demo, with no secrets in the image and fresh random demo passwords printed once to its log. The image has NOT
+  been built or run yet.
+
 ## Unreleased — 2026-12-09 · Four more EU rules: device name, pack contents, custom-made, eIFU (scorecard phase 3, ADR-056)
 
 - **EU-DEVICE-NAME** (MDR Annex I 23.2(a)) and **EU-PACKAGE-CONTENTS** (the "contents of the packaging" part of

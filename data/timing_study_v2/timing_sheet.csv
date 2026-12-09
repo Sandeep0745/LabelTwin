@@ -1,0 +1,9 @@
+reviewer,reviewer_role,labelling_experience,order,task,method,start,end,paused,completed,minutes_impact,minutes_artwork,minutes_proofread,confidence,notes
+R1,,,1,C,manual,,,,,,,,,
+R1,,,2,D,labeltwin,,,,,,,,,
+R2,,,1,C,labeltwin,,,,,,,,,
+R2,,,2,D,manual,,,,,,,,,
+R3,,,1,D,manual,,,,,,,,,
+R3,,,2,C,labeltwin,,,,,,,,,
+R4,,,1,D,labeltwin,,,,,,,,,
+R4,,,2,C,manual,,,,,,,,,

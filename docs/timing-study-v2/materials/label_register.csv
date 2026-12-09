@@ -1,0 +1,201 @@
+label_id,sku,pack_level,market,language,element,type,printed_today
+CVC-7020-15-1L:shelf:EU-de,CVC-7020-15-1L,shelf,EU,de,CE_MARK,symbol,[symbol CE_MARK] CE marking of conformity
+CVC-7020-15-1L:shelf:EU-de,CVC-7020-15-1L,shelf,EU,de,CE_NOTIFIED_BODY_ID,text,NB-DEMO-0000
+CVC-7020-15-1L:shelf:EU-de,CVC-7020-15-1L,shelf,EU,de,DO_NOT_REUSE_SYMBOL,symbol,[symbol DO_NOT_REUSE] Do not re-use
+CVC-7020-15-1L:shelf:EU-de,CVC-7020-15-1L,shelf,EU,de,SINGLE_USE_STATEMENT,phrase,[phrase SINGLE_USE] Nur zum Einmalgebrauch. Nicht wiederverwenden.
+CVC-7020-15-1L:shelf:EU-de,CVC-7020-15-1L,shelf,EU,de,STERILE_INDICATION,symbol,EO
+CVC-7020-15-1L:shelf:EU-de,CVC-7020-15-1L,shelf,EU,de,UDI_DI,machine_readable_and_hri,10614141702012
+CVC-7020-15-1L:shelf:EU-en,CVC-7020-15-1L,shelf,EU,en,CE_MARK,symbol,[symbol CE_MARK] CE marking of conformity
+CVC-7020-15-1L:shelf:EU-en,CVC-7020-15-1L,shelf,EU,en,CE_NOTIFIED_BODY_ID,text,NB-DEMO-0000
+CVC-7020-15-1L:shelf:EU-en,CVC-7020-15-1L,shelf,EU,en,DO_NOT_REUSE_SYMBOL,symbol,[symbol DO_NOT_REUSE] Do not re-use
+CVC-7020-15-1L:shelf:EU-en,CVC-7020-15-1L,shelf,EU,en,SINGLE_USE_STATEMENT,phrase,[phrase SINGLE_USE] Single use only. Do not re-use.
+CVC-7020-15-1L:shelf:EU-en,CVC-7020-15-1L,shelf,EU,en,STERILE_INDICATION,symbol,EO
+CVC-7020-15-1L:shelf:EU-en,CVC-7020-15-1L,shelf,EU,en,UDI_DI,machine_readable_and_hri,10614141702012
+CVC-7020-15-1L:shelf:EU-fr,CVC-7020-15-1L,shelf,EU,fr,CE_MARK,symbol,[symbol CE_MARK] CE marking of conformity
+CVC-7020-15-1L:shelf:EU-fr,CVC-7020-15-1L,shelf,EU,fr,CE_NOTIFIED_BODY_ID,text,NB-DEMO-0000
+CVC-7020-15-1L:shelf:EU-fr,CVC-7020-15-1L,shelf,EU,fr,DO_NOT_REUSE_SYMBOL,symbol,[symbol DO_NOT_REUSE] Do not re-use
+CVC-7020-15-1L:shelf:EU-fr,CVC-7020-15-1L,shelf,EU,fr,SINGLE_USE_STATEMENT,phrase,[phrase SINGLE_USE] À usage unique. Ne pas réutiliser.
+CVC-7020-15-1L:shelf:EU-fr,CVC-7020-15-1L,shelf,EU,fr,STERILE_INDICATION,symbol,EO
+CVC-7020-15-1L:shelf:EU-fr,CVC-7020-15-1L,shelf,EU,fr,UDI_DI,machine_readable_and_hri,10614141702012
+CVC-7020-15-1L:shelf:US-en,CVC-7020-15-1L,shelf,US,en,MANUFACTURER_ADDRESS,text,"1 Example Road, Kottayam, Kerala, India (FICTIONAL)"
+CVC-7020-15-1L:shelf:US-en,CVC-7020-15-1L,shelf,US,en,MANUFACTURER_NAME,text,Zenith Demo Medical Pvt. Ltd. (FICTIONAL)
+CVC-7020-15-1L:shelf:US-en,CVC-7020-15-1L,shelf,US,en,MR_UNSAFE_SYMBOL,symbol,[symbol MR_UNSAFE] MR Unsafe
+CVC-7020-15-1L:shelf:US-en,CVC-7020-15-1L,shelf,US,en,RX_STATEMENT,phrase,[phrase RX_ONLY] Rx only
+CVC-7020-15-1L:shelf:US-en,CVC-7020-15-1L,shelf,US,en,UDI_DI,machine_readable_and_hri,10614141702012
+CVC-7020-15-1L:unit:EU-de,CVC-7020-15-1L,unit,EU,de,CE_MARK,symbol,[symbol CE_MARK] CE marking of conformity
+CVC-7020-15-1L:unit:EU-de,CVC-7020-15-1L,unit,EU,de,CE_NOTIFIED_BODY_ID,text,NB-DEMO-0000
+CVC-7020-15-1L:unit:EU-de,CVC-7020-15-1L,unit,EU,de,DO_NOT_REUSE_SYMBOL,symbol,[symbol DO_NOT_REUSE] Do not re-use
+CVC-7020-15-1L:unit:EU-de,CVC-7020-15-1L,unit,EU,de,LOT_NUMBER,symbol,[symbol LOT] Batch code
+CVC-7020-15-1L:unit:EU-de,CVC-7020-15-1L,unit,EU,de,SINGLE_USE_STATEMENT,phrase,[phrase SINGLE_USE] Nur zum Einmalgebrauch. Nicht wiederverwenden.
+CVC-7020-15-1L:unit:EU-de,CVC-7020-15-1L,unit,EU,de,STERILE_INDICATION,symbol,EO
+CVC-7020-15-1L:unit:EU-de,CVC-7020-15-1L,unit,EU,de,UDI_DI,machine_readable_and_hri,00614141702015
+CVC-7020-15-1L:unit:EU-en,CVC-7020-15-1L,unit,EU,en,CE_MARK,symbol,[symbol CE_MARK] CE marking of conformity
+CVC-7020-15-1L:unit:EU-en,CVC-7020-15-1L,unit,EU,en,CE_NOTIFIED_BODY_ID,text,NB-DEMO-0000
+CVC-7020-15-1L:unit:EU-en,CVC-7020-15-1L,unit,EU,en,DO_NOT_REUSE_SYMBOL,symbol,[symbol DO_NOT_REUSE] Do not re-use
+CVC-7020-15-1L:unit:EU-en,CVC-7020-15-1L,unit,EU,en,LOT_NUMBER,symbol,[symbol LOT] Batch code
+CVC-7020-15-1L:unit:EU-en,CVC-7020-15-1L,unit,EU,en,SINGLE_USE_STATEMENT,phrase,[phrase SINGLE_USE] Single use only. Do not re-use.
+CVC-7020-15-1L:unit:EU-en,CVC-7020-15-1L,unit,EU,en,STERILE_INDICATION,symbol,EO
+CVC-7020-15-1L:unit:EU-en,CVC-7020-15-1L,unit,EU,en,UDI_DI,machine_readable_and_hri,00614141702015
+CVC-7020-15-1L:unit:EU-fr,CVC-7020-15-1L,unit,EU,fr,CE_MARK,symbol,[symbol CE_MARK] CE marking of conformity
+CVC-7020-15-1L:unit:EU-fr,CVC-7020-15-1L,unit,EU,fr,CE_NOTIFIED_BODY_ID,text,NB-DEMO-0000
+CVC-7020-15-1L:unit:EU-fr,CVC-7020-15-1L,unit,EU,fr,DO_NOT_REUSE_SYMBOL,symbol,[symbol DO_NOT_REUSE] Do not re-use
+CVC-7020-15-1L:unit:EU-fr,CVC-7020-15-1L,unit,EU,fr,LOT_NUMBER,symbol,[symbol LOT] Batch code
+CVC-7020-15-1L:unit:EU-fr,CVC-7020-15-1L,unit,EU,fr,SINGLE_USE_STATEMENT,phrase,[phrase SINGLE_USE] À usage unique. Ne pas réutiliser.
+CVC-7020-15-1L:unit:EU-fr,CVC-7020-15-1L,unit,EU,fr,STERILE_INDICATION,symbol,EO
+CVC-7020-15-1L:unit:EU-fr,CVC-7020-15-1L,unit,EU,fr,UDI_DI,machine_readable_and_hri,00614141702015
+CVC-7020-15-1L:unit:US-en,CVC-7020-15-1L,unit,US,en,MANUFACTURER_ADDRESS,text,"1 Example Road, Kottayam, Kerala, India (FICTIONAL)"
+CVC-7020-15-1L:unit:US-en,CVC-7020-15-1L,unit,US,en,MANUFACTURER_NAME,text,Zenith Demo Medical Pvt. Ltd. (FICTIONAL)
+CVC-7020-15-1L:unit:US-en,CVC-7020-15-1L,unit,US,en,MARKETING_TAGLINE,text,CentraLine: confident central access
+CVC-7020-15-1L:unit:US-en,CVC-7020-15-1L,unit,US,en,MR_UNSAFE_SYMBOL,symbol,[symbol MR_UNSAFE] MR Unsafe
+CVC-7020-15-1L:unit:US-en,CVC-7020-15-1L,unit,US,en,RX_STATEMENT,phrase,[phrase RX_ONLY] Rx only
+CVC-7020-15-1L:unit:US-en,CVC-7020-15-1L,unit,US,en,UDI_DI,machine_readable_and_hri,00614141702015
+CVC-7020-15-3L:shelf:EU-de,CVC-7020-15-3L,shelf,EU,de,CE_MARK,symbol,[symbol CE_MARK] CE marking of conformity
+CVC-7020-15-3L:shelf:EU-de,CVC-7020-15-3L,shelf,EU,de,CE_NOTIFIED_BODY_ID,text,NB-DEMO-0000
+CVC-7020-15-3L:shelf:EU-de,CVC-7020-15-3L,shelf,EU,de,DO_NOT_REUSE_SYMBOL,symbol,[symbol DO_NOT_REUSE] Do not re-use
+CVC-7020-15-3L:shelf:EU-de,CVC-7020-15-3L,shelf,EU,de,SINGLE_USE_STATEMENT,phrase,[phrase SINGLE_USE] Nur zum Einmalgebrauch. Nicht wiederverwenden.
+CVC-7020-15-3L:shelf:EU-de,CVC-7020-15-3L,shelf,EU,de,STERILE_INDICATION,symbol,EO
+CVC-7020-15-3L:shelf:EU-de,CVC-7020-15-3L,shelf,EU,de,UDI_DI,machine_readable_and_hri,10614141702029
+CVC-7020-15-3L:shelf:EU-en,CVC-7020-15-3L,shelf,EU,en,CE_MARK,symbol,[symbol CE_MARK] CE marking of conformity
+CVC-7020-15-3L:shelf:EU-en,CVC-7020-15-3L,shelf,EU,en,CE_NOTIFIED_BODY_ID,text,NB-DEMO-0000
+CVC-7020-15-3L:shelf:EU-en,CVC-7020-15-3L,shelf,EU,en,DO_NOT_REUSE_SYMBOL,symbol,[symbol DO_NOT_REUSE] Do not re-use
+CVC-7020-15-3L:shelf:EU-en,CVC-7020-15-3L,shelf,EU,en,SINGLE_USE_STATEMENT,phrase,[phrase SINGLE_USE] Single use only. Do not re-use.
+CVC-7020-15-3L:shelf:EU-en,CVC-7020-15-3L,shelf,EU,en,STERILE_INDICATION,symbol,EO
+CVC-7020-15-3L:shelf:EU-en,CVC-7020-15-3L,shelf,EU,en,UDI_DI,machine_readable_and_hri,10614141702029
+CVC-7020-15-3L:shelf:EU-fr,CVC-7020-15-3L,shelf,EU,fr,CE_MARK,symbol,[symbol CE_MARK] CE marking of conformity
+CVC-7020-15-3L:shelf:EU-fr,CVC-7020-15-3L,shelf,EU,fr,CE_NOTIFIED_BODY_ID,text,NB-DEMO-0000
+CVC-7020-15-3L:shelf:EU-fr,CVC-7020-15-3L,shelf,EU,fr,DO_NOT_REUSE_SYMBOL,symbol,[symbol DO_NOT_REUSE] Do not re-use
+CVC-7020-15-3L:shelf:EU-fr,CVC-7020-15-3L,shelf,EU,fr,SINGLE_USE_STATEMENT,phrase,[phrase SINGLE_USE] À usage unique. Ne pas réutiliser.
+CVC-7020-15-3L:shelf:EU-fr,CVC-7020-15-3L,shelf,EU,fr,STERILE_INDICATION,symbol,EO
+CVC-7020-15-3L:shelf:EU-fr,CVC-7020-15-3L,shelf,EU,fr,UDI_DI,machine_readable_and_hri,10614141702029
+CVC-7020-15-3L:shelf:US-en,CVC-7020-15-3L,shelf,US,en,MANUFACTURER_ADDRESS,text,"1 Example Road, Kottayam, Kerala, India (FICTIONAL)"
+CVC-7020-15-3L:shelf:US-en,CVC-7020-15-3L,shelf,US,en,MANUFACTURER_NAME,text,Zenith Demo Medical Pvt. Ltd. (FICTIONAL)
+CVC-7020-15-3L:shelf:US-en,CVC-7020-15-3L,shelf,US,en,MR_UNSAFE_SYMBOL,symbol,[symbol MR_UNSAFE] MR Unsafe
+CVC-7020-15-3L:shelf:US-en,CVC-7020-15-3L,shelf,US,en,RX_STATEMENT,phrase,[phrase RX_ONLY] Rx only
+CVC-7020-15-3L:shelf:US-en,CVC-7020-15-3L,shelf,US,en,UDI_DI,machine_readable_and_hri,10614141702029
+CVC-7020-15-3L:unit:EU-de,CVC-7020-15-3L,unit,EU,de,CE_MARK,symbol,[symbol CE_MARK] CE marking of conformity
+CVC-7020-15-3L:unit:EU-de,CVC-7020-15-3L,unit,EU,de,CE_NOTIFIED_BODY_ID,text,NB-DEMO-0000
+CVC-7020-15-3L:unit:EU-de,CVC-7020-15-3L,unit,EU,de,DO_NOT_REUSE_SYMBOL,symbol,[symbol DO_NOT_REUSE] Do not re-use
+CVC-7020-15-3L:unit:EU-de,CVC-7020-15-3L,unit,EU,de,LOT_NUMBER,symbol,[symbol LOT] Batch code
+CVC-7020-15-3L:unit:EU-de,CVC-7020-15-3L,unit,EU,de,SINGLE_USE_STATEMENT,phrase,[phrase SINGLE_USE] Nur zum Einmalgebrauch. Nicht wiederverwenden.
+CVC-7020-15-3L:unit:EU-de,CVC-7020-15-3L,unit,EU,de,STERILE_INDICATION,symbol,EO
+CVC-7020-15-3L:unit:EU-de,CVC-7020-15-3L,unit,EU,de,UDI_DI,machine_readable_and_hri,00614141702022
+CVC-7020-15-3L:unit:EU-en,CVC-7020-15-3L,unit,EU,en,CE_MARK,symbol,[symbol CE_MARK] CE marking of conformity
+CVC-7020-15-3L:unit:EU-en,CVC-7020-15-3L,unit,EU,en,CE_NOTIFIED_BODY_ID,text,NB-DEMO-0000
+CVC-7020-15-3L:unit:EU-en,CVC-7020-15-3L,unit,EU,en,DO_NOT_REUSE_SYMBOL,symbol,[symbol DO_NOT_REUSE] Do not re-use
+CVC-7020-15-3L:unit:EU-en,CVC-7020-15-3L,unit,EU,en,LOT_NUMBER,symbol,[symbol LOT] Batch code
+CVC-7020-15-3L:unit:EU-en,CVC-7020-15-3L,unit,EU,en,SINGLE_USE_STATEMENT,phrase,[phrase SINGLE_USE] Single use only. Do not re-use.
+CVC-7020-15-3L:unit:EU-en,CVC-7020-15-3L,unit,EU,en,STERILE_INDICATION,symbol,EO
+CVC-7020-15-3L:unit:EU-en,CVC-7020-15-3L,unit,EU,en,UDI_DI,machine_readable_and_hri,00614141702022
+CVC-7020-15-3L:unit:EU-fr,CVC-7020-15-3L,unit,EU,fr,CE_MARK,symbol,[symbol CE_MARK] CE marking of conformity
+CVC-7020-15-3L:unit:EU-fr,CVC-7020-15-3L,unit,EU,fr,CE_NOTIFIED_BODY_ID,text,NB-DEMO-0000
+CVC-7020-15-3L:unit:EU-fr,CVC-7020-15-3L,unit,EU,fr,DO_NOT_REUSE_SYMBOL,symbol,[symbol DO_NOT_REUSE] Do not re-use
+CVC-7020-15-3L:unit:EU-fr,CVC-7020-15-3L,unit,EU,fr,LOT_NUMBER,symbol,[symbol LOT] Batch code
+CVC-7020-15-3L:unit:EU-fr,CVC-7020-15-3L,unit,EU,fr,SINGLE_USE_STATEMENT,phrase,[phrase SINGLE_USE] À usage unique. Ne pas réutiliser.
+CVC-7020-15-3L:unit:EU-fr,CVC-7020-15-3L,unit,EU,fr,STERILE_INDICATION,symbol,EO
+CVC-7020-15-3L:unit:EU-fr,CVC-7020-15-3L,unit,EU,fr,UDI_DI,machine_readable_and_hri,00614141702022
+CVC-7020-15-3L:unit:US-en,CVC-7020-15-3L,unit,US,en,MANUFACTURER_ADDRESS,text,"1 Example Road, Kottayam, Kerala, India (FICTIONAL)"
+CVC-7020-15-3L:unit:US-en,CVC-7020-15-3L,unit,US,en,MANUFACTURER_NAME,text,Zenith Demo Medical Pvt. Ltd. (FICTIONAL)
+CVC-7020-15-3L:unit:US-en,CVC-7020-15-3L,unit,US,en,MARKETING_TAGLINE,text,CentraLine: confident central access
+CVC-7020-15-3L:unit:US-en,CVC-7020-15-3L,unit,US,en,MR_UNSAFE_SYMBOL,symbol,[symbol MR_UNSAFE] MR Unsafe
+CVC-7020-15-3L:unit:US-en,CVC-7020-15-3L,unit,US,en,RX_STATEMENT,phrase,[phrase RX_ONLY] Rx only
+CVC-7020-15-3L:unit:US-en,CVC-7020-15-3L,unit,US,en,UDI_DI,machine_readable_and_hri,00614141702022
+CVC-7020-20-1L:shelf:EU-de,CVC-7020-20-1L,shelf,EU,de,CE_MARK,symbol,[symbol CE_MARK] CE marking of conformity
+CVC-7020-20-1L:shelf:EU-de,CVC-7020-20-1L,shelf,EU,de,CE_NOTIFIED_BODY_ID,text,NB-DEMO-0000
+CVC-7020-20-1L:shelf:EU-de,CVC-7020-20-1L,shelf,EU,de,DO_NOT_REUSE_SYMBOL,symbol,[symbol DO_NOT_REUSE] Do not re-use
+CVC-7020-20-1L:shelf:EU-de,CVC-7020-20-1L,shelf,EU,de,SINGLE_USE_STATEMENT,phrase,[phrase SINGLE_USE] Nur zum Einmalgebrauch. Nicht wiederverwenden.
+CVC-7020-20-1L:shelf:EU-de,CVC-7020-20-1L,shelf,EU,de,STERILE_INDICATION,symbol,EO
+CVC-7020-20-1L:shelf:EU-de,CVC-7020-20-1L,shelf,EU,de,UDI_DI,machine_readable_and_hri,10614141702036
+CVC-7020-20-1L:shelf:EU-en,CVC-7020-20-1L,shelf,EU,en,CE_MARK,symbol,[symbol CE_MARK] CE marking of conformity
+CVC-7020-20-1L:shelf:EU-en,CVC-7020-20-1L,shelf,EU,en,CE_NOTIFIED_BODY_ID,text,NB-DEMO-0000
+CVC-7020-20-1L:shelf:EU-en,CVC-7020-20-1L,shelf,EU,en,DO_NOT_REUSE_SYMBOL,symbol,[symbol DO_NOT_REUSE] Do not re-use
+CVC-7020-20-1L:shelf:EU-en,CVC-7020-20-1L,shelf,EU,en,SINGLE_USE_STATEMENT,phrase,[phrase SINGLE_USE] Single use only. Do not re-use.
+CVC-7020-20-1L:shelf:EU-en,CVC-7020-20-1L,shelf,EU,en,STERILE_INDICATION,symbol,EO
+CVC-7020-20-1L:shelf:EU-en,CVC-7020-20-1L,shelf,EU,en,UDI_DI,machine_readable_and_hri,10614141702036
+CVC-7020-20-1L:shelf:EU-fr,CVC-7020-20-1L,shelf,EU,fr,CE_MARK,symbol,[symbol CE_MARK] CE marking of conformity
+CVC-7020-20-1L:shelf:EU-fr,CVC-7020-20-1L,shelf,EU,fr,CE_NOTIFIED_BODY_ID,text,NB-DEMO-0000
+CVC-7020-20-1L:shelf:EU-fr,CVC-7020-20-1L,shelf,EU,fr,DO_NOT_REUSE_SYMBOL,symbol,[symbol DO_NOT_REUSE] Do not re-use
+CVC-7020-20-1L:shelf:EU-fr,CVC-7020-20-1L,shelf,EU,fr,SINGLE_USE_STATEMENT,phrase,[phrase SINGLE_USE] À usage unique. Ne pas réutiliser.
+CVC-7020-20-1L:shelf:EU-fr,CVC-7020-20-1L,shelf,EU,fr,STERILE_INDICATION,symbol,EO
+CVC-7020-20-1L:shelf:EU-fr,CVC-7020-20-1L,shelf,EU,fr,UDI_DI,machine_readable_and_hri,10614141702036
+CVC-7020-20-1L:shelf:US-en,CVC-7020-20-1L,shelf,US,en,MANUFACTURER_ADDRESS,text,"1 Example Road, Kottayam, Kerala, India (FICTIONAL)"
+CVC-7020-20-1L:shelf:US-en,CVC-7020-20-1L,shelf,US,en,MANUFACTURER_NAME,text,Zenith Demo Medical Pvt. Ltd. (FICTIONAL)
+CVC-7020-20-1L:shelf:US-en,CVC-7020-20-1L,shelf,US,en,MR_UNSAFE_SYMBOL,symbol,[symbol MR_UNSAFE] MR Unsafe
+CVC-7020-20-1L:shelf:US-en,CVC-7020-20-1L,shelf,US,en,RX_STATEMENT,phrase,[phrase RX_ONLY] Rx only
+CVC-7020-20-1L:shelf:US-en,CVC-7020-20-1L,shelf,US,en,UDI_DI,machine_readable_and_hri,10614141702036
+CVC-7020-20-1L:unit:EU-de,CVC-7020-20-1L,unit,EU,de,CE_MARK,symbol,[symbol CE_MARK] CE marking of conformity
+CVC-7020-20-1L:unit:EU-de,CVC-7020-20-1L,unit,EU,de,CE_NOTIFIED_BODY_ID,text,NB-DEMO-0000
+CVC-7020-20-1L:unit:EU-de,CVC-7020-20-1L,unit,EU,de,DO_NOT_REUSE_SYMBOL,symbol,[symbol DO_NOT_REUSE] Do not re-use
+CVC-7020-20-1L:unit:EU-de,CVC-7020-20-1L,unit,EU,de,LOT_NUMBER,symbol,[symbol LOT] Batch code
+CVC-7020-20-1L:unit:EU-de,CVC-7020-20-1L,unit,EU,de,SINGLE_USE_STATEMENT,phrase,[phrase SINGLE_USE] Nur zum Einmalgebrauch. Nicht wiederverwenden.
+CVC-7020-20-1L:unit:EU-de,CVC-7020-20-1L,unit,EU,de,STERILE_INDICATION,symbol,EO
+CVC-7020-20-1L:unit:EU-de,CVC-7020-20-1L,unit,EU,de,UDI_DI,machine_readable_and_hri,00614141702039
+CVC-7020-20-1L:unit:EU-en,CVC-7020-20-1L,unit,EU,en,CE_MARK,symbol,[symbol CE_MARK] CE marking of conformity
+CVC-7020-20-1L:unit:EU-en,CVC-7020-20-1L,unit,EU,en,CE_NOTIFIED_BODY_ID,text,NB-DEMO-0000
+CVC-7020-20-1L:unit:EU-en,CVC-7020-20-1L,unit,EU,en,DO_NOT_REUSE_SYMBOL,symbol,[symbol DO_NOT_REUSE] Do not re-use
+CVC-7020-20-1L:unit:EU-en,CVC-7020-20-1L,unit,EU,en,LOT_NUMBER,symbol,[symbol LOT] Batch code
+CVC-7020-20-1L:unit:EU-en,CVC-7020-20-1L,unit,EU,en,SINGLE_USE_STATEMENT,phrase,[phrase SINGLE_USE] Single use only. Do not re-use.
+CVC-7020-20-1L:unit:EU-en,CVC-7020-20-1L,unit,EU,en,STERILE_INDICATION,symbol,EO
+CVC-7020-20-1L:unit:EU-en,CVC-7020-20-1L,unit,EU,en,UDI_DI,machine_readable_and_hri,00614141702039
+CVC-7020-20-1L:unit:EU-fr,CVC-7020-20-1L,unit,EU,fr,CE_MARK,symbol,[symbol CE_MARK] CE marking of conformity
+CVC-7020-20-1L:unit:EU-fr,CVC-7020-20-1L,unit,EU,fr,CE_NOTIFIED_BODY_ID,text,NB-DEMO-0000
+CVC-7020-20-1L:unit:EU-fr,CVC-7020-20-1L,unit,EU,fr,DO_NOT_REUSE_SYMBOL,symbol,[symbol DO_NOT_REUSE] Do not re-use
+CVC-7020-20-1L:unit:EU-fr,CVC-7020-20-1L,unit,EU,fr,LOT_NUMBER,symbol,[symbol LOT] Batch code
+CVC-7020-20-1L:unit:EU-fr,CVC-7020-20-1L,unit,EU,fr,SINGLE_USE_STATEMENT,phrase,[phrase SINGLE_USE] À usage unique. Ne pas réutiliser.
+CVC-7020-20-1L:unit:EU-fr,CVC-7020-20-1L,unit,EU,fr,STERILE_INDICATION,symbol,EO
+CVC-7020-20-1L:unit:EU-fr,CVC-7020-20-1L,unit,EU,fr,UDI_DI,machine_readable_and_hri,00614141702039
+CVC-7020-20-1L:unit:US-en,CVC-7020-20-1L,unit,US,en,MANUFACTURER_ADDRESS,text,"1 Example Road, Kottayam, Kerala, India (FICTIONAL)"
+CVC-7020-20-1L:unit:US-en,CVC-7020-20-1L,unit,US,en,MANUFACTURER_NAME,text,Zenith Demo Medical Pvt. Ltd. (FICTIONAL)
+CVC-7020-20-1L:unit:US-en,CVC-7020-20-1L,unit,US,en,MARKETING_TAGLINE,text,CentraLine: confident central access
+CVC-7020-20-1L:unit:US-en,CVC-7020-20-1L,unit,US,en,MR_UNSAFE_SYMBOL,symbol,[symbol MR_UNSAFE] MR Unsafe
+CVC-7020-20-1L:unit:US-en,CVC-7020-20-1L,unit,US,en,RX_STATEMENT,phrase,[phrase RX_ONLY] Rx only
+CVC-7020-20-1L:unit:US-en,CVC-7020-20-1L,unit,US,en,UDI_DI,machine_readable_and_hri,00614141702039
+CVC-7020-20-3L:shelf:EU-de,CVC-7020-20-3L,shelf,EU,de,CE_MARK,symbol,[symbol CE_MARK] CE marking of conformity
+CVC-7020-20-3L:shelf:EU-de,CVC-7020-20-3L,shelf,EU,de,CE_NOTIFIED_BODY_ID,text,NB-DEMO-0000
+CVC-7020-20-3L:shelf:EU-de,CVC-7020-20-3L,shelf,EU,de,DO_NOT_REUSE_SYMBOL,symbol,[symbol DO_NOT_REUSE] Do not re-use
+CVC-7020-20-3L:shelf:EU-de,CVC-7020-20-3L,shelf,EU,de,SINGLE_USE_STATEMENT,phrase,[phrase SINGLE_USE] Nur zum Einmalgebrauch. Nicht wiederverwenden.
+CVC-7020-20-3L:shelf:EU-de,CVC-7020-20-3L,shelf,EU,de,STERILE_INDICATION,symbol,EO
+CVC-7020-20-3L:shelf:EU-de,CVC-7020-20-3L,shelf,EU,de,UDI_DI,machine_readable_and_hri,10614141702043
+CVC-7020-20-3L:shelf:EU-en,CVC-7020-20-3L,shelf,EU,en,CE_MARK,symbol,[symbol CE_MARK] CE marking of conformity
+CVC-7020-20-3L:shelf:EU-en,CVC-7020-20-3L,shelf,EU,en,CE_NOTIFIED_BODY_ID,text,NB-DEMO-0000
+CVC-7020-20-3L:shelf:EU-en,CVC-7020-20-3L,shelf,EU,en,DO_NOT_REUSE_SYMBOL,symbol,[symbol DO_NOT_REUSE] Do not re-use
+CVC-7020-20-3L:shelf:EU-en,CVC-7020-20-3L,shelf,EU,en,SINGLE_USE_STATEMENT,phrase,[phrase SINGLE_USE] Single use only. Do not re-use.
+CVC-7020-20-3L:shelf:EU-en,CVC-7020-20-3L,shelf,EU,en,STERILE_INDICATION,symbol,EO
+CVC-7020-20-3L:shelf:EU-en,CVC-7020-20-3L,shelf,EU,en,UDI_DI,machine_readable_and_hri,10614141702043
+CVC-7020-20-3L:shelf:EU-fr,CVC-7020-20-3L,shelf,EU,fr,CE_MARK,symbol,[symbol CE_MARK] CE marking of conformity
+CVC-7020-20-3L:shelf:EU-fr,CVC-7020-20-3L,shelf,EU,fr,CE_NOTIFIED_BODY_ID,text,NB-DEMO-0000
+CVC-7020-20-3L:shelf:EU-fr,CVC-7020-20-3L,shelf,EU,fr,DO_NOT_REUSE_SYMBOL,symbol,[symbol DO_NOT_REUSE] Do not re-use
+CVC-7020-20-3L:shelf:EU-fr,CVC-7020-20-3L,shelf,EU,fr,SINGLE_USE_STATEMENT,phrase,[phrase SINGLE_USE] À usage unique. Ne pas réutiliser.
+CVC-7020-20-3L:shelf:EU-fr,CVC-7020-20-3L,shelf,EU,fr,STERILE_INDICATION,symbol,EO
+CVC-7020-20-3L:shelf:EU-fr,CVC-7020-20-3L,shelf,EU,fr,UDI_DI,machine_readable_and_hri,10614141702043
+CVC-7020-20-3L:shelf:US-en,CVC-7020-20-3L,shelf,US,en,MANUFACTURER_ADDRESS,text,"1 Example Road, Kottayam, Kerala, India (FICTIONAL)"
+CVC-7020-20-3L:shelf:US-en,CVC-7020-20-3L,shelf,US,en,MANUFACTURER_NAME,text,Zenith Demo Medical Pvt. Ltd. (FICTIONAL)
+CVC-7020-20-3L:shelf:US-en,CVC-7020-20-3L,shelf,US,en,MR_UNSAFE_SYMBOL,symbol,[symbol MR_UNSAFE] MR Unsafe
+CVC-7020-20-3L:shelf:US-en,CVC-7020-20-3L,shelf,US,en,RX_STATEMENT,phrase,[phrase RX_ONLY] Rx only
+CVC-7020-20-3L:shelf:US-en,CVC-7020-20-3L,shelf,US,en,UDI_DI,machine_readable_and_hri,10614141702043
+CVC-7020-20-3L:unit:EU-de,CVC-7020-20-3L,unit,EU,de,CE_MARK,symbol,[symbol CE_MARK] CE marking of conformity
+CVC-7020-20-3L:unit:EU-de,CVC-7020-20-3L,unit,EU,de,CE_NOTIFIED_BODY_ID,text,NB-DEMO-0000
+CVC-7020-20-3L:unit:EU-de,CVC-7020-20-3L,unit,EU,de,DO_NOT_REUSE_SYMBOL,symbol,[symbol DO_NOT_REUSE] Do not re-use
+CVC-7020-20-3L:unit:EU-de,CVC-7020-20-3L,unit,EU,de,LOT_NUMBER,symbol,[symbol LOT] Batch code
+CVC-7020-20-3L:unit:EU-de,CVC-7020-20-3L,unit,EU,de,SINGLE_USE_STATEMENT,phrase,[phrase SINGLE_USE] Nur zum Einmalgebrauch. Nicht wiederverwenden.
+CVC-7020-20-3L:unit:EU-de,CVC-7020-20-3L,unit,EU,de,STERILE_INDICATION,symbol,EO
+CVC-7020-20-3L:unit:EU-de,CVC-7020-20-3L,unit,EU,de,UDI_DI,machine_readable_and_hri,00614141702046
+CVC-7020-20-3L:unit:EU-en,CVC-7020-20-3L,unit,EU,en,CE_MARK,symbol,[symbol CE_MARK] CE marking of conformity
+CVC-7020-20-3L:unit:EU-en,CVC-7020-20-3L,unit,EU,en,CE_NOTIFIED_BODY_ID,text,NB-DEMO-0000
+CVC-7020-20-3L:unit:EU-en,CVC-7020-20-3L,unit,EU,en,DO_NOT_REUSE_SYMBOL,symbol,[symbol DO_NOT_REUSE] Do not re-use
+CVC-7020-20-3L:unit:EU-en,CVC-7020-20-3L,unit,EU,en,LOT_NUMBER,symbol,[symbol LOT] Batch code
+CVC-7020-20-3L:unit:EU-en,CVC-7020-20-3L,unit,EU,en,SINGLE_USE_STATEMENT,phrase,[phrase SINGLE_USE] Single use only. Do not re-use.
+CVC-7020-20-3L:unit:EU-en,CVC-7020-20-3L,unit,EU,en,STERILE_INDICATION,symbol,EO
+CVC-7020-20-3L:unit:EU-en,CVC-7020-20-3L,unit,EU,en,UDI_DI,machine_readable_and_hri,00614141702046
+CVC-7020-20-3L:unit:EU-fr,CVC-7020-20-3L,unit,EU,fr,CE_MARK,symbol,[symbol CE_MARK] CE marking of conformity
+CVC-7020-20-3L:unit:EU-fr,CVC-7020-20-3L,unit,EU,fr,CE_NOTIFIED_BODY_ID,text,NB-DEMO-0000
+CVC-7020-20-3L:unit:EU-fr,CVC-7020-20-3L,unit,EU,fr,DO_NOT_REUSE_SYMBOL,symbol,[symbol DO_NOT_REUSE] Do not re-use
+CVC-7020-20-3L:unit:EU-fr,CVC-7020-20-3L,unit,EU,fr,LOT_NUMBER,symbol,[symbol LOT] Batch code
+CVC-7020-20-3L:unit:EU-fr,CVC-7020-20-3L,unit,EU,fr,SINGLE_USE_STATEMENT,phrase,[phrase SINGLE_USE] À usage unique. Ne pas réutiliser.
+CVC-7020-20-3L:unit:EU-fr,CVC-7020-20-3L,unit,EU,fr,STERILE_INDICATION,symbol,EO
+CVC-7020-20-3L:unit:EU-fr,CVC-7020-20-3L,unit,EU,fr,UDI_DI,machine_readable_and_hri,00614141702046
+CVC-7020-20-3L:unit:US-en,CVC-7020-20-3L,unit,US,en,MANUFACTURER_ADDRESS,text,"1 Example Road, Kottayam, Kerala, India (FICTIONAL)"
+CVC-7020-20-3L:unit:US-en,CVC-7020-20-3L,unit,US,en,MANUFACTURER_NAME,text,Zenith Demo Medical Pvt. Ltd. (FICTIONAL)
+CVC-7020-20-3L:unit:US-en,CVC-7020-20-3L,unit,US,en,MARKETING_TAGLINE,text,CentraLine: confident central access
+CVC-7020-20-3L:unit:US-en,CVC-7020-20-3L,unit,US,en,MR_UNSAFE_SYMBOL,symbol,[symbol MR_UNSAFE] MR Unsafe
+CVC-7020-20-3L:unit:US-en,CVC-7020-20-3L,unit,US,en,RX_STATEMENT,phrase,[phrase RX_ONLY] Rx only
+CVC-7020-20-3L:unit:US-en,CVC-7020-20-3L,unit,US,en,UDI_DI,machine_readable_and_hri,00614141702046

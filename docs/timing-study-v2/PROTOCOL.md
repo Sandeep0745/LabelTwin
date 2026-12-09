@@ -82,4 +82,10 @@ hands back a label with a seeded fault still present scores it as an error remai
 
 ## Deviations
 
-None yet.
+- **10 Dec 2026, before any session:** the "seeded faults" paragraph (2 faults planted in a master copy of
+  the affected labels) is **not run** in this round. The kit has no master label copies with planted
+  faults, and building them by hand would need its own check. Errors remaining are counted from what the
+  protocol's other measures can score against the frozen key: labels missed, labels flagged by mistake,
+  wrong or missing element changes, and (Task D) the new notified body number missing from a label's
+  corrected wording (`scripts/timing_study.py`, `wording_errors`). A reviewer's own errors are therefore
+  counted, but a fault someone else introduced is not.

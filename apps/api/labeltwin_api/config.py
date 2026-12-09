@@ -29,6 +29,9 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     gemini_model: str = ""
     ai_daily_call_cap: int = 0
+    # Hosted demo (ADR-057): a folder with the built web app (apps/web/dist). The API then serves
+    # it at "/", so one container is the whole demo. Empty = off (the dev server serves the web).
+    web_dist_dir: str = ""
     # Regulation watch (FR-77): checks the official sources by itself while the API runs. 0 = off.
     regulation_watch_minutes: int = 1440
     # Off: only versions already saved are compared. On: eCFR and the EU Publications Office are
