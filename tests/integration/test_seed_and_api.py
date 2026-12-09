@@ -13,7 +13,7 @@ from labeltwin_api.db import models as m
 from labeltwin_api.seed import SeedRefused, seed_demo
 
 EXPECTED_COUNTS = {
-    "source_documents": 8,  # + ECFR-21-801-18 (7 Dec)
+    "source_documents": 9,  # + ECFR-21-801-18 (7 Dec), EU-IMPL-2025-1234 (9 Dec)
     "market_configs": 4,
     "products": 1,
     "skus": 4,
@@ -22,7 +22,7 @@ EXPECTED_COUNTS = {
     "product_facts": 84,  # + 3 operator facts x 4 SKUs (7 Dec)
     "fact_observations": 16,
     "symbol_refs": 12,  # + STERILE_R, STERILE_STEAM (8 Dec)
-    "phrases": 11,  # one row per text: STERILE_R and STERILE_STEAM have none yet
+    "phrases": 14,  # one row per text; + CUSTOM_MADE_DEVICE en/de/fr (9 Dec)
     "rule_versions": 10,
     "rule_fixtures": 27,
     "label_templates": 2,

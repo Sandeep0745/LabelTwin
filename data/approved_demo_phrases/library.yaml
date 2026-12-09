@@ -67,6 +67,13 @@ phrases:
       fr: {text: "LOT", status: APPROVED_FOR_DEMO, reviewed_by: "Salil Jha (peer reviewer, undergraduate engineering student; H-3)", reviewed_at: 2026-12-01, reviewer_kind: human,
           notes: "Caption only; MDR Annex I 23.2(g): lot number preceded by LOT NUMBER or an equivalent symbol (data/sources/eu-mdr-2017-745.json). Symbol reference unverified (H-4). DE/FR: not linguist-validated. H-3 (1 Dec): wording reviewed by Salil Jha (French: partial, with Google Translate); peer review, not independent; still not linguist-validated."}
 
+  - key: CUSTOM_MADE_DEVICE
+    purpose: The words required on a custom-made device (EU label)
+    translations:
+      en: {text: "custom-made device", status: DRAFT_PENDING_REVIEW, notes: "MDR Annex I 23.2(p): if the device is custom-made, the words 'custom-made device' (data/sources/eu-mdr-2017-745.json). Wording written by Claude (AI) on 9 Dec 2026 as the usual EU term; NOT reviewed by anyone and not a qualified translation, so it stays a draft and the release gate blocks it."}
+      de: {text: "Sonderanfertigung", status: DRAFT_PENDING_REVIEW, notes: "MDR Annex I 23.2(p): if the device is custom-made, the words 'custom-made device' (data/sources/eu-mdr-2017-745.json). Wording written by Claude (AI) on 9 Dec 2026 as the usual EU term; NOT reviewed by anyone and not a qualified translation, so it stays a draft and the release gate blocks it."}
+      fr: {text: "dispositif sur mesure", status: DRAFT_PENDING_REVIEW, notes: "MDR Annex I 23.2(p): if the device is custom-made, the words 'custom-made device' (data/sources/eu-mdr-2017-745.json). Wording written by Claude (AI) on 9 Dec 2026 as the usual EU term; NOT reviewed by anyone and not a qualified translation, so it stays a draft and the release gate blocks it."}
+
 symbols:
   - key: MR_UNSAFE
     meaning: MR Unsafe

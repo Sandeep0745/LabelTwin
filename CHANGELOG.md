@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased — 2026-12-09 · Four more EU rules: device name, pack contents, custom-made, eIFU (scorecard phase 3, ADR-056)
+
+- **EU-DEVICE-NAME** (MDR Annex I 23.2(a)) and **EU-PACKAGE-CONTENTS** (the "contents of the packaging" part of
+  23.2(b)) are proposed rules in `data/curated_rules/proposed/`, checked against the saved official MDR text.
+  Like the other gap rules they are not active; they enter only through a `rule_add` change, so the frozen
+  benchmark does not change.
+- The name rule justifies the header that already prints the name (no second copy of the name). The contents
+  rule adds "5 × <device name>" on shelf packs only; a unit pouch holds one device, which is obvious. That
+  reading of 23.2(b) is an interpretation an RA must confirm.
+- **EU-CUSTOM-MADE** (23.2(p)): the words "custom-made device" on a custom-made device. New library phrase
+  CUSTOM_MADE_DEVICE in en/de/fr as DRAFT_PENDING_REVIEW (Sonderanfertigung, dispositif sur mesure; AI-written,
+  unreviewed), so the release gate blocks such a label until a person approves them. No SKU is custom-made, so it
+  changes no label today. Adding the phrase changes the phrase-library hash, so drafts made before it show as
+  outdated and need a fresh draft.
+- **eIFU (Implementing Regulation (EU) 2025/1234):** the amending act's text is saved as
+  `data/sources/eu-impl-2025-1234.json` (read from EUR-Lex, hashed). `labeltwin.eifu.check` encodes only what that
+  text states: electronic IFU for professional users (Art. 3(1)), paper where lay use is foreseeable (3(2)), and the
+  internet address for the UDI database (7(3)). The family's state is in `data/ifu/eifu.yaml` (paper today, so no
+  finding). Regulation 2021/2226 itself is not saved, so its other duties are not checked. Not shown in the web app.
+- Not done: ISO 20417:2026 and ISO 15223-1 symbols (paid, licensed standards) and an RA review of any rule.
+
 ## Unreleased — 2026-12-09 · Greek labels and change impact at 1,000 SKUs (scorecard phase 5, ADR-055)
 
 - **Greek (el) EU labels** through a market-extension overlay (`data/market_extensions/eu-el.yaml`,

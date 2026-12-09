@@ -1,0 +1,46 @@
+# PROPOSED rule (ADR-023): NOT loaded as an active rule. It enters only through a `rule_add`
+# change request, so the frozen Phase 7 benchmark is unchanged.
+# Scorecard phase 3 (ADR-056): 23.2(p). No SKU in the CVC-7020 family is custom-made, so the rule
+# changes no label today; it becomes live when a SKU's custom_made_device fact is set to true.
+# Written by Claude at the user's request, 9 Dec 2026; provisional per ADR-015.
+id: EU-CUSTOM-MADE
+version: "1.0"
+title: The words "custom-made device" on a custom-made device (EU label)
+jurisdiction: EU
+effective_from: 2026-01-01
+source:
+  document_id: EU-MDR-2017-745
+  authority: European Union
+  citation: "Regulation (EU) 2017/745 Annex I, Chapter III, Section 23.2(p)"
+  url: https://eur-lex.europa.eu/eli/reg/2017/745/oj
+  basis: regulation
+  exact_clause: "Regulation (EU) 2017/745 Annex I 23.2(p)"
+  verified_at: 2026-12-09
+  verified_by: "Claude (AI source check; provisional per ADR-015)"
+  evidence_ref: "data/sources/eu-mdr-2017-745.json#Annex I 23.2"
+  verification_notes: "23.2(p): 'if the device is custom-made, the words custom-made device'. The active EU-CE-MARK rule already exempts custom-made devices from CE marking (custom_made_device = false). The German and French wording is the usual EU term, written by AI and unreviewed; the phrases are drafts, so the release gate blocks a custom-made label until a person approves them."
+applicability: {fact: custom_made_device, eq: true}
+obligations:
+  - element_key: CUSTOM_MADE_STATEMENT
+    element_type: phrase
+    required_phrase: CUSTOM_MADE_DEVICE
+    severity: blocking
+fixtures:
+  - name: custom-made device
+    facts: {custom_made_device: true}
+    context: {market: EU, pack_level: unit, language: de}
+    expected: REQUIRED
+  - name: series-produced device
+    facts: {custom_made_device: false}
+    context: {market: EU, pack_level: unit}
+    expected: NOT_APPLICABLE
+  - name: not stated
+    facts: {}
+    context: {market: EU, pack_level: shelf}
+    expected: UNKNOWN
+review:
+  approved_by: "Claude (provisional, ADR-015)"
+  approved_at: 2026-12-09
+  activated: true
+  reviewer_kind: ai_provisional
+  notes: "Provisional AI review (phase 3). A human must read 23.2(p) and sign off, and approve the three phrase texts."

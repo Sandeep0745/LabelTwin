@@ -1,0 +1,48 @@
+# PROPOSED rule (ADR-023): NOT loaded as an active rule. It enters only through a `rule_add`
+# change request, so the frozen Phase 7 benchmark is unchanged.
+# Scorecard phase 3 (ADR-056): the "contents of the packaging" part of 23.2(b).
+# Written by Claude at the user's request, 9 Dec 2026; provisional per ADR-015.
+id: EU-PACKAGE-CONTENTS
+version: "1.0"
+title: Contents of the packaging, as the number of devices in a shelf pack (EU label)
+jurisdiction: EU
+effective_from: 2026-01-01
+source:
+  document_id: EU-MDR-2017-745
+  authority: European Union
+  citation: "Regulation (EU) 2017/745 Annex I, Chapter III, Section 23.2(b)"
+  url: https://eur-lex.europa.eu/eli/reg/2017/745/oj
+  basis: regulation
+  exact_clause: "Regulation (EU) 2017/745 Annex I 23.2(b)"
+  verified_at: 2026-12-09
+  verified_by: "Claude (AI source check; provisional per ADR-015)"
+  evidence_ref: "data/sources/eu-mdr-2017-745.json#Annex I 23.2"
+  verification_notes: "23.2(b): 'the details strictly necessary for a user to identify the device, the contents of the packaging and, where it is not obvious for the user, the intended purpose of the device'. INTERPRETATION for a human to confirm: a unit pouch holds one device, which is obvious, so only the shelf pack must state how many it holds. The identification details are covered by the header (name, size, REF) and the intended purpose is taken as obvious for a CVC; neither is encoded here."
+applicability:
+  all:
+    - {fact: in_package_form, eq: true}
+    - {context: pack_level, eq: shelf}
+obligations:
+  - element_key: PACKAGE_CONTENTS
+    element_type: text
+    required_from_fact: units_per_pack
+    severity: blocking
+fixtures:
+  - name: shelf pack
+    facts: {in_package_form: true, units_per_pack: 5}
+    context: {market: EU, pack_level: shelf, language: de}
+    expected: REQUIRED
+  - name: unit pouch (one device, obvious)
+    facts: {in_package_form: true, units_per_pack: 1}
+    context: {market: EU, pack_level: unit}
+    expected: NOT_APPLICABLE
+  - name: package form unknown
+    facts: {units_per_pack: 5}
+    context: {market: EU, pack_level: shelf}
+    expected: UNKNOWN
+review:
+  approved_by: "Claude (provisional, ADR-015)"
+  approved_at: 2026-12-09
+  activated: true
+  reviewer_kind: ai_provisional
+  notes: "Provisional AI review (phase 3). A human must read 23.2(b) and confirm the shelf-pack-only interpretation."

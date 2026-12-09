@@ -1,0 +1,46 @@
+# PROPOSED rule (ADR-023): NOT loaded as an active rule. It enters only through a `rule_add`
+# change request, so the frozen Phase 7 benchmark is unchanged.
+# Scorecard phase 3 (ADR-056): 23.2(a). The header already prints the device name, but as layout
+# text that no rule justifies; this rule justifies the header, so a name change reaches it.
+# Written by Claude at the user's request, 9 Dec 2026; provisional per ADR-015.
+id: EU-DEVICE-NAME
+version: "1.0"
+title: Name or trade name of the device (EU label)
+jurisdiction: EU
+effective_from: 2026-01-01
+source:
+  document_id: EU-MDR-2017-745
+  authority: European Union
+  citation: "Regulation (EU) 2017/745 Annex I, Chapter III, Section 23.2(a)"
+  url: https://eur-lex.europa.eu/eli/reg/2017/745/oj
+  basis: regulation
+  exact_clause: "Regulation (EU) 2017/745 Annex I 23.2(a)"
+  verified_at: 2026-12-09
+  verified_by: "Claude (AI source check; provisional per ADR-015)"
+  evidence_ref: "data/sources/eu-mdr-2017-745.json#Annex I 23.2"
+  verification_notes: "23.2(a): 'the name or trade name of the device'. Applies to every label of a packaged device; the rule does not judge whether the name itself is adequate."
+applicability: {fact: in_package_form, eq: true}
+obligations:
+  - element_key: DEVICE_IDENTIFICATION  # the header, which prints the name (slots.py)
+    element_type: text
+    required_from_fact: device_name
+    severity: blocking
+fixtures:
+  - name: packaged device, unit pouch
+    facts: {in_package_form: true, device_name: Example Device}
+    context: {market: EU, pack_level: unit, language: fr}
+    expected: REQUIRED
+  - name: not in package form (not modelled)
+    facts: {in_package_form: false}
+    context: {market: EU, pack_level: shelf}
+    expected: NOT_APPLICABLE
+  - name: package form unknown
+    facts: {}
+    context: {market: EU, pack_level: unit}
+    expected: UNKNOWN
+review:
+  approved_by: "Claude (provisional, ADR-015)"
+  approved_at: 2026-12-09
+  activated: true
+  reviewer_kind: ai_provisional
+  notes: "Provisional AI review (phase 3). A human must read 23.2(a) and sign off."

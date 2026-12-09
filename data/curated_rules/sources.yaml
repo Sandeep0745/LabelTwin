@@ -64,3 +64,12 @@ sources:
     license: Team-authored test fixture
     provenance: SYNTHETIC_TEST_FIXTURE
     local_snapshot: data/baseline_labels/revision_c.yaml
+
+  - id: EU-IMPL-2025-1234
+    source_type: regulation
+    title: "Implementing Regulation (EU) 2025/1234 (instructions for use in electronic form; amends 2021/2226)"
+    public_url: https://eur-lex.europa.eu/eli/reg_impl/2025/1234/oj/eng
+    license: "EUR-Lex reuse policy (Commission Decision 2011/833/EU)"
+    provenance: PUBLIC_VERIFIED_SOURCE
+    local_snapshot: data/sources/eu-impl-2025-1234.json
+    note: The amending act only; 2021/2226 itself is not saved, so its unchanged articles are not encoded.

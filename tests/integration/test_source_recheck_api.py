@@ -43,6 +43,7 @@ def test_list_shows_cited_clauses_and_saved_versions(env: Env) -> None:
     assert set(by_name) == {
         "ecfr-21-801",
         "ecfr-21-801-18",  # 7 Dec: cited by the proposed US-DATE-FORMAT rule
+        "eu-impl-2025-1234",  # 9 Dec: the eIFU amending act (phase 3)
         "eu-mdr-2017-745",
         "fda-mr-guidance-2023",
     }
@@ -66,8 +67,11 @@ def test_list_shows_cited_clauses_and_saved_versions(env: Env) -> None:
     ]
     assert annex["proposed_rules"] == [
         "EU-AUTHORISED-REP@1.0",
+        "EU-CUSTOM-MADE@1.0",  # 9 Dec (phase 3): + CUSTOM-MADE, DEVICE-NAME, PACKAGE-CONTENTS
+        "EU-DEVICE-NAME@1.0",
         "EU-MD-INDICATION@1.0",
         "EU-MFR-NAME-ADDRESS@1.0",
+        "EU-PACKAGE-CONTENTS@1.0",
         "EU-USE-BY-DATE@1.0",
     ]
     mdr_versions = by_name["eu-mdr-2017-745"]["versions"]  # live fetch of 6 Dec

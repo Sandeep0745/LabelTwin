@@ -41,6 +41,11 @@ CASES = [
         {"AUTHORISED_REP_NAME", "AUTHORISED_REP_ADDRESS"},
     ),
     ("eu-md-indication.yaml", "EU-MD-INDICATION@1.0", ":EU-", 24, {"MEDICAL_DEVICE_INDICATION"}),
+    # Phase 3 (ADR-056): 23.2(a) on every EU label, 23.2(b) contents on the 12 shelf packs.
+    ("eu-device-name.yaml", "EU-DEVICE-NAME@1.0", ":EU-", 24, {"DEVICE_IDENTIFICATION"}),
+    ("eu-package-contents.yaml", "EU-PACKAGE-CONTENTS@1.0", "shelf:EU-", 12, {"PACKAGE_CONTENTS"}),
+    # No SKU is custom-made: no label changes until that fact is set (test_eu_label_contents).
+    ("eu-custom-made.yaml", "EU-CUSTOM-MADE@1.0", ":EU-", 0, {"CUSTOM_MADE_STATEMENT"}),
 ]
 
 
@@ -135,6 +140,7 @@ EU_FILES = [
     "eu-authorised-rep.yaml",
     "eu-use-by-date.yaml",
     "eu-md-indication.yaml",
+    "eu-device-name.yaml",  # phase 3; EU-PACKAGE-CONTENTS (shelf packs only) is tested alone
 ]
 EU_ELEMENTS = {
     "MANUFACTURER_NAME",
@@ -143,6 +149,7 @@ EU_ELEMENTS = {
     "AUTHORISED_REP_ADDRESS",
     "USE_BY_DATE",
     "MEDICAL_DEVICE_INDICATION",
+    "DEVICE_IDENTIFICATION",
 }
 
 
@@ -158,7 +165,7 @@ def gaps(report: dict[str, Any]) -> set[str]:
 
 
 def test_eu_label_is_completed_by_one_change(env: Env) -> None:
-    """Simulate -> commit -> draft -> verify -> RA + QA -> release, once for all four rules."""
+    """Simulate -> commit -> draft -> verify -> RA + QA -> release, once for all five rules."""
     env.as_user("engineer")
     r = env.c.post(
         "/api/v1/changes/simulate",

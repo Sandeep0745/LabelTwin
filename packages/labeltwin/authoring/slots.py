@@ -4,7 +4,7 @@ phrase's review status) and symbol references; nothing is generated freely, and 
 """
 
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date
 from typing import Any, Literal
 
@@ -170,6 +170,14 @@ def resolve_slots(
     ):
         just = tuple(sorted(ob.justifications))
         value = ob.required_value
+        if key == "DEVICE_IDENTIFICATION":
+            # ADR-056 (MDR 23.2(a)): a rule asking for the device name justifies the header that
+            # already prints it, instead of printing the name a second time.
+            header = slots[0]
+            if str(value) not in header.text:
+                issues.append((key, f"the header does not contain the device name {value!r}"))
+            slots[0] = replace(header, obligation=True, value=value, justifications=just)
+            continue
         if ob.element_type == "machine_readable_and_hri":
             elements = [("01", str(value))]
             if facts.get("has_expiration_date") and isinstance(facts.get("shelf_life_months"), int):
@@ -267,6 +275,11 @@ def resolve_slots(
                     justifications=just,
                 )
             )
+        elif key == "PACKAGE_CONTENTS" and facts.get("device_name"):
+            # ADR-056 (MDR 23.2(b)): "5 × <device name>" reads the same in every language; a bare
+            # number would not say what it counts.
+            text = f"{value} × {facts['device_name']}"
+            slots.append(Slot(key, "text", text, value, justifications=just))
         else:
             slots.append(Slot(key, "text", str(value), value, justifications=just))
     return SlotPlan(tuple(slots), tuple(issues), tuple(missing))

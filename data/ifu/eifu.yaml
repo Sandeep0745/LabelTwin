@@ -1,0 +1,16 @@
+# Electronic instructions for use (eIFU) of the CVC-7020 family (scorecard phase 3, ADR-056).
+#
+# The state the manufacturer has CHOSEN, checked by labeltwin.eifu against Implementing Regulation
+# (EU) 2025/1234 (data/sources/eu-impl-2025-1234.json). Written by Claude (AI) on 9 Dec 2026; the
+# values are synthetic and not reviewed by an RA. `intended_users` and `ifu_form` are facts the
+# family does not carry yet, so they live here, not in the frozen family file.
+#
+# intended_users: professional | lay (the groups the device is intended for).
+# lay_use_foreseeable: whether lay use is reasonably foreseeable although the device is meant for
+#   professionals (Art. 3(2)); null = nobody has decided.
+# ifu_form: paper | electronic. ifu_url: the internet address of the eIFU (Art. 7(3)).
+market: EU
+intended_users: [professional]
+lay_use_foreseeable: false
+ifu_form: paper
+ifu_url: null
