@@ -70,9 +70,12 @@ def test_list_shows_cited_clauses_and_saved_versions(env: Env) -> None:
         "EU-AUTHORISED-REP@1.0",
         "EU-CUSTOM-MADE@1.0",  # 9 Dec (phase 3): + CUSTOM-MADE, DEVICE-NAME, PACKAGE-CONTENTS
         "EU-DEVICE-NAME@1.0",
+        "EU-IMMEDIATE-WARNING@1.0",  # 10 Dec (RA review): + warning, investigational, storage
+        "EU-INVESTIGATIONAL-WORDING@1.0",
         "EU-MD-INDICATION@1.0",
         "EU-MFR-NAME-ADDRESS@1.0",
         "EU-PACKAGE-CONTENTS@1.0",
+        "EU-STORAGE-CONDITIONS@1.0",
         "EU-USE-BY-DATE@1.0",
     ]
     mdr_versions = by_name["eu-mdr-2017-745"]["versions"]  # live fetch of 6 Dec

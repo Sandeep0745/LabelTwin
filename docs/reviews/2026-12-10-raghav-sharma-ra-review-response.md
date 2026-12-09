@@ -42,7 +42,7 @@ benchmark number was changed.
 | Item | Status |
 |---|---|
 | New UDI-DI when the packaged sterile status changes (Timing Study Task C) | **OPEN.** Not modelled. It needs the Annex VI text (not saved here), a comparison of the old and new product facts, and a separately versioned study; the Task C key was not altered |
-| The 12 missing requirements (23.2(j), (k), (m), 23.3(j), (g), (b), Annex VI Part C, 801.109(b)(2), Articles 13(3) and 10(11), 23.2(q), 23.2(o)) | **OPEN** |
+| The 12 missing requirements | **3 added as proposed rules (10 Dec), 9 open**: see the next table |
 | eIFU: the further conditions of the amended regulation | **OPEN.** `labeltwin.eifu` encodes three provisions only, and says so |
 
 ## Why so little changed in code today
@@ -51,3 +51,31 @@ The reviewer's comments are mostly about what a general-purpose compliance engin
 required when this fact holds" and nothing more. Most of the 13 changes need either a **new product attribute** (device class, investigational
 status, conformity route) or a **new kind of obligation** (conditional format, alternatives, change-triggered requirements). Both change the
 frozen product data or the engine, and they were not started on 10 Dec. Those are the next stages of work, not quick edits.
+
+## The 12 missing requirements (open question 12)
+
+| Requirement | Priority | Status |
+|---|---|---|
+| Special storage and handling conditions, 23.2(k) | High | **ADDED as a proposed rule** `EU-STORAGE-CONDITIONS` (new fact, three-language draft phrase) |
+| Immediate warnings and precautions, 23.2(m) | High | **ADDED as a proposed rule** `EU-IMMEDIATE-WARNING` (new fact, three-language draft phrase) |
+| Investigational-device indication, 23.2(q) | Medium | **ADDED in part** as `EU-INVESTIGATIONAL-WORDING`: it adds the words for an investigational device. It does **not** remove the CE mark or the UDI carrier, which sit in the active rules EU-CE-MARK and EU-UDI-CARRIER; those cannot change without changing the frozen benchmark. Pinned by an expected-failure test |
+| Manufacturing date when no use-by date, 23.2(j) | High | OPEN: label printing support for the date is needed |
+| Serial-number validation, 23.2(g) | High | OPEN |
+| Damaged sterile packaging instructions, 23.3(j) | High | OPEN: the text of 23.3 is not saved in the repository |
+| Device identification and intended purpose, 23.2(b) | High | OPEN (23.2(b) contents part is `EU-PACKAGE-CONTENTS`) |
+| UDI-DI reassignment after qualifying changes, Annex VI Part C | High | OPEN: Annex VI text not saved |
+| US method of application or use, 21 CFR 801.109(b)(2) | High | OPEN |
+| Importer information, Article 13(3) | Medium | OPEN |
+| Market-specific language requirements, Article 10(11) | Medium | OPEN |
+| Reprocessed single-use device information, 23.2(o) | Conditional | OPEN |
+
+All three new rules are proposed (not active), their wording is an unreviewed draft written by the AI assistant, and the release gate blocks drafts.
+
+### A finding from adding them: the unit pouch is full
+
+With the earlier rules plus storage, all 24 EU labels still fit. Adding the warning as well, **12 unit pouches can no longer be drawn**: the
+pouch template has no room for one more line at the 6-point minimum, and the app refuses to shrink below it. A shorter warning wording
+(one line, "See the Instructions for Use.") did not help: the limit is height, not width. The shelf boxes still fit. The EU labels therefore
+cannot carry every known requirement on the unit pouch without a larger template or a different layout; this is recorded and tested
+(`tests/unit/test_review_missing_rules.py`), not worked around. A consequence: every EU label now shows two more known requirements as
+"not in force" until those rules are activated, so the one-change release test (`test_regulatory_gap_rules.py`) states that two gaps remain.

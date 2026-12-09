@@ -48,6 +48,28 @@ CASES = [
     ("us-expiry-presence-policy.yaml", "US-EXPIRY-PRESENCE-POLICY@1.0", ":US-", 8, {"USE_BY_DATE"}),
     # No SKU is custom-made: no label changes until that fact is set (test_eu_label_contents).
     ("eu-custom-made.yaml", "EU-CUSTOM-MADE@1.0", ":EU-", 0, {"CUSTOM_MADE_STATEMENT"}),
+    # 10 Dec (RA review, Q12): storage 23.2(k), warning 23.2(m), investigational words 23.2(q).
+    (
+        "eu-storage-conditions.yaml",
+        "EU-STORAGE-CONDITIONS@1.0",
+        ":EU-",
+        24,
+        {"STORAGE_CONDITIONS_STATEMENT"},
+    ),
+    (
+        "eu-immediate-warning.yaml",
+        "EU-IMMEDIATE-WARNING@1.0",
+        ":EU-",
+        24,
+        {"IMMEDIATE_WARNING_STATEMENT"},
+    ),
+    (
+        "eu-investigational-wording.yaml",
+        "EU-INVESTIGATIONAL-WORDING@1.0",
+        ":EU-",
+        0,
+        {"INVESTIGATIONAL_ONLY_STATEMENT"},
+    ),
 ]
 
 
@@ -167,7 +189,7 @@ def gaps(report: dict[str, Any]) -> set[str]:
 
 
 def test_eu_label_is_completed_by_one_change(env: Env) -> None:
-    """Simulate -> commit -> draft -> verify -> RA + QA -> release, once for all five rules."""
+    """Simulate -> commit -> draft -> verify -> RA + QA -> release, once for the five rules."""
     env.as_user("engineer")
     r = env.c.post(
         "/api/v1/changes/simulate",
@@ -183,8 +205,10 @@ def test_eu_label_is_completed_by_one_change(env: Env) -> None:
     assert len(revs) == 24 and all(x["blocked_reason"] is None for x in revs)
     rev = next(x["revision_id"] for x in revs if x["variant_id"] == EU_UNIT_DE)
     v = env.c.post(f"/api/v1/labels/{rev}/verify").json()
-    assert v["verdict"] == "SELECTED_CHECKS_PASSED", v["findings"]
-    assert gaps(v) == set()
+    # Two newer known requirements stay open (10 Dec, RA review): storage and warning. Their phrases
+    # unreviewed drafts, so they are not part of this release test; the label says they are missing.
+    assert gaps(v) == {"STORAGE_CONDITIONS_STATEMENT", "IMMEDIATE_WARNING_STATEMENT"}
+    assert v["verdict"] == "REVIEW_REQUIRED", v["findings"]
 
     pdf = env.c.get(f"/api/v1/labels/{rev}/artwork", params={"format": "pdf"}).content
     text = " ".join(pymupdf.open(stream=pdf, filetype="pdf")[0].get_text().split())
@@ -212,7 +236,11 @@ def test_the_combined_change_applies_all_rules_or_none(env: Env) -> None:
 @pytest.mark.parametrize(
     ("variant", "missing", "verdict"),
     [
-        (EU_UNIT_DE, EU_ELEMENTS, "REVIEW_REQUIRED"),
+        (
+            EU_UNIT_DE,
+            EU_ELEMENTS | {"STORAGE_CONDITIONS_STATEMENT", "IMMEDIATE_WARNING_STATEMENT"},
+            "REVIEW_REQUIRED",
+        ),
         (US_UNIT, set(), "SELECTED_CHECKS_PASSED"),  # US-DATE-FORMAT is policy, not a gap
     ],
 )

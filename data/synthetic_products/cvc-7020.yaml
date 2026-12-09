@@ -50,10 +50,16 @@ operator_vocabulary:
     description: Registered place of business is outside the EU (MDR Annex I 23.2(d), Art. 11)
   authorised_rep_name: {type: str, description: EU authorised representative name}
   authorised_rep_address: {type: str, description: EU authorised representative registered place of business}
+  has_special_storage_condition: {type: bool, description: A special storage and/or handling condition applies (MDR Annex I 23.2(k))}
+  has_immediate_warning: {type: bool, description: Warnings or precautions need the user's immediate attention (MDR Annex I 23.2(m))}
+  investigational_device: {type: bool, description: Intended for clinical investigation only (MDR Annex I 23.2(q))}
 operator_facts:
   manufacturer_outside_eu: true
   authorised_rep_name: Zenith Demo EU Representative B.V. (FICTIONAL)
   authorised_rep_address: 1 Voorbeeldstraat, 1000 AA Amsterdam, Netherlands (FICTIONAL)
+  has_special_storage_condition: true
+  has_immediate_warning: true
+  investigational_device: false
 
 family_facts:
   device_name: CentraLine Demo CVC

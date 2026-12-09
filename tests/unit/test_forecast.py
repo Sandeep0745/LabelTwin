@@ -51,7 +51,9 @@ def test_a_new_eu_rule_fails_every_eu_label_and_no_us_label(result: Forecast) ->
 def test_all_new_rules_of_a_market_are_the_sum_of_the_single_ones(result: Forecast) -> None:
     together = row(result, "new-rule:EU")
     single = [r for r in result.rows if r.kind == "NEW_RULE" and r.market == "EU" and r != together]
-    assert len(single) == 7 and len(together.rules) == 7  # 4 + phase 3's three
+    assert (
+        len(single) == 10 and len(together.rules) == 10
+    )  # 4 + phase 3's three + RA review's three
     for vid, cell in together.cells.items():
         assert set(cell.missing) == {k for r in single for k in r.cells[vid].missing}
     # Two US rules wait since 10 Dec: the date format and the date-presence policy.
@@ -116,9 +118,15 @@ def test_a_rule_the_product_data_cannot_answer_is_named_not_hidden(
     f = forecast(
         replace(ds, family=family), StartingPoint(family, tuple(ds.rules)), labels, proposed, ON
     )
-    assert [t for t, _ in f.skipped] == [
-        "Name and address of the EU authorised representative (non-EU manufacturer)"
-    ]
+    # Every rule that reads an operator fact is named as skipped (4 since the RA review of 10 Dec).
+    assert sorted(t for t, _ in f.skipped) == sorted(
+        [
+            "Name and address of the EU authorised representative (non-EU manufacturer)",
+            "Special storage and handling condition on the EU label",
+            "Warning that needs the user's immediate attention on the EU label",
+            "The words for a device intended for clinical investigation only (EU label)",
+        ]
+    )
     assert len(row(f, "new-rule:EU").rules) == 6
 
 

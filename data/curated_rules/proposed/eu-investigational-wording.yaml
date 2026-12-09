@@ -1,0 +1,46 @@
+# PROPOSED rule (ADR-023): NOT loaded as an active rule. It enters only through a `rule_add`
+# change request, so the frozen Phase 7 benchmark is unchanged.
+# Added 10 Dec 2026 in response to the outside regulatory-affairs review (docs/reviews/2026-12-10-raghav-sharma-ra-review.md,
+# open question 12: missing requirements). Written by Claude; provisional per ADR-015; the wording phrase is an unreviewed draft.
+id: EU-INVESTIGATIONAL-WORDING
+version: "1.0"
+title: The words for a device intended for clinical investigation only (EU label)
+jurisdiction: EU
+effective_from: 2026-01-01
+source:
+  document_id: EU-MDR-2017-745
+  authority: European Union
+  citation: "Regulation (EU) 2017/745 Annex I, Chapter III, Section 23.2(q)"
+  url: https://eur-lex.europa.eu/eli/reg/2017/745/oj
+  basis: regulation
+  exact_clause: "Regulation (EU) 2017/745 Annex I 23.2(q)"
+  verified_at: 2026-12-10
+  verified_by: "Claude (AI source check; provisional per ADR-015)"
+  evidence_ref: "data/sources/eu-mdr-2017-745.json#Annex I 23.2"
+  verification_notes: "23.2(q): 'an indication that the device is a medical device. If the device is intended for clinical investigation only, the words exclusively for clinical investigation'. This rule covers only the second sentence. It does NOT remove the CE mark or the UDI carrier from an investigational device: those are in the active rules EU-CE-MARK and EU-UDI-CARRIER, which cannot be changed without changing the frozen benchmark (open, see docs/reviews/2026-12-10-raghav-sharma-ra-review-response.md). No SKU of the family is investigational, so this rule changes no label today."
+applicability:
+  {fact: investigational_device, eq: true}
+obligations:
+  - element_key: INVESTIGATIONAL_ONLY_STATEMENT
+    element_type: phrase
+    required_phrase: INVESTIGATION_ONLY
+    severity: blocking
+fixtures:
+  - name: device for clinical investigation only
+    facts: {investigational_device: true}
+    context: {market: EU, pack_level: unit, language: en}
+    expected: REQUIRED
+  - name: ordinary marketed device
+    facts: {investigational_device: false}
+    context: {market: EU, pack_level: shelf}
+    expected: NOT_APPLICABLE
+  - name: not stated
+    facts: {}
+    context: {market: EU, pack_level: unit}
+    expected: UNKNOWN
+review:
+  approved_by: "Claude (provisional, ADR-015)"
+  approved_at: 2026-12-10
+  activated: true
+  reviewer_kind: ai_provisional
+  notes: "Provisional AI review. A human must read 23.2(q) and approve the wording of the phrase INVESTIGATION_ONLY in each language."

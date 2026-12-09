@@ -1,0 +1,48 @@
+# PROPOSED rule (ADR-023): NOT loaded as an active rule. It enters only through a `rule_add`
+# change request, so the frozen Phase 7 benchmark is unchanged.
+# Added 10 Dec 2026 in response to the outside regulatory-affairs review (docs/reviews/2026-12-10-raghav-sharma-ra-review.md,
+# open question 12: missing requirements). Written by Claude; provisional per ADR-015; the wording phrase is an unreviewed draft.
+id: EU-IMMEDIATE-WARNING
+version: "1.0"
+title: Warning that needs the user's immediate attention on the EU label
+jurisdiction: EU
+effective_from: 2026-01-01
+source:
+  document_id: EU-MDR-2017-745
+  authority: European Union
+  citation: "Regulation (EU) 2017/745 Annex I, Chapter III, Section 23.2(m)"
+  url: https://eur-lex.europa.eu/eli/reg/2017/745/oj
+  basis: regulation
+  exact_clause: "Regulation (EU) 2017/745 Annex I 23.2(m)"
+  verified_at: 2026-12-10
+  verified_by: "Claude (AI source check; provisional per ADR-015)"
+  evidence_ref: "data/sources/eu-mdr-2017-745.json#Annex I 23.2"
+  verification_notes: "23.2(m): 'warnings or precautions to be taken that need to be brought to the immediate attention of the user of the device, and to any other person. This information may be kept to a minimum in which case more detailed information shall appear in the instructions for use, taking into account the intended users'. Applies when the product has such a warning (the fact has_immediate_warning). The label may carry a minimum, here a pointer to the Instructions for Use; what the warning must say is a clinical and regulatory judgment this rule does not make."
+applicability:
+  all:
+    - {fact: has_immediate_warning, eq: true}
+    - {fact: in_package_form, eq: true}
+obligations:
+  - element_key: IMMEDIATE_WARNING_STATEMENT
+    element_type: phrase
+    required_phrase: IMMEDIATE_WARNING
+    severity: blocking
+fixtures:
+  - name: a warning applies
+    facts: {has_immediate_warning: true, in_package_form: true}
+    context: {market: EU, pack_level: unit, language: fr}
+    expected: REQUIRED
+  - name: no warning
+    facts: {has_immediate_warning: false, in_package_form: true}
+    context: {market: EU, pack_level: shelf}
+    expected: NOT_APPLICABLE
+  - name: not stated
+    facts: {in_package_form: true}
+    context: {market: EU, pack_level: unit}
+    expected: UNKNOWN
+review:
+  approved_by: "Claude (provisional, ADR-015)"
+  approved_at: 2026-12-10
+  activated: true
+  reviewer_kind: ai_provisional
+  notes: "Provisional AI review. A human must read 23.2(m) and approve the wording of the phrase IMMEDIATE_WARNING in each language."

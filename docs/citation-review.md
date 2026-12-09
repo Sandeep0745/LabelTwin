@@ -44,12 +44,15 @@ If they don't match, tell Claude; the rule is fixed and its `version` bumped.
 | 11 | EU-AUTHORISED-REP@1.0 | regulation | PROPOSED (not active) | Regulation (EU) 2017/745 Annex I 23.2(d) | **AI-provisional** |
 | 12 | EU-CUSTOM-MADE@1.0 | regulation | PROPOSED (not active) | Regulation (EU) 2017/745 Annex I 23.2(p) | **AI-provisional** |
 | 13 | EU-DEVICE-NAME@1.0 | regulation | PROPOSED (not active) | Regulation (EU) 2017/745 Annex I 23.2(a) | **AI-provisional** |
-| 14 | EU-MD-INDICATION@1.0 | regulation | PROPOSED (not active) | Regulation (EU) 2017/745 Annex I 23.2(q) | **AI-provisional** |
-| 15 | EU-MFR-NAME-ADDRESS@1.0 | regulation | PROPOSED (not active) | Regulation (EU) 2017/745 Annex I 23.2(c) | human |
-| 16 | EU-PACKAGE-CONTENTS@1.0 | regulation | PROPOSED (not active) | Regulation (EU) 2017/745 Annex I 23.2(b) | **AI-provisional** |
-| 17 | EU-USE-BY-DATE@1.0 | regulation | PROPOSED (not active) | Regulation (EU) 2017/745 Annex I 23.2(i) | **AI-provisional** |
-| 18 | US-DATE-FORMAT@1.0 | demo | PROPOSED (not active) | 21 CFR 801.18(a); exceptions 801.18(b)(1) NDC combination products, (b)(2) subchapter J electronic products | **AI-provisional** |
-| 19 | US-EXPIRY-PRESENCE-POLICY@1.0 | demo | PROPOSED (not active) | 21 CFR 801.18(a) (context only: format of a printed date; it does not require the date) | **AI-provisional** |
+| 14 | EU-IMMEDIATE-WARNING@1.0 | regulation | PROPOSED (not active) | Regulation (EU) 2017/745 Annex I 23.2(m) | **AI-provisional** |
+| 15 | EU-INVESTIGATIONAL-WORDING@1.0 | regulation | PROPOSED (not active) | Regulation (EU) 2017/745 Annex I 23.2(q) | **AI-provisional** |
+| 16 | EU-MD-INDICATION@1.0 | regulation | PROPOSED (not active) | Regulation (EU) 2017/745 Annex I 23.2(q) | **AI-provisional** |
+| 17 | EU-MFR-NAME-ADDRESS@1.0 | regulation | PROPOSED (not active) | Regulation (EU) 2017/745 Annex I 23.2(c) | human |
+| 18 | EU-PACKAGE-CONTENTS@1.0 | regulation | PROPOSED (not active) | Regulation (EU) 2017/745 Annex I 23.2(b) | **AI-provisional** |
+| 19 | EU-STORAGE-CONDITIONS@1.0 | regulation | PROPOSED (not active) | Regulation (EU) 2017/745 Annex I 23.2(k) | **AI-provisional** |
+| 20 | EU-USE-BY-DATE@1.0 | regulation | PROPOSED (not active) | Regulation (EU) 2017/745 Annex I 23.2(i) | **AI-provisional** |
+| 21 | US-DATE-FORMAT@1.0 | demo | PROPOSED (not active) | 21 CFR 801.18(a); exceptions 801.18(b)(1) NDC combination products, (b)(2) subchapter J electronic products | **AI-provisional** |
+| 22 | US-EXPIRY-PRESENCE-POLICY@1.0 | demo | PROPOSED (not active) | 21 CFR 801.18(a) (context only: format of a printed date; it does not require the date) | **AI-provisional** |
 
 ## 1. US-MFR-NAME-PLACE@1.0: Name and place of business of the manufacturer
 
@@ -375,7 +378,53 @@ Human sign-off: [ ] scope  [ ] requirement  [ ] exceptions  [ ] recorded
 
 Human sign-off: [ ] scope  [ ] requirement  [ ] exceptions  [ ] recorded
 
-## 14. EU-MD-INDICATION@1.0: Indication that the device is a medical device (EU label)
+## 14. EU-IMMEDIATE-WARNING@1.0: Warning that needs the user's immediate attention on the EU label
+
+- **File:** `data/curated_rules/proposed/eu-immediate-warning.yaml`
+- **Basis:** regulation  ·  **Authority:** European Union
+- **Exact clause:** Regulation (EU) 2017/745 Annex I 23.2(m)
+- **Verified:** 2026-12-10 by Claude (AI source check; provisional per ADR-015)
+- **Evidence:** `data/sources/eu-mdr-2017-745.json#Annex I 23.2`
+- **Applies when:** `{"all": [{"fact": "has_immediate_warning", "eq": true}, {"fact": "in_package_form", "eq": true}]}`
+- **Requires:**
+  - `IMMEDIATE_WARNING_STATEMENT` (phrase): phrase `IMMEDIATE_WARNING`, blocking
+- **Fixtures:** REQUIRED: a warning applies; NOT_APPLICABLE: no warning; UNKNOWN: not stated
+- **Verification notes:** 23.2(m): 'warnings or precautions to be taken that need to be brought to the immediate attention of the user of the device, and to any other person. This information may be kept to a minimum in which case more detailed information shall appear in the instructions for use, taking into account the intended users'. Applies when the product has such a warning (the fact has_immediate_warning). The label may carry a minimum, here a pointer to the Instructions for Use; what the warning must say is a clinical and regulatory judgment this rule does not make.
+- **Official text (saved excerpt):**
+  > **Annex I 23.2, cited clause:** (m) warnings or precautions to be taken that need to be brought to the immediate attention of the user of the device, and to any other person. This information may be kept to a minimum in which case more detailed information shall appear in the instructions for use, taking into account the intended users;
+
+<details><summary>Full saved excerpt: Annex I 23.2</summary>
+
+23.2. Information on the label The label shall bear all of the following particulars: (a) the name or trade name of the device; (b) the details strictly necessary for a user to identify the device, the contents of the packaging and, where it is not obvious for the user, the intended purpose of the device; (c) the name, registered trade name or registered trade mark of the manufacturer and the address of its registered place of business; (d) if the manufacturer has its registered place of business outside the Union, the name of the authorised representative and address of the registered place of business of the authorised representative; (e) where applicable, an indication that the device contains or incorporates: — a medicinal substance, including a human blood or plasma derivative, or — tissues or cells, or their derivatives, of human origin, or — tissues or cells of animal origin, or their derivatives, as referred to in Regulation (EU) No 722/2012; (f) where applicable, information labelled in accordance with Section 10.4.5.; (g) the lot number or the serial number of the device preceded by the words LOT NUMBER or SERIAL NUMBER or an equivalent symbol, as appropriate; (h) the UDI carrier referred to in Article 27(4) and Part C of Annex VII; (i) an unambiguous indication of t the time limit for using or implanting the device safely, expressed at least in terms of year and month, where this is relevant; (j) where there is no indication of the date until when it may be used safely, the date of manufacture. This date of manufacture may be included as part of the lot number or serial number, provided the date is clearly identifiable; (k) an indication of any special storage and/or handling condition that applies; (l) if the device is supplied sterile, an indication of its sterile state and the sterilisation method; (m) warnings or precautions to be taken that need to be brought to the immediate attention of the user of the device, and to any other person. This information may be kept to a minimum in which case more detailed information shall appear in the instructions for use, taking into account the intended users; (n) if the device is intended for single use, an indication of that fact. A manufacturer's indication of single use shall be consistent across the Union; (o) if the device is a single-use device that has been reprocessed, an indication of that fact, the number of reprocessing cycles already performed, and any limitation as regards the number of reprocessing cycles; (p) if the device is custom-made, the words ‘custom-made device’; (q) an indication that the device is a medical device. If the device is intended for clinical investigation only, the words ‘exclusively for clinical investigation’; (r) in the case of devices that are composed of substances or of combinations of substances that are intended to be introduced into the human body via a body orifice or applied to the skin and that are absorbed by or locally dispersed in the human body, the overall qualitative composition of the device and quantitative information on the main constituent or constituents responsible for achieving the principal intended action; (s) for active implantable devices, the serial number, and for other implantable devices, the serial number or the lot number.
+
+</details>
+
+Human sign-off: [ ] scope  [ ] requirement  [ ] exceptions  [ ] recorded
+
+## 15. EU-INVESTIGATIONAL-WORDING@1.0: The words for a device intended for clinical investigation only (EU label)
+
+- **File:** `data/curated_rules/proposed/eu-investigational-wording.yaml`
+- **Basis:** regulation  ·  **Authority:** European Union
+- **Exact clause:** Regulation (EU) 2017/745 Annex I 23.2(q)
+- **Verified:** 2026-12-10 by Claude (AI source check; provisional per ADR-015)
+- **Evidence:** `data/sources/eu-mdr-2017-745.json#Annex I 23.2`
+- **Applies when:** `{"fact": "investigational_device", "eq": true}`
+- **Requires:**
+  - `INVESTIGATIONAL_ONLY_STATEMENT` (phrase): phrase `INVESTIGATION_ONLY`, blocking
+- **Fixtures:** REQUIRED: device for clinical investigation only; NOT_APPLICABLE: ordinary marketed device; UNKNOWN: not stated
+- **Verification notes:** 23.2(q): 'an indication that the device is a medical device. If the device is intended for clinical investigation only, the words exclusively for clinical investigation'. This rule covers only the second sentence. It does NOT remove the CE mark or the UDI carrier from an investigational device: those are in the active rules EU-CE-MARK and EU-UDI-CARRIER, which cannot be changed without changing the frozen benchmark (open, see docs/reviews/2026-12-10-raghav-sharma-ra-review-response.md). No SKU of the family is investigational, so this rule changes no label today.
+- **Official text (saved excerpt):**
+  > **Annex I 23.2, cited clause:** (q) an indication that the device is a medical device. If the device is intended for clinical investigation only, the words ‘exclusively for clinical investigation’;
+
+<details><summary>Full saved excerpt: Annex I 23.2</summary>
+
+23.2. Information on the label The label shall bear all of the following particulars: (a) the name or trade name of the device; (b) the details strictly necessary for a user to identify the device, the contents of the packaging and, where it is not obvious for the user, the intended purpose of the device; (c) the name, registered trade name or registered trade mark of the manufacturer and the address of its registered place of business; (d) if the manufacturer has its registered place of business outside the Union, the name of the authorised representative and address of the registered place of business of the authorised representative; (e) where applicable, an indication that the device contains or incorporates: — a medicinal substance, including a human blood or plasma derivative, or — tissues or cells, or their derivatives, of human origin, or — tissues or cells of animal origin, or their derivatives, as referred to in Regulation (EU) No 722/2012; (f) where applicable, information labelled in accordance with Section 10.4.5.; (g) the lot number or the serial number of the device preceded by the words LOT NUMBER or SERIAL NUMBER or an equivalent symbol, as appropriate; (h) the UDI carrier referred to in Article 27(4) and Part C of Annex VII; (i) an unambiguous indication of t the time limit for using or implanting the device safely, expressed at least in terms of year and month, where this is relevant; (j) where there is no indication of the date until when it may be used safely, the date of manufacture. This date of manufacture may be included as part of the lot number or serial number, provided the date is clearly identifiable; (k) an indication of any special storage and/or handling condition that applies; (l) if the device is supplied sterile, an indication of its sterile state and the sterilisation method; (m) warnings or precautions to be taken that need to be brought to the immediate attention of the user of the device, and to any other person. This information may be kept to a minimum in which case more detailed information shall appear in the instructions for use, taking into account the intended users; (n) if the device is intended for single use, an indication of that fact. A manufacturer's indication of single use shall be consistent across the Union; (o) if the device is a single-use device that has been reprocessed, an indication of that fact, the number of reprocessing cycles already performed, and any limitation as regards the number of reprocessing cycles; (p) if the device is custom-made, the words ‘custom-made device’; (q) an indication that the device is a medical device. If the device is intended for clinical investigation only, the words ‘exclusively for clinical investigation’; (r) in the case of devices that are composed of substances or of combinations of substances that are intended to be introduced into the human body via a body orifice or applied to the skin and that are absorbed by or locally dispersed in the human body, the overall qualitative composition of the device and quantitative information on the main constituent or constituents responsible for achieving the principal intended action; (s) for active implantable devices, the serial number, and for other implantable devices, the serial number or the lot number.
+
+</details>
+
+Human sign-off: [ ] scope  [ ] requirement  [ ] exceptions  [ ] recorded
+
+## 16. EU-MD-INDICATION@1.0: Indication that the device is a medical device (EU label)
 
 - **File:** `data/curated_rules/proposed/eu-md-indication.yaml`
 - **Basis:** regulation  ·  **Authority:** European Union
@@ -398,7 +447,7 @@ Human sign-off: [ ] scope  [ ] requirement  [ ] exceptions  [ ] recorded
 
 Human sign-off: [ ] scope  [ ] requirement  [ ] exceptions  [ ] recorded
 
-## 15. EU-MFR-NAME-ADDRESS@1.0: Name and address of the manufacturer (EU label)
+## 17. EU-MFR-NAME-ADDRESS@1.0: Name and address of the manufacturer (EU label)
 
 - **File:** `data/curated_rules/proposed/eu-mfr-name-address.yaml`
 - **Basis:** regulation  ·  **Authority:** European Union
@@ -423,7 +472,7 @@ Human sign-off: [ ] scope  [ ] requirement  [ ] exceptions  [ ] recorded
 
 Human sign-off: [ ] scope  [ ] requirement  [ ] exceptions  [ ] recorded
 
-## 16. EU-PACKAGE-CONTENTS@1.0: Contents of the packaging, as the number of devices in a shelf pack (EU label)
+## 18. EU-PACKAGE-CONTENTS@1.0: Contents of the packaging, as the number of devices in a shelf pack (EU label)
 
 - **File:** `data/curated_rules/proposed/eu-package-contents.yaml`
 - **Basis:** regulation  ·  **Authority:** European Union
@@ -446,7 +495,30 @@ Human sign-off: [ ] scope  [ ] requirement  [ ] exceptions  [ ] recorded
 
 Human sign-off: [ ] scope  [ ] requirement  [ ] exceptions  [ ] recorded
 
-## 17. EU-USE-BY-DATE@1.0: Use-by date (time limit for safe use), EU label
+## 19. EU-STORAGE-CONDITIONS@1.0: Special storage and handling condition on the EU label
+
+- **File:** `data/curated_rules/proposed/eu-storage-conditions.yaml`
+- **Basis:** regulation  ·  **Authority:** European Union
+- **Exact clause:** Regulation (EU) 2017/745 Annex I 23.2(k)
+- **Verified:** 2026-12-10 by Claude (AI source check; provisional per ADR-015)
+- **Evidence:** `data/sources/eu-mdr-2017-745.json#Annex I 23.2`
+- **Applies when:** `{"all": [{"fact": "has_special_storage_condition", "eq": true}, {"fact": "in_package_form", "eq": true}]}`
+- **Requires:**
+  - `STORAGE_CONDITIONS_STATEMENT` (phrase): phrase `STORAGE_CONDITIONS`, blocking
+- **Fixtures:** REQUIRED: a storage condition applies; NOT_APPLICABLE: no special condition; UNKNOWN: not stated
+- **Verification notes:** 23.2(k): 'an indication of any special storage and/or handling condition that applies'. Applies when the product has such a condition (the fact has_special_storage_condition); the wording of the condition is a phrase in each language and is a draft.
+- **Official text (saved excerpt):**
+  > **Annex I 23.2, cited clause:** (k) an indication of any special storage and/or handling condition that applies;
+
+<details><summary>Full saved excerpt: Annex I 23.2</summary>
+
+23.2. Information on the label The label shall bear all of the following particulars: (a) the name or trade name of the device; (b) the details strictly necessary for a user to identify the device, the contents of the packaging and, where it is not obvious for the user, the intended purpose of the device; (c) the name, registered trade name or registered trade mark of the manufacturer and the address of its registered place of business; (d) if the manufacturer has its registered place of business outside the Union, the name of the authorised representative and address of the registered place of business of the authorised representative; (e) where applicable, an indication that the device contains or incorporates: — a medicinal substance, including a human blood or plasma derivative, or — tissues or cells, or their derivatives, of human origin, or — tissues or cells of animal origin, or their derivatives, as referred to in Regulation (EU) No 722/2012; (f) where applicable, information labelled in accordance with Section 10.4.5.; (g) the lot number or the serial number of the device preceded by the words LOT NUMBER or SERIAL NUMBER or an equivalent symbol, as appropriate; (h) the UDI carrier referred to in Article 27(4) and Part C of Annex VII; (i) an unambiguous indication of t the time limit for using or implanting the device safely, expressed at least in terms of year and month, where this is relevant; (j) where there is no indication of the date until when it may be used safely, the date of manufacture. This date of manufacture may be included as part of the lot number or serial number, provided the date is clearly identifiable; (k) an indication of any special storage and/or handling condition that applies; (l) if the device is supplied sterile, an indication of its sterile state and the sterilisation method; (m) warnings or precautions to be taken that need to be brought to the immediate attention of the user of the device, and to any other person. This information may be kept to a minimum in which case more detailed information shall appear in the instructions for use, taking into account the intended users; (n) if the device is intended for single use, an indication of that fact. A manufacturer's indication of single use shall be consistent across the Union; (o) if the device is a single-use device that has been reprocessed, an indication of that fact, the number of reprocessing cycles already performed, and any limitation as regards the number of reprocessing cycles; (p) if the device is custom-made, the words ‘custom-made device’; (q) an indication that the device is a medical device. If the device is intended for clinical investigation only, the words ‘exclusively for clinical investigation’; (r) in the case of devices that are composed of substances or of combinations of substances that are intended to be introduced into the human body via a body orifice or applied to the skin and that are absorbed by or locally dispersed in the human body, the overall qualitative composition of the device and quantitative information on the main constituent or constituents responsible for achieving the principal intended action; (s) for active implantable devices, the serial number, and for other implantable devices, the serial number or the lot number.
+
+</details>
+
+Human sign-off: [ ] scope  [ ] requirement  [ ] exceptions  [ ] recorded
+
+## 20. EU-USE-BY-DATE@1.0: Use-by date (time limit for safe use), EU label
 
 - **File:** `data/curated_rules/proposed/eu-use-by-date.yaml`
 - **Basis:** regulation  ·  **Authority:** European Union
@@ -470,7 +542,7 @@ Human sign-off: [ ] scope  [ ] requirement  [ ] exceptions  [ ] recorded
 
 Human sign-off: [ ] scope  [ ] requirement  [ ] exceptions  [ ] recorded
 
-## 18. US-DATE-FORMAT@1.0: Printed use-by date in YYYY-MM-DD format (21 CFR 801.18 format; presence is a separate demo policy)
+## 21. US-DATE-FORMAT@1.0: Printed use-by date in YYYY-MM-DD format (21 CFR 801.18 format; presence is a separate demo policy)
 
 - **File:** `data/curated_rules/proposed/us-date-format.yaml`
 - **Basis:** demo  ·  **Authority:** FDA
@@ -494,7 +566,7 @@ Human sign-off: [ ] scope  [ ] requirement  [ ] exceptions  [ ] recorded
 
 Human sign-off: [ ] scope  [ ] requirement  [ ] exceptions  [ ] recorded
 
-## 19. US-EXPIRY-PRESENCE-POLICY@1.0: Use-by date is printed on US labels of products that have an expiration date (demo policy, not a legal requirement)
+## 22. US-EXPIRY-PRESENCE-POLICY@1.0: Use-by date is printed on US labels of products that have an expiration date (demo policy, not a legal requirement)
 
 - **File:** `data/curated_rules/proposed/us-expiry-presence-policy.yaml`
 - **Basis:** demo  ·  **Authority:** FDA

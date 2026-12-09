@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased — 2026-12-10 · Three missing requirements from the RA review added as proposed rules
+
+- **EU-STORAGE-CONDITIONS** (MDR Annex I 23.2(k)), **EU-IMMEDIATE-WARNING** (23.2(m)) and **EU-INVESTIGATIONAL-WORDING** (23.2(q), second
+  sentence): proposed rules, each checked against the saved MDR text. New facts `has_special_storage_condition`, `has_immediate_warning`,
+  `investigational_device`; nine new draft phrases (en/de/fr), unreviewed and blocked by the release gate. No SKU is investigational, so that
+  rule changes no label today. Nothing active or frozen was changed.
+- **Finding:** with the warning as well as the storage statement, **12 unit pouches no longer fit** at the 6 pt minimum (height, not width;
+  shorter wording does not help). The app refuses instead of shrinking. Every EU label now also lists the two new rules as known requirements
+  not in force, so the one-change release test states that two gaps remain.
+- **Still open, and pinned by an expected-failure test:** an investigational device would still get a CE mark, because EU-CE-MARK is active and
+  frozen. Nine of the reviewer's 12 missing requirements remain open (see the response record).
+
 ## Unreleased — 2026-12-10 · First response to the RA review: US date rule split, two reviewer points proved by tests
 
 - **US-DATE-FORMAT split** (review Q5): new proposed rule `US-EXPIRY-PRESENCE-POLICY` (the use-by date is printed: demo policy, not law) next to

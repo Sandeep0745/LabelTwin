@@ -74,6 +74,27 @@ phrases:
       de: {text: "Sonderanfertigung", status: DRAFT_PENDING_REVIEW, notes: "MDR Annex I 23.2(p): if the device is custom-made, the words 'custom-made device' (data/sources/eu-mdr-2017-745.json). Wording written by Claude (AI) on 9 Dec 2026 as the usual EU term; NOT reviewed by anyone and not a qualified translation, so it stays a draft and the release gate blocks it."}
       fr: {text: "dispositif sur mesure", status: DRAFT_PENDING_REVIEW, notes: "MDR Annex I 23.2(p): if the device is custom-made, the words 'custom-made device' (data/sources/eu-mdr-2017-745.json). Wording written by Claude (AI) on 9 Dec 2026 as the usual EU term; NOT reviewed by anyone and not a qualified translation, so it stays a draft and the release gate blocks it."}
 
+  - key: STORAGE_CONDITIONS
+    purpose: Special storage and handling condition (EU label)
+    translations:
+      en: {text: "Store at 15 to 25 °C. Keep dry.", status: DRAFT_PENDING_REVIEW, notes: "MDR Annex I 23.2(k) (data/sources/eu-mdr-2017-745.json). Wording written by Claude (AI) on 10 Dec 2026; NOT reviewed by anyone and not a qualified translation, so it stays a draft and the release gate blocks it."}
+      de: {text: "Bei 15 bis 25 °C lagern. Trocken halten.", status: DRAFT_PENDING_REVIEW, notes: "MDR Annex I 23.2(k) (data/sources/eu-mdr-2017-745.json). Wording written by Claude (AI) on 10 Dec 2026; NOT reviewed by anyone and not a qualified translation, so it stays a draft and the release gate blocks it."}
+      fr: {text: "Conserver entre 15 et 25 °C. Conserver au sec.", status: DRAFT_PENDING_REVIEW, notes: "MDR Annex I 23.2(k) (data/sources/eu-mdr-2017-745.json). Wording written by Claude (AI) on 10 Dec 2026; NOT reviewed by anyone and not a qualified translation, so it stays a draft and the release gate blocks it."}
+
+  - key: IMMEDIATE_WARNING
+    purpose: Warning that needs the user's immediate attention (EU label)
+    translations:
+      en: {text: "Warning: read the Instructions for Use before use.", status: DRAFT_PENDING_REVIEW, notes: "MDR Annex I 23.2(m) (data/sources/eu-mdr-2017-745.json). Wording written by Claude (AI) on 10 Dec 2026; NOT reviewed by anyone and not a qualified translation, so it stays a draft and the release gate blocks it."}
+      de: {text: "Warnung: Vor der Anwendung die Gebrauchsanweisung lesen.", status: DRAFT_PENDING_REVIEW, notes: "MDR Annex I 23.2(m) (data/sources/eu-mdr-2017-745.json). Wording written by Claude (AI) on 10 Dec 2026; NOT reviewed by anyone and not a qualified translation, so it stays a draft and the release gate blocks it."}
+      fr: {text: "Avertissement : lire la notice d'utilisation avant l'emploi.", status: DRAFT_PENDING_REVIEW, notes: "MDR Annex I 23.2(m) (data/sources/eu-mdr-2017-745.json). Wording written by Claude (AI) on 10 Dec 2026; NOT reviewed by anyone and not a qualified translation, so it stays a draft and the release gate blocks it."}
+
+  - key: INVESTIGATION_ONLY
+    purpose: Words for a device intended for clinical investigation only (EU label)
+    translations:
+      en: {text: "Exclusively for clinical investigation", status: DRAFT_PENDING_REVIEW, notes: "MDR Annex I 23.2(q) (data/sources/eu-mdr-2017-745.json). Wording written by Claude (AI) on 10 Dec 2026; NOT reviewed by anyone and not a qualified translation, so it stays a draft and the release gate blocks it."}
+      de: {text: "Ausschließlich für klinische Prüfungen", status: DRAFT_PENDING_REVIEW, notes: "MDR Annex I 23.2(q) (data/sources/eu-mdr-2017-745.json). Wording written by Claude (AI) on 10 Dec 2026; NOT reviewed by anyone and not a qualified translation, so it stays a draft and the release gate blocks it."}
+      fr: {text: "Exclusivement pour investigation clinique", status: DRAFT_PENDING_REVIEW, notes: "MDR Annex I 23.2(q) (data/sources/eu-mdr-2017-745.json). Wording written by Claude (AI) on 10 Dec 2026; NOT reviewed by anyone and not a qualified translation, so it stays a draft and the release gate blocks it."}
+
 symbols:
   - key: MR_UNSAFE
     meaning: MR Unsafe

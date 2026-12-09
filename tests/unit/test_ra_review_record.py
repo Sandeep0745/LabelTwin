@@ -36,8 +36,13 @@ def test_every_reviewed_rule_exists_in_the_repository() -> None:
         for p in (ds.root / PROPOSED_DIR).glob("*.yaml")
     }
     assert names <= have  # every reviewed rule still exists
-    # The only rule the reviewer has not seen was added after the review (the Q5 split, 10 Dec).
-    assert have - names == {"US-EXPIRY-PRESENCE-POLICY"}
+    # Rules the reviewer has not seen were added after the review (10 Dec): the Q5 split and 3 more.
+    assert have - names == {
+        "US-EXPIRY-PRESENCE-POLICY",
+        "EU-STORAGE-CONDITIONS",
+        "EU-IMMEDIATE-WARNING",
+        "EU-INVESTIGATIONAL-WORDING",
+    }
 
 
 def test_the_record_states_what_the_report_does_not_say() -> None:

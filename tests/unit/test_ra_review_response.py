@@ -30,3 +30,14 @@ def test_it_claims_no_agreement_by_the_reviewer_and_no_frozen_change() -> None:
 def test_the_two_claims_proved_by_tests_name_their_test_file() -> None:
     assert RESPONSE.count("tests/unit/test_master_data_checks.py") == 2
     assert "tests/unit/test_us_date_split.py" in RESPONSE
+
+
+def test_the_missing_requirements_table_matches_the_rules_that_exist() -> None:
+    section = RESPONSE.split("## The 12 missing requirements", 1)[1]
+    added = re.findall(r"^\| .*? \| .*? \| \*\*ADDED", section, re.M)
+    assert len(added) == 3 and section.count("ADDED in part") == 1  # (k), (m) added; (q) in part
+    for rule in ("EU-STORAGE-CONDITIONS", "EU-IMMEDIATE-WARNING", "EU-INVESTIGATIONAL-WORDING"):
+        assert (
+            REPO_ROOT / "data" / "curated_rules" / "proposed" / (rule.lower() + ".yaml")
+        ).is_file()
+    assert "12 unit pouches" in section and "refuses to shrink" in section
