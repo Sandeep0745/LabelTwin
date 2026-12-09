@@ -1,9 +1,10 @@
 # ruff: noqa: E501  (slide text)
-"""Build the final deck: docs/deck/VariantSafe_Final.pptx (10 slides, official TELIPORT Season 4 template).
+"""Build the submission deck: docs/deck/VariantSafe_Final.pptx (exactly 10 slides, official TELIPORT Season 4 template).
 
-Layout follows the Round 1 reference deck (stage bar, titled panels, status tags); content is the current
-prototype. The builder first runs scripts/verify_claims.py and stops if any headline number differs from the
-committed result file it comes from.
+VariantSafe is the product; LabelTwin is the name of its repository and Python packages. Every number on the
+slides is published in docs/EVIDENCE.md and checked against its result file by scripts/verify_claims.py, which
+this builder runs first: if any number differs, no deck is written. The previous version is kept in
+docs/deck/archive-20261210/.
 
 Usage: uv run python docs/deck/build_deck_final.py
 """
@@ -18,31 +19,34 @@ from PIL import Image
 from pptx import Presentation
 from pptx.chart.data import CategoryChartData
 from pptx.dml.color import RGBColor
-from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION, XL_LEGEND_POSITION
+from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION, XL_LEGEND_POSITION, XL_MARKER_STYLE
 from pptx.enum.dml import MSO_LINE_DASH_STYLE
 from pptx.enum.shapes import MSO_SHAPE, MSO_SHAPE_TYPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
-from pptx.util import Emu, Inches, Pt
+from pptx.util import Inches, Pt
 
 ROOT = Path(__file__).resolve().parents[2]
 DECK = Path(__file__).resolve().parent
 ASSETS = DECK / "assets"
 OUT = DECK / "VariantSafe_Final.pptx"
-TESTS = "1,135"  # full suite, 10 Dec 2026
+TESTS = "1,137"  # full suite at the commit of this deck (see docs/deck/DECK_REPORT.md)
+REPO = "https://github.com/Sandeep0745/LabelTwin"
+EVIDENCE = REPO + "/blob/main/docs/EVIDENCE.md"
 
 
 def rgb(h: str) -> RGBColor:
     return RGBColor.from_string(h)
 
 
-NAVY, TEAL, BLUE, GREEN, AMBER, RED, GREY, MIST, WHITE, LINE = (
+NAVY, TEAL, BLUE, GREEN, AMBER, RED, GREY, MIST, WHITE, LINE, SOFT = (
     rgb("0F2A47"), rgb("00838A"), rgb("2A63A8"), rgb("1C7C43"), rgb("B7790F"), rgb("C0332B"),
-    rgb("5B6773"), rgb("EEF4F8"), rgb("FFFFFF"), rgb("C9D6E2"),
+    rgb("56626E"), rgb("EEF4F8"), rgb("FFFFFF"), rgb("C9D6E2"), rgb("F6F9FB"),
 )  # fmt: skip
+TINT = {TEAL: rgb("E3F3F3"), BLUE: rgb("E6EEF8"), GREEN: rgb("E5F2EA"), AMBER: rgb("FBF1DE"), RED: rgb("FBE9E7"), NAVY: rgb("E7ECF2"), GREY: rgb("EEF1F3")}
 FONT = "Calibri"
 
-if subprocess.call([sys.executable, str(ROOT / "scripts" / "verify_claims.py")]) != 0:  # noqa: S603
-    raise SystemExit("a published number differs from its file: deck not built")
+if subprocess.call([sys.executable, str(ROOT / "scripts" / "verify_claims.py")], stdout=subprocess.DEVNULL) != 0:  # noqa: S603
+    raise SystemExit("a published number differs from its result file: run scripts/verify_claims.py; deck not built")
 
 prs = Presentation(str(DECK / "teliport-s4-template.pptx"))
 cover, sample = prs.slides[0], prs.slides[1]
@@ -52,7 +56,7 @@ LOGOS = [
     if s.shape_type == MSO_SHAPE_TYPE.PICTURE
 ]
 TITLE_ONLY = next(x for x in prs.slide_layouts if x.name == "Title Only")
-sld = prs.slides._sldIdLst  # remove the template's sample slide
+sld = prs.slides._sldIdLst
 second = list(sld)[1]
 prs.part.drop_rel(second.get("{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"))
 sld.remove(second)
@@ -62,10 +66,10 @@ sld.remove(second)
 
 
 def box(slide: Any, x: float, y: float, w: float, h: float, fill: RGBColor | None = None, line: RGBColor | None = None,
-        shape: Any = MSO_SHAPE.ROUNDED_RECTANGLE, dash: bool = False, radius: float = 0.06, width: float = 1.0) -> Any:  # fmt: skip
+        shape: Any = MSO_SHAPE.ROUNDED_RECTANGLE, dash: bool = False, radius: float = 0.07, width: float = 1.0) -> Any:  # fmt: skip
     s = slide.shapes.add_shape(shape, Inches(x), Inches(y), Inches(w), Inches(h))
     if shape == MSO_SHAPE.ROUNDED_RECTANGLE:
-        s.adjustments[0] = min(0.5, radius / min(w, h))
+        s.adjustments[0] = min(0.5, radius / max(0.01, min(w, h)))
     if fill is None:
         s.fill.background()
     else:
@@ -83,8 +87,8 @@ def box(slide: Any, x: float, y: float, w: float, h: float, fill: RGBColor | Non
 
 
 def write(shape: Any, lines: list[Any], size: float, color: RGBColor = NAVY, bold: bool = False,
-          align: Any = PP_ALIGN.LEFT, anchor: Any = MSO_ANCHOR.TOP, margin: float = 0.03, space: float = 0) -> Any:  # fmt: skip
-    """`lines`: each item is a string, or a list of (text, {size, color, bold, italic}) runs."""
+          align: Any = PP_ALIGN.LEFT, anchor: Any = MSO_ANCHOR.TOP, margin: float = 0.04, space: float = 0) -> Any:  # fmt: skip
+    """`lines`: each item a string, or a list of (text, {size, color, bold, italic, link}) runs."""
     tf = shape.text_frame
     tf.word_wrap = True
     tf.auto_size = None
@@ -109,28 +113,37 @@ def write(shape: Any, lines: list[Any], size: float, color: RGBColor = NAVY, bol
     return shape
 
 
-def text(slide: Any, x: float, y: float, w: float, h: float, lines: Any, size: float = 11, **kw: Any) -> Any:
+def text(slide: Any, x: float, y: float, w: float, h: float, lines: Any, size: float = 13, **kw: Any) -> Any:
     s = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
     return write(s, [lines] if isinstance(lines, str) else lines, size, **kw)
 
 
-def panel(slide: Any, x: float, y: float, w: float, h: float, head: str, color: RGBColor = TEAL, size: float = 13) -> None:
-    box(slide, x, y, w, h, WHITE, color, dash=True, radius=0.1)
-    text(slide, x + 0.12, y + 0.07, w - 0.24, 0.28, head, size, bold=True)
+def card(slide: Any, x: float, y: float, w: float, h: float, head: str, color: RGBColor = TEAL, size: float = 14, tint: bool = False) -> None:
+    """A titled content card: soft fill, thin border, heading in the accent colour."""
+    box(slide, x, y, w, h, TINT[color] if tint else SOFT, LINE, radius=0.1)
+    text(slide, x + 0.14, y + 0.08, w - 0.28, 0.3, head, size, bold=True, color=color)
 
 
-def pill(slide: Any, x: float, y: float, w: float, label: str, fill: RGBColor, size: float = 9, h: float = 0.23,
-         fg: RGBColor = WHITE) -> None:  # fmt: skip
-    write(box(slide, x, y, w, h, fill, radius=h / 2), [label], size, fg, True, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
+def pill(slide: Any, x: float, y: float, w: float, label: str, fill: RGBColor, size: float = 9, h: float = 0.23, fg: RGBColor = WHITE) -> None:
+    write(box(slide, x, y, w, h, fill, radius=h / 2), [label], size, fg, True, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE, margin=0.02)
 
 
-def table(slide: Any, x: float, y: float, widths: list[float], rows: list[list[Any]], size: float = 10, row_h: float = 0.27,
-          head: RGBColor | None = None, colors: dict[tuple[int, int], RGBColor] | None = None) -> None:  # fmt: skip
+def dot(slide: Any, x: float, y: float, d: float, fill: RGBColor, label: str = "", size: float = 11, ring: RGBColor | None = None) -> None:
+    s = box(slide, x, y, d, d, fill, ring, MSO_SHAPE.OVAL, width=2.25)
+    if label:
+        write(s, [label], size, WHITE, True, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE, margin=0)
+
+
+def arrow(slide: Any, x: float, y: float, w: float = 0.22, h: float = 0.24, color: RGBColor = NAVY, down: bool = False) -> None:
+    box(slide, x, y, w, h, color, shape=MSO_SHAPE.DOWN_ARROW if down else MSO_SHAPE.RIGHT_ARROW)
+
+
+def table(slide: Any, x: float, y: float, widths: list[float], rows: list[list[Any]], size: float = 11, row_h: float = 0.3,
+          colors: dict[tuple[int, int], RGBColor] | None = None, head: RGBColor = NAVY) -> None:  # fmt: skip
     g = slide.shapes.add_table(len(rows), len(widths), Inches(x), Inches(y), Inches(sum(widths)), Inches(row_h * len(rows)))
     tbl = g.table
-    tblPr = tbl._tbl.tblPr
-    tblPr.set("bandRow", "0")
-    tblPr.set("firstRow", "0")
+    tbl._tbl.tblPr.set("bandRow", "0")
+    tbl._tbl.tblPr.set("firstRow", "0")
     for i, w in enumerate(widths):
         tbl.columns[i].width = Inches(w)
     for r, row in enumerate(rows):
@@ -138,38 +151,80 @@ def table(slide: Any, x: float, y: float, widths: list[float], rows: list[list[A
         for c, value in enumerate(row):
             cell = tbl.cell(r, c)
             cell.fill.solid()
-            cell.fill.fore_color.rgb = head if (r == 0 and head) else (MIST if r % 2 else WHITE)
-            cell.margin_left = cell.margin_right = Inches(0.05)
+            cell.fill.fore_color.rgb = head if r == 0 else (WHITE if r % 2 else MIST)
+            cell.margin_left = cell.margin_right = Inches(0.06)
             cell.margin_top = cell.margin_bottom = Inches(0.0)
             cell.vertical_anchor = MSO_ANCHOR.MIDDLE
             tf = cell.text_frame
             tf.word_wrap = True
-            p = tf.paragraphs[0]
-            run = p.add_run()
+            run = tf.paragraphs[0].add_run()
             run.text = str(value)
             f = run.font
             f.name = FONT
             f.size = Pt(size)
             f.bold = r == 0 or c == 0
-            f.color.rgb = (WHITE if head else TEAL) if r == 0 else (colors or {}).get((r, c), NAVY)
+            f.color.rgb = WHITE if r == 0 else (colors or {}).get((r, c), NAVY)
 
 
-def picture(slide: Any, name: str, x: float, y: float, w: float, h: float, crop_bottom: float = 0.0) -> None:
-    """The asset fitted inside the box, aspect kept; `crop_bottom` cuts that fraction off first."""
+def picture(slide: Any, name: str, x: float, y: float, w: float, h: float, border: bool = True, jpeg: bool = False) -> tuple[float, float, float, float]:
+    """The asset fitted in the box (aspect kept). Returns the drawn box (x, y, w, h) in inches."""
     im = Image.open(ASSETS / name).convert("RGB")
-    if crop_bottom:
-        im = im.crop((0, 0, im.width, int(im.height * (1 - crop_bottom))))
-    buf = io.BytesIO()
-    im.save(buf, "PNG")
-    buf.seek(0)
     k = min(w / im.width, h / im.height)
     pw, ph = im.width * k, im.height * k
-    p = slide.shapes.add_picture(buf, Inches(x + (w - pw) / 2), Inches(y + (h - ph) / 2), Inches(pw), Inches(ph))
-    p.line.color.rgb = LINE
-    p.line.width = Pt(0.75)
+    scale = min(1.0, (pw * 220) / im.width)  # never store more than ~220 dpi
+    if scale < 1.0:
+        im = im.resize((max(1, int(im.width * scale)), max(1, int(im.height * scale))), Image.Resampling.LANCZOS)
+    buf = io.BytesIO()
+    im.save(buf, "JPEG", quality=88) if jpeg else im.save(buf, "PNG", optimize=True)
+    buf.seek(0)
+    px, py = x + (w - pw) / 2, y + (h - ph) / 2
+    p = slide.shapes.add_picture(buf, Inches(px), Inches(py), Inches(pw), Inches(ph))
+    if border:
+        p.line.color.rgb = LINE
+        p.line.width = Pt(0.75)
+    return px, py, pw, ph
 
 
-STAGES = ["1 PROBLEM", "2 SOLUTION", "3 ARCHITECTURE", "4 VALIDATION", "5 DEPLOYMENT"]
+def link(slide: Any, x: float, y: float, w: float, h: float, label: str, url: str, size: float = 11, color: RGBColor = BLUE, bold: bool = True) -> None:
+    text(slide, x, y, w, h, [[(label, {"link": url, "color": color, "bold": bold})]], size)
+
+
+def bar_chart(slide: Any, x: float, y: float, w: float, h: float, cats: list[str], series: list[tuple[str, list[float], RGBColor, list[str]]],
+              legend: bool = True, size: float = 11, gap: int = 45, overlap: int = -10, vmax: float = 1.18) -> None:  # fmt: skip
+    data = CategoryChartData()
+    data.categories = cats
+    for name, values, _, _ in series:
+        data.add_series(name, values)
+    ch = slide.shapes.add_chart(XL_CHART_TYPE.BAR_CLUSTERED, Inches(x), Inches(y), Inches(w), Inches(h), data).chart
+    ch.has_title = False
+    ch.has_legend = legend
+    if legend:
+        ch.legend.position = XL_LEGEND_POSITION.BOTTOM
+        ch.legend.include_in_layout = False
+        ch.legend.font.size = Pt(size)
+    ch.font.size, ch.font.name = Pt(size), FONT
+    ch.category_axis.reverse_order = True
+    ch.category_axis.format.line.color.rgb = LINE
+    ch.value_axis.visible = False
+    ch.value_axis.has_major_gridlines = False
+    ch.value_axis.minimum_scale, ch.value_axis.maximum_scale = 0, vmax
+    pl = ch.plots[0]
+    pl.gap_width, pl.overlap = gap, overlap
+    for s, (_, _, color, labels) in zip(pl.series, series, strict=True):
+        s.format.fill.solid()
+        s.format.fill.fore_color.rgb = color
+        for i, label in enumerate(labels):
+            dl = s.points[i].data_label
+            dl.has_text_frame = True
+            dl.text_frame.text = label
+            dl.position = XL_LABEL_POSITION.OUTSIDE_END
+            for p in dl.text_frame.paragraphs:
+                for r in p.runs:
+                    r.font.size, r.font.bold, r.font.name = Pt(size), True, FONT
+                    r.font.color.rgb = color
+
+
+STAGES = ["1 PROBLEM", "2 SOLUTION", "3 ARCHITECTURE", "4 VALIDATION", "5 IMPACT AND ROADMAP"]
 
 
 def new(stage: int, heading: str, sub: str, source: str, tags: list[tuple[str, RGBColor]], number: int) -> Any:
@@ -181,9 +236,9 @@ def new(stage: int, heading: str, sub: str, source: str, tags: list[tuple[str, R
         on = i == stage
         shape = box(s, 2.75 + i * 1.89, 0.16, 1.93, 0.4, NAVY if on else MIST, None if on else LINE,
                     MSO_SHAPE.PENTAGON if i == 0 else MSO_SHAPE.CHEVRON)  # fmt: skip
-        write(shape, [name], 10, WHITE if on else GREY, True, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE, margin=0)
+        write(shape, [name], 9.5, WHITE if on else GREY, True, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE, margin=0)
     t = s.shapes.title
-    t.left, t.top, t.width, t.height = Inches(0.35), Inches(0.82), Inches(12.65), Inches(0.46)
+    t.left, t.top, t.width, t.height = Inches(0.35), Inches(0.78), Inches(12.65), Inches(0.52)
     t.text = heading
     tf = t.text_frame
     tf.word_wrap = True
@@ -193,424 +248,402 @@ def new(stage: int, heading: str, sub: str, source: str, tags: list[tuple[str, R
     p = tf.paragraphs[0]
     p.alignment = PP_ALIGN.LEFT
     for r in p.runs:
-        r.font.name, r.font.size, r.font.bold = FONT, Pt(23), True
+        r.font.name, r.font.size, r.font.bold = FONT, Pt(27), True
         r.font.color.rgb = NAVY
-    text(s, 0.35, 1.28, 12.6, 0.25, sub, 12, color=TEAL)
-    text(s, 0.35, 7.12, 8.3, 0.22, source, 8, color=GREY)
+    text(s, 0.35, 1.3, 12.6, 0.28, sub, 13.5, color=TEAL)
+    text(s, 0.35, 7.12, 8.6, 0.24, source, 8.5, color=GREY)
     x = 12.45
     for label, color in reversed(tags):
-        w = 0.28 + 0.068 * len(label)
+        w = 0.3 + 0.07 * len(label)
         x -= w + 0.08
-        pill(s, x + 0.08, 7.11, w, label, color, 8, 0.22)
-    pill(s, 12.62, 7.11, 0.36, str(number), NAVY, 9, 0.22)
+        pill(s, x + 0.08, 7.11, w, label, color, 8.5, 0.23)
+    pill(s, 12.62, 7.11, 0.36, str(number), NAVY, 9.5, 0.23)
     return s
 
 
-# ---------------------------------------------------------------- 1 cover
+# ================================================================ 1  cover
 
 for shape in list(cover.shapes):
     if shape.name in ("Title 1", "Subtitle 2") or shape.shape_type == MSO_SHAPE_TYPE.TEXT_BOX:
         shape._element.getparent().remove(shape._element)
-text(cover, 1.5, 1.98, 10.33, 0.3, "Case Study No. 4 (HLS) · End-to-End Medical Device Labeling Automation Management", 15,
-     bold=True, align=PP_ALIGN.CENTER)  # fmt: skip
+text(cover, 1.5, 1.98, 10.33, 0.3, "Case Study No. 4 (HLS) · End-to-End Medical Device Labeling Automation Management", 15, bold=True, align=PP_ALIGN.CENTER)
 box(cover, 0.35, 2.38, 12.63, 4.34, WHITE, TEAL, radius=0.12)
-text(cover, 0.6, 2.5, 4.3, 0.75, [[("Variant", {"color": NAVY}), ("Safe", {"color": TEAL})]], 44, bold=True)
-text(cover, 0.6, 3.27, 4.3, 0.3, "A compliance twin for every medical-device label", 14, color=TEAL, bold=True)
-text(cover, 0.6, 3.67, 4.2, 1.15,
-     "Say what changed. Every affected label is found, redrawn and checked from product facts and cited rules. "
-     "People decide and sign.", 14)  # fmt: skip
-text(cover, 0.6, 4.95, 4.2, 0.3, [[("Team Zenith", {"bold": True}), (" · IIIT Kottayam", {})]], 13)
-GH = rgb("0B5CAD")
-text(cover, 0.6, 5.24, 4.25, 0.26, [[("Sandeep Singh", {"bold": True}), (" (Team Leader) · ", {}),
-     ("github.com/Sandeep0745", {"color": GH, "link": "https://github.com/Sandeep0745"})]], 11.5)  # fmt: skip
-text(cover, 0.6, 5.48, 4.25, 0.26, [[("Pranjal Tyagi", {"bold": True}), (" · ", {}),
-     ("github.com/Pranjaltyagi76", {"color": GH, "link": "https://github.com/Pranjaltyagi76"})]], 11.5)  # fmt: skip
-write(box(cover, 0.6, 5.83, 4.2, 0.79, MIST, NAVY),
-      [[("github.com/Sandeep0745/LabelTwin", {"bold": True, "size": 13})],
-       "Source, evidence index and one-command claim check: docs/EVIDENCE.md"], 10, margin=0.12, anchor=MSO_ANCHOR.MIDDLE)  # fmt: skip
-CARDS = [
-    ("HELD-OUT BENCHMARK", BLUE, "262/262", "affected labels found", "where-used search: 226/262"),
-    ("HELD-OUT BENCHMARK", BLUE, "191/192", "seeded label defects blocked", "0 of 54 correct labels blocked"),
-    ("TIMED, 4 TESTERS", TEAL, "62%", "less time per label", "1.6 → 0.6 min, median"),
-    ("SCALE TEST", TEAL, "1,000", "SKUs (8,000 labels)", "impact in ≤ 13.3 s on a laptop"),
-    ("REGRESSION", NAVY, TESTS, "automated tests passed", "1 known gap pinned as a failure"),
-    ("OUTSIDE REVIEW", GREEN, "18", "rules reviewed by an RA", "5 accepted, 13 to change"),
-]
-for i, (tag, color, big, label, small) in enumerate(CARDS):
-    x, y = 5.05 + (i % 3) * 2.62, 2.5 + (i // 3) * 1.47
-    box(cover, x, y, 2.5, 1.37, MIST, LINE)
-    pill(cover, x + 0.12, y + 0.09, 1.55, tag, color, 8, 0.2)
-    text(cover, x + 0.1, y + 0.3, 2.3, 0.45, big, 26, bold=True)
-    text(cover, x + 0.1, y + 0.77, 2.35, 0.26, label, 11, bold=True)
-    text(cover, x + 0.1, y + 1.04, 2.35, 0.24, small, 10, color=GREY)
-PILLARS = [
-    ("Regulatory intelligence", TEAL, "rules with clauses · law watch · forecast"),
-    ("AI label design", BLUE, "wording · layout loop · plain-language change"),
-    ("Verification", NAVY, "text, symbols, barcode, pictures"),
-    ("Release governance", GREEN, "RA + QA signatures · audit ledger"),
-]
-for i, (name, color, what) in enumerate(PILLARS):
-    x = 5.05 + i * 1.965
-    box(cover, x, 5.5, 1.88, 1.12, WHITE, color, width=1.5)
-    text(cover, x + 0.08, 5.57, 1.72, 0.48, name, 12, bold=True, color=color)
-    text(cover, x + 0.08, 6.03, 1.72, 0.55, what, 10)
+text(cover, 0.6, 2.45, 4.6, 0.72, [[("Variant", {"color": NAVY}), ("Safe", {"color": TEAL})]], 42, bold=True)
+text(cover, 0.6, 3.15, 4.6, 0.3, "A compliance twin for every medical-device label", 15, color=TEAL, bold=True)
+text(cover, 0.6, 3.55, 4.55, 1.05,
+     "One product change. Every affected label identified, redrawn and checked. No release without RA and QA sign-off.", 15, bold=True)  # fmt: skip
+text(cover, 0.6, 4.62, 4.55, 0.55,
+     "Its core is an obligation compiler: it works out what every label must carry, so it also finds requirements no label carries yet.", 11.5, color=GREY)  # fmt: skip
+text(cover, 0.6, 5.22, 3.5, 0.27, [[("Team Zenith", {"bold": True}), (" · IIIT Kottayam", {})]], 13)
+text(cover, 0.6, 5.5, 3.6, 0.25, [[("Sandeep Singh", {"bold": True}), (" (Lead) · ", {}), ("github.com/Sandeep0745", {"color": BLUE, "link": "https://github.com/Sandeep0745"})]], 10.5)
+text(cover, 0.6, 5.74, 3.6, 0.25, [[("Pranjal Tyagi", {"bold": True}), (" · ", {}), ("github.com/Pranjaltyagi76", {"color": BLUE, "link": "https://github.com/Pranjaltyagi76"})]], 10.5)
+box(cover, 0.6, 6.05, 3.55, 0.55, MIST, LINE, radius=0.08)
+text(cover, 0.68, 6.08, 3.45, 0.5, [[("github.com/Sandeep0745/LabelTwin", {"link": REPO, "bold": True, "color": NAVY, "size": 11.5})],
+                                   [("Evidence index: docs/EVIDENCE.md", {"link": EVIDENCE, "color": BLUE, "size": 10.5})]], 11)  # fmt: skip
+picture(cover, "qr_repo.png", 4.22, 5.2, 0.98, 1.4, border=False)
+text(cover, 4.2, 6.42, 1.0, 0.2, "repository", 8, color=GREY, align=PP_ALIGN.CENTER)
+METRICS = [("100%", "affected labels found", "262/262 · held-out benchmark", BLUE), ("99.5%", "seeded defects blocked", "191/192 · 0 of 54 false blocks", BLUE),
+           ("62.3%", "less task time", "38.5 → 14.5 min · 4 testers", GREEN), ("8,000", "label variants scale-tested", "1,000 SKUs · impact ≤ 13.3 s", TEAL)]  # fmt: skip
+for i, (big, label, small, color) in enumerate(METRICS):
+    x = 5.45 + i * 1.88
+    box(cover, x, 2.52, 1.8, 1.5, TINT[color], None, radius=0.1)
+    text(cover, x + 0.1, 2.56, 1.65, 0.55, big, 30, bold=True, color=color)
+    text(cover, x + 0.1, 3.13, 1.65, 0.45, label, 12, bold=True)
+    text(cover, x + 0.1, 3.56, 1.65, 0.42, small, 9.5, color=GREY)
+# one change propagating across markets, languages and pack levels (CE-08, held-out event)
+box(cover, 5.45, 4.15, 7.38, 2.45, SOFT, LINE, radius=0.1)
+text(cover, 5.6, 4.2, 7.1, 0.28, [[("One change: ", {"bold": True}), ("“All catheters are now sterilised by radiation instead of ethylene oxide”", {"italic": True})]], 11.5)
+COLS = ["US\npouch", "US\nbox", "EN\npouch", "EN\nbox", "DE\npouch", "DE\nbox", "FR\npouch", "FR\nbox"]
+for c, name in enumerate(COLS):
+    text(cover, 7.05 + c * 0.55, 4.5, 0.55, 0.38, name, 8.5, color=GREY, align=PP_ALIGN.CENTER)
+for r, sku in enumerate(["15 cm · 1-lumen", "15 cm · 3-lumen", "20 cm · 1-lumen", "20 cm · 3-lumen"]):
+    text(cover, 5.6, 4.95 + r * 0.34, 1.45, 0.28, sku, 9.5)
+    for c in range(8):
+        hit = c >= 2
+        box(cover, 7.12 + c * 0.55, 4.95 + r * 0.34, 0.42, 0.27, TEAL if hit else rgb("D5DDE5"), None, radius=0.04)
+text(cover, 11.55, 4.92, 1.25, 1.4, [[("24 of 32", {"bold": True, "size": 17, "color": TEAL})], "EU labels redrawn in 3 languages", [("8 US labels unchanged", {"color": GREY})]], 10.5)
 
-# ---------------------------------------------------------------- 2 problem
+# ================================================================ 2  problem
 
-s = new(0, "One product change, dozens of labels: why labeling errors reach the field",
-        "Process map · failure modes · automation opportunity · the ten pains the case study asks to address",
-        "Sources: Case Study 4 brief; openFDA recall data to 3 Dec 2026 (docs/reviews). Risk numbers are team estimates, not FDA rates.",
+s = new(0, "One product change creates a chain of global labeling risks",
+        "18-stage lifecycle · where misses happen · automation opportunity matrix with root causes and FMEA risk",
+        "Sources: Case Study 4 brief; openFDA to 3 Dec 2026 (docs/reviews/2026-12-06-openfda-recheck.md). RPN = severity × occurrence × detection: team estimates; targets are design goals.",
         [("PUBLIC DATA", NAVY), ("TEAM ESTIMATE", AMBER)], 2)  # fmt: skip
-panel(s, 0.3, 1.6, 5.65, 3.2, "18-step process: where VariantSafe acts")
-STEPS = ["Product info", "Product study", "Markets", "Reg. assess", "Gap assess", "Find gaps", "Close gaps", "Content",
-         "Redline", "Review", "RA / QA", "Revision", "Change order", "Doc control", "Final QC", "Release", "Line print", "Production"]  # fmt: skip
+card(s, 0.3, 1.7, 4.55, 2.6, "The 18-stage labeling lifecycle")
+STEPS = ["Product info", "Product study", "Markets", "Reg. assess", "Gap assess", "Find gaps", "Close gaps", "Content", "Redline",
+         "Review", "RA / QA", "Revision", "Change order", "Doc control", "Final QC", "Release", "Line print", "Production"]  # fmt: skip
 KIND = {4: BLUE, 8: BLUE, 10: BLUE, 11: GREEN, 15: GREEN, 17: GREY, 18: AMBER}
 RISK = {4, 5, 6, 7, 9, 15}
 for i, name in enumerate(STEPS):
-    n = i + 1
-    row, col = i // 6, i % 6
-    x, y = 0.55 + col * 0.89, 2.02 + row * 0.7
-    box(s, x + 0.17, y, 0.4, 0.4, KIND.get(n, TEAL), RED if n in RISK else None, MSO_SHAPE.OVAL, width=2.25)
-    text(s, x + 0.17, y + 0.08, 0.4, 0.25, str(n), 11, color=WHITE, bold=True, align=PP_ALIGN.CENTER)
-    text(s, x - 0.07, y + 0.41, 0.88, 0.22, name, 9, align=PP_ALIGN.CENTER)
-for i, (color, label) in enumerate([(TEAL, "11 automated"), (BLUE, "3 AI-assisted"), (GREEN, "2 sign-off"), (GREY, "1 simulated"), (AMBER, "1 roadmap")]):
-    box(s, 0.5 + i * 1.08, 4.32, 0.13, 0.13, color, shape=MSO_SHAPE.OVAL)
-    text(s, 0.66 + i * 1.08, 4.26, 0.95, 0.22, label, 9)
-text(s, 0.5, 4.52, 5.3, 0.22, "Red ring = hand-off where misses happen today (high miss risk).", 9, color=RED)
+    n, row, col = i + 1, i // 6, i % 6
+    x, y = 0.45 + col * 0.72, 2.1 + row * 0.62
+    dot(s, x + 0.16, y, 0.38, KIND.get(n, TEAL), str(n), 11, RED if n in RISK else None)
+    text(s, x - 0.05, y + 0.38, 0.8, 0.2, name, 8.5, align=PP_ALIGN.CENTER)
+for i, (color, label) in enumerate([(TEAL, "11 automated"), (BLUE, "3 AI-assisted"), (GREEN, "2 human sign-off"), (GREY, "1 simulated"), (AMBER, "1 roadmap")]):
+    dot(s, 0.45 + (i % 3) * 1.45, 3.97 + (i // 3) * 0.17, 0.12, color)
+    text(s, 0.6 + (i % 3) * 1.45, 3.9 + (i // 3) * 0.17, 1.3, 0.2, label, 9)
+text(s, 3.38, 4.05, 1.45, 0.2, "red ring = high miss risk", 9, color=RED)
+card(s, 5.0, 1.7, 5.15, 2.6, "Example: EO → radiation sterilisation", RED)
+CHAIN = [("1 fact", "sterilisation method changes"), ("24 labels", "3 languages · pouch and box"), ("2 symbols", "STERILE EO → STERILE R"),
+         ("3 texts", "new wording, RA approval"), ("1 IFU", "sterile-barrier section")]  # fmt: skip
+for i, (big, what) in enumerate(CHAIN):
+    x = 5.13 + i * 1.0
+    box(s, x, 2.12, 0.92, 1.25, WHITE, LINE, radius=0.08)
+    text(s, x + 0.04, 2.17, 0.84, 0.35, big, 13, bold=True, color=RED, align=PP_ALIGN.CENTER)
+    text(s, x + 0.04, 2.55, 0.84, 0.78, what, 9.5, align=PP_ALIGN.CENTER)
+text(s, 5.15, 3.47, 4.9, 0.78,
+     [[("If one pouch keeps the old method: ", {"bold": True}), ("wrong sterility information at the point of care, a recall or hold, scrapped stock and rework.", {})]], 11.5)  # fmt: skip
+card(s, 10.3, 1.7, 2.7, 2.6, "Why it matters", RED, tint=True)
+text(s, 10.45, 2.05, 2.45, 0.6, "1,550", 36, bold=True, color=RED)
+text(s, 10.45, 2.7, 2.45, 1.55, "FDA device recall events with a labeling root cause (openFDA, 5 labeling categories). Old-label search cannot find a warning no label carries yet.", 11)
+card(s, 0.3, 4.45, 9.0, 2.6, "Automation opportunity matrix")
+table(s, 0.42, 4.82, [1.85, 1.55, 1.45, 2.15, 1.0, 0.75],
+      [["Manual activity", "Root cause", "Technology", "VariantSafe control", "RPN → target", "Status"],
+       ["Find affected labels", "manual search", "rules engine", "recompile every variant", "336 → 48", "built"],
+       ["Add new obligations", "old-vs-new compare", "rules engine", "UNMET detection", "360 → 54", "built"],
+       ["Write and translate text", "copy and paste", "GenAI + read-back", "approved phrases, AI drafts", "192 → 48", "built"],
+       ["Redline and proofread", "eyes on every label", "OCR · vision · decode", "read-back of PDF and barcode", "216 → 18", "built"],
+       ["Approve and release", "manual file handling", "signatures, hashing", "RA + QA sign one file hash", "120 → 16", "built"],
+       ["Check the line", "visual inspection", "computer vision", "line check vs approved art", "224 → 32", "simulated"]], 10.5, 0.3,
+      colors={(6, 5): AMBER} | {(r, 5): GREEN for r in range(1, 6)})  # fmt: skip
+card(s, 9.45, 4.45, 3.55, 2.6, "The 10 pain points of the brief", TEAL)
+PAINS = ["manual process", "regulatory updates", "symbol management", "many sources of truth", "expertise dependency",
+         "manual redlining", "repetitive review", "traceability", "variant explosion", "human error"]  # fmt: skip
+for i, pain in enumerate(PAINS):
+    x, y = 9.58 + (i // 5) * 1.72, 4.85 + (i % 5) * 0.42
+    dot(s, x, y + 0.03, 0.26, TEAL, str(i + 1), 9)
+    text(s, x + 0.3, y + 0.02, 1.42, 0.3, pain, 10.5)
 
-panel(s, 6.1, 1.6, 6.9, 3.2, "FMEA: failure → root cause → control → who decides", RED)
-table(s, 6.2, 1.98, [1.75, 1.45, 1.8, 1.0, 0.7],
-      [["Failure mode", "Root cause", "VariantSafe control", "Human", "RPN"],
-       ["Change misses a label", "manual search", "recompile every variant", "RA confirms", 336],
-       ["New obligation never added", "old-vs-new compare only", "UNMET detection", "RA accepts", 360],
-       ["Stale content stays", "copy and paste", "ORPHAN detection", "RA resolves", 245],
-       ["Barcode ≠ printed text", "UDI data re-keyed", "decode + match 3 ways", "QA reviews", 216],
-       ["Pouch and carton differ", "released apart", "joint release + scan", "QA reviews", 224],
-       ["Wrong revision released", "manual file handling", "signatures on file hash", "RA + QA sign", 120],
-       ["Same UDI-DI after a change", "nobody checks", "MDR VI-C 3.9 check", "RA assigns", "new"]], 10, 0.3, head=NAVY)  # fmt: skip
-text(s, 6.2, 4.45, 6.7, 0.25, "RPN = severity × occurrence × detection, team judgement on 1-10 scales.", 9, color=GREY)
+# ================================================================ 3  four pillars
 
-panel(s, 0.3, 4.95, 9.35, 2.05, "Pains the solution must address (case study) → what answers each", TEAL)
-PAINS = [("Manual process", "plain-language change → drafts"), ("Regulatory updates", "daily law watch + impact"),
-         ("Symbol management", "rule-driven symbols, checked"), ("Multiple sources", "versioned facts, CONFLICT blocks"),
-         ("Expertise dependency", "clause shown beside each part"), ("Manual redlining", "automatic redline + picture diff"),
-         ("Repetitive review", "fixed checks, then people"), ("Traceability", "“Why am I here?” per element"),
-         ("Variant explosion", "1,000-SKU scale test"), ("Human error", "no retyping; release gate")]  # fmt: skip
-for i, (pain, answer) in enumerate(PAINS):
-    x, y = 0.45 + (i % 5) * 1.83, 5.35 + (i // 5) * 0.8
-    write(box(s, x, y, 1.76, 0.72, MIST, LINE), [[(f"{i + 1}  {pain}", {"bold": True, "size": 10})], answer], 9.5, margin=0.06)
-panel(s, 9.8, 4.95, 3.2, 2.05, "Why it matters", RED)
-text(s, 9.95, 5.32, 2.95, 0.5, "1,550", 28, bold=True, color=RED)
-text(s, 9.95, 5.82, 2.95, 1.1,
-     "FDA device recall events list a labeling cause. A search of old labels cannot find a warning that no label carries yet. "
-     "Impact: recalls, holds, scrap and rework, patient risk.", 10)  # fmt: skip
+s = new(1, "Four intelligence pillars. One connected labeling platform",
+        "All 8 stakeholders served · how it differs from today's workflow · the brief's 10 suggested approaches and their real status",
+        "BUILT = in the application with tests · SIMULATED = simulated input (photos, line) · RULES = rule-based, no trained model · generic workflows, not commercial products.",
+        [("BUILT", TEAL), ("SIMULATED", AMBER)], 3)  # fmt: skip
+PILLARS = [
+    ("Regulatory intelligence", TEAL, ["Daily regulation watch", "Obligation compiler", "Change-impact engine", "New UDI-DI warning", "Change Forecast"], "Regulatory Affairs · Product owner"),
+    ("Intelligent label design", BLUE, ["GenAI wording + read-back", "AI layout with repair", "Translation checks", "Voice / typed requests", "Approved phrase library"], "Labeling engineer · Clinical teams"),
+    ("Automated verification", NAVY, ["PDF text and visibility", "OCR in EN / DE / FR", "Artwork compare", "Symbol finder", "Barcode decode, 3-way UDI"], "Quality · Supply chain · Manufacturing"),
+    ("Governed release", GREEN, ["RA + QA approval", "Role-based access", "Ed25519 signatures", "Release gate", "Audit ledger + change order"], "QA · RA · IT and digital"),
+]  # fmt: skip
+for i, (name, color, items, who) in enumerate(PILLARS):
+    x = 0.3 + i * 3.2
+    box(s, x, 1.72, 3.05, 3.1, WHITE, color, radius=0.12, width=1.75)
+    box(s, x, 1.72, 3.05, 0.52, color, None, radius=0.12)
+    text(s, x + 0.12, 1.78, 2.85, 0.42, name, 15, bold=True, color=WHITE, anchor=MSO_ANCHOR.MIDDLE)
+    for j, it in enumerate(items):
+        dot(s, x + 0.18, 2.43 + j * 0.37, 0.12, color)
+        text(s, x + 0.36, 2.34 + j * 0.37, 2.6, 0.3, it, 13)
+    text(s, x + 0.14, 4.3, 2.8, 0.45, [[("Serves: ", {"bold": True, "color": color}), (who, {})]], 11)
+card(s, 0.3, 4.98, 6.6, 2.07, "How it differs from today's workflow")
+DIFF = [("Find every label a change affects", "partly", "existing text", "yes"), ("Name obligations no label carries yet", "by chance", "no", "yes"),
+        ("Generate revised artwork", "by hand", "no", "yes"), ("Trace each element to its clause", "spreadsheets", "no", "yes"),
+        ("Release only signed, checked files", "manual", "no", "yes, 2 signatures")]  # fmt: skip
+rows = [["Capability", "Manual", "Where-used", "VariantSafe"]] + [list(d) for d in DIFF]
+table(s, 0.42, 5.33, [2.85, 1.0, 1.15, 1.45], rows, 10.5, 0.28, colors={(r, 3): GREEN for r in range(1, 6)} | {(r, 2): GREY for r in range(1, 6)} | {(r, 1): GREY for r in range(1, 6)})
+card(s, 7.05, 4.98, 5.95, 2.07, "The brief's 10 suggested approaches")
+APPROACHES = [("GenAI authoring", "built"), ("AI compliance checker", "built"), ("Change impact engine", "built"), ("Vision artwork check", "built"),
+              ("Regulatory bot", "built"), ("Translation validation", "built"), ("Voice / prompt to label", "built"), ("Predictive quality", "rules"),
+              ("AR verification", "simulated"), ("Agentic ecosystem", "built")]  # fmt: skip
+for i, (name, status) in enumerate(APPROACHES):
+    x, y = 7.18 + (i % 2) * 2.92, 5.36 + (i // 2) * 0.33
+    color = GREEN if status == "built" else AMBER
+    pill(s, x, y + 0.03, 0.82, status.upper(), color, 8)
+    text(s, x + 0.88, y, 1.98, 0.3, f"{i + 1}  {name}", 11)
 
-# ---------------------------------------------------------------- 3 stakeholders and coverage
+# ================================================================ 4  end to end
 
-s = new(0, "Eight stakeholders, ten approaches: what works today",
-        "Stakeholder pain → capability · all ten potential approaches of the case study, each with its honest status · seven evaluation criteria",
-        "Sources: Case Study 4 brief; working application and tests in the repository.", [("BUILT", TEAL), ("SYNTHETIC DATA", GREY)], 3)  # fmt: skip
-panel(s, 0.3, 1.6, 4.55, 4.55, "Stakeholder → what they get")
-table(s, 0.4, 1.98, [1.25, 1.45, 1.65],
-      [["Who", "Their question", "VariantSafe answers"],
-       ["Regulatory Affairs", "Which labels does a change hit?", "impact + clause trace"],
-       ["Quality Assurance", "Is this the approved file?", "signatures on one hash"],
-       ["Labeling engineer", "Many variants, copy-paste", "drafts from approved wording"],
-       ["Product owner", "Label work delays launch", "affected list in seconds"],
-       ["Manufacturing", "Right artwork on the line?", "print-ready PDF + line check"],
-       ["Supply chain", "Do barcodes match?", "3-way UDI match"],
-       ["Clinical users", "Safety text missing?", "closure + visibility checks"],
-       ["IT / digital", "Facts spread over systems", "one versioned fact store"]], 10, 0.43, head=NAVY)  # fmt: skip
-panel(s, 5.0, 1.6, 8.0, 4.55, "The case study's ten potential approaches")
-BUILT, PART = GREEN, AMBER
-rows = [["#", "Approach", "What works today", "Status"],
-        [1, "GenAI label authoring", "AI drafts and repairs missing wording; RA approves", "built"],
-        [2, "AI compliance checker", "upload PDF or photo: each required part found, missing or different", "built · rules"],
-        [3, "Smart change impact engine", "labels, markets, actions, IFU sections and UDI-DI", "built"],
-        [4, "Computer-vision artwork check", "old vs new slider; symbol finder on pictures", "built · tested"],
-        [5, "Regulatory intelligence bot", "daily eCFR / EU check; alerts name the labels", "built"],
-        [6, "Translation validation", "EN / DE / FR checks, AI read-back; Greek draft", "built · drafts"],
-        [7, "Voice / prompt to label", "speak or type; drafts wait for review", "built"],
-        [8, "Predictive label quality", "Change Forecast: which labels fail if a rule changes (no ML)", "rules only"],
-        [9, "AR label verification", "Live Scanner on a camera view; simulated photos", "simulated"],
-        [10, "Agentic AI ecosystem", "five agents in a fixed order; none can sign or release", "built"]]  # fmt: skip
-status_color = {r: (PART if rows[r][3] in ("rules only", "simulated") else BUILT) for r in range(1, 11)}
-table(s, 5.1, 1.98, [0.35, 2.05, 4.3, 1.1], rows, 10, 0.37, head=NAVY, colors={(r, 3): c for r, c in status_color.items()})
-text(s, 0.35, 6.25, 4.0, 0.25, "Evaluation criterion → where to look", 11, bold=True)
-CRIT = [("Problem understanding", "2-3"), ("Regulatory awareness", "7, 10"), ("AI label design", "5"), ("AI / automation platform", "5-6"),
-        ("End-to-end coverage", "4, 7"), ("Accuracy and validation", "8-9"), ("Traceability, audit", "6-7")]  # fmt: skip
-for i, (name, where) in enumerate(CRIT):
-    write(box(s, 0.3 + i * 1.815, 6.52, 1.75, 0.52, MIST, TEAL), [[(name, {"bold": True, "size": 10})], f"slide {where}"], 9.5,
-          align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)  # fmt: skip
+s = new(1, "From a product change to a governed label release",
+        "One real run in the application: “All catheters are now sterilised by radiation instead of ethylene oxide”",
+        "Application screens and renders (before: approved revision C; after: drafted revision). Release screen from the MRI change, same workflow.",
+        [("APPLICATION OUTPUT", GREEN), ("IMPLEMENTED", TEAL)], 4)  # fmt: skip
+FLOW = ["Say the change", "Find labels", "Detect gaps", "Draft wording + art", "Verify", "RA + QA sign", "Release gate", "Audit + change order"]
+for i, f in enumerate(FLOW):
+    x = 0.3 + i * 1.595
+    human = i == 5
+    write(box(s, x, 1.68, 1.5, 0.42, WHITE if human else TEAL, GREEN if human else None, width=1.75), [f"{i + 1}  {f}"], 11,
+          GREEN if human else WHITE, True, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE, margin=0.02)  # fmt: skip
+card(s, 0.3, 2.25, 3.55, 4.8, "1-3  Say it, see the impact")
+picture(s, "shot_sentence.png", 0.42, 2.62, 3.3, 1.9, jpeg=True)
+picture(s, "shot_agent_run.jpg", 0.42, 4.6, 3.3, 1.72, jpeg=True)
+text(s, 0.45, 6.38, 3.3, 0.62, [[("24 of 32 labels", {"bold": True, "color": TEAL}), (" must change; new wording is needed, so the run stops for an RA.", {})]], 11.5)
+card(s, 4.0, 2.25, 5.6, 4.8, "4-5  Before and after, drawn and checked")
+text(s, 4.15, 2.6, 2.6, 0.25, "Before: approved, EO", 11.5, bold=True, color=GREY)
+bx, by, bw, bh = picture(s, "label_eo_de_before.png", 4.15, 2.88, 2.6, 1.85)
+box(s, bx + 0.03 * bw, by + 0.19 * bh, 0.82 * bw, 0.075 * bh, None, RED, MSO_SHAPE.RECTANGLE, width=2)
+text(s, 6.85, 2.6, 2.6, 0.25, "After: drafted, radiation", 11.5, bold=True, color=GREEN)
+ax, ay, aw, ah = picture(s, "label_radiation_de.png", 6.85, 2.88, 2.6, 1.85)
+box(s, ax + 0.03 * aw, ay + 0.2 * ah, 0.82 * aw, 0.075 * ah, None, GREEN, MSO_SHAPE.RECTANGLE, width=2)
+table(s, 4.15, 4.85, [1.5, 3.8],
+      [["What changed", "On the German pouch"],
+       ["Symbol", "STERILE EO → STERILE R"],
+       ["Text", "“mit Ethylenoxid” → “durch Bestrahlung”"],
+       ["Rule and clause", "EU-STERILE-INDICATION · MDR Annex I 23.2(l)"],
+       ["Also reported", "IFU: sterile-barrier section · UDI-DI: not needed"]], 11, 0.38)  # fmt: skip
+card(s, 9.75, 2.25, 3.25, 4.8, "6-8  Signed, released, logged")
+picture(s, "shot_signatures.jpg", 9.87, 2.62, 3.0, 1.95, jpeg=True)
+pill(s, 9.9, 4.68, 1.3, "RELEASED", GREEN, 10, 0.27)
+text(s, 11.25, 4.66, 1.7, 0.32, "two signatures, one hash", 10.5)
+picture(s, "shot_judge.png", 9.87, 5.08, 3.0, 0.75, jpeg=True)
+pill(s, 9.9, 5.92, 1.3, "HOLD", RED, 10, 0.27)
+text(s, 9.9, 6.22, 3.0, 0.8, "A planted barcode fault: the gate refuses release. Each change opens a change order; each release writes an audit event.", 10.5)
 
-# ---------------------------------------------------------------- 4 solution
+# ================================================================ 5  AI design
 
-s = new(1, "Where-used searches what exists. VariantSafe computes what must exist",
-        "The same change, before and after · one real run in the application: “All catheters are now sterilised by radiation”",
-        "Source: screens of the running application (practice run). 6 automated stages; people register, decide exceptions and sign.",
-        [("IMPLEMENTED", TEAL), ("APPLICATION OUTPUT", GREEN)], 4)  # fmt: skip
-panel(s, 0.3, 1.6, 12.7, 1.62, "Before and after")
-BEFORE = ["Product or rule change", "Manual assessment", "Manual label search", "Gap assessment", "Artwork work", "Manual PDF compare", "RA review", "QA review", "Release"]
-AFTER = ["Say the change", "Compile obligations", "Find affected labels", "Draft new artwork", "Read-back checks", "Decide exceptions", "RA + QA sign one hash", "Release gate", "Trace + audit"]
-for i, (a, b) in enumerate(zip(BEFORE, AFTER, strict=True)):
-    x = 0.45 + i * 1.39
-    write(box(s, x, 1.97, 1.31, 0.46, MIST, LINE), [a], 10, GREY, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
-    human = i in (0, 5, 6)
-    write(box(s, x, 2.62, 1.31, 0.5, WHITE if human else TEAL, GREEN if human else None, width=1.75), [b], 10,
-          GREEN if human else WHITE, True, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)  # fmt: skip
-SHOTS = [("shot_sentence.png", "1  Say it", "The sentence is read twice (fixed reader and AI). Old and new values are shown; nothing changes yet."),
-         ("shot_agent_run.jpg", "2  Impact", "24 of 32 labels must change. New wording is needed, so the run stops for an RA."),
-         ("label_radiation_de.png", "3  New label", "AI-drafted wording, approved by an RA account; the sterile symbol changes. German pouch shown."),
-         ("shot_signatures.jpg", "4  Two signatures", "RA and QA sign the same file; a changed file needs new signatures.")]  # fmt: skip
-for i, (img, head_, body) in enumerate(SHOTS):
-    x = 0.3 + i * 3.19
-    box(s, x, 3.35, 3.1, 3.65, MIST, LINE, radius=0.1)
-    text(s, x + 0.12, 3.42, 2.9, 0.28, head_, 13, bold=True, color=TEAL)
-    picture(s, img, x + 0.12, 3.76, 2.86, 2.3)
-    text(s, x + 0.12, 6.12, 2.88, 0.85, body, 11)
-
-# ---------------------------------------------------------------- 5 AI label design
-
-s = new(1, "AI designs and writes; fixed checks refuse; AI repairs; people decide",
-        "Label layout loop · five agents · what live Gemini 2.5 Flash actually did, misses included",
-        "Sources: artifacts/evaluation (saved live answers); docs/scorecard.md D2; plain-language runs of 8 Dec. Not blind tests: the developer had read the wishes.",
+s = new(1, "AI designs. Deterministic checks verify. Humans authorise",
+        "The layout loop on a real wish · five agents in a fixed order · live Gemini 2.5 Flash results, misses included",
+        "Sources: artifacts/evaluation (saved live answers, 8 Dec). Wishes by an outside student, read by the developer first: not blind. 6 pt minimum = prototype design rule.",
         [("BUILT", TEAL), ("MEASURED", GREEN)], 5)  # fmt: skip
-panel(s, 0.3, 1.6, 7.0, 3.55, "Layout from a plain wish: lot and use-by together, barcode bottom right", BLUE, 12)
-text(s, 0.45, 1.98, 3.2, 0.24, "Standard layout: wish not met", 11, bold=True, color=GREY)
-picture(s, "layout_standard.png", 0.45, 2.25, 3.25, 2.35)
-text(s, 3.95, 1.98, 3.2, 0.24, "AI after one refusal: passes every check", 11, bold=True, color=GREEN)
-picture(s, "layout_c1_ai.png", 3.95, 2.25, 3.25, 2.35)
-text(s, 0.45, 4.65, 6.75, 0.45, "Checks never change: nothing missing, pairs stay together, clear space around the barcode, text ≥ 6 pt. The refusal reasons go back to the model (3 rounds).", 10)
-panel(s, 7.45, 1.6, 5.55, 3.55, "Wishes met (of 10, written by an outside student)", BLUE, 12)
-data = CategoryChartData()
-data.categories = ["Fixed search, no AI", "Standard layout", "AI, first try", "AI after repairs"]
-data.add_series("wishes met", (2, 4, 2, 7))
-gf = s.shapes.add_chart(XL_CHART_TYPE.BAR_CLUSTERED, Inches(7.55), Inches(1.95), Inches(5.3), Inches(2.1), data)
-ch = gf.chart
-ch.has_legend = False
-ch.has_title = False
-ch.font.size, ch.font.name = Pt(10), FONT
-ch.category_axis.reverse_order = True
-ch.value_axis.visible = False
-ch.value_axis.has_major_gridlines = False
-ch.value_axis.minimum_scale, ch.value_axis.maximum_scale = 0, 10
-pl = ch.plots[0]
-pl.gap_width = 45
-pl.has_data_labels = True
-pl.data_labels.position = XL_LABEL_POSITION.OUTSIDE_END
-pl.data_labels.font.size, pl.data_labels.font.bold = Pt(11), True
-pl.series[0].format.fill.solid()
-pl.series[0].format.fill.fore_color.rgb = BLUE
-text(s, 7.6, 4.05, 5.3, 1.05,
-     ["Prompt v3 (shown): 7 of 10. Newer prompt v4: 5 of the 7 answered so far, 3 still to be asked.",
-      "Our target is 8 of 10 and it is not met yet. Every accepted AI layout passed the checks."], 10.5, space=3)  # fmt: skip
-panel(s, 0.3, 5.28, 9.0, 1.74, "Five agents in a fixed order. The run stops for people", TEAL, 12)
-AGENTS = [("Impact", "AI + fixed reader", "finds every label that must change"), ("Writer", "AI + checks", "drafts missing wording, reads it back"),
-          ("Designer", "AI + checks", "proposes and repairs layouts"), ("Checker", "fixed rules", "reads the finished PDF and barcode"),
-          ("Audit", "fixed code", "confirms every step is in the log")]  # fmt: skip
-for i, (name, kind, does) in enumerate(AGENTS):
-    x = 0.45 + i * 1.76
-    write(box(s, x, 5.66, 1.64, 1.25, MIST, LINE), [[(name, {"bold": True, "size": 12})], [(kind, {"color": BLUE, "bold": True, "size": 9.5})], does], 10, margin=0.07)
-panel(s, 9.45, 5.28, 3.55, 1.74, "It understands plain words", GREEN, 12)
-for i, (big, what) in enumerate([("20/20", "requests picked the right label"), ("10/10", "sentences gave the right change"), ("0", "wrong answers without a warning")]):
-    text(s, 9.6, 5.65 + i * 0.43, 0.85, 0.32, big, 16, bold=True, color=GREEN)
-    text(s, 10.5, 5.7 + i * 0.43, 2.45, 0.36, what, 10)
+LOOP = [("Wish", "“Bring lot and use-by closer; barcode bottom right”", NAVY), ("AI proposes", "a layout as data, not pixels", BLUE),
+        ("Checks refuse", "“does not fit the pouch at 6 pt”", RED), ("AI repairs", "reasons and sizes go back; max 3 tries", BLUE),
+        ("Checks pass", "nothing missing, pairs together, barcode clear", GREEN), ("Human picks", "an engineer chooses; RA and QA sign", GREEN)]  # fmt: skip
+for i, (head_, body, color) in enumerate(LOOP):
+    x = 0.3 + i * 2.13
+    box(s, x, 1.7, 1.98, 0.95, TINT[color], None, radius=0.1)
+    text(s, x + 0.1, 1.73, 1.8, 0.3, head_, 13, bold=True, color=color)
+    text(s, x + 0.1, 2.03, 1.82, 0.6, body, 10.5)
+    if i < 5:
+        arrow(s, x + 1.99, 2.05, 0.13, 0.22)
+card(s, 0.3, 2.8, 6.45, 2.65, "The same pouch: standard layout vs AI after one refusal")
+text(s, 0.45, 3.15, 3.0, 0.25, "Standard: wish not met", 11.5, bold=True, color=GREY)
+picture(s, "layout_standard.png", 0.45, 3.42, 3.0, 1.95)
+text(s, 3.6, 3.15, 3.0, 0.25, "AI, try 2: passes every check", 11.5, bold=True, color=GREEN)
+picture(s, "layout_c1_ai.png", 3.6, 3.42, 3.0, 1.95)
+card(s, 6.9, 2.8, 6.1, 2.65, "Wishes met, of 10 written by an outside student", BLUE)
+bar_chart(s, 7.0, 3.12, 5.9, 1.9, ["Fixed search, no AI", "Standard layout", "AI, first try", "AI after repairs"],
+          [("wishes met", [2, 4, 2, 7], BLUE, ["2", "4", "2", "7 of 10"])], legend=False, size=11.5, gap=40, vmax=10)  # fmt: skip
+text(s, 7.05, 5.02, 5.85, 0.4, "Last completed run (prompt v3). Target 8 of 10 not yet met; a newer prompt is mid-run. All accepted AI layouts passed the checks.", 10, color=GREY)
+card(s, 0.3, 5.6, 9.15, 1.45, "Five agents, fixed order. None can approve, sign or release")
+AGENTS = [("Impact", "AI + fixed reader", BLUE), ("Writer", "AI + checks", BLUE), ("Designer", "AI + checks", BLUE), ("Checker", "rules only", NAVY), ("Audit", "code only", NAVY)]
+for i, (name, kind, color) in enumerate(AGENTS):
+    x = 0.45 + i * 1.8
+    box(s, x, 5.98, 1.65, 0.95, WHITE, color, radius=0.08, width=1.5)
+    text(s, x + 0.08, 6.02, 1.5, 0.35, name, 14, bold=True, color=color)
+    text(s, x + 0.08, 6.4, 1.5, 0.45, kind, 11.5)
+    if i < 4:
+        arrow(s, x + 1.66, 6.34, 0.13, 0.2)
+card(s, 9.6, 5.6, 3.4, 1.45, "It understands plain words", GREEN)
+text(s, 9.75, 5.95, 3.2, 1.1, [[("20/20", {"bold": True, "color": GREEN, "size": 16}), ("  requests → right label", {})],
+                              [("10/10", {"bold": True, "color": GREEN, "size": 16}), ("  sentences → right change", {})],
+                              [("0", {"bold": True, "color": GREEN, "size": 16}), ("  wrong answers without warning", {})]], 11.5)  # fmt: skip
 
-# ---------------------------------------------------------------- 6 architecture
+# ================================================================ 6  architecture
 
-s = new(2, "Architecture: AI proposes, a fixed core decides, people authorise release",
-        "React + TypeScript · FastAPI · SQLAlchemy (SQLite or PostgreSQL) · PyMuPDF · zxing-cpp · Tesseract · Gemini (optional) · Docker (local)",
-        "The core path needs no AI and no internet. PLM / ERP feeds are file-based or simulated; cloud hosting is not deployed.",
-        [("IMPLEMENTED", TEAL), (TESTS + " TESTS", NAVY)], 6)  # fmt: skip
-COLS = [("SOURCES", GREY, [("PLM · ERP records", "synthetic; conflicts block"), ("Regulatory texts", "eCFR, MDR, FDA, saved + hashed"), ("Plain-language request", "typed or spoken"), ("Printed label", "PDF, image or camera view")]),
-        ("GOVERNED INPUTS", BLUE, [("Versioned facts", "typed schema, no guessing"), ("Law watch", "daily check, impact named"), ("AI proposals", "wording, layout, rules: advisory"), ("Governed rules", "versioned, clause-cited")]),
-        ("DETERMINISTIC CORE", TEAL, [("Obligation compiler", "what each label must carry"), ("Closure", "UNMET · ORPHAN · DRIFT · UNKNOWN"), ("Change impact", "labels · IFU · UDI-DI"), ("Artwork + verification", "symbols, GS1, read-back")]),
-        ("HUMAN AUTHORISATION", GREEN, [("Review findings", "people decide exceptions"), ("RA + QA sign", "Ed25519 over one file hash"), ("Release gate", "one transaction"), ("Audit ledger", "hash chain + anchors")])]  # fmt: skip
-for c, (name, color, items) in enumerate(COLS):
-    x = 0.3 + c * 2.42
-    box(s, x, 1.6, 2.28, 4.25, MIST, color, dash=True, radius=0.1)
-    text(s, x, 1.66, 2.28, 0.25, name, 11, bold=True, color=color, align=PP_ALIGN.CENTER)
-    for i, (a, b) in enumerate(items):
-        y = 2.0 + i * 0.95
-        write(box(s, x + 0.12, y, 2.04, 0.8, WHITE, color), [[(a, {"bold": True, "size": 11})], [(b, {"size": 9.5, "color": GREY})]], 10,
-              align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)  # fmt: skip
-        if i < 3:
-            box(s, x + 1.07, y + 0.8, 0.14, 0.15, color, shape=MSO_SHAPE.DOWN_ARROW)
-    if c < 3:
-        box(s, x + 2.27, 3.62, 0.16, 0.2, NAVY, shape=MSO_SHAPE.RIGHT_ARROW)
-panel(s, 10.05, 1.6, 2.95, 2.2, "Digital release gate", GREEN, 12)
-for i, g in enumerate(["Revision approved?", "File, rules, facts current?", "Nothing blocking or unknown?", "RA and QA signatures valid?", "Pouch and carton together?"]):
-    write(box(s, 10.17, 1.98 + i * 0.355, 2.7, 0.31, MIST, LINE), [[(g, {}), ("   no → HOLD", {"color": RED, "bold": True})]], 9.5, anchor=MSO_ANCHOR.MIDDLE, margin=0.07)
-panel(s, 10.05, 3.92, 2.95, 1.93, "Safe by construction", NAVY, 12)
-text(s, 10.17, 4.28, 2.75, 1.55,
-     ["No agent can approve, sign or release.", "With AI off, rules, checks and release still work.", "Signatures use a private key wrapped with the signer's password.",
-      "A broken signature blocks release.", "AI calls have a daily cap; secrets stay in .env."], 10, space=3)  # fmt: skip
-panel(s, 0.3, 5.97, 12.7, 1.05, "Closure: the algorithm", TEAL, 12)
-for i, (f, tag) in enumerate([("O(v) = Compile(facts, rules, v)", "required"), ("U = keys(O) − keys(A)", "UNMET"), ("P = keys(A) − keys(O)", "ORPHAN"),
-                              ("same key, value differs", "VALUE DRIFT"), ("missing fact", "UNKNOWN → blocks")]):  # fmt: skip
-    write(box(s, 0.45 + i * 2.5, 6.34, 2.42, 0.58, NAVY), [[(f, {"size": 11})], [(tag, {"color": rgb("8FE3E8"), "bold": True, "size": 10})]], 11, WHITE,
-          align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)  # fmt: skip
+s = new(2, "A governed architecture: AI advises, a deterministic core decides",
+        "Six layers · solid = implemented, dashed = planned · fail-closed release within the encoded and tested rule scope",
+        "React + TypeScript · FastAPI · SQLAlchemy (SQLite / PostgreSQL) · PyMuPDF · zxing-cpp · Tesseract · Gemini 2.5 Flash (optional) · Docker (local). Core runs with AI off.",
+        [("IMPLEMENTED", TEAL), ("PLANNED", GREY)], 6)  # fmt: skip
+LAYERS = [
+    ("1 INPUTS", GREY, [("PLM / ERP files", 0), ("PLM / ERP live link", 1), ("Regulatory sources", 0), ("Plain-language requests", 0), ("Uploaded artwork", 0)]),
+    ("2 VERSIONED DATA", BLUE, [("Product facts", 0), ("Rules + versions", 0), ("Source provenance", 0), ("Regulation watch", 0), ("Label revisions", 0)]),
+    ("3 AI (ADVISORY)", AMBER, [("Understand requests", 0), ("Write wording", 0), ("Propose layouts", 0), ("Translate, read back", 0), ("Repair after refusal", 0)]),
+    ("4 DETERMINISTIC CORE", TEAL, [("Obligation compiler", 0), ("Closure", 0), ("Change impact", 0), ("UDI checks", 0), ("Vision + artwork checks", 0)]),
+    ("5 GOVERNANCE", GREEN, [("RA review", 0), ("QA review", 0), ("Signatures", 0), ("Release gate", 0), ("Audit ledger", 0)]),
+    ("6 OUTPUTS", NAVY, [("Print-ready PDF", 0), ("Change order", 0), ("Evidence pack", 0), ("Line check", 0), ("MES link", 1)]),
+]  # fmt: skip
+for c, (name, color, items) in enumerate(LAYERS):
+    x = 0.3 + c * 2.13
+    box(s, x, 1.7, 1.95, 3.55, TINT[color], None, radius=0.1)
+    text(s, x, 1.75, 1.95, 0.28, name, 11.5, bold=True, color=color, align=PP_ALIGN.CENTER)
+    for i, (it, planned) in enumerate(items):
+        y = 2.1 + i * 0.62
+        write(box(s, x + 0.1, y, 1.75, 0.5, WHITE, color, dash=bool(planned), width=1.25), [it], 11.5, GREY if planned else NAVY,
+              planned == 0, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)  # fmt: skip
+    if c < 5:
+        arrow(s, x + 1.96, 3.3, 0.16, 0.26, RED if c == 2 else NAVY)
+text(s, 4.55, 5.3, 4.2, 0.28, "AI output enters the core only as proposals that the core checks", 10.5, bold=True, color=AMBER, align=PP_ALIGN.CENTER)
+text(s, 8.8, 5.3, 4.2, 0.28, "Only people cross this line: RA and QA sign", 10.5, bold=True, color=GREEN, align=PP_ALIGN.CENTER)
+card(s, 0.3, 5.62, 8.0, 1.43, "Closure: what each label must carry, compared both ways")
+FORM = [("O(v) = Compile(facts, rules, v)", "required"), ("UNMET = O − A", "missing"), ("ORPHAN = A − O", "out of date"), ("same key, other value", "VALUE DRIFT"), ("fact missing", "UNKNOWN: blocks")]
+for i, (f, tag) in enumerate(FORM):
+    write(box(s, 0.42 + i * 1.57, 5.98, 1.5, 0.95, NAVY, radius=0.08), [[(f, {"size": 11})], [(tag, {"color": rgb("8FE3E8"), "bold": True, "size": 10.5})]], 11, WHITE,
+          align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, margin=0.05)  # fmt: skip
+card(s, 8.45, 5.62, 4.55, 1.43, "Why it finds what search cannot", RED)
+text(s, 8.6, 5.97, 4.3, 1.05, "Where-used searches old labels for the changed field. UNMET starts from what the rules require, so a warning or symbol no label carries yet is still found: 4 of 4 here, 0 of 4 by search.", 11.5)
 
-# ---------------------------------------------------------------- 7 working prototype
+# ================================================================ 7  traceability
 
-s = new(2, "Working prototype: every element can explain itself",
-        "Trace from clause to released label · checks on real files · features added since Round 1",
-        "Sources: screens of the running application; tests in the repository. Symbols are the project's own drawings, not licensed ISO 15223-1 artwork.",
+s = new(2, "Every label element has a complete evidence chain",
+        "A genuine trace from the application · a fault it blocks · checks beyond the label",
+        "Trace of rev-59dd0f48bf (docs/deck/assets/trace_*.json). Rule from FDA guidance (non-binding). Own symbol drawings, not licensed ISO 15223-1 art; photos simulated.",
         [("APPLICATION OUTPUT", GREEN), ("SIMULATED PHOTO", AMBER)], 7)  # fmt: skip
-panel(s, 0.3, 1.6, 3.35, 5.42, "1  Clause → released label", GREEN, 12)
-CHAIN = [("Official clause", "21 CFR 801 / EU MDR, saved text, hashed"), ("Versioned rule", "who checked it is recorded"), ("Product fact", "e.g. mri_safety = MR Conditional"),
-         ("Required element", "text, symbol or UDI carrier"), ("Artwork", "PDF drawn by fixed code"), ("Verification", "text and barcode read back"),
-         ("Approval", "RA and QA on one SHA-256"), ("Release", "gate + audit event + change order")]  # fmt: skip
+card(s, 0.3, 1.7, 7.3, 5.35, "Click a label element: “Why am I here?”", GREEN)
+CHAIN = [("Clause", "FDA MR guidance (Oct 2023), MR Conditional, p.19-20"), ("Rule", "US-MR-CONDITIONAL-DEMO@1.0"), ("Fact", "mri_safety = MR Conditional"),
+         ("Element", "MR_CONDITIONS_STATEMENT (blocking)"), ("Artwork", "revision rev-59dd0f48bf, file sha256:40f6a643…"), ("Verified", "text read back from the PDF, barcode decoded"),
+         ("Approved", "RA and QA, 22 Nov 2026 08:55 UTC, same file hash"), ("Released", "state RELEASED through the release gate"), ("Logged", "change order eco-20261122-32636773 + audit chain")]  # fmt: skip
 for i, (a, b) in enumerate(CHAIN):
-    write(box(s, 0.45, 2.0 + i * 0.62, 3.05, 0.55, MIST, TEAL), [[(a, {"bold": True, "size": 11})], [(b, {"size": 9.5, "color": GREY})]], 10, margin=0.08, anchor=MSO_ANCHOR.MIDDLE)
-panel(s, 3.8, 1.6, 4.5, 2.75, "2  A printed label is checked part by part", RED, 12)
-picture(s, "shot_scanner.jpg", 3.92, 1.97, 4.26, 2.28)
-panel(s, 3.8, 4.45, 4.5, 2.57, "3  A planted fault cannot be released", RED, 12)
-picture(s, "shot_judge.png", 3.92, 4.8, 4.26, 1.15)
-text(s, 3.92, 6.02, 4.28, 0.95, "A judge corrupts the barcode's check digit in a sandbox copy: the code read back is invalid (UDI_INVALID) and the gate refuses release.", 10.5)
-panel(s, 8.45, 1.6, 4.55, 5.42, "4  Beyond the label", BLUE, 12)
-NEW = [("IFU twin", "instructions-for-use sections affected by a change: 22/22 events vs hand key"),
-       ("New UDI-DI warning", "MDR Annex VI Part C 3.9: flags packs that need a new identifier; never invents a GTIN"),
-       ("Print-ready PDF", "bleed, crop marks and preflight: fonts embedded, 300 dpi, barcode module size"),
-       ("Symbol finder", "finds the project's symbols in a picture: 26/26 clean; 17/26 when turned 3°"),
-       ("Greek labels + fonts", "added as an overlay; unprintable scripts block instead of printing empty boxes"),
-       ("Change Forecast", "every possible fact or rule change against every label, before it happens"),
-       ("eIFU check", "Reg. (EU) 2025/1234: electronic instructions allowed only where the text allows")]  # fmt: skip
-for i, (a, b) in enumerate(NEW):
-    write(box(s, 8.58, 1.98 + i * 0.715, 4.3, 0.65, MIST, LINE), [[(a, {"bold": True, "size": 11.5, "color": BLUE})], b], 10, margin=0.08, anchor=MSO_ANCHOR.MIDDLE)
+    y = 2.08 + i * 0.54
+    dot(s, 0.48, y + 0.06, 0.34, GREEN, str(i + 1), 11)
+    if i < 8:
+        box(s, 0.635, y + 0.4, 0.03, 0.2, GREEN, shape=MSO_SHAPE.RECTANGLE)
+    text(s, 0.95, y + 0.06, 1.1, 0.32, a, 13, bold=True, color=GREEN)
+    text(s, 2.05, y + 0.06, 5.45, 0.32, b, 12.5)
+card(s, 7.75, 1.7, 5.25, 2.35, "A fault it blocks: corrupted barcode", RED)
+picture(s, "shot_judge.png", 7.87, 2.07, 5.0, 1.25, jpeg=True)
+text(s, 7.9, 3.38, 5.0, 0.65, [[("The check digit is changed in a sandbox copy. ", {}), ("UDI_INVALID → release refused.", {"bold": True, "color": RED})]], 11.5)
+card(s, 7.75, 4.18, 5.25, 2.87, "Checks beyond the label", BLUE)
+BEYOND = [("IFU twin", "instructions sections hit by a change"), ("New UDI-DI warning", "MDR Annex VI Part C 3.9"), ("Print-ready PDF", "bleed, crop marks, preflight"),
+          ("Barcode", "decoded, matched 3 ways"), ("Symbol finder", "symbols found in pictures"), ("Change Forecast", "who fails if a rule changes")]  # fmt: skip
+for i, (a, b) in enumerate(BEYOND):
+    x, y = 7.88 + (i % 2) * 2.56, 4.55 + (i // 2) * 0.82
+    box(s, x, y, 2.46, 0.72, WHITE, LINE, radius=0.08)
+    text(s, x + 0.08, y + 0.04, 2.3, 0.3, a, 12, bold=True, color=BLUE)
+    text(s, x + 0.08, y + 0.34, 2.33, 0.36, b, 10.5)
 
-# ---------------------------------------------------------------- 8 validation
+# ================================================================ 8  accuracy
 
-s = new(3, "Validation: 262/262 impacts, 191/192 defects, and who wrote each answer key",
-        "Held-out benchmark fixed before scoring · outside people · what is not yet independent, stated first",
-        "Sources: artifacts/evaluation/20261122-ccbe61b-20261122-heldout; docs/EVIDENCE.md. Re-check: uv run python scripts/verify_claims.py (16 claims).",
+s = new(3, "Measured accuracy across change-impact and label-defect scenarios",
+        "Held-out benchmark, frozen before scoring · each result labelled by who wrote its answer",
+        "Run 20261122-ccbe61b (22 Nov 2026): 20 events, 246 label files, one synthetic family. Re-check: uv run python scripts/verify_claims.py (docs/EVIDENCE.md).",
         [("HELD-OUT BENCHMARK", BLUE), ("OUTSIDE PEOPLE", GREEN)], 8)  # fmt: skip
-panel(s, 0.3, 1.6, 6.25, 3.5, "A · Change impact and artwork defects (share found)", BLUE, 12)
+card(s, 0.3, 1.7, 7.0, 5.35, "VariantSafe vs today's automated methods (same inputs)", BLUE)
+bar_chart(s, 0.4, 2.05, 6.85, 4.45,
+          ["Affected labels found", "Existing elements found", "New elements named", "Seeded defects blocked", "Correct labels passed"],
+          [("VariantSafe", [1.0, 1.0, 1.0, 191 / 192, 1.0], NAVY, ["262/262 · 100%", "352/352 · 100%", "4/4 · 100%", "191/192 · 99.5%", "54/54 · 100%"]),
+           ("Where-used search / artwork compare", [226 / 262, 276 / 352, 0.0, 157 / 192, 24 / 54], rgb("D9A23A"), ["226/262 · 86%", "276/352 · 78%", "0/4 · 0%", "157/192 · 82%", "24/54 · 44%"])],
+          size=11, gap=35, overlap=-5, vmax=1.42)  # fmt: skip
+text(s, 0.45, 6.55, 6.85, 0.45, "One miss: a removed lot number still printed beside the barcode; fixed afterwards (192/192 in a later run). The measured result stays 191/192.", 10.5, color=GREY)
+card(s, 7.45, 1.7, 5.55, 3.62, "Five kinds of evidence", TEAL)
+table(s, 7.57, 2.07, [2.1, 1.35, 1.85],
+      [["Evidence", "Result", "Who set the answer"],
+       ["Frozen benchmark", "above", "team, frozen first"],
+       ["Outside readers", "23/32 faults found", "4 people; team-made faults"],
+       ["Same faults, VariantSafe", "7 + 1 to review / 8", "team-made faults"],
+       ["Outside test cases", "not done yet", "kit ready"],
+       ["RA review", "5 accept · 13 change", "outside reviewer"],
+       ["Regression tests", f"{TESTS} passed", "automated"]], 10.5, 0.42, colors={(4, 1): RED})  # fmt: skip
+card(s, 7.45, 5.45, 5.55, 1.6, "Stated plainly", RED, tint=True)
+text(s, 7.6, 5.8, 5.3, 1.25, "The answer keys, fault injector and checker share one author. Freezing and hashing show no tuning after the fact, not that the key is right. Next: an outsider writes the key for 10 changes.", 11.5)
+
+# ================================================================ 9  business impact
+
+s = new(4, "62.3% less task time. Fewer missed labels. Scalable automation",
+        "Timed whole-task study, 4 testers, crossed design · scale test · cost model (assumptions labelled)",
+        "docs/timing-study-v2/RESULTS-REPORT.md (4 testers; facilitator not recorded) · artifacts/scale · artifacts/cost_model (excludes AI, hosting, integration, validation).",
+        [("MEASURED", GREEN), ("MODELLED", AMBER)], 9)  # fmt: skip
+card(s, 0.3, 1.7, 4.4, 3.2, "Median time per 24-label task", GREEN)
+bar_chart(s, 0.4, 2.05, 4.2, 1.8, ["By hand", "VariantSafe"], [("minutes", [38.5, 14.5], GREEN, ["38.5 min", "14.5 min"])], legend=False, size=13, gap=30, vmax=52)
+text(s, 0.45, 3.9, 4.15, 0.95, [[("24 min saved per task · 2.66× faster", {"bold": True, "color": GREEN, "size": 14})], "All 4 testers were faster with VariantSafe."], 12)
+TILES = [("26 → 1", "labels missed in total (−96.2%)"), ("0/4 → 3/4", "sessions with no error"), ("42.5 → 81.25", "usability score (SUS, median)"), ("3 → 5", "confidence (1-5, median)")]
+for i, (big, what) in enumerate(TILES):
+    x, y = 4.85 + (i % 2) * 2.0, 1.7 + (i // 2) * 1.62
+    box(s, x, y, 1.9, 1.5, TINT[GREEN], None, radius=0.1)
+    text(s, x + 0.1, y + 0.15, 1.75, 0.55, big, 21, bold=True, color=GREEN)
+    text(s, x + 0.1, y + 0.75, 1.72, 0.7, what, 11.5)
+card(s, 8.95, 1.7, 4.05, 3.2, "Scale: one family cloned to 1,000 SKUs", TEAL)
 data = CategoryChartData()
-data.categories = ["Affected labels (262)", "Elements to update (352)", "New elements (4)", "Label defects (192)"]
-data.add_series("VariantSafe", (1.0, 1.0, 1.0, 0.995))
-data.add_series("Today's method, automated", (0.863, 0.784, 0.0, 0.818))
-gf = s.shapes.add_chart(XL_CHART_TYPE.BAR_CLUSTERED, Inches(0.4), Inches(1.95), Inches(6.05), Inches(2.75), data)
-ch = gf.chart
-ch.has_title = False
-ch.has_legend = True
-ch.legend.position = XL_LEGEND_POSITION.BOTTOM
-ch.legend.include_in_layout = False
-ch.font.size, ch.font.name = Pt(10), FONT
-ch.category_axis.reverse_order = True
-ch.value_axis.visible = False
+data.categories = ["32", "320", "1,600", "3,200", "8,000"]
+data.add_series("median seconds", (0.04, 0.85, 4.64, 5.38, 12.88))
+ch = s.shapes.add_chart(XL_CHART_TYPE.LINE_MARKERS, Inches(9.0), Inches(2.02), Inches(3.95), Inches(2.1), data).chart
+ch.has_legend, ch.has_title = False, False
+ch.font.size, ch.font.name = Pt(10.5), FONT
 ch.value_axis.has_major_gridlines = False
-ch.value_axis.minimum_scale, ch.value_axis.maximum_scale = 0, 1.15
-pl = ch.plots[0]
-pl.gap_width, pl.overlap = 40, -5
-pl.has_data_labels = True
-pl.data_labels.number_format, pl.data_labels.number_format_is_linked = '[=0.995]"99.5%";0%', False
-pl.data_labels.position = XL_LABEL_POSITION.OUTSIDE_END
-for series, color in zip(pl.series, (NAVY, rgb("E3A72F")), strict=True):
-    series.format.fill.solid()
-    series.format.fill.fore_color.rgb = color
-text(s, 0.45, 4.72, 5.95, 0.35, "0 of 54 correct labels blocked. 95% interval: defects 0.97-1.00. One miss: a removed lot number, fixed after the run.", 10, color=GREY)
-panel(s, 6.7, 1.6, 6.3, 3.5, "B · Evidence by who wrote the answer", TEAL, 12)
-table(s, 6.8, 1.98, [2.65, 1.65, 1.8],
-      [["Result", "Value", "Who set the answer"],
-       ["Affected labels (20 held-out events)", "262/262", "team, frozen first"],
-       ["Seeded defects blocked", "191/192", "team fault injector"],
-       ["UDI-DI check · IFU twin", "22/22 · 22/22", "team, frozen first"],
-       ["4 outside readers on planted faults", "23/32 found", "outside people"],
-       ["Same faults, VariantSafe", "7 + 1 to review / 8", "outside people's set"],
-       ["Timed study, 4 testers", "0.6 vs 1.6 min", "outside testers"],
-       ["RA review of 18 rules", "5 accept · 13 change", "outside RA"]], 10, 0.37, head=NAVY)  # fmt: skip
-text(s, 6.82, 4.98 - 0.02, 6.1, 0.1, "", 8)
-panel(s, 0.3, 5.22, 6.25, 1.8, "C · What the benchmark does not show", RED, 12)
-text(s, 0.45, 5.6, 5.95, 1.4,
-     ["The answer keys, fault injector and verifier share one author (the team with an AI assistant). Freezing and hashing show no tuning after the fact, not that the key is right.",
-      "One synthetic device family. A second family scored 20/20, but its preparer had seen the project, so it is not counted as independent."], 11, space=6)  # fmt: skip
-panel(s, 6.7, 5.22, 6.3, 1.8, "D · How we close it", GREEN, 12)
-text(s, 6.85, 5.6, 6.05, 1.4,
-     ["Next gate: an outside person writes the expected impact of 10 changes by hand, before running the app. Kit ready: data/independent_challenge.",
-      "Every number has its file, command and independence class in docs/EVIDENCE.md; one command re-checks them offline."], 11, space=6)  # fmt: skip
+ch.value_axis.visible = False
+ch.value_axis.maximum_scale = 16
+ch.category_axis.format.line.color.rgb = LINE
+sr = ch.plots[0].series[0]
+sr.format.line.color.rgb = TEAL
+sr.format.line.width = Pt(2.5)
+sr.marker.style = XL_MARKER_STYLE.CIRCLE
+sr.marker.format.fill.solid()
+sr.marker.format.fill.fore_color.rgb = TEAL
+for i, lab in enumerate(["0.04 s", "0.85 s", "4.6 s", "5.4 s", "12.9 s"]):
+    dl = sr.points[i].data_label
+    dl.has_text_frame = True
+    dl.text_frame.text = lab
+    dl.position = XL_LABEL_POSITION.ABOVE
+    for p in dl.text_frame.paragraphs:
+        for r in p.runs:
+            r.font.size, r.font.bold, r.font.name = Pt(10.5), True, FONT
+            r.font.color.rgb = TEAL
+text(s, 9.1, 4.1, 3.85, 0.78, "Label variants vs median seconds to find every affected label. Max 13.3 s, 143 MB at 8,000; counts exact at every size.", 10.5)
+card(s, 0.3, 5.05, 7.45, 2.0, "Annual labor cost (modelled, not measured)", AMBER)
+table(s, 0.42, 5.42, [1.2, 1.1, 2.6, 2.25],
+      [["Scenario", "Time saved", "People cost a year", "Saving"],
+       ["Low", "62.5%", "₹0.51 lakh → ₹0.19 lakh", "₹0.32 lakh"],
+       ["Base", "76.1%", "₹3.35 lakh → ₹0.80 lakh", "₹2.55 lakh"],
+       ["High", "86.1%", "₹17.3 lakh → ₹2.40 lakh", "₹14.9 lakh"]], 11, 0.38, colors={(2, 3): GREEN})  # fmt: skip
+card(s, 7.9, 5.05, 5.1, 2.0, "Sustainability and safety (expected, not measured)", GREEN)
+text(s, 8.05, 5.42, 4.85, 1.6, ["Fewer wrong labels reaching print: fewer reprints, less rework, less scrapped and obsolete stock.",
+                               "Unknown or conflicting data blocks release instead of guessing.", "Measured inputs in the model: step times above; assumed: redraw and approval minutes."], 11, space=4)  # fmt: skip
 
-# ---------------------------------------------------------------- 9 time, errors, cost, scale
+# ================================================================ 10  readiness and roadmap
 
-s = new(3, "Time, errors, cost and scale: measured first, assumptions labelled",
-        "Timed study: 4 testers, 2 change tasks of 24 labels, by hand and with VariantSafe, crossed · cost model · scale test",
-        "Sources: docs/timing-study-v2/RESULTS-REPORT.md; artifacts/cost_model; artifacts/scale. Testers had seen the labels before; facilitator not recorded.",
-        [("MEASURED", GREEN), ("ASSUMPTION", AMBER)], 9)  # fmt: skip
-panel(s, 0.3, 1.6, 6.9, 3.55, "Timed whole-task study (medians, 4 sessions per method)", GREEN, 12)
-table(s, 0.42, 1.98, [2.9, 1.85, 1.9],
-      [["Measure", "By hand", "With VariantSafe"],
-       ["Minutes per task (24 labels)", "38.5", "14.5"],
-       ["Minutes per label", "1.6", "0.6"],
-       ["Labels missed", "6", "0"],
-       ["Sessions with no error at all", "0 of 4", "3 of 4"],
-       ["Confidence (1-5)", "3", "5"],
-       ["Usability score (SUS, 0-100)", "42.5", "81"]], 11, 0.36, head=NAVY)  # fmt: skip
-text(s, 0.45, 4.62, 6.6, 0.48, "62% less time on the timed steps. All 4 testers were faster. A small study (n = 4): observations, not statistics.", 11, bold=True, color=GREEN)
-panel(s, 7.35, 1.6, 5.65, 3.55, "Cost model (assumption-driven, not a result)", AMBER, 12)
-table(s, 7.47, 1.98, [1.5, 1.35, 2.55],
-      [["Scenario", "Time saved", "People cost a year, hand → tool"],
-       ["Low", "62%", "₹0.51 lakh → ₹0.19 lakh"],
-       ["Base", "76%", "₹3.35 lakh → ₹0.80 lakh"],
-       ["High", "86%", "₹17.3 lakh → ₹2.40 lakh"]], 11, 0.38, head=NAVY)  # fmt: skip
-text(s, 7.5, 3.62, 5.4, 1.45,
-     ["Measured inside it: step times above and 0.72 s machine time per label.",
-      "Assumed: redrawing a label by hand (10-40 min), RA/QA approval 6 min in both arms, changes per year, cost per hour.",
-      "Software licences: ₹0. Runs on a laptop."], 10.5, space=5)  # fmt: skip
-panel(s, 0.3, 5.28, 6.9, 1.74, "Scale: 4 SKUs cloned to 1,000 (8,000 labels)", TEAL, 12)
-for i, (big, what) in enumerate([("≤ 13.3 s", "to find every affected label"), ("143 MB", "peak memory"), ("exact", "counts at every size"), ("0.72 s", "per label: draw and check")]):
-    x = 0.45 + i * 1.68
-    text(s, x, 5.7, 1.6, 0.45, big, 22, bold=True, color=TEAL)
-    text(s, x, 6.2, 1.55, 0.6, what, 10.5)
-panel(s, 7.35, 5.28, 5.65, 1.74, "Quality, safety and sustainability", GREEN, 12)
-text(s, 7.5, 5.65, 5.4, 1.35,
-     ["Fewer missed and wrong labels reaching print means fewer holds, reprints and scrapped stock (not yet measured).",
-      "Unknown or conflicting data blocks release instead of guessing.",
-      "A new UDI-DI warning prevents misidentification after a change."], 10.5, space=4)  # fmt: skip
-
-# ---------------------------------------------------------------- 10 regulatory, review, roadmap
-
-s = new(4, "From prototype to pilot: outside review in hand, gates still to pass",
-        "Regulatory scope · what an outside RA reviewer found and what we did · pilot gates · limits",
-        "Sources: docs/reviews (review, response); data/curated_rules; docs/hosted-demo.md. The review is preliminary, not a certification.",
+s = new(4, "From working prototype to industrial deployment",
+        "Regulatory readiness · outside review and our response · a gated roadmap",
+        "docs/reviews/2026-12-10-raghav-sharma-ra-review(-response).md · data/curated_rules. A preliminary review, not a certification.",
         [("OUTSIDE REVIEW", GREEN), ("PLAN", AMBER)], 10)  # fmt: skip
-panel(s, 0.3, 1.6, 4.1, 3.15, "Regulatory scope today", TEAL, 12)
-table(s, 0.4, 1.98, [1.45, 2.45],
-      [["Source", "Covered"],
-       ["US 21 CFR 801", "name and place, Rx only, UDI, date format"],
-       ["FDA MR guidance", "MR Unsafe / Conditional (guidance)"],
-       ["EU MDR Annex I 23.2", "UDI, CE, lot, sterile, single use + 10 proposed"],
-       ["MDR Annex VI C 3.9", "new UDI-DI check"],
-       ["EU 2025/1234", "eIFU conditions"],
-       ["ISO 15223-1, 20417", "not licensed: own symbol drawings"]], 10, 0.35, head=NAVY)  # fmt: skip
-text(s, 0.42, 4.46, 3.9, 0.25, "10 active rules · 12 proposed, entered only by a governed change.", 10, color=GREY)
-panel(s, 4.55, 1.6, 4.7, 3.15, "RA review → response", GREEN, 12)
-table(s, 4.65, 1.98, [2.5, 2.0],
-      [["Reviewer found", "What we did"],
-       ["New UDI-DI when sterility changes", "check built; section confirmed"],
-       ["US date: split law and policy", "two rules (engine limit noted)"],
-       ["Missing storage, warning, trial wording", "3 proposed rules, draft wording"],
-       ["Name and EU rep vs master data", "already blocked; now tested"],
-       ["Investigational CE / UDI exemptions", "open, pinned by a failing test"],
-       ["8 of 12 missing requirements", "open"]], 10, 0.35, head=NAVY, colors={(5, 1): RED, (6, 1): RED})  # fmt: skip
-text(s, 4.67, 4.46, 4.5, 0.25, "Adding the warning showed a real limit: the unit pouch is full.", 10, color=RED)
-panel(s, 9.4, 1.6, 3.6, 3.15, "Still simulated or missing", RED, 12)
-text(s, 9.55, 1.98, 3.4, 2.75,
-     ["PLM / ERP links: file or synthetic data", "Line scan and photos: simulated", "Users and e-signatures: demo accounts, not a validated Part 11 system",
-      "One device family", "Cloud: container built and run locally; not hosted", "No ML model; forecasting is rule-based", "AI wording and Greek: unreviewed drafts"], 10.5, space=5)  # fmt: skip
-panel(s, 0.3, 4.88, 12.7, 2.14, "Roadmap: each phase has a gate", NAVY, 12)
-PHASES = [("Months 0-3 · Prove the rules", "RA re-reviews the changes; outsider writes the answer key; licensed symbols", "Gate: ≥ 90% agreement with the outsider"),
-          ("Months 3-6 · Shadow pilot", "one real product family, read-only PLM / ERP link, beside today's process", "Gate: no affected label missed"),
-          ("Months 6-9 · Regulated readiness", "validated e-signatures, single sign-on, cloud hosting, validation file, line cameras", "Gate: QA accepts the validation"),
-          ("Months 9-12 · Scale", "more families, languages and markets (Japan, China, Middle East); phone / AR check", "Measure: cycle time, misses, cost")]  # fmt: skip
-for i, (head_, body, gate) in enumerate(PHASES):
-    x = 0.45 + i * 3.13
-    box(s, x, 5.28, 3.02, 1.62, MIST, LINE)
-    text(s, x + 0.1, 5.34, 2.85, 0.28, head_, 12, bold=True, color=TEAL)
-    text(s, x + 0.1, 5.66, 2.85, 0.78, body, 10.5)
-    text(s, x + 0.1, 6.47, 2.85, 0.4, gate, 10, bold=True, color=GREEN)
-    if i < 3:
-        box(s, x + 3.0, 6.0, 0.15, 0.2, NAVY, shape=MSO_SHAPE.RIGHT_ARROW)
+card(s, 0.3, 1.7, 4.15, 3.0, "Regulatory scope today", TEAL)
+table(s, 0.42, 2.05, [1.55, 2.35],
+      [["Source", "Encoded"], ["US 21 CFR 801", "name, Rx only, UDI, date format"], ["EU MDR Annex I 23.2", "UDI, CE, lot, sterile, single use"],
+       ["MDR Annex VI C 3.9", "new UDI-DI warning"], ["Reg. (EU) 2025/1234", "eIFU conditions"], ["Rules", "10 active · 12 proposed"]], 11, 0.4)  # fmt: skip
+card(s, 4.6, 1.7, 4.4, 3.0, "Outside RA review → our response", GREEN)
+LADDER = [("25", "findings: 13 rule changes, 12 missing items", NAVY), ("5", "implemented in code, with tests", TEAL), ("3", "already met or disclosed in part", BLUE),
+          ("0", "confirmed by the reviewer yet", AMBER), ("17", "still open (8 missing + 9 changes)", RED)]  # fmt: skip
+for i, (n, what, color) in enumerate(LADDER):
+    y = 2.07 + i * 0.5
+    box(s, 4.73, y, 0.68, 0.42, color, radius=0.08)
+    text(s, 4.73, y + 0.04, 0.68, 0.34, n, 15, bold=True, color=WHITE, align=PP_ALIGN.CENTER)
+    text(s, 5.5, y + 0.06, 3.45, 0.34, what, 11.5)
+card(s, 9.15, 1.7, 3.85, 3.0, "Scope notes", GREY)
+text(s, 9.3, 2.05, 3.6, 2.6, ["One synthetic device family; demo accounts.", "PLM / ERP links: file-based or simulated.", "Line and photo checks: simulated.",
+                              "Cloud: Docker built and run locally, not hosted.", "AI and Greek wording: unreviewed drafts.", "Own symbol drawings, not licensed ISO art."], 11.5, space=3)  # fmt: skip
+card(s, 0.3, 4.85, 9.6, 2.2, "Roadmap: each phase has a gate", NAVY)
+PHASES = [("0-3 months", "Regulatory readiness", "RA confirms changes; outsider writes the key; licensed symbols", "≥ 90% agreement"),
+          ("3-6 months", "Shadow pilot", "one real family, read-only PLM / ERP, beside today's process", "no label missed"),
+          ("6-9 months", "Production pilot", "validated e-signatures, SSO, cloud, line cameras, MES", "QA accepts validation"),
+          ("9-12 months", "Enterprise", "more families, markets, languages; security and scale", "cycle time, misses, cost")]  # fmt: skip
+for i, (when, name, what, gate) in enumerate(PHASES):
+    x = 0.42 + i * 2.37
+    box(s, x, 5.2, 2.25, 1.78, WHITE, LINE, radius=0.08)
+    text(s, x + 0.08, 5.22, 2.1, 0.25, when, 10.5, bold=True, color=TEAL)
+    text(s, x + 0.08, 5.45, 2.1, 0.3, name, 13, bold=True)
+    text(s, x + 0.08, 5.76, 2.12, 0.78, what, 10.5)
+    text(s, x + 0.08, 6.56, 2.12, 0.4, [[("Gate: ", {"bold": True, "color": GREEN}), (gate, {"color": GREEN})]], 10.5)
+box(s, 10.05, 4.85, 2.95, 2.2, NAVY, None, radius=0.1)
+text(s, 10.2, 4.95, 2.7, 1.45, "VariantSafe turns label maintenance into a traceable, AI-assisted, continuously checked regulatory workflow, with people deciding every release.", 12, bold=True, color=WHITE)
+text(s, 10.2, 6.42, 1.95, 0.55, [[("Repository", {"link": REPO, "color": rgb("8FE3E8"), "bold": True})], [("Evidence index", {"link": EVIDENCE, "color": rgb("8FE3E8"), "bold": True})]], 11)
+picture(s, "qr_evidence.png", 12.2, 6.33, 0.65, 0.65, border=False)
 
 prs.save(str(OUT))
 print(f"wrote {OUT} with {len(prs.slides)} slides")
-_ = Emu

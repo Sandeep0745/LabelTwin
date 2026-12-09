@@ -112,6 +112,54 @@ def where_used() -> str:
         return f"{sum(1 for _ in csv.DictReader(fh))} rows"
 
 
+def evaluation(run: str, key: str = "correct", total: str = "total") -> Callable[[], str]:
+    def read() -> str:
+        d = load(next((ROOT / "artifacts/evaluation" / run).glob("*.json")))
+        return f"{d[key]}/{d[total]}"
+
+    return read
+
+
+def timing_sessions() -> list[dict[str, Any]]:
+    files = sorted((ROOT / "data/timing_study_v2/completed/results").glob("*.json"))
+    result: list[dict[str, Any]] = load(files[-1])
+    return result
+
+
+def timing_totals() -> str:
+    import statistics
+
+    by: dict[str, list[dict[str, Any]]] = {}
+    for s in timing_sessions():
+        by.setdefault(s["method"], []).append(s)
+    man = statistics.median(s["minutes"] for s in by["manual"])
+    tool = statistics.median(s["minutes"] for s in by["labeltwin"])
+    missed = (
+        sum(s["labels_missed"] for s in by["manual"]),
+        sum(s["labels_missed"] for s in by["labeltwin"]),
+    )
+    sus = (
+        statistics.median(s["sus"] for s in by["manual"]),
+        statistics.median(s["sus"] for s in by["labeltwin"]),
+    )
+    return (
+        f"{man} -> {tool} min ({100 * (man - tool) / man:.1f}% less, {man / tool:.2f}x); "
+        f"missed {missed[0]} -> {missed[1]}; SUS {sus[0]} -> {sus[1]}"
+    )
+
+
+def cost_base() -> str:
+    d = load(latest("artifacts/cost_model/*/results.json"))
+    base = next(x for x in d["scenarios"] if x["scenario"] == "base")
+    c = base["people_cost_per_year"]
+    return f"Rs {c['manual'] / 1e5:.2f} lakh -> Rs {c['tool'] / 1e5:.2f} lakh ({base['time_saved_pct']}%)"
+
+
+def layouts_v3() -> str:
+    d = load(ROOT / "artifacts/evaluation/20261208-120212-everyday-layouts-REPLAY/result.json")
+    return f"{d['followed_by_ai']}/{d['total']} (standard {d['followed_by_standard_layout']}, fixed search {d['followed_by_fixed_search']})"
+
+
 # (claim, published value, how independent, reader)
 CLAIMS: list[tuple[str, str, str, Callable[[], str]]] = [
     (
@@ -184,6 +232,36 @@ CLAIMS: list[tuple[str, str, str, Callable[[], str]]] = [
         "5 of 7 answered (3 unanswered)",
         "wishes by an outside student",
         d2,
+    ),
+    (
+        "AI layout wishes, last completed run (prompt v3)",
+        "7/10 (standard 4, fixed search 2)",
+        "wishes by an outside student",
+        layouts_v3,
+    ),
+    (
+        "Plain-language label requests (live Gemini)",
+        "20/20",
+        "sentences by an outside student",
+        evaluation("20261208-074046-everyday-LIVE"),
+    ),
+    (
+        "Plain-language change sentences (live Gemini)",
+        "10/10",
+        "sentences by an outside student",
+        evaluation("20261208-084903-everyday-changes-LIVE"),
+    ),
+    (
+        "Timing Study v2 totals",
+        "38.5 -> 14.5 min (62.3% less, 2.66x); missed 26 -> 1; SUS 42.5 -> 81.25",
+        "outside testers, compiled by the author",
+        timing_totals,
+    ),
+    (
+        "Cost model, base case (assumption-driven)",
+        "Rs 3.35 lakh -> Rs 0.80 lakh (76.1%)",
+        "assumption-driven model",
+        cost_base,
     ),
 ]
 
