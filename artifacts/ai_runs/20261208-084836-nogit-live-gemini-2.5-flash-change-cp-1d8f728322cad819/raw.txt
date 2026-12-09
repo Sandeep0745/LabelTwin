@@ -1,0 +1,16 @@
+{
+  "skus": [
+    "CVC-7020-15-3L"
+  ],
+  "changes": [
+    {
+      "fact": "shelf_life_months",
+      "value": 18
+    }
+  ],
+  "ignored": [
+    "rather than 24"
+  ],
+  "rationale": "The sentence updates the shelf life of the 15 cm triple lumen catheter SKU to 18 months.",
+  "abstain": false
+}

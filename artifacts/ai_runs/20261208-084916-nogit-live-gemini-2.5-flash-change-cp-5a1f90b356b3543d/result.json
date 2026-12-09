@@ -1,0 +1,46 @@
+{
+  "run_id": "20261208-084916-nogit-live-gemini-2.5-flash-change-cp-5a1f90b356b3543d",
+  "kind": "LIVE",
+  "model": "gemini-2.5-flash",
+  "called_at": "2026-12-08T08:49:16.740148+00:00",
+  "prompt_version": "change-prompt-1",
+  "prompt_hash": "sha256:42b8227b6a6fab35966632027b024803f6d697ca91871b6b86ef3942a48ef2d7",
+  "raw_sha256": "sha256:65efef2e72f8696c26ffe0dfc5c36fa5155b325e77ade138d72f4c990f82098f",
+  "request": "The 15 cm single lumen catheter now has a shelf life of 36 months",
+  "proposal": {
+    "decision": "PROPOSED",
+    "product_id": "CVC-7020",
+    "skus": [
+      "CVC-7020-15-1L"
+    ],
+    "skus_source": "AGREE",
+    "rows": [
+      {
+        "fact": "shelf_life_months",
+        "after": 36,
+        "fixed": 36,
+        "ai": 36,
+        "source": "AGREE",
+        "before": {
+          "CVC-7020-15-1L": 24
+        }
+      }
+    ],
+    "change": {
+      "type": "facts",
+      "skus": [
+        "CVC-7020-15-1L"
+      ],
+      "set": {
+        "shelf_life_months": 36
+      }
+    },
+    "findings": [],
+    "ignored": [],
+    "ai": {
+      "decision": "OK",
+      "rationale": "The sentence updates the shelf life of the 15 cm single lumen catheter SKU to 36 months.",
+      "findings": []
+    }
+  }
+}

@@ -1,9 +1,13 @@
 // Every view in the navigation, with the requirement it serves. Each stays PLANNED until real
 // code backs it. The four P0 views (FR-70…FR-73) are BUILT as of Phase 4.
 export type BuildState = 'BUILT' | 'PLANNED'
+export type Group = 'Create' | 'Check' | 'Release' | 'Watch and prove'
+// The order of the menu. Agent Run has no group: it stands on top, under Mission Control.
+export const GROUPS: Group[] = ['Create', 'Check', 'Release', 'Watch and prove']
 
 export interface ViewDef {
   id: string
+  group: Group | null
   requirement: string
   title: string
   persona: string
@@ -14,7 +18,19 @@ export interface ViewDef {
 
 export const VIEWS: ViewDef[] = [
   {
+    id: 'agents',
+    group: null,
+    requirement: 'FR-76 (ADR-045)',
+    title: 'Agent Run',
+    persona: 'Label engineer; RA / QA follow it',
+    purpose:
+      'One request goes through impact, writer, designer, checker and audit, each with its input, output and result. The order is fixed, and it stops for a person: wording approval, the change, the layout, then RA and QA. No agent can sign or release.',
+    state: 'BUILT',
+    phase: 'Case study approach #7',
+  },
+  {
     id: 'impact',
+    group: 'Create',
     requirement: 'FR-70',
     title: 'Impact Workspace',
     persona: 'Product owner + RA',
@@ -25,6 +41,7 @@ export const VIEWS: ViewDef[] = [
   },
   {
     id: 'studio',
+    group: 'Create',
     requirement: 'FR-71',
     title: 'Label Studio',
     persona: 'Label engineer',
@@ -35,6 +52,7 @@ export const VIEWS: ViewDef[] = [
   },
   {
     id: 'validation',
+    group: 'Check',
     requirement: 'FR-72',
     title: 'Validation & Judge Mode',
     persona: 'QA / judge',
@@ -45,6 +63,7 @@ export const VIEWS: ViewDef[] = [
   },
   {
     id: 'review',
+    group: 'Release',
     requirement: 'FR-73',
     title: 'Review & Evidence',
     persona: 'RA / QA / auditor',
@@ -55,26 +74,29 @@ export const VIEWS: ViewDef[] = [
   },
   {
     id: 'check',
-    requirement: 'FR-45 (ADR-029)',
+    group: 'Check',
+    requirement: 'FR-45, FR-79 (ADR-029, ADR-049)',
     title: 'Compliance Check',
     persona: 'Anyone signed in',
     purpose:
-      'Upload any label PDF and pick its variant: each required element is looked for in the file, the GS1 barcode is decoded from the page image, and anything unreadable goes to review. Advisory, rule-based, audited.',
+      'Upload a label as PDF, picture or photo and pick its variant: each required element is looked for and marked, the GS1 barcode is decoded, and anything unreadable goes to review. Advisory, rule-based, audited.',
     state: 'BUILT',
     phase: 'Case study approach #2',
   },
   {
     id: 'compare',
-    requirement: 'FR-46 (ADR-030)',
+    group: 'Check',
+    requirement: 'FR-46, FR-79 (ADR-030, ADR-049)',
     title: 'Artwork Compare',
     persona: 'Anyone signed in',
     purpose:
-      'Upload revised artwork and compare it with the approved version (an upload or a released revision): text changes, barcode changes, layout shifts and graphic changes, highlighted on both pages. Descriptive, advisory, audited.',
+      'Upload revised artwork (PDF, picture or photo) and compare it with the approved version (an upload or a released revision): text changes, barcode changes, layout shifts and graphic changes, highlighted on both pages. Descriptive, advisory, audited.',
     state: 'BUILT',
     phase: 'Case study approach #4',
   },
   {
     id: 'translations',
+    group: 'Check',
     requirement: 'FR-47 (ADR-031)',
     title: 'Translation Check',
     persona: 'Anyone signed in',
@@ -85,16 +107,29 @@ export const VIEWS: ViewDef[] = [
   },
   {
     id: 'sources',
-    requirement: 'FR-48 (ADR-032)',
-    title: 'Source Re-check',
+    group: 'Watch and prove',
+    requirement: 'FR-48, FR-77 (ADR-032, ADR-046)',
+    title: 'Regulation Watch',
     persona: 'RA / anyone signed in',
     purpose:
-      'On request, compare the official text the rules cite (eCFR, EU MDR) with a newer saved version: clause differences, the rules citing a changed clause and the labels those rules shape today. Offline, advisory, audited; not continuous monitoring.',
+      'A timer compares the official text the rules cite (eCFR, EU MDR) with the newest version while the app runs; a changed clause raises an alert naming the rules and labels it affects, and an RA acknowledges it. Also on request. Advisory, audited; changes no rule.',
     state: 'BUILT',
     phase: 'Case study approach #5',
   },
   {
+    id: 'forecast',
+    group: 'Watch and prove',
+    requirement: 'FR-80 (ADR-050)',
+    title: 'Change Forecast',
+    persona: 'RA / product owner / anyone signed in',
+    purpose:
+      'Every reviewed rule that is not in effect yet, every rule of today with another text, and every listed product change, tried on every label in effect: a heatmap shows which labels would fail and why. Rule-based, not machine learning and not a probability; changes and records nothing.',
+    state: 'BUILT',
+    phase: 'Case study approach #8',
+  },
+  {
     id: 'risk',
+    group: 'Release',
     requirement: 'FR-49 (ADR-033)',
     title: 'Release Risk',
     persona: 'RA / QA / anyone signed in',
@@ -105,6 +140,7 @@ export const VIEWS: ViewDef[] = [
   },
   {
     id: 'wording',
+    group: 'Create',
     requirement: 'FR-64 (ADR-034)',
     title: 'Wording Assistant',
     persona: 'Engineer / RA',
@@ -115,6 +151,7 @@ export const VIEWS: ViewDef[] = [
   },
   {
     id: 'ai',
+    group: 'Watch and prove',
     requirement: 'FR-61…63 (P1)',
     title: 'AI Obligation Lab',
     persona: 'RA / engineer (research demo)',
@@ -125,6 +162,7 @@ export const VIEWS: ViewDef[] = [
   },
   {
     id: 'benchmarks',
+    group: 'Watch and prove',
     requirement: 'FR-75 (P1)',
     title: 'Benchmark Dashboard',
     persona: 'Judge',
@@ -134,7 +172,19 @@ export const VIEWS: ViewDef[] = [
     phase: 'After Phase 9',
   },
   {
+    id: 'scan',
+    group: 'Release',
+    requirement: 'FR-78 · Case study approach #9 (ADR-048)',
+    title: 'Live Scanner',
+    persona: 'Line operator / anyone signed in',
+    purpose:
+      'Hold a printed label in front of the camera: the barcode is read, every text and symbol is compared with the approved artwork, and each part is marked green or red in the picture, with guided steps. Fixed rules, no AI. Nothing is recorded; not line clearance.',
+    state: 'BUILT',
+    phase: 'Case study approach #9',
+  },
+  {
     id: 'line',
+    group: 'Release',
     requirement: 'Stage 17 (P2, simulated)',
     title: 'Line Check',
     persona: 'Planner + line operator',

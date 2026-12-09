@@ -175,7 +175,7 @@ def test_long_text_fits_at_or_above_minimum_or_blocks(ds: Dataset) -> None:
     single = next(p for p in raw["phrases"] if p["key"] == "SINGLE_USE")
     template = ds.templates["unit"]
 
-    single["translations"]["de"]["text"] = " ".join(["Nur zum Einmalgebrauch."] * 6)
+    single["translations"]["de"]["text"] = " ".join(["Nur zum Einmalgebrauch."] * 12)
     fits = make(ds, "CVC-7020-15-1L", "unit", "EU", "de", PhraseLibrary.model_validate(raw))
     assert template.min_font_pt <= fits.label.layout.font_size < template.max_font_pt
     assert verify(fits).blocking() == []
@@ -204,14 +204,15 @@ def test_german_and_french_glyphs_survive_readback(ds: Dataset) -> None:
 
 
 def test_symbol_captions_are_language_neutral(ds: Dataset) -> None:
-    """Regression: English symbol meanings must not be printed on DE/FR labels."""
+    """Regression: English symbol meanings must not be printed on DE/FR labels. Since ADR-038 a
+    symbol has text beside it only when that text is its value (here the lot)."""
     c = make(ds, "CVC-7020-15-1L", "unit", "EU", "fr")
     captions = {
         s.element_key: s.text for s in c.plan.slots if s.kind == "symbol" and not s.phrase_key
     }
     assert captions == {
-        "CE_MARK": "CE",
-        "DO_NOT_REUSE_SYMBOL": "[DO_NOT_REUSE]",
+        "CE_MARK": "",
+        "DO_NOT_REUSE_SYMBOL": "",
         "LOT_NUMBER": "DEMO-LOT-001",
     }
 

@@ -141,7 +141,8 @@ def test_a_wrong_model_answer_cannot_win(env: Env) -> None:
     readings disagree, so nothing is resolved)."""
     env.as_user("engineer")
     bad = ask(env, "German unit label for the 25 cm triple-lumen CVC").json()
-    assert bad["ai"]["decision"] == "REJECTED" and bad["decision"] == "AMBIGUOUS"
+    assert bad["ai"]["decision"] == "REJECTED" and bad["decision"] == "NOT_FOUND"
+    assert "NO_SUCH_PRODUCT" in {f["code"] for f in bad["findings"]}  # no 25 cm catheter exists
     wrong = ask(env, "Shelf label for CVC-7020-15-3L in German for Europe").json()
     assert wrong["fields"]["language"]["source"] == "DISAGREE"
     assert wrong["decision"] == "AMBIGUOUS" and wrong["variant_id"] is None

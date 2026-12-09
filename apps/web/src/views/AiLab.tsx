@@ -66,7 +66,7 @@ export function AiLab() {
       {msg && <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800">{msg.replace('Error: ', '')}</div>}
       {out && (
         <div className="space-y-3">
-          <div className={`rounded-md border p-2 text-sm font-semibold ${out.provider.kind === 'LIVE' ? 'border-sky-300 bg-sky-50' : 'border-amber-300 bg-amber-50 text-amber-900'}`}>
+          <div className={`rounded-md border p-2 text-sm font-semibold ${out.provider.kind === 'LIVE' || out.provider.kind === 'RECORDED' ? 'border-sky-300 bg-sky-50' : 'border-amber-300 bg-amber-50 text-amber-900'}`}>
             Source of this proposal: {out.provider_label}
           </div>
           <div className="flex items-center gap-3">

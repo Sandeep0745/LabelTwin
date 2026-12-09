@@ -1,0 +1,29 @@
+{
+  "run_id": "20261208-085241-nogit-live-gemini-2.5-flash-phrase-STERILE_STEAM-de",
+  "kind": "LIVE",
+  "provider": "gemini",
+  "model": "gemini-2.5-flash",
+  "called_at": "2026-12-08T08:52:41.449772+00:00",
+  "prompt_version": "phrase-draft-1",
+  "prompt_hash": "sha256:e5b15430879a640822b22e1c8abb121c7771df5a2e19c5c095b69b1b7989e046",
+  "raw_sha256": "sha256:9ebade3e45b61e66a019c3f5a7104cbe8e2f9d72dec7a077415cd60c2d3d46bb",
+  "phrase_key": "STERILE_STEAM",
+  "language": "de",
+  "grounding": [
+    "data/sources/eu-mdr-2017-745.json#Annex I 23.2"
+  ],
+  "current": null,
+  "check": {
+    "decision": "NEEDS_REVIEW",
+    "text": "Steril. Sterilisiert mit Dampf.",
+    "rationale": "Translated the English source text following the pattern of the approved sister phrase and applying the glossary terms 'Steril' and 'Sterilisiert'.",
+    "source_quote": "",
+    "findings": [
+      {
+        "code": "NO_QUOTE",
+        "severity": "info",
+        "detail": "no source sentence quoted"
+      }
+    ]
+  }
+}

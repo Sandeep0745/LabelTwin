@@ -1,0 +1,20 @@
+{
+  "skus": [
+    "CVC-7020-15-1L",
+    "CVC-7020-15-3L",
+    "CVC-7020-20-1L",
+    "CVC-7020-20-3L"
+  ],
+  "changes": [
+    {
+      "fact": "mri_safety",
+      "value": "MR Safe"
+    }
+  ],
+  "ignored": [
+    "Hey, just a heads-up",
+    "Please update that across the range"
+  ],
+  "rationale": "The sentence updates the MRI safety status for all catheter SKUs of product CVC-7020 to MR Safe.",
+  "abstain": false
+}

@@ -33,12 +33,12 @@ Cfg = Annotated[Settings, Depends(get_settings)]
 
 
 @router.get("/status")
-def status(cfg: Cfg) -> dict[str, Any]:
-    live = cfg.ai_requests_enabled and bool(cfg.gemini_api_key) and cfg.ai_daily_call_cap > 0
+def status(session: DbSession, cfg: Cfg) -> dict[str, Any]:
+    mode = aodcl.ai_mode(session, cfg)
     return {
         "ai_requests_enabled": cfg.ai_requests_enabled,
-        "live_provider_configured": live,
-        "mode": "LIVE" if live else "OFFLINE (hand-written fixtures / null)",
+        "live_provider_configured": mode == "LIVE",
+        "mode": mode,
         "label": "RESEARCH DEMO ONLY",
     }
 

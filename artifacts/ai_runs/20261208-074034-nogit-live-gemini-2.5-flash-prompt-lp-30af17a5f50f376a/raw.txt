@@ -1,0 +1,12 @@
+{
+  "sku": "CVC-7020-20-1L",
+  "pack_level": null,
+  "market": null,
+  "language": "en",
+  "change_id": null,
+  "ignored": [
+    "Could you prepare a label for the 20 cm single lumen catheter in English?"
+  ],
+  "rationale": "The request specifies a 20 cm single lumen catheter in English, which uniquely maps to SKU CVC-7020-20-1L and language en, while pack level and market are not mentioned.",
+  "abstain": false
+}

@@ -34,9 +34,10 @@ def test_wr83_lot_review_and_release(env):
         "cases"
     ][0]
     expected = {vid: group["fields"] for group in case["expected"] for vid in group["ids"]}
-    evidence = json.loads(
-        (ROOT / "docs/reviews/2026-12-01-printed-impact-challenge.json").read_text()
-    )
+    # The 1 Dec record describes render-0.2.0; this one is the same frozen cases on the redrawn
+    # symbols (ADR-038).
+    record = ROOT / "docs/reviews/2026-12-07-printed-impact-redrawn-symbols.json"
+    evidence = json.loads(record.read_text(encoding="utf-8"))
     rows = {r["variant"]: r for r in evidence["current"]["variants"] if r["case"] == case["id"]}
     env.as_user("engineer")
     prior = {}

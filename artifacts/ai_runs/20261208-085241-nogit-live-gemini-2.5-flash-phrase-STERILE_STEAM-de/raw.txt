@@ -1,0 +1,6 @@
+{
+  "text": "Steril. Sterilisiert mit Dampf.",
+  "rationale": "Translated the English source text following the pattern of the approved sister phrase and applying the glossary terms 'Steril' and 'Sterilisiert'.",
+  "source_quote": "",
+  "abstain": false
+}

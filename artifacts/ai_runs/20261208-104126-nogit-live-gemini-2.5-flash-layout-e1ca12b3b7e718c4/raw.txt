@@ -1,0 +1,30 @@
+{
+  "options": [
+    {
+      "name": "balanced_two_column",
+      "reason": "Balances the layout evenly into two columns while placing the barcode in the requested bottom left corner.",
+      "columns": [
+        [
+          "MANUFACTURER_NAME",
+          "MANUFACTURER_ADDRESS",
+          "AUTHORISED_REP_NAME",
+          "AUTHORISED_REP_ADDRESS",
+          "STERILE_INDICATION"
+        ],
+        [
+          "SINGLE_USE_STATEMENT",
+          "DO_NOT_REUSE_SYMBOL",
+          "LOT_NUMBER",
+          "USE_BY_DATE",
+          "CE_MARK",
+          "CE_NOTIFIED_BODY_ID",
+          "MEDICAL_DEVICE_INDICATION"
+        ]
+      ],
+      "first_column_percent": 50,
+      "barcode": "bottom_left"
+    }
+  ],
+  "ignored": [],
+  "abstain": false
+}

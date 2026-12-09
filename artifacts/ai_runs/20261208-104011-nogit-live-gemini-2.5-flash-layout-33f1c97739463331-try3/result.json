@@ -1,0 +1,16 @@
+{
+  "run_id": "20261208-104011-nogit-live-gemini-2.5-flash-layout-33f1c97739463331-try3",
+  "kind": "LIVE",
+  "model": "gemini-2.5-flash",
+  "called_at": "2026-12-08T10:40:11.955533+00:00",
+  "prompt_version": "label-layout-2",
+  "prompt_hash": "sha256:7f263416eb5afdfbe8b77717258b9189db5530dcb8d2c1f1a86f83d5fdd98dc6",
+  "raw_sha256": "sha256:b77d1e83c6b867214de23b42e04902f82c1a7f09e653a92365080d6204d39975",
+  "task": "layout-33f1c97739463331-try3",
+  "answer": "OK",
+  "detail": "",
+  "ignored": [
+    "moving the manufacturer info to the very bottom",
+    "leave the CE mark near the top"
+  ]
+}

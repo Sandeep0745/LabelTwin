@@ -1,10 +1,10 @@
-"""Compliance check of an uploaded label PDF (FR-45, ADR-029) and artwork comparison (FR-46,
-ADR-030). Advisory: never signs or releases."""
+"""Compliance check of an uploaded label (FR-45, ADR-029) and artwork comparison (FR-46, ADR-030),
+for PDFs and pictures (FR-79, ADR-049). Advisory: never signs or releases."""
 
 from datetime import date
 from typing import Annotated, Any, Self
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Response
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy.orm import Session
 
@@ -15,6 +15,7 @@ from labeltwin_api.db import models as m
 from labeltwin_api.deps import get_store, library_dataset
 from labeltwin_api.services import artwork_compare as compare_svc
 from labeltwin_api.services import governance as gov
+from labeltwin_api.services import sample_files
 from labeltwin_api.services import upload_check as svc
 from labeltwin_api.storage import LocalArtifactStore
 
@@ -74,3 +75,21 @@ def compare_artwork(
             req.approved_revision_id,
         )
     )
+
+
+@router.get("/compliance/samples")
+def samples(_: Anyone) -> list[dict[str, str]]:
+    """Ready files to try both screens with; `use` says for which one."""
+    return sample_files.listing()
+
+
+@router.get("/compliance/samples/approved")
+def sample_approved(variant_id: str, session: DbSession, ds: Data, _: Anyone) -> Response:
+    pdf = gov.guard(lambda: sample_files.approved(session, ds, variant_id))
+    return Response(content=pdf, media_type="application/pdf")
+
+
+@router.get("/compliance/samples/{sample_id}")
+def sample(sample_id: str, variant_id: str, session: DbSession, ds: Data, _: Anyone) -> Response:
+    data, media = gov.guard(lambda: sample_files.make(session, ds, variant_id, sample_id))
+    return Response(content=data, media_type=media)

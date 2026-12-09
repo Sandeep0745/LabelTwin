@@ -1,0 +1,30 @@
+{
+  "options": [
+    {
+      "name": "rep_together",
+      "reason": "Groups authorised representative name and address together in the first column, satisfying the wish while balancing the two-column layout.",
+      "columns": [
+        [
+          "MANUFACTURER_NAME",
+          "MANUFACTURER_ADDRESS",
+          "AUTHORISED_REP_NAME",
+          "AUTHORISED_REP_ADDRESS",
+          "STERILE_INDICATION",
+          "SINGLE_USE_STATEMENT"
+        ],
+        [
+          "DO_NOT_REUSE_SYMBOL",
+          "LOT_NUMBER",
+          "USE_BY_DATE",
+          "CE_MARK",
+          "CE_NOTIFIED_BODY_ID",
+          "MEDICAL_DEVICE_INDICATION"
+        ]
+      ],
+      "first_column_percent": 50,
+      "barcode": "bottom_right"
+    }
+  ],
+  "ignored": [],
+  "abstain": false
+}

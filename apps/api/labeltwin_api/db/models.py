@@ -288,6 +288,8 @@ class LabelRevision(Base):
     facts_hash: Mapped[str | None] = mapped_column(String(80))
     font_size: Mapped[float | None] = mapped_column(Float)
     blocked_reason: Mapped[str | None] = mapped_column(Text)
+    # FR-67: the layout a person chose (LayoutSpec); NULL = the standard layout
+    layout_json: Mapped[Any] = mapped_column(JsonType, nullable=True)
     created_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=utcnow)
     # Phase 4: judge-mode copies can never be released; optimistic lock (PROJECT.md §5.3)
     sandbox: Mapped[bool] = mapped_column(Boolean, server_default=false())
@@ -648,6 +650,110 @@ class LabelPrompt(Base):
     result_json: Mapped[Any] = mapped_column(JsonType)
     created_by: Mapped[str] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    used_revision_id: Mapped[str | None] = mapped_column(String(160))
+    used_by: Mapped[str | None] = mapped_column(ForeignKey("users.id"))
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class ChangePrompt(Base):
+    """One product change described in plain words and the change proposed for it (FR-69, ADR-042).
+    `change_id` is the last simulation made from it (a plain reference, as in LabelPrompt)."""
+
+    __tablename__ = "change_prompts"
+
+    id: Mapped[str] = mapped_column(String(60), primary_key=True)
+    request_text: Mapped[str] = mapped_column(Text)
+    request_sha256: Mapped[str] = mapped_column(String(80))
+    provider_kind: Mapped[str] = mapped_column(String(10))  # NULL | LIVE | RECORDED
+    provider: Mapped[str] = mapped_column(String(80))
+    model: Mapped[str | None] = mapped_column(String(120))
+    prompt_version: Mapped[str] = mapped_column(String(40))
+    prompt_hash: Mapped[str] = mapped_column(String(80))
+    raw_output: Mapped[str] = mapped_column(Text)
+    decision: Mapped[str] = mapped_column(String(20))  # PROPOSED | NO_CHANGE | UNCLEAR | ...
+    product_id: Mapped[str | None] = mapped_column(String(64))
+    result_json: Mapped[Any] = mapped_column(JsonType)
+    created_by: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    change_id: Mapped[str | None] = mapped_column(String(40))
+    used_by: Mapped[str | None] = mapped_column(ForeignKey("users.id"))
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class WatchRun(Base):
+    """One automatic check of the saved official sources (FR-77, ADR-046)."""
+
+    __tablename__ = "watch_runs"
+
+    id: Mapped[str] = mapped_column(String(60), primary_key=True)
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    online: Mapped[bool] = mapped_column(Boolean)  # the official sites were asked
+    results_json: Mapped[Any] = mapped_column(JsonType)
+    alerts_raised: Mapped[int] = mapped_column(Integer)
+
+
+class SourceAlert(Base):
+    """A cited clause changed: raised once per text, open until an RA acknowledges it (FR-77)."""
+
+    __tablename__ = "source_alerts"
+
+    id: Mapped[str] = mapped_column(String(60), primary_key=True)
+    source: Mapped[str] = mapped_column(String(80))
+    version: Mapped[str] = mapped_column(String(120))
+    provenance: Mapped[str] = mapped_column(String(40))
+    verdict: Mapped[str] = mapped_column(String(30))
+    cited_sha256: Mapped[str] = mapped_column(String(80))
+    compared_sha256: Mapped[str] = mapped_column(String(80))
+    clauses_json: Mapped[Any] = mapped_column(JsonType)
+    rules_json: Mapped[Any] = mapped_column(JsonType)
+    labels_json: Mapped[Any] = mapped_column(JsonType)
+    raised_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    acknowledged_by: Mapped[str | None] = mapped_column(ForeignKey("users.id"))
+    acknowledged_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    reason: Mapped[str | None] = mapped_column(Text)
+
+
+class AgentRun(Base):
+    """One request followed through every agent step and stop for a person (FR-76, ADR-045). The
+    ids are plain references, as in LabelPrompt."""
+
+    __tablename__ = "agent_runs"
+
+    id: Mapped[str] = mapped_column(String(60), primary_key=True)
+    request_text: Mapped[str] = mapped_column(Text)
+    wish_text: Mapped[str] = mapped_column(Text)
+    stage: Mapped[str] = mapped_column(String(30))
+    steps_json: Mapped[Any] = mapped_column(JsonType)
+    revisions_json: Mapped[Any] = mapped_column(JsonType)
+    change_prompt_id: Mapped[str | None] = mapped_column(String(60))
+    change_id: Mapped[str | None] = mapped_column(String(40))
+    layout_suggestion_id: Mapped[str | None] = mapped_column(String(60))
+    created_by: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class LayoutSuggestion(Base):
+    """One request for label layouts, every option with its fixed checks, and the option a person
+    drafted (FR-67, ADR-039). `used_revision_id` is a plain reference, as in LabelPrompt."""
+
+    __tablename__ = "layout_suggestions"
+
+    id: Mapped[str] = mapped_column(String(60), primary_key=True)
+    variant_id: Mapped[str] = mapped_column(String(128))
+    change_id: Mapped[str | None] = mapped_column(String(40))
+    wish_text: Mapped[str] = mapped_column(Text)
+    provider_kind: Mapped[str] = mapped_column(String(10))  # NULL | FIXTURE | LIVE
+    provider: Mapped[str] = mapped_column(String(80))
+    model: Mapped[str | None] = mapped_column(String(120))
+    prompt_version: Mapped[str] = mapped_column(String(40))
+    prompt_hash: Mapped[str] = mapped_column(String(80))
+    raw_output: Mapped[str] = mapped_column(Text)
+    decision: Mapped[str] = mapped_column(String(20))  # model answer: OK | REJECTED | ABSTAINED
+    result_json: Mapped[Any] = mapped_column(JsonType)
+    created_by: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    used_option: Mapped[int | None] = mapped_column(Integer)
     used_revision_id: Mapped[str | None] = mapped_column(String(160))
     used_by: Mapped[str | None] = mapped_column(ForeignKey("users.id"))
     used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

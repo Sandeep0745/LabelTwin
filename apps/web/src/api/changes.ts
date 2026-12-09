@@ -43,6 +43,13 @@ export interface AffectedVariant {
   why: Why[]
 }
 
+export interface MissingWording {
+  phrase_key: string
+  language: string
+  variants: string[]
+  needs_english_first: boolean
+}
+
 export interface ImpactResponse {
   change_id: string
   change: Record<string, unknown>
@@ -53,6 +60,7 @@ export interface ImpactResponse {
   impact_hash: string
   elapsed_ms: number
   simulation_only: boolean
+  missing_wording: MissingWording[]
   where_used_baseline: {
     flagged: Record<string, string[]>
     variants_missed: string[]
@@ -65,11 +73,15 @@ export interface ApiErrorBody {
   error: { code: string; message: string }
 }
 
-export async function simulateChange(change: Record<string, unknown>, productId: string): Promise<ImpactResponse> {
+export async function simulateChange(
+  change: Record<string, unknown>,
+  productId: string,
+  promptId?: string, // FR-69: the plain sentence this change was proposed for
+): Promise<ImpactResponse> {
   const res = await fetch('/api/v1/changes/simulate', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-LabelTwin-CSRF': '1' },
-    body: JSON.stringify({ product_id: productId, change, effective_at: new Date().toISOString(), dry_run: true }),
+    body: JSON.stringify({ product_id: productId, change, effective_at: new Date().toISOString(), dry_run: true, ...(promptId ? { prompt_id: promptId } : {}) }),
   })
   const body: unknown = await res.json()
   if (!res.ok) {
@@ -77,6 +89,12 @@ export async function simulateChange(change: Record<string, unknown>, productId:
     throw new Error(err.error ? `${err.error.code}: ${err.error.message}` : JSON.stringify(err.detail ?? body))
   }
   return body as ImpactResponse
+}
+
+export async function fetchImpact(changeId: string): Promise<ImpactResponse> {
+  const res = await fetch(`/api/v1/changes/${encodeURIComponent(changeId)}/impact`)
+  if (!res.ok) throw new Error(`Impact of the change returned HTTP ${res.status}`)
+  return (await res.json()) as ImpactResponse
 }
 
 export interface FactOut {
@@ -90,9 +108,20 @@ export interface ProposedRule {
   rule?: string
   title?: string
   citation?: string
+  jurisdiction?: string
+  basis?: string
+  content_hash?: string
   reviewer_kind?: string
   change?: Record<string, unknown>
   problem?: string
+}
+
+// ADR-038: every reviewed EU rule that rests on the regulation, as one change. Null when fewer than
+// two are available (one rule has its own button).
+export function completeEuChange(rules: ProposedRule[]): Record<string, unknown> | null {
+  const eu = rules.filter((r) => r.usable && r.jurisdiction === 'EU' && r.basis === 'regulation')
+  if (eu.length < 2) return null
+  return { type: 'rules_add', rules: eu.map(({ rule_file, content_hash }) => ({ rule_file, content_hash })) }
 }
 
 // ADR-023: reviewed rules that enter only through a rule_add change (e.g. the AI-originated BL-01).

@@ -1,0 +1,50 @@
+{
+  "run_id": "20261208-084802-nogit-live-gemini-2.5-flash-change-cp-5b00d174a0f87c85",
+  "kind": "LIVE",
+  "model": "gemini-2.5-flash",
+  "called_at": "2026-12-08T08:48:02.582242+00:00",
+  "prompt_version": "change-prompt-1",
+  "prompt_hash": "sha256:2e2913bbd184d227b865cac72f22ce2257902fbc353dd967b8edc517e76ae866",
+  "raw_sha256": "sha256:18ead4f0e0d42414ba505fa2d665d90c49cfaeffdba77dbfc7964c1ac5e3faef",
+  "request": "Catheters are no longer going to be single use only.",
+  "proposal": {
+    "decision": "PROPOSED",
+    "product_id": "CVC-7020",
+    "skus": [
+      "CVC-7020-15-1L",
+      "CVC-7020-15-3L",
+      "CVC-7020-20-1L",
+      "CVC-7020-20-3L"
+    ],
+    "skus_source": "AGREE",
+    "rows": [
+      {
+        "fact": "single_use",
+        "after": false,
+        "fixed": false,
+        "ai": false,
+        "source": "AGREE",
+        "before": {
+          "CVC-7020-15-1L": true,
+          "CVC-7020-15-3L": true,
+          "CVC-7020-20-1L": true,
+          "CVC-7020-20-3L": true
+        }
+      }
+    ],
+    "change": {
+      "type": "facts",
+      "skus": "all",
+      "set": {
+        "single_use": false
+      }
+    },
+    "findings": [],
+    "ignored": [],
+    "ai": {
+      "decision": "OK",
+      "rationale": "The sentence indicates that the catheters are no longer single use, updating the single_use fact to false for all CVC-7020 SKUs.",
+      "findings": []
+    }
+  }
+}

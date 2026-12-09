@@ -9,6 +9,16 @@ export interface Finding {
   detail: string
 }
 
+// One try of the writer loop (ADR-047); for a translation, also what the model read in it.
+export interface DraftRound {
+  no: number
+  provider_kind: 'NULL' | 'FIXTURE' | 'LIVE' | 'RECORDED'
+  text: string | null
+  decision: 'NEEDS_REVIEW' | 'REJECTED' | 'ABSTAINED'
+  problems: { code: string; detail: string }[]
+  back: { provider_kind: string; text: string | null; verdict: 'NO_DIFFERENCE_FOUND' | 'REVIEW' | 'NOT_CHECKED' } | null
+}
+
 export interface PhraseDraft {
   id: string
   phrase_key: string
@@ -25,6 +35,9 @@ export interface PhraseDraft {
   rationale: string
   source_quote: string
   findings: Finding[]
+  rounds: DraftRound[] // empty for drafts from before the loop
+  shown_round: number | null
+  max_rounds: number
   translation_check: { verdict: string; findings: { check_id: string; severity: string; message: string }[] } | null
   current: { text: string; status: string } | null
   note: string | null

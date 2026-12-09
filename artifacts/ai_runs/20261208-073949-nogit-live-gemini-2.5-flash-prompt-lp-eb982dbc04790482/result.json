@@ -1,0 +1,73 @@
+{
+  "run_id": "20261208-073949-nogit-live-gemini-2.5-flash-prompt-lp-eb982dbc04790482",
+  "kind": "LIVE",
+  "model": "gemini-2.5-flash",
+  "called_at": "2026-12-08T07:39:49.112043+00:00",
+  "prompt_version": "label-prompt-2",
+  "prompt_hash": "sha256:287e3c3fa43a5b63f088769cd2b4bcee10e8c7652b09203f466c0b7be0a410db",
+  "raw_sha256": "sha256:3bc8b9bbcf02cf3516b0a5ef995f2c3fd42fddc173705655750e35a207b386fc",
+  "request": "Can you make the label for our 15 cm catheter in English please?",
+  "catalogue": "data files: both demo families, no change requests",
+  "resolution": {
+    "decision": "AMBIGUOUS",
+    "variant_id": null,
+    "candidates": [
+      "CVC-7020-15-1L:shelf:EU-en",
+      "CVC-7020-15-1L:shelf:US-en",
+      "CVC-7020-15-1L:unit:EU-en",
+      "CVC-7020-15-1L:unit:US-en",
+      "CVC-7020-15-3L:shelf:EU-en",
+      "CVC-7020-15-3L:shelf:US-en",
+      "CVC-7020-15-3L:unit:EU-en",
+      "CVC-7020-15-3L:unit:US-en"
+    ],
+    "change_id": null,
+    "fields": {
+      "sku": {
+        "value": null,
+        "fixed": null,
+        "ai": null,
+        "source": "NONE"
+      },
+      "product": {
+        "value": "CVC-7020",
+        "fixed": "CVC-7020",
+        "ai": null,
+        "source": "FIXED_ONLY"
+      },
+      "pack_level": {
+        "value": null,
+        "fixed": null,
+        "ai": null,
+        "source": "NONE"
+      },
+      "market": {
+        "value": null,
+        "fixed": null,
+        "ai": null,
+        "source": "NONE"
+      },
+      "language": {
+        "value": "en",
+        "fixed": "en",
+        "ai": "en",
+        "source": "AGREE"
+      },
+      "change_id": {
+        "value": null,
+        "fixed": null,
+        "ai": null,
+        "source": "NONE"
+      }
+    },
+    "findings": [],
+    "ignored": [
+      "Can you make the label for our 15 cm catheter in English please?"
+    ],
+    "ai": {
+      "decision": "OK",
+      "rationale": "Multiple SKUs match a 15 cm catheter (CVC-7020-15-1L and CVC-7020-15-3L), so sku must be null.",
+      "findings": []
+    }
+  }
+}

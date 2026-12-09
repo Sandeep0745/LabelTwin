@@ -1,0 +1,69 @@
+{
+  "run_id": "20261208-074023-nogit-live-gemini-2.5-flash-prompt-lp-f3489e7bf04af017",
+  "kind": "LIVE",
+  "model": "gemini-2.5-flash",
+  "called_at": "2026-12-08T07:40:23.157525+00:00",
+  "prompt_version": "label-prompt-2",
+  "prompt_hash": "sha256:27cb03345ff64d51d5b5b0bcba783fad86b15fc05279543110cf4e3991d42124",
+  "raw_sha256": "sha256:c69ab04cdddac12772f2a84af2a23beae66ec6bb2f13fb367d6f2c4320bd8b8d",
+  "request": "Please prepare the long wound ruler label in a pouch.",
+  "catalogue": "data files: both demo families, no change requests",
+  "resolution": {
+    "decision": "AMBIGUOUS",
+    "variant_id": null,
+    "candidates": [
+      "WR-83-L:unit:EU-de",
+      "WR-83-L:unit:EU-en",
+      "WR-83-L:unit:EU-fr",
+      "WR-83-L:unit:US-en"
+    ],
+    "change_id": null,
+    "fields": {
+      "sku": {
+        "value": "WR-83-L",
+        "fixed": "WR-83-L",
+        "ai": "WR-83-L",
+        "source": "AGREE"
+      },
+      "product": {
+        "value": "WR-83",
+        "fixed": "WR-83",
+        "ai": null,
+        "source": "FIXED_ONLY"
+      },
+      "pack_level": {
+        "value": "unit",
+        "fixed": "unit",
+        "ai": "unit",
+        "source": "AGREE"
+      },
+      "market": {
+        "value": null,
+        "fixed": null,
+        "ai": null,
+        "source": "NONE"
+      },
+      "language": {
+        "value": null,
+        "fixed": null,
+        "ai": null,
+        "source": "NONE"
+      },
+      "change_id": {
+        "value": null,
+        "fixed": null,
+        "ai": null,
+        "source": "NONE"
+      }
+    },
+    "findings": [],
+    "ignored": [
+      "Please prepare the long wound ruler label in a pouch."
+    ],
+    "ai": {
+      "decision": "OK",
+      "rationale": "The request asks for the long wound ruler in a pouch, which maps to SKU WR-83-L and pack level unit.",
+      "findings": []
+    }
+  }
+}

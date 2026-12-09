@@ -1,0 +1,1 @@
+{"sku": "WR-83-L", "pack_level": "unit", "market": null, "language": null, "change_id": null, "ignored": ["Please prepare the long wound ruler label in a pouch."], "rationale": "The request asks for the long wound ruler in a pouch, which maps to SKU WR-83-L and pack level unit.", "abstain": false}

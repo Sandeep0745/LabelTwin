@@ -1,309 +1,274 @@
 // FR-73 Review & Evidence: separate RA and QA decisions on the same artifact hash, the release gate,
 // state history from the ledger, "Why am I here?" trace, evidence pack download and chain check.
 // Signatures are Part 11-style demonstration controls, never "Part 11 compliant".
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
-  decide,
-  evidenceUrl,
-  fetchApprovals,
-  fetchAudit,
-  fetchGate,
-  fetchTrace,
-  releaseLabel,
-  verifyChain,
-  type ChainCheck,
-  type Gate,
-  type LedgerEntry,
-  type Signature,
-  type Trace,
+  evidenceUrl, fetchApprovals, fetchAudit, fetchGate, releaseLabel, verifyChain,
+  type ChainCheck, type Gate, type LedgerEntry, type Signature,
 } from '../api/governance'
-import { artworkUrl, fetchLabel, fetchLabels, hashParam, type LabelDetail, type LabelSummary } from '../api/labels'
+import { fetchLabel, fetchLabels, hashParam, type LabelDetail, type LabelSummary } from '../api/labels'
+import { ElementTrace } from '../components/ElementTrace'
 import { RevisionOptions } from '../components/RevisionOptions'
+import { conditions, eventText, refused, statusText, steps, stepsDone, when, type Step } from '../components/review-text'
 import { useSession } from '../components/session-context'
+import { SignatureCard } from '../components/SignatureCard'
 
-const short = (h: string | null | undefined) => (h ? `${h.slice(0, 15)}…${h.slice(-6)}` : '—')
+const PANEL = 'rounded-lg border border-slate-100 bg-white p-5'
+const TICK = 'm4 8.5 2.8 2.8L12 5.5'
+const CROSS = 'M5 5l6 6M11 5l-6 6'
+const OPEN = new Set(['PENDING_RA', 'PENDING_QA', 'APPROVED'])
+const STOPPED = new Set(['NEEDS_CORRECTION', 'REJECTED', 'ABSTAINED'])
 
-function GatePanel({ gate }: { gate: Gate }) {
+function Mark({ d, color, size = 'h-5 w-5' }: { d: string; color: string; size?: string }) {
+  return (
+    <span className={`flex shrink-0 items-center justify-center rounded-full text-rail ${size}`} style={{ background: color }}>
+      <svg viewBox="0 0 16 16" className="h-3/4 w-3/4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
+    </span>
+  )
+}
+
+function Progress({ list, status }: { list: Step[]; status: string }) {
+  const done = stepsDone(status)
+  const stopped = STOPPED.has(status)
+  return (
+    <ol className="grid grid-cols-1 gap-y-2 sm:grid-cols-5" aria-label="Way to release">
+      {list.map((s, i) => {
+        const ok = i < done
+        const now = i === done
+        return (
+          <li key={s.todo} aria-current={now ? 'step' : undefined} className="relative flex gap-3 sm:block">
+            {i > 0 && <span aria-hidden="true" className={`absolute top-3.5 right-1/2 left-[-50%] h-0.5 max-sm:hidden ${ok || now ? 'bg-st-released' : 'bg-slate-200'}`} />}
+            <span className="relative z-10 flex sm:justify-center">
+              {ok ? <span className="cell-hit" style={{ animationDelay: `${i * 90}ms` }}><Mark d={TICK} color="var(--color-st-released)" size="h-7 w-7" /></span>
+                : now && stopped ? <Mark d={CROSS} color="var(--color-st-blocked)" size="h-7 w-7" />
+                : <span className={`h-7 w-7 rounded-full border-2 bg-ground ${now ? 'border-st-waiting' : 'border-slate-300'}`} />}
+            </span>
+            <span className="sm:mt-2 sm:block sm:text-center">
+              <span className={`block text-sm ${now ? 'font-semibold text-slate-900' : ok ? 'text-slate-900' : 'text-slate-500'}`}>{ok ? s.done : s.todo}</span>
+              <span className="block text-xs text-slate-600">{ok && s.who ? `${s.who}${s.at ? `, ${when(s.at)}` : ''}` : now ? (stopped ? statusText(status) : 'now') : ''}</span>
+            </span>
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
+function GatePanel({ gate, children }: { gate: Gate; children: React.ReactNode }) {
   if (gate.state === 'RELEASED' || gate.state === 'SUPERSEDED') {
     return (
-      <div className="rounded-md border border-slate-300 bg-slate-50 p-3 text-sm">
-        <div className="font-semibold">{gate.state === 'RELEASED' ? 'Released' : 'Superseded by a newer release'}</div>
-        <p className="mt-1 text-xs text-slate-500">{gate.wording}</p>
-      </div>
+      <section className={`rounded-lg border p-5 ${gate.state === 'RELEASED' ? 'border-st-released bg-emerald-50' : 'border-slate-200 bg-white'}`}>
+        <h3 className="text-2xl font-semibold text-slate-900">{gate.state === 'RELEASED' ? 'Released' : 'Superseded by a newer release'}</h3>
+        <p className="mt-1 text-xs text-slate-600">{gate.wording}</p>
+      </section>
     )
   }
   return (
-    <div className={`rounded-md border p-3 text-sm ${gate.allowed ? 'border-emerald-300 bg-emerald-50' : 'border-red-200 bg-red-50'}`}>
-      <div className="font-semibold">{gate.allowed ? 'Release gate: all conditions met' : `Release gate: blocked (${gate.reasons.length})`}</div>
-      <ul className="mt-1 list-disc pl-5 text-xs">
-        {gate.reasons.map((r) => (
-          <li key={r.code}>
-            <span className="font-mono">{r.code}</span>: {r.message}
+    <section className={`rounded-lg border p-5 ${gate.allowed ? 'border-emerald-400 bg-emerald-50' : 'border-slate-100 bg-white'}`}>
+      <h3 className="font-semibold text-slate-900">{gate.allowed ? 'Release gate: all conditions met' : `Release gate: blocked (${gate.reasons.length})`}</h3>
+      <ul className="mt-3 space-y-2 text-sm">
+        {conditions(gate).map((c) => (
+          <li key={c.title} className="flex gap-2.5">
+            <Mark d={c.ok ? TICK : CROSS} color={c.ok ? 'var(--color-st-released)' : 'var(--color-st-blocked)'} />
+            <span className="min-w-0">
+              <span className="text-slate-900">{c.title}</span>
+              {!c.ok && c.reasons.length === 0 && <span className="block text-xs text-slate-600">Not looked at yet</span>}
+              {c.reasons.map((r) => <span key={r.code} title={r.code} className="block text-xs break-words text-slate-600">{r.message}</span>)}
+            </span>
           </li>
         ))}
       </ul>
-      {gate.release_set && gate.release_set.length > 0 && (
-        <div className="mt-2 text-xs">
-          <div className="font-semibold">Released together with (pack levels of this SKU must agree)</div>
-          <ul className="list-disc pl-5">
-            {gate.release_set.map((m) => (
-              <li key={m.variant_id}>
-                <span className="font-mono">{m.variant_id}</span> ({m.state}):{' '}
-                {m.ready ? 'ready' : m.revision_id ? 'not ready: verify and sign it before releasing' : 'not drafted yet: draft it for this change'}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-      <p className="mt-1 text-xs text-slate-500">{gate.wording}</p>
-    </div>
+      {children}
+      <p className="mt-3 text-xs text-slate-600">{gate.wording}</p>
+    </section>
   )
 }
 
-function SignForm({ detail, onDone }: { detail: LabelDetail; onDone: (message: string) => void }) {
-  const { me } = useSession()
-  const [decision, setDecision] = useState('APPROVE')
-  const [reason, setReason] = useState('')
-  const [password, setPassword] = useState('')
-  const [msg, setMsg] = useState<string | null>(null)
-  if (!me || (me.role !== 'RA' && me.role !== 'QA')) {
-    return <p className="text-xs text-slate-500">Sign in as an RA or QA user to record a decision.</p>
-  }
-  const stage = me.role === 'RA' ? 'PENDING_RA' : 'PENDING_QA'
-  if (detail.status !== stage) {
-    return <p className="text-xs text-slate-500">{me.role} signs at {stage}; this revision is {detail.status}.</p>
-  }
+function Ledger({ events, onError }: { events: LedgerEntry[] | null; onError: (m: string) => void }) {
+  const [chain, setChain] = useState<ChainCheck | null>(null)
+  const [busy, setBusy] = useState(false)
   return (
-    <form
-      className="space-y-2 rounded-md border border-slate-200 bg-slate-50 p-3 text-sm"
-      onSubmit={(e) => {
-        e.preventDefault()
-        setMsg(null)
-        decide(detail.revision_id, { decision, reason, password, artifact_hash: detail.artifact_hash ?? '' })
-          .then((r) => {
-            setPassword('')
-            setReason('')
-            // the parent shows the confirmation: this form remounts when the state changes
-            onDone(`Signature recorded: ${r.signature.role} ${r.signature.decision} → ${r.status} (artifact ${short(r.signature.artifact_hash)})`)
-          })
-          .catch((err: unknown) => setMsg(String(err)))
-      }}
-    >
-      <div className="text-xs text-slate-600">
-        You are signing artifact <span className="font-mono">{short(detail.artifact_hash)}</span> as <b>{me.role}</b> (re-enter your password).
+    <section className={PANEL}>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h3 className="font-semibold text-slate-900">Audit trail of this label</h3>
+          <p className="text-xs text-slate-600">Each entry seals the one before it. The # is its place in the whole ledger; entries of other records fill the gaps.</p>
+        </div>
+        <button
+          type="button" disabled={busy} className="rounded-md border border-slate-300 px-4 py-2 text-sm hover:border-accent hover:text-accent"
+          onClick={() => {
+            setBusy(true)
+            setChain(null)
+            verifyChain().then(setChain).catch((e: unknown) => onError(String(e))).finally(() => setBusy(false))
+          }}
+        >
+          {busy ? 'Checking every entry…' : 'Verify chain'}
+        </button>
       </div>
-      <div className="flex flex-wrap gap-2">
-        <select aria-label="Decision" value={decision} onChange={(e) => setDecision(e.target.value)} className="rounded border border-slate-300 px-2 py-1">
-          {['APPROVE', 'NEEDS_CORRECTION', 'REJECT', 'ABSTAIN'].map((d) => (
-            <option key={d}>{d}</option>
-          ))}
-        </select>
-        <input aria-label="Reason" required minLength={3} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="reason (required)" className="min-w-0 flex-1 rounded border border-slate-300 px-2 py-1" />
-        <input aria-label="Re-enter password" required type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="password" className="w-32 rounded border border-slate-300 px-2 py-1" />
-        <button type="submit" className="rounded bg-slate-900 px-3 py-1 font-medium text-white">Sign</button>
-      </div>
-      {msg && <div className="text-xs">{msg.replace('Error: ', '')}</div>}
-    </form>
+      {chain && (
+        <div role="status" className={`rise mt-4 flex gap-3 rounded-md px-4 py-3 ${chain.ok ? 'bg-emerald-50' : 'bg-red-50'}`}>
+          <Mark d={chain.ok ? TICK : CROSS} color={chain.ok ? 'var(--color-st-released)' : 'var(--color-st-blocked)'} size="h-7 w-7" />
+          <p className="text-sm">
+            <b className="block text-slate-900">{chain.ok ? `Chain intact (${chain.events_checked} events)` : `Chain broken at #${chain.first_bad_seq}: ${chain.problem}`}</b>
+            <span className="text-xs text-slate-600">Limit: {chain.limitation}.</span>
+          </p>
+        </div>
+      )}
+      <ol className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(11.5rem,1fr))] gap-y-5">
+        {events?.map((e, i) => (
+          <li key={e.seq} title={`${e.event_type}\n${e.event_hash}`} className="relative pt-5 pr-4">
+            <span aria-hidden="true" className={`absolute top-[5px] right-0 left-0 h-0.5 transition-colors duration-500 ${chain?.ok ? 'bg-st-released' : 'bg-slate-200'}`} style={{ transitionDelay: `${i * 70}ms` }} />
+            <span
+              aria-hidden="true" className={`absolute top-0 left-0 h-3 w-3 rounded-full transition-colors duration-500 ${refused(e) ? 'bg-st-blocked' : chain?.ok ? 'bg-st-released' : 'bg-slate-400'}`}
+              style={{ transitionDelay: `${i * 70}ms` }}
+            />
+            <span className="block text-sm text-slate-900">{eventText(e)}</span>
+            <span className="block text-xs text-slate-600">{e.actor_id ?? 'system'}, {when(e.created_at)}</span>
+            <span className="block font-mono text-[11px] text-slate-500">#{e.seq} {e.event_hash.replace('sha256:', '').slice(0, 10)}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
   )
 }
 
-function TracePanel({ trace }: { trace: Trace }) {
-  const hop = 'rounded border border-slate-200 bg-white p-2'
-  return (
-    <div className="space-y-1 text-xs">
-      <div className={hop}>
-        <b>Element</b> <span className="font-mono">{trace.element.key}</span> · “{trace.element.printed_text}”
-        {trace.element.phrase && <> · phrase {trace.element.phrase.key} ({trace.element.phrase.status})</>}
-      </div>
-      {trace.obligation ? (
-        <div className={hop}>
-          <b>Obligation</b> {trace.obligation.element_type} · {trace.obligation.severity} · required {JSON.stringify(trace.obligation.required_value)}
-        </div>
-      ) : (
-        <div className={hop}>
-          <b>Not an obligation</b>: approved exception <span className="font-mono">{trace.non_obligation_exception}</span>
-        </div>
-      )}
-      {trace.rules.map((r) => (
-        <div key={r.rule} className={hop}>
-          <b>Rule</b> <span className="font-mono">{r.rule}</span> · {r.citation}
-          {r.source && (
-            <div className="text-slate-600">
-              Source {r.source.document_id} · {r.source.exact_clause} · {r.source.verified ? `verified by ${r.source.verified_by ?? '?'}` : 'NOT verified'}
-              {r.review && <> · review: {r.review.reviewer_kind}</>}
-            </div>
-          )}
-        </div>
-      ))}
-      {trace.facts.length > 0 && (
-        <div className={hop}>
-          <b>Facts</b> {trace.facts.map((f) => `${f.key} = ${JSON.stringify(f.value)}`).join(' · ')}
-        </div>
-      )}
-      <div className={hop}>
-        <b>Approvals</b>{' '}
-        {trace.approvals.length === 0
-          ? 'none yet'
-          : trace.approvals.map((a) => `${a.role} ${a.decision} by ${a.actor_id} on ${short(a.artifact_hash)}`).join(' · ')}
-      </div>
-      <div className={hop}>
-        <b>ECO</b> {trace.eco ? `${trace.eco.eco_id} (${trace.eco.status})` : 'none (no change request)'}
-      </div>
-      {trace.missing_links.length > 0 && (
-        <div className="rounded border border-amber-300 bg-amber-50 p-2">
-          <b>Missing links:</b> {trace.missing_links.join('; ')}
-        </div>
-      )}
-    </div>
-  )
-}
+interface Loaded { rev: string; detail: LabelDetail; gate: Gate | null; sigs: Signature[]; events: LedgerEntry[] | null }
 
 export function ReviewEvidence() {
   const { me } = useSession()
   const [labels, setLabels] = useState<LabelSummary[]>([])
+  const [loaded, setLoaded] = useState(false)
   const [rev, setRev] = useState(() => hashParam('rev') ?? '')
-  const [detail, setDetail] = useState<LabelDetail | null>(null)
-  const [gate, setGate] = useState<Gate | null>(null)
-  const [sigs, setSigs] = useState<Signature[]>([])
-  const [events, setEvents] = useState<LedgerEntry[] | null>(null)
-  const [chain, setChain] = useState<ChainCheck | null>(null)
-  const [trace, setTrace] = useState<Trace | null>(null)
-  const [msg, setMsg] = useState<string | null>(null)
-
-  useEffect(() => {
-    fetchLabels()
-      .then((l) => {
-        const real = l.filter((x) => !x.sandbox)
-        setLabels(real)
-        if (!hashParam('rev') && real[0]) setRev(real[0].revision_id)
-      })
-      .catch((e: unknown) => setMsg(String(e)))
-  }, [])
+  const [data, setData] = useState<Loaded | null>(null)
+  const [msg, setMsg] = useState('')
+  const [busy, setBusy] = useState(false)
+  const ticket = useRef(0)
 
   const load = useCallback(() => {
-    if (!rev) return
+    const mine = ++ticket.current // a slow answer for another label must not replace this one
     fetchLabels()
-      .then((l) => setLabels(l.filter((x) => !x.sandbox)))
-      .catch(() => undefined)
-    fetchLabel(rev).then(setDetail).catch((e: unknown) => setMsg(String(e)))
-    fetchGate(rev).then(setGate).catch(() => setGate(null))
-    fetchApprovals(rev).then(setSigs).catch(() => setSigs([]))
-    if (me) fetchAudit(rev).then((a) => setEvents(a.events)).catch(() => setEvents(null))
+      .then((l) => {
+        if (mine !== ticket.current) return
+        const real = l.filter((x) => !x.sandbox)
+        setLabels(real)
+        setLoaded(true)
+        if (!rev) setRev((real.find((x) => OPEN.has(x.status)) ?? real[0])?.revision_id ?? '')
+      })
+      .catch((e: unknown) => setMsg(String(e)))
+    if (!rev) return
+    Promise.all([
+      fetchLabel(rev),
+      fetchGate(rev).catch(() => null),
+      fetchApprovals(rev).catch(() => []),
+      me ? fetchAudit(rev).then((a) => a.events).catch(() => null) : null,
+    ])
+      .then(([detail, gate, sigs, events]) => { if (mine === ticket.current) setData({ rev, detail, gate, sigs, events }) })
+      .catch((e: unknown) => { if (mine === ticket.current) setMsg(String(e)) })
   }, [rev, me])
   useEffect(load, [load])
 
+  const shown = data?.rev === rev ? data : null
+  const detail = shown?.detail
+  const gate = shown?.gate ?? null
   const canRelease = me && (me.role === 'ENGINEER' || me.role === 'QA')
+  const signed = {
+    RA: shown?.sigs.findLast((s) => s.role === 'RA'),
+    QA: shown?.sigs.findLast((s) => s.role === 'QA'),
+  }
+  const ended = detail?.status === 'RELEASED' || detail?.status === 'SUPERSEDED'
+  const valid = (role: 'RA' | 'QA') =>
+    signed[role]?.artifact_hash === detail?.artifact_hash &&
+    (ended || !gate?.reasons.some((r) => r.code.startsWith(`STALE_${role}_`) || r.code === `${role}_NOT_AUTHORIZED`))
+
   return (
-    <section className="space-y-4">
-      <div>
-        <h2 className="text-lg font-semibold text-slate-900">Review &amp; Evidence</h2>
-        <p className="text-sm text-slate-600">
-          RA and QA sign the same artifact hash; any later change to the file, rules, facts or phrases voids the signatures. Signatures here are Part 11-style demonstration controls on simulated accounts, not validated e-signatures.
-        </p>
+    <section className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2>Review &amp; Evidence</h2>
+          <p className="mt-1 text-sm text-slate-600">
+            Two people sign the same file. If the file, the rules, the product data or the wording change afterwards, their signatures no longer count.
+          </p>
+        </div>
+        {me && rev && (
+          <a href={evidenceUrl(rev)} className="rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-900 hover:border-accent hover:text-accent">Download evidence pack</a>
+        )}
       </div>
-      <div className="flex flex-wrap items-end gap-2 rounded-md border border-slate-200 bg-white p-4 text-sm">
-        <label className="flex flex-col">
-          <span className="text-xs text-slate-500">Revision</span>
+      {loaded && labels.length === 0 && (
+        <div className={`${PANEL} rise`}>
+          <h3 className="text-xl font-semibold text-slate-900">No label is waiting for review</h3>
+          <p className="mt-1 text-sm text-slate-600">Every label is in effect as approved. Describe a product change and the agents draft the labels that must change; they then wait here for the RA and QA signatures.</p>
+          <a href="#agents" className="mt-4 inline-block rounded-md bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Open Agent Run</a>
+        </div>
+      )}
+      <div className={`${PANEL} space-y-5 ${labels.length === 0 ? 'hidden' : ''}`}>
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <select
-            value={rev}
+            aria-label="Label revision" value={rev} className="max-w-full min-w-0 rounded border px-3 py-2 text-sm"
             onChange={(e) => {
-              setTrace(null)
+              setMsg('')
               setRev(e.target.value)
             }}
-            className="rounded border border-slate-300 px-2 py-1 font-mono"
           >
             <RevisionOptions labels={labels} selected={rev} />
           </select>
-        </label>
-        {detail && <span className="rounded bg-slate-900 px-2 py-1 text-xs font-semibold text-white">{detail.status}</span>}
-        {me && rev && (
-          <a href={evidenceUrl(rev)} className="rounded border border-slate-400 px-2 py-1 text-xs font-medium hover:bg-slate-100">Download evidence pack</a>
-        )}
-        {canRelease && detail?.status === 'APPROVED' && (
-          <button
-            type="button"
-            onClick={() => {
-              setMsg(null)
-              releaseLabel(rev)
-                .then((r) =>
-                  setMsg(
-                    `Released${r.released_with?.length ? ` together with ${r.released_with.join(', ')}` : ''}` +
-                      `${r.change_released ? '; every affected variant is now released (ECO closed)' : ''}.`,
-                  ),
-                )
-                .catch((e: unknown) => setMsg(String(e)))
-                .finally(load)
-            }}
-            className="rounded bg-emerald-700 px-3 py-1.5 font-medium text-white"
-          >
-            Release (gate-checked)
-          </button>
-        )}
+          {detail && <p className="text-lg font-semibold text-slate-900" title={detail.status}>{statusText(detail.status)}</p>}
+        </div>
+        {detail && <Progress key={rev} status={detail.status} list={steps(shown?.events ?? [], signed)} />}
       </div>
-      {msg && <div className="rounded-md border border-slate-300 bg-white p-3 text-sm">{msg.replace('Error: ', '')}</div>}
+      {msg && <p role="status" className="rise rounded-md border border-slate-300 bg-white p-3 text-sm">{msg.replace('Error: ', '')}</p>}
       {detail && (
-        <div className="grid gap-4 lg:grid-cols-2">
-          <div className="space-y-3">
-            {detail.artifact_hash && <img src={artworkUrl(rev)} alt={`Artwork ${rev}`} className="w-full rounded border border-slate-200 bg-white" />}
-            <div className="text-xs text-slate-600">
-              artifact <span className="font-mono">{short(detail.artifact_hash)}</span> · rules <span className="font-mono">{short(detail.ruleset_hash)}</span> · facts <span className="font-mono">{short(detail.facts_hash)}</span>
-            </div>
-            <div>
-              <div className="mb-1 text-xs font-semibold tracking-wide text-slate-500">WHY AM I HERE? (click an element)</div>
-              <div className="flex flex-wrap gap-1">
-                {detail.elements.map((el) => (
-                  <button key={el.key} type="button" onClick={() => fetchTrace(rev, el.key).then(setTrace).catch((e: unknown) => setMsg(String(e)))} className="rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-xs hover:border-slate-600">
-                    {el.key}
-                  </button>
-                ))}
-              </div>
-              {trace && <div className="mt-2"><TracePanel trace={trace} /></div>}
-            </div>
+        <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[3fr_2fr]">
+          <div className="min-w-0 space-y-4">
+            <ElementTrace key={rev} detail={detail} />
+            <details className="text-xs text-slate-600">
+              <summary className="cursor-pointer">Full hashes</summary>
+              <dl className="mt-2 space-y-1 font-mono break-all">
+                <div>file {detail.artifact_hash}</div><div>rules {detail.ruleset_hash}</div><div>product data {detail.facts_hash}</div><div>wording {detail.phrase_hash}</div>
+              </dl>
+            </details>
           </div>
-          <div className="space-y-3">
-            {gate && <GatePanel gate={gate} />}
-            {/* keyed by signer + revision + state: one signer's reason can never carry over to the next */}
-            <SignForm key={`${me?.user_id ?? ''}:${detail.revision_id}:${detail.status}`} detail={detail} onDone={(m) => {
-              setMsg(m)
-              load()
-            }} />
-            <div className="rounded-md border border-slate-200 bg-white p-3 text-xs">
-              <div className="mb-1 font-semibold tracking-wide text-slate-500">SIGNATURES</div>
-              {sigs.length === 0 && <p className="text-slate-500">None yet.</p>}
-              {sigs.map((s) => (
-                <div key={s.approval_id} className="border-t border-slate-100 py-1 first:border-0">
-                  <b>{s.role}</b> {s.decision} · {s.display_name ?? s.actor_id} · {s.signed_at_utc} · artifact <span className="font-mono">{short(s.artifact_hash)}</span>
-                  <div className="text-slate-500">“{s.reason}” · {s.meaning}</div>
-                </div>
-              ))}
-            </div>
-            <div className="rounded-md border border-slate-200 bg-white p-3 text-xs">
-              <div className="mb-1 flex items-center justify-between font-semibold tracking-wide text-slate-500">
-                <span>STATE HISTORY (AUDIT LEDGER)</span>
-                {me && (
-                  <button type="button" onClick={() => verifyChain().then(setChain).catch((e: unknown) => setMsg(String(e)))} className="rounded border border-slate-300 px-1.5 py-0.5 font-normal normal-case tracking-normal hover:bg-slate-100">
-                    Verify chain
+          <div className="min-w-0 space-y-4">
+            {(['RA', 'QA'] as const).map((role) => (
+              // keyed by signer + revision + state: one signer's reason can never carry over to the next
+              <SignatureCard
+                key={`${role}:${me?.user_id ?? ''}:${detail.revision_id}:${detail.status}`}
+                role={role} detail={detail} signature={signed[role]} valid={valid(role)}
+                canSign={me?.role === role && detail.status === `PENDING_${role}`}
+                onDone={() => { setMsg(''); load() }}
+              />
+            ))}
+            {gate && (
+              <GatePanel gate={gate}>
+                {canRelease && detail.status === 'APPROVED' && (
+                  <button
+                    type="button" disabled={busy} className="mt-4 w-full rounded-md bg-slate-900 px-4 py-3 font-semibold text-white disabled:opacity-50"
+                    onClick={() => {
+                      setMsg('')
+                      setBusy(true)
+                      releaseLabel(rev)
+                        .then((r) =>
+                          setMsg(
+                            `Released${r.released_with?.length ? ` together with ${r.released_with.join(', ')}` : ''}` +
+                              `${r.change_released ? '; every affected variant is now released (ECO closed)' : ''}.`,
+                          ),
+                        )
+                        .catch((e: unknown) => setMsg(String(e)))
+                        .finally(() => {
+                          setBusy(false)
+                          load()
+                        })
+                    }}
+                  >
+                    Release (gate-checked)
                   </button>
                 )}
-              </div>
-              {chain && (
-                <p className={chain.ok ? 'text-emerald-800' : 'text-red-700'}>
-                  {chain.ok ? `Chain intact (${chain.events_checked} events).` : `Chain broken at #${chain.first_bad_seq}: ${chain.problem}`} {chain.limitation}.
-                </p>
-              )}
-              {!me && <p className="text-slate-500">Sign in to see the audit trail.</p>}
-              {me && events && events.length > 0 && (
-                <p className="mb-1 text-slate-500">Step · event · actor · time. “#n” is the global ledger number: other records’ events fill the gaps.</p>
-              )}
-              {me && events?.map((ev, i) => (
-                <div key={ev.seq} className="font-mono">
-                  {i + 1}. <span className="text-slate-400">#{ev.seq}</span> {ev.event_type} {String(ev.payload.from ?? '')}{ev.payload.to ? ` → ${String(ev.payload.to)}` : ''} · {ev.actor_id ?? '—'} · {ev.created_at.slice(0, 19)}
-                </div>
-              ))}
-            </div>
+              </GatePanel>
+            )}
+            <p className="text-xs text-slate-600">Signatures here are Part 11-style demonstration controls on simulated accounts, not validated e-signatures.</p>
           </div>
         </div>
       )}
+      {me ? shown && <Ledger events={shown.events} onError={setMsg} /> : <p className="text-sm text-slate-600">Sign in to see the audit trail.</p>}
     </section>
   )
 }

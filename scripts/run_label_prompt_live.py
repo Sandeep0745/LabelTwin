@@ -17,6 +17,7 @@ import json
 import subprocess
 import sys
 from datetime import UTC, datetime
+from typing import Any
 
 from labeltwin.ai.label_prompt import (
     MAX_REQUEST_CHARS,
@@ -30,6 +31,7 @@ from labeltwin.ai.label_prompt import (
     task_id,
 )
 from labeltwin.ai.phrase_draft import prompt_hash
+from labeltwin.ai.sku_words import SkuDescription, describe
 from labeltwin.domain.hashing import sha256_hex
 from labeltwin.rules.loader import load_dataset
 from labeltwin_api.ai_gemini import GeminiProvider, GeminiUnavailable
@@ -51,8 +53,11 @@ def commit_id() -> str:
 def file_catalogue() -> Catalogue:
     base = load_dataset()
     entries = []
+    descriptions: list[SkuDescription] = []
     for product in (base.family.product_id, "WR-83"):
-        family = product_dataset(base, product).family
+        ds = product_dataset(base, product)
+        family = ds.family
+        descriptions += describe(family, ds.baseline.revision)
         for sku in family.skus:
             for pack in sku.pack_levels:
                 for market in family.markets:
@@ -69,25 +74,14 @@ def file_catalogue() -> Catalogue:
                                 lang,
                             )
                         )
-    return Catalogue(entries=tuple(sorted(entries, key=lambda e: e.variant_id)))
+    return Catalogue(
+        entries=tuple(sorted(entries, key=lambda e: e.variant_id)),
+        descriptions=tuple(descriptions),
+    )
 
 
-def main() -> int:
-    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
-    ap = argparse.ArgumentParser()
-    ap.add_argument("request")
-    args = ap.parse_args()
-    text = args.request.strip()
-    if not text or len(text) > MAX_REQUEST_CHARS:
-        print(f"cannot run: the request must be 1-{MAX_REQUEST_CHARS} characters")
-        return 2
-    settings = get_settings()
-    try:
-        provider = GeminiProvider(settings.gemini_api_key, settings.gemini_model)
-    except GeminiUnavailable as exc:
-        print(f"cannot run: {exc}")
-        return 2
-    cat = file_catalogue()
+def record_call(text: str, cat: Catalogue, provider: GeminiProvider) -> dict[str, Any]:
+    """One live call, saved in a new run folder. Raises GeminiUnavailable (the folder says so)."""
     prompt = build_prompt(text, cat)
     task = task_id(text)
     now = datetime.now(UTC)
@@ -101,8 +95,7 @@ def main() -> int:
         result = provider.propose(task, prompt)
     except GeminiUnavailable as exc:
         (out / "summary.md").write_text(f"# {run_id}\n\nCall failed: {exc}\n", encoding="utf-8")
-        print(f"call failed: {exc}")
-        return 1
+        raise
     raw = result.raw_text
     (out / "raw.txt").write_text(raw, encoding="utf-8", newline="\n")
     answer = check_answer(raw, cat)
@@ -139,13 +132,31 @@ def main() -> int:
         encoding="utf-8",
         newline="\n",
     )
-    print(
-        json.dumps(
-            {k: record[k] for k in ("run_id", "request")}
-            | {k: resolution[k] for k in ("decision", "variant_id", "candidates", "ai")},
-            ensure_ascii=False,
-        )
-    )
+    return {"run_id": run_id, "request": text, "raw": raw, **resolution}
+
+
+def main() -> int:
+    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+    ap = argparse.ArgumentParser()
+    ap.add_argument("request")
+    args = ap.parse_args()
+    text = args.request.strip()
+    if not text or len(text) > MAX_REQUEST_CHARS:
+        print(f"cannot run: the request must be 1-{MAX_REQUEST_CHARS} characters")
+        return 2
+    settings = get_settings()
+    try:
+        provider = GeminiProvider(settings.gemini_api_key, settings.gemini_model)
+    except GeminiUnavailable as exc:
+        print(f"cannot run: {exc}")
+        return 2
+    try:
+        done = record_call(text, file_catalogue(), provider)
+    except GeminiUnavailable as exc:
+        print(f"call failed: {exc}")
+        return 1
+    shown = ("run_id", "request", "decision", "variant_id", "candidates", "ai")
+    print(json.dumps({k: done[k] for k in shown}, ensure_ascii=False))
     return 0
 
 

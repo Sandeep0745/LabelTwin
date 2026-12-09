@@ -1,0 +1,14 @@
+{
+  "skus": [
+    "CVC-7020-15-1L"
+  ],
+  "changes": [
+    {
+      "fact": "shelf_life_months",
+      "value": 36
+    }
+  ],
+  "ignored": [],
+  "rationale": "The sentence updates the shelf life of the 15 cm single lumen catheter SKU to 36 months.",
+  "abstain": false
+}

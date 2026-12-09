@@ -1,0 +1,49 @@
+{
+  "run_id": "20261208-084811-nogit-live-gemini-2.5-flash-change-cp-a8d447a04f100e76",
+  "kind": "LIVE",
+  "model": "gemini-2.5-flash",
+  "called_at": "2026-12-08T08:48:11.462159+00:00",
+  "prompt_version": "change-prompt-1",
+  "prompt_hash": "sha256:f2963f9f5a1c45dcd3f328b838c942269d5be3ea5d871b332b4435ba2f0793a5",
+  "raw_sha256": "sha256:c4aef67cc99e552c4492e4601b4bbe285280ae551198a9f769f819c498d191f0",
+  "request": "Let you know that 20 cm triple lumen catheter is now MR Conditional, not MR Unsafe.",
+  "proposal": {
+    "decision": "PROPOSED",
+    "product_id": "CVC-7020",
+    "skus": [
+      "CVC-7020-20-3L"
+    ],
+    "skus_source": "AGREE",
+    "rows": [
+      {
+        "fact": "mri_safety",
+        "after": "MR Conditional",
+        "fixed": "MR Conditional",
+        "ai": "MR Conditional",
+        "source": "AGREE",
+        "before": {
+          "CVC-7020-20-3L": "MR Unsafe"
+        }
+      }
+    ],
+    "change": {
+      "type": "facts",
+      "skus": [
+        "CVC-7020-20-3L"
+      ],
+      "set": {
+        "mri_safety": "MR Conditional"
+      }
+    },
+    "findings": [],
+    "ignored": [
+      "Let you know that",
+      "not MR Unsafe"
+    ],
+    "ai": {
+      "decision": "OK",
+      "rationale": "The sentence updates the MRI safety status of the 20 cm triple lumen catheter SKU to MR Conditional.",
+      "findings": []
+    }
+  }
+}

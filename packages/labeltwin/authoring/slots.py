@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import Any, Literal
 
+from labeltwin.authoring.symbols import drawable
 from labeltwin.compiler.model import CompiledSet
 from labeltwin.domain.catalog import DEFAULT_HEADER, PhraseLibrary, ProductFamily, header_fields
 from labeltwin.domain.gs1 import AIS, build_hri
@@ -17,8 +18,19 @@ SlotKind = Literal["text", "phrase", "symbol", "barcode"]
 
 # Fact-valued symbol obligations map to an approved phrase + symbol (system_design §3.4 step 2).
 METHOD_MAP: dict[str, dict[str, tuple[str, str]]] = {
-    "STERILE_INDICATION": {"EO": ("STERILE_EO", "STERILE_EO")},
+    "STERILE_INDICATION": {
+        "EO": ("STERILE_EO", "STERILE_EO"),
+        "RADIATION": ("STERILE_R", "STERILE_R"),
+        "STEAM": ("STERILE_STEAM", "STERILE_STEAM"),
+    },
 }
+# EU labels show whose name and address follows with a symbol instead of words, so nothing has to
+# be translated. The rules require the text only; the symbol is presentation (ADR-038).
+MARKERS: dict[str, dict[str, str]] = {
+    "EU": {"MANUFACTURER_NAME": "MANUFACTURER", "AUTHORISED_REP_NAME": "AUTHORISED_REP"},
+}
+# Symbols printed with the value they announce; every other symbol stands alone (ADR-038).
+VALUE_SYMBOLS = frozenset({"LOT", "USE_BY"})
 # Content printed for identification but not (yet) required by any encoded rule (M-11 coverage gap).
 # Listed as reviewed exceptions so closure does not flag them as orphans.
 NON_OBLIGATION_KEYS = frozenset({"DEVICE_IDENTIFICATION"})
@@ -73,6 +85,7 @@ class SlotPlan:
     issues: tuple[tuple[str, str], ...] = field(
         default=()
     )  # (element_key, problem): blocks authoring
+    missing_phrases: tuple[str, ...] = ()  # library phrases with no text in this language
 
     def printable_fields(self) -> dict[tuple[str, str], str]:
         """Fields that determine printed content, excluding review and justification metadata."""
@@ -117,15 +130,16 @@ def resolve_slots(
 ) -> SlotPlan:
     lang = compiled.context.language
     issues: list[tuple[str, str]] = []
+    missing: list[str] = []
     # ADR-026: the header is the family's approved description; a field with no value blocks
     # drafting instead of printing 'None' (FieldScale WR-83 review, 23 Nov).
     values = {**facts, "catalog_no": catalog_no}
-    missing = [f for f in header_fields(header_template) if values.get(f) is None]
-    if missing:
+    no_value = [f for f in header_fields(header_template) if values.get(f) is None]
+    if no_value:
         issues.append(
             (
                 "DEVICE_IDENTIFICATION",
-                f"header field(s) {', '.join(missing)} have no value for this product: set the "
+                f"header field(s) {', '.join(no_value)} have no value for this product: set the "
                 "family's label_header to its approved description",
             )
         )
@@ -146,6 +160,7 @@ def resolve_slots(
         tr = phrase.translations.get(lang) if phrase else None
         if tr is None:
             issues.append((key, f"no approved-library text for phrase {key} in {lang!r}"))
+            missing.append(key)
             return "", None
         return tr.text, tr.status
 
@@ -186,6 +201,9 @@ def resolve_slots(
             if sym is None:
                 issues.append((key, f"unknown symbol {value['symbol_key']}"))
                 continue
+            if sym.key not in drawable():
+                issues.append((key, f"symbol {sym.key} has no drawing (authoring/symbols.py)"))
+                continue
             # Symbols are language-neutral: never print an English meaning on a DE/FR label.
             if sym.key == "USE_BY":
                 # The use-by date as YYYY-MM-DD (21 CFR 801.18(a); also meets MDR 23.2(i)'s
@@ -200,13 +218,7 @@ def resolve_slots(
                     issues.append((key, "shelf life produces an invalid expiry date"))
                     continue
             else:
-                caption = (
-                    production.lot
-                    if sym.key == "LOT"
-                    else "CE"
-                    if sym.key == "CE_MARK"
-                    else f"[{sym.key}]"
-                )
+                caption = production.lot if sym.key == "LOT" else ""
             slots.append(
                 Slot(
                     key,
@@ -239,6 +251,22 @@ def resolve_slots(
                     justifications=just,
                 )
             )
+        elif marker := MARKERS.get(compiled.context.market, {}).get(key):
+            sym = library.symbol(marker)
+            if sym is None:
+                issues.append((key, f"unknown symbol {marker}"))
+                continue
+            slots.append(
+                Slot(
+                    key,
+                    "symbol",
+                    str(value),
+                    value,
+                    symbol_key=sym.key,
+                    schematic=sym.schematic_placeholder,
+                    justifications=just,
+                )
+            )
         else:
             slots.append(Slot(key, "text", str(value), value, justifications=just))
-    return SlotPlan(tuple(slots), tuple(issues))
+    return SlotPlan(tuple(slots), tuple(issues), tuple(missing))

@@ -1,0 +1,1 @@
+{"sku": "CVC-7020-20-1L", "pack_level": "unit", "market": "US", "language": "en", "change_id": null, "ignored": ["Just the US pouch label", "many thanks"], "rationale": "The SKU was identified as CVC-7020-20-1L based on the 20 cm single lumen catheter description, the pack level as unit for pouch, and the market/language as US/en.", "abstain": false}

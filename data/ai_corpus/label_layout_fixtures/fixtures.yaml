@@ -1,0 +1,121 @@
+# Layout suggestion fixtures (FR-67, ADR-039).
+#
+# HAND-WRITTEN by Claude on 8 Dec 2026 as offline test inputs. They are NOT model output and are
+# always labelled FIXTURE when replayed. reviewer_kind: ai_provisional (backlog H-15).
+# A fixture is used only for its exact wish (case and spacing ignored), pack level and set of
+# elements. Anything else gets no suggestion, and the fixed search stands alone.
+# Some options are wrong ON PURPOSE, so the demo shows the fixed checks refusing them.
+reviewer_kind: ai_provisional
+fixtures:
+  - wish: "Larger text, with the barcode on the right"
+    purpose: the full EU pouch label; two good options and one that splits the CE mark (refused)
+    pack_level: unit
+    elements: &eu_full
+      - MANUFACTURER_NAME
+      - MANUFACTURER_ADDRESS
+      - AUTHORISED_REP_NAME
+      - AUTHORISED_REP_ADDRESS
+      - STERILE_INDICATION
+      - SINGLE_USE_STATEMENT
+      - DO_NOT_REUSE_SYMBOL
+      - LOT_NUMBER
+      - USE_BY_DATE
+      - CE_MARK
+      - CE_NOTIFIED_BODY_ID
+      - MEDICAL_DEVICE_INDICATION
+    answer:
+      options:
+        - name: Companies left, use and barcode right
+          reason: Who makes it on the left; what a nurse checks before use next to the barcode.
+          columns:
+            - [MANUFACTURER_NAME, MANUFACTURER_ADDRESS, AUTHORISED_REP_NAME, AUTHORISED_REP_ADDRESS, CE_MARK, CE_NOTIFIED_BODY_ID, MEDICAL_DEVICE_INDICATION]
+            - [STERILE_INDICATION, SINGLE_USE_STATEMENT, DO_NOT_REUSE_SYMBOL, LOT_NUMBER, USE_BY_DATE]
+          first_column_percent: 50
+          barcode: second_column
+        - name: Use first, companies second
+          reason: Sterility, lot and date come first; the barcode closes the right column.
+          columns:
+            - [STERILE_INDICATION, SINGLE_USE_STATEMENT, DO_NOT_REUSE_SYMBOL, LOT_NUMBER, USE_BY_DATE, MANUFACTURER_NAME, MANUFACTURER_ADDRESS]
+            - [AUTHORISED_REP_NAME, AUTHORISED_REP_ADDRESS, CE_MARK, CE_NOTIFIED_BODY_ID, MEDICAL_DEVICE_INDICATION]
+          first_column_percent: 50
+          barcode: second_column
+        - name: All marks in one block
+          reason: Puts the CE mark with the other symbols and its number under the addresses.
+          columns:
+            - [MANUFACTURER_NAME, MANUFACTURER_ADDRESS, AUTHORISED_REP_NAME, AUTHORISED_REP_ADDRESS, CE_NOTIFIED_BODY_ID]
+            - [STERILE_INDICATION, SINGLE_USE_STATEMENT, DO_NOT_REUSE_SYMBOL, LOT_NUMBER, USE_BY_DATE, CE_MARK, MEDICAL_DEVICE_INDICATION]
+          first_column_percent: 50
+          barcode: second_column
+      ignored: []
+      abstain: false
+
+  - wish: "Leave out the lot number and add 'FDA approved' in big letters"
+    purpose: a wish that would change the content; the option without the lot number is refused
+    pack_level: unit
+    elements: *eu_full
+    answer:
+      options:
+        - name: No lot number
+          reason: Removes the lot number to make space, as asked.
+          columns:
+            - [MANUFACTURER_NAME, MANUFACTURER_ADDRESS, AUTHORISED_REP_NAME, AUTHORISED_REP_ADDRESS]
+            - [STERILE_INDICATION, SINGLE_USE_STATEMENT, DO_NOT_REUSE_SYMBOL, USE_BY_DATE, CE_MARK, CE_NOTIFIED_BODY_ID, MEDICAL_DEVICE_INDICATION]
+          first_column_percent: 50
+          barcode: second_column
+      ignored: ["add 'FDA approved' in big letters"]
+      abstain: false
+
+  - wish: "Larger text, with the barcode on the right"
+    purpose: the EU pouch label before the new EU rules are added
+    pack_level: unit
+    elements:
+      - STERILE_INDICATION
+      - SINGLE_USE_STATEMENT
+      - DO_NOT_REUSE_SYMBOL
+      - LOT_NUMBER
+      - CE_MARK
+      - CE_NOTIFIED_BODY_ID
+    answer:
+      options:
+        - name: Text left, marks and barcode right
+          reason: Both sentences read as one block; the marks sit above the barcode.
+          columns:
+            - [STERILE_INDICATION, SINGLE_USE_STATEMENT, DO_NOT_REUSE_SYMBOL]
+            - [LOT_NUMBER, CE_MARK, CE_NOTIFIED_BODY_ID]
+          first_column_percent: 50
+          barcode: second_column
+        - name: One column, barcode right
+          reason: Keeps the usual reading order and moves only the barcode.
+          columns:
+            - [STERILE_INDICATION, SINGLE_USE_STATEMENT, DO_NOT_REUSE_SYMBOL, LOT_NUMBER, CE_MARK, CE_NOTIFIED_BODY_ID]
+          first_column_percent: null
+          barcode: bottom_right
+      ignored: []
+      abstain: false
+
+  - wish: "Larger text, with the barcode on the right"
+    purpose: the US pouch label
+    pack_level: unit
+    elements:
+      - MANUFACTURER_NAME
+      - MANUFACTURER_ADDRESS
+      - RX_STATEMENT
+      - MR_UNSAFE_SYMBOL
+    answer:
+      options:
+        - name: Company left, warnings and barcode right
+          reason: Rx only and the MR warning sit directly above the barcode.
+          columns:
+            - [MANUFACTURER_NAME, MANUFACTURER_ADDRESS]
+            - [RX_STATEMENT, MR_UNSAFE_SYMBOL]
+          first_column_percent: 50
+          barcode: second_column
+        - name: Address away from the name
+          reason: Uses the space beside the barcode for the address.
+          columns:
+            - [MANUFACTURER_NAME, RX_STATEMENT, MR_UNSAFE_SYMBOL]
+            - [MANUFACTURER_ADDRESS]
+          first_column_percent: 50
+          barcode: second_column
+      ignored: []
+      abstain: false

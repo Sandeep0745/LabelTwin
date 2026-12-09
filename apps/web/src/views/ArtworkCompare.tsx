@@ -1,32 +1,37 @@
-// Artwork comparison: approved vs revised label PDF (FR-46, ADR-030; case study approach #4).
-// Descriptive and advisory: it lists text changes, barcode changes, layout shifts and graphic
-// changes, drawn on both pages. It never says whether a change is acceptable and cannot sign,
-// approve or release anything. Uploaded files are not stored.
+// Artwork comparison: approved vs revised label, PDF (FR-46, ADR-030; case study approach #4) or
+// picture (FR-79, ADR-049). Descriptive and advisory: it lists text, barcode, layout and graphic
+// changes. It never says whether a change is acceptable and cannot sign, approve or release
+// anything. Uploaded files are not stored.
 import { useEffect, useState } from 'react'
-import type { LabelSummary } from '../api/labels'
+import { fetchVariants, type LabelSummary } from '../api/labels'
 import {
   compareArtwork,
   fetchReleasedLabels,
+  fetchSample,
+  type ApprovedSource,
   type ArtworkComparison,
   type ChangeCategory,
 } from '../api/compliance'
+import { CompareSlider } from '../components/CompareSlider'
+import { FileDrop } from '../components/FileDrop'
+import { labelName } from '../components/label-state'
+import { SampleFiles } from '../components/SampleFiles'
 import { useSession } from '../components/session-context'
+import { intoView } from '../components/into-view'
 
-const VERDICT_STYLE: Record<ArtworkComparison['verdict'], string> = {
-  DIFFERENCES_FOUND: 'bg-amber-100 text-amber-900 border-amber-300',
-  INCOMPLETE: 'bg-amber-100 text-amber-900 border-amber-300',
-  NO_DIFFERENCES_FOUND: 'bg-emerald-100 text-emerald-800 border-emerald-300',
-}
-const VERDICT_TEXT: Record<ArtworkComparison['verdict'], string> = {
-  DIFFERENCES_FOUND: 'Differences found: review each one',
-  INCOMPLETE: 'No differences found in what could be compared, but the comparison is incomplete (see notes)',
-  NO_DIFFERENCES_FOUND: 'No differences found (text, barcode, layout and graphics compared)',
-}
-const CATEGORY_TEXT: Record<ChangeCategory, string> = {
-  text: 'Text',
-  layout: 'Layout shift',
-  barcode: 'Barcode',
-  graphic: 'Graphic',
+const PANEL = 'rounded-lg border border-slate-100 bg-white p-5'
+const SAMPLE_VARIANT = 'CVC-7020-20-1L:unit:US-en'
+const CATEGORIES: [ChangeCategory, string][] = [['text', 'text'], ['layout', 'position'], ['barcode', 'barcode'], ['graphic', 'graphic']]
+const CODE_TEXT: Record<string, string> = {
+  TEXT_ADDED: 'Text added',
+  TEXT_REMOVED: 'Text removed',
+  TEXT_CHANGED: 'Text changed',
+  TEXT_MOVED: 'Text moved',
+  BARCODE_MOVED: 'Barcode moved',
+  BARCODE_CHANGED: 'Barcode changed',
+  BARCODE_ADDED: 'Barcode added',
+  BARCODE_UNREADABLE: 'Barcode not readable',
+  GRAPHIC_CHANGED: 'Symbol or graphic changed',
 }
 // Same colours as the overlay boxes (packages/labeltwin/verification/artwork_compare.py).
 const CODE_COLOUR: Record<string, string> = {
@@ -40,25 +45,37 @@ const CODE_COLOUR: Record<string, string> = {
   BARCODE_UNREADABLE: '#9333ea',
   GRAPHIC_CHANGED: '#db2777',
 }
-const LEGEND: [string, string][] = [
-  ['TEXT_ADDED', 'added'],
-  ['TEXT_REMOVED', 'removed'],
-  ['TEXT_CHANGED', 'changed'],
-  ['TEXT_MOVED', 'moved'],
-  ['BARCODE_CHANGED', 'barcode'],
-  ['GRAPHIC_CHANGED', 'graphic'],
-]
+const colour = (code: string) => CODE_COLOUR[code] ?? '#475569'
+const png = (b64: string) => `data:image/png;base64,${b64}`
+
+function headline(r: ArtworkComparison): { tone: string; title: string; text: string } {
+  const n = r.changes.length
+  if (n > 0) {
+    const kinds = CATEGORIES.filter(([c]) => r.counts[c] > 0).map(([c, name]) => `${r.counts[c]} ${name}`)
+    return { tone: 'bg-st-waiting text-[#1a0f00]', title: `${n} ${n === 1 ? 'difference' : 'differences'} found`, text: `${kinds.join(', ')}. A person decides whether each one is wanted.` }
+  }
+  if (r.verdict === 'NO_DIFFERENCES_FOUND')
+    return { tone: 'bg-st-released text-[#02130d]', title: 'No differences found', text: 'Text, barcode, layout and graphics were compared.' }
+  if (r.layout_compared && r.text_compared)
+    return { tone: 'bg-st-drafting text-[#02101c]', title: 'No difference seen', text: 'A picture can hide very small changes: read the notes.' }
+  return { tone: 'bg-st-waiting text-[#1a0f00]', title: 'Not completely compared', text: 'The notes say what could not be compared.' }
+}
 
 export function ArtworkCompare() {
   const { me } = useSession()
   const [mode, setMode] = useState<'upload' | 'revision'>('upload')
   const [released, setReleased] = useState<LabelSummary[]>([])
+  const [names, setNames] = useState<Record<string, string>>({})
   const [revisionId, setRevisionId] = useState('')
   const [approvedFile, setApprovedFile] = useState<File>()
   const [revisedFile, setRevisedFile] = useState<File>()
+  const [sample, setSample] = useState<string>()
   const [result, setResult] = useState<ArtworkComparison>()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [hover, setHover] = useState<number | null>(null)
+  const [view, setView] = useState<'slide' | 'side'>('slide')
+  const [marks, setMarks] = useState(true)
 
   useEffect(() => {
     if (!me) return
@@ -68,161 +85,199 @@ export function ArtworkCompare() {
         setRevisionId((current) => current || labels[0]?.revision_id || '')
       })
       .catch((e: unknown) => setError(String(e)))
+    fetchVariants()
+      .then((all) => setNames(Object.fromEntries(all.map((v) => [v.variant_id, `${v.sku} · ${labelName(v)}`]))))
+      .catch(() => undefined) // the IDs stay
   }, [me])
 
-  const ready = !!revisedFile && (mode === 'upload' ? !!approvedFile : !!revisionId)
-
-  async function run() {
-    if (!revisedFile || !ready || busy) return
+  async function run(load: () => Promise<[ApprovedSource, File]>, sampleId?: string) {
+    if (busy) return
     setBusy(true)
     setError('')
     setResult(undefined)
+    setHover(null)
+    setSample(sampleId)
     try {
-      const approved = mode === 'upload' && approvedFile ? { file: approvedFile } : { revisionId }
-      setResult(await compareArtwork(approved, revisedFile))
+      setResult(await compareArtwork(...(await load())))
     } catch (e) {
-      setError(String(e))
+      setError(String(e).replace('Error: ', ''))
     } finally {
       setBusy(false)
     }
   }
+  const source = (file: File | undefined): ApprovedSource | null =>
+    mode === 'revision' ? (revisionId ? { revisionId } : null) : file ? { file } : null
+  /** Compares as soon as both sides are there. */
+  const take = (approved: File | undefined, revised: File | undefined) => {
+    setApprovedFile(approved)
+    setRevisedFile(revised)
+    setResult(undefined)
+    setSample(undefined)
+    const from = source(approved)
+    if (from && revised) void run(() => Promise.resolve([from, revised]))
+  }
+  const pick = (id: string) =>
+    void run(async () => {
+      const [approved, revised] = await Promise.all([fetchSample('approved', SAMPLE_VARIANT), fetchSample(id, SAMPLE_VARIANT)])
+      setMode('upload')
+      setApprovedFile(approved)
+      setRevisedFile(revised)
+      return [{ file: approved }, revised]
+    }, id)
+  const switchTo = (next: typeof mode) => {
+    setMode(next)
+    setResult(undefined)
+    setSample(undefined)
+  }
 
-  const reset = () => setResult(undefined)
-
+  const off = !me || busy
+  const ready = source(approvedFile)
+  const top = result && headline(result)
+  const slide = result?.layout_compared && view === 'slide'
+  const tab = (on: boolean) => `rounded-md px-3 py-1.5 text-sm ${on ? 'bg-slate-200 font-semibold text-slate-900' : 'text-slate-600 hover:text-accent'}`
   return (
-    <section className="space-y-4">
+    <section className="space-y-5">
       <div>
-        <h2 className="text-lg font-semibold text-slate-900">Artwork Compare</h2>
-        <p className="text-sm text-slate-500">
-          For: anyone signed in · FR-46 · rule-based, advisory. Compare approved and revised
-          artwork: text changes, barcode changes, layout shifts over {result?.move_tolerance_mm ?? 0.5} mm
-          and graphic changes, highlighted on both pages. It says what differs, not whether a change
-          is acceptable.
+        <h2>Artwork Compare</h2>
+        <p className="mt-1 text-sm text-slate-600">
+          Give the approved and the revised label, each as a PDF, a picture or a phone photo. Every change in text, barcode,
+          position and graphics is marked. It says what differs, not whether a change is acceptable.
         </p>
       </div>
 
-      <fieldset disabled={!me || busy} className="grid gap-3 rounded border border-slate-200 bg-white p-4 text-sm">
-        {!me && <p className="text-amber-700">Sign in to compare files.</p>}
-        <div className="flex flex-wrap gap-4">
-          <span className="font-medium">Approved artwork:</span>
-          <label className="flex items-center gap-1">
-            <input type="radio" checked={mode === 'upload'} onChange={() => { setMode('upload'); setApprovedFile(undefined); reset() }} />
-            upload a PDF
-          </label>
-          <label className="flex items-center gap-1">
-            <input type="radio" checked={mode === 'revision'} onChange={() => { setMode('revision'); reset() }} />
-            a released VariantSafe revision
-          </label>
+      <div className={`${PANEL} space-y-4`}>
+        {!me && <p className="rounded-md bg-amber-50 px-3 py-2 text-amber-800">Sign in to compare files.</p>}
+        <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Where the approved artwork comes from">
+          <button type="button" disabled={off} aria-pressed={mode === 'upload'} className={tab(mode === 'upload')} onClick={() => switchTo('upload')}>Upload both files</button>
+          <button type="button" disabled={off} aria-pressed={mode === 'revision'} className={tab(mode === 'revision')} onClick={() => switchTo('revision')}>Use a released VariantSafe label</button>
         </div>
-        {mode === 'upload' ? (
-          <label className="grid gap-1">
-            Approved label PDF (up to 8 MB; page 1 is compared)
-            <input type="file" accept=".pdf,application/pdf" onChange={(e) => { setApprovedFile(e.target.files?.[0]); reset() }} />
-          </label>
-        ) : (
-          <label className="grid gap-1">
-            Released revision
-            <select className="rounded border px-2 py-1" value={revisionId} onChange={(e) => { setRevisionId(e.target.value); reset() }}>
-              {released.length === 0 && <option value="">No released VariantSafe artwork yet</option>}
-              {released.map((l) => (
-                <option key={l.revision_id} value={l.revision_id}>
-                  {l.variant_id} · {l.revision_id} · {l.status}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        <label className="grid gap-1">
-          Revised label PDF (up to 8 MB; page 1 is compared)
-          <input type="file" accept=".pdf,application/pdf" onChange={(e) => { setRevisedFile(e.target.files?.[0]); reset() }} />
-        </label>
-        <div>
-          <button type="button" className="rounded bg-slate-900 px-3 py-1.5 text-white disabled:opacity-50" disabled={!ready || !me || busy} onClick={() => void run()}>
-            {busy ? 'Comparing…' : 'Compare artwork'}
+        <div className="grid gap-4 lg:grid-cols-2">
+          {mode === 'upload' ? (
+            <FileDrop label="Approved label" file={approvedFile} disabled={off} onFile={(f) => take(f, revisedFile)} onProblem={setError} />
+          ) : (
+            <label className="block self-center text-sm">
+              <span className="mb-1 block text-slate-600">Approved label</span>
+              <select className="w-full rounded-md border border-slate-300 px-3 py-2" disabled={off} value={revisionId} onChange={(e) => { setRevisionId(e.target.value); setResult(undefined) }}>
+                {released.length === 0 && <option value="">No label has been released yet</option>}
+                {released.map((l) => (
+                  <option key={l.revision_id} value={l.revision_id}>
+                    {names[l.variant_id] ?? l.variant_id} · {l.status === 'RELEASED' ? 'released' : 'older release'} · {l.revision_id}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <FileDrop label="Revised label" file={revisedFile} disabled={off} onFile={(f) => take(approvedFile, f)} onProblem={setError} />
+        </div>
+        <SampleFiles use="compare" signedIn={!!me} disabled={off} active={sample} onPick={pick} />
+        {revisedFile && ready && !result && !busy && (
+          <button type="button" disabled={off} onClick={() => void run(() => Promise.resolve([ready, revisedFile]))} className="rounded-md bg-slate-900 px-5 py-2.5 font-semibold text-white disabled:opacity-50">
+            Compare artwork
           </button>
+        )}
+      </div>
+
+      {error && <div role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">{error}</div>}
+      {busy && (
+        <div role="status" className="relative overflow-hidden rounded-lg border border-slate-200 bg-white px-5 py-4 text-slate-700">
+          Laying the two labels over each other
+          <span className="sweep absolute bottom-0 left-0 h-1 w-1/4 bg-accent" />
         </div>
-      </fieldset>
+      )}
 
-      {error && <p className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+      {result && top && (
+        <div ref={intoView} className="scroll-mt-20 space-y-5">
+          <div role="status" className={`rise flex flex-wrap items-baseline gap-x-4 gap-y-1 rounded-lg px-5 py-3 ${top.tone}`}>
+            <span className="text-2xl font-bold [font-stretch:112%]">{top.title}</span>
+            <span>{top.text}</span>
+          </div>
 
-      {result && (
-        <div className="space-y-4">
-          <div className={`rounded border p-3 text-sm ${VERDICT_STYLE[result.verdict]}`}>
-            <p className="font-semibold">{VERDICT_TEXT[result.verdict]}</p>
-            <p>
-              {result.counts.text} text · {result.counts.layout} layout · {result.counts.barcode} barcode ·{' '}
-              {result.counts.graphic} graphic · approved ={' '}
-              {result.approved_source.kind === 'revision' ? `revision ${result.approved_source.revision_id}` : 'uploaded file'}
-            </p>
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+            <div className="min-w-0">
+              <div className="mb-2 flex flex-wrap items-center gap-1">
+                {result.layout_compared && (
+                  <>
+                    <button type="button" aria-pressed={view === 'slide'} className={tab(view === 'slide')} onClick={() => setView('slide')}>Before and after</button>
+                    <button type="button" aria-pressed={view === 'side'} className={tab(view === 'side')} onClick={() => setView('side')}>Next to each other</button>
+                  </>
+                )}
+                {slide && result.changes.length > 0 && (
+                  <label className="ml-auto flex items-center gap-2 text-sm text-slate-600">
+                    <input type="checkbox" checked={marks} onChange={(e) => setMarks(e.target.checked)} /> Show marks
+                  </label>
+                )}
+              </div>
+              {slide ? (
+                <>
+                  <CompareSlider
+                    key={result.revised_sha256}
+                    before={png(result.approved_page_png_b64)}
+                    after={png(result.revised_page_png_b64)}
+                    pageMm={result.approved_page_mm}
+                    changes={result.changes}
+                    colour={colour}
+                    hover={hover}
+                    marks={marks}
+                  />
+                  <div className="mt-2 flex justify-between gap-4 text-sm text-slate-600">
+                    <span>Approved</span>
+                    <span>Revised{result.file_kinds[1] === 'picture' ? ' (your picture, straightened)' : ''}</span>
+                  </div>
+                </>
+              ) : (
+                <div className="grid gap-4 md:grid-cols-2">
+                  {([['Approved', result.approved_overlay_png_b64], ['Revised', result.revised_overlay_png_b64]] as const).map(([title, data]) => (
+                    <figure key={title} className="min-w-0">
+                      <img alt={`${title} artwork with the differences marked`} src={png(data)} className="w-full rounded-lg border border-slate-200 bg-paper" />
+                      <figcaption className="mt-2 text-sm text-slate-600">{title}</figcaption>
+                    </figure>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className={`${PANEL} min-w-0 self-start`}>
+              {result.changes.length === 0 ? (
+                <p className="text-slate-700">No change to list.</p>
+              ) : (
+                <ol className="divide-y divide-slate-100">
+                  {result.changes.map((c, i) => (
+                    <li key={`${c.code}-${i}`} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} className="flex items-start gap-3 py-2.5 first:pt-0 last:pb-0">
+                      <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-sm font-bold text-paper" style={{ background: colour(c.code) }}>{i + 1}</span>
+                      <span className="min-w-0 [overflow-wrap:anywhere]">
+                        <span className="block font-semibold text-slate-900">{CODE_TEXT[c.code] ?? c.code}{c.shift_mm !== null ? `, ${c.shift_mm} mm` : ''}</span>
+                        {c.approved !== null && c.approved === c.revised ? (
+                          <span className="block text-sm text-slate-600">{c.approved}</span>
+                        ) : (
+                          <>
+                            {c.approved !== null && <span className="block text-sm text-slate-500 line-through">{c.approved}</span>}
+                            {c.revised !== null && <span className="block text-sm text-slate-900">{c.revised}</span>}
+                          </>
+                        )}
+                        {(c.category === 'barcode' || (c.approved === null && c.revised === null && c.shift_mm === null)) && <span className="block text-sm text-slate-600">{c.message}</span>}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
           </div>
 
           {result.notes.length > 0 && (
-            <ul className="space-y-1 rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-              {result.notes.map((n) => (
-                <li key={n.code}><span className="font-mono text-xs">{n.code}</span> {n.message}</li>
-              ))}
+            <ul className="space-y-1 rounded-lg border border-amber-200 bg-amber-50 px-5 py-3 text-sm text-amber-900">
+              {result.notes.map((n) => <li key={n.code}>{n.message.charAt(0).toUpperCase() + n.message.slice(1)}.</li>)}
             </ul>
           )}
 
-          <div className="flex flex-wrap gap-3 text-xs text-slate-600">
-            {LEGEND.map(([code, label]) => (
-              <span key={code} className="flex items-center gap-1">
-                <span className="inline-block h-3 w-3 rounded-sm border-2" style={{ borderColor: CODE_COLOUR[code] }} />
-                {label}
-              </span>
-            ))}
-            <span>Numbers on the pages match the list below.</span>
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-2">
-            {(
-              [
-                ['Approved', result.approved_overlay_png_b64, result.approved_page_mm],
-                ['Revised', result.revised_overlay_png_b64, result.revised_page_mm],
-              ] as const
-            ).map(([title, png, size]) => (
-              <figure key={title} className="min-w-0">
-                <figcaption className="mb-1 text-xs text-slate-500">{title} ({size[0]} x {size[1]} mm)</figcaption>
-                <img alt={`${title} artwork with differences highlighted`} src={`data:image/png;base64,${png}`} className="w-full rounded border" />
-              </figure>
-            ))}
-          </div>
-
-          <div className="min-w-0 overflow-x-auto">
-            <table className="w-full border-collapse text-left text-sm">
-              <thead>
-                <tr className="border-b text-slate-500">
-                  <th className="py-1 pr-2">#</th>
-                  <th className="py-1 pr-2">Kind</th>
-                  <th className="py-1 pr-2">What</th>
-                  <th className="py-1 pr-2">Approved</th>
-                  <th className="py-1">Revised</th>
-                </tr>
-              </thead>
-              <tbody>
-                {result.changes.length === 0 && (
-                  <tr><td colSpan={5} className="py-2 text-slate-500">No differences.</td></tr>
-                )}
-                {result.changes.map((c, i) => (
-                  <tr key={`${c.code}-${i}`} className="border-b align-top">
-                    <td className="py-1 pr-2 font-semibold" style={{ color: CODE_COLOUR[c.code] }}>{i + 1}</td>
-                    <td className="py-1 pr-2">{CATEGORY_TEXT[c.category]}<div className="font-mono text-xs text-slate-500">{c.code}</div></td>
-                    <td className="py-1 pr-2">{c.message}</td>
-                    <td className="py-1 pr-2 [overflow-wrap:anywhere]">{c.approved ?? '—'}</td>
-                    <td className="py-1 [overflow-wrap:anywhere]">{c.revised ?? '—'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <dl className="grid grid-cols-1 gap-x-4 gap-y-1 text-xs text-slate-600 md:grid-cols-2">
-            <div><dt className="inline font-semibold">Approved SHA-256: </dt><dd className="inline break-all font-mono">{result.approved_sha256.slice(0, 23)}…</dd></div>
-            <div><dt className="inline font-semibold">Revised SHA-256: </dt><dd className="inline break-all font-mono">{result.revised_sha256.slice(0, 23)}…</dd></div>
-            <div><dt className="inline font-semibold">Text compared: </dt><dd className="inline">{result.text_compared ? 'yes, word by word' : 'no (no text layer; no OCR)'}</dd></div>
-            <div><dt className="inline font-semibold">Positions and graphics compared: </dt><dd className="inline">{result.layout_compared ? 'yes' : 'no (pages differ in size)'}</dd></div>
-            <div><dt className="inline font-semibold">Comparer: </dt><dd className="inline">{result.comparer_version}</dd></div>
-          </dl>
+          <details className="text-sm text-slate-600">
+            <summary className="cursor-pointer hover:text-accent">Files and method</summary>
+            <dl className="mt-2 grid gap-x-6 gap-y-1 md:grid-cols-2">
+              <div><dt className="inline font-semibold">Approved: </dt><dd className="inline">{result.approved_source.kind === 'revision' ? `released label ${result.approved_source.revision_id}` : 'uploaded file'}, {result.approved_page_mm.join(' x ')} mm, <span className="font-mono text-xs break-all">{result.approved_sha256}</span></dd></div>
+              <div><dt className="inline font-semibold">Revised: </dt><dd className="inline">uploaded file, {result.revised_page_mm.join(' x ')} mm, <span className="font-mono text-xs break-all">{result.revised_sha256}</span></dd></div>
+              <div><dt className="inline font-semibold">A move is listed from: </dt><dd className="inline">{result.move_tolerance_mm} mm</dd></div>
+              <div><dt className="inline font-semibold">Comparer: </dt><dd className="inline">{result.comparer_version}</dd></div>
+            </dl>
+          </details>
           <p className="text-xs text-slate-500">{result.notice}</p>
         </div>
       )}

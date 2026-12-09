@@ -7,7 +7,7 @@ except the evidence pack and audit trail, which need any signed-in user.
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, Query, Response
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, model_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -23,6 +23,7 @@ from labeltwin_api.services import evidence as evsvc
 from labeltwin_api.services import governance as gov
 from labeltwin_api.services import label_prompts as prompts
 from labeltwin_api.services import labels as svc
+from labeltwin_api.services import layout_suggestions as layouts
 from labeltwin_api.storage import LocalArtifactStore
 
 router = APIRouter(prefix="/api/v1", tags=["labels"])
@@ -38,6 +39,25 @@ class DraftRequest(BaseModel):
     variant_id: str
     change_id: str | None = None
     prompt_id: str | None = None  # FR-66: drafted from a plain-language request (ADR-036)
+    layout_suggestion_id: str | None = None  # FR-67: with the chosen option (ADR-039)
+    layout_option: int | None = None
+
+    @model_validator(mode="after")
+    def _layout_pair(self) -> "DraftRequest":
+        if (self.layout_suggestion_id is None) != (self.layout_option is None):
+            raise ValueError("layout_suggestion_id and layout_option go together")
+        return self
+
+
+def label_dataset(ds: Dataset, session: Session, variant_id: str, change_id: str | None) -> Dataset:
+    """The variant's own product data; a change of another product is refused."""
+    ds = variant_dataset(ds, session, variant_id)
+    change = session.get(m.ChangeRequest, change_id) if change_id else None
+    if change and change.product_id != ds.family.product_id:
+        raise ApiError(
+            422, "PRODUCT_MISMATCH", "Select a variant from the change request's product"
+        )
+    return ds
 
 
 @router.post("/changes/{change_id}/draft-labels", status_code=201)
@@ -54,16 +74,21 @@ def draft_for_change(
 def draft_one(
     req: DraftRequest, session: DbSession, ds: Data, store: Store, user: Engineer
 ) -> dict[str, Any]:
-    ds = variant_dataset(ds, session, req.variant_id)
-    change = session.get(m.ChangeRequest, req.change_id) if req.change_id else None
-    if change and change.product_id != ds.family.product_id:
-        raise ApiError(
-            422, "PRODUCT_MISMATCH", "Select a variant from the change request's product"
-        )
+    ds = label_dataset(ds, session, req.variant_id, req.change_id)
     if req.prompt_id is not None:
         prompt_id = req.prompt_id
         _guard(lambda: prompts.check_use(session, prompt_id, req.variant_id, req.change_id))
-    (rev,) = _guard(lambda: svc.draft(session, ds, store, [req.variant_id], req.change_id, user.id))
+    chosen = None
+    picked, no = req.layout_suggestion_id, req.layout_option
+    if picked is not None and no is not None:
+        chosen = _guard(
+            lambda: layouts.check_use(session, picked, no, req.variant_id, req.change_id)
+        )
+    (rev,) = _guard(
+        lambda: svc.draft(session, ds, store, [req.variant_id], req.change_id, user.id, chosen)
+    )
+    if picked is not None and no is not None:
+        layouts.mark_used(session, user, picked, no, rev["revision_id"])
     if req.prompt_id is not None:
         prompts.mark_used(session, user, req.prompt_id, rev["revision_id"])
     return dict(rev)

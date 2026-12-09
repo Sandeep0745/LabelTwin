@@ -1,0 +1,1 @@
+{"options": [], "ignored": ["Leave out the lot number", "add 'FDA approved' in big letters"], "abstain": true}

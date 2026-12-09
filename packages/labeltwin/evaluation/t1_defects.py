@@ -49,19 +49,21 @@ CONTEXTS: dict[str, dict[str, Any] | None] = {
     "MR_CONDITIONAL": {"type": "facts", "skus": "all", "set": {"mri_safety": "MR Conditional"}},
 }
 
+# Since ADR-038 a symbol without a value beside it has no text: its absence shows in the pixels.
+ARTWORK_CONTENT = frozenset({"TEXT_MISSING_OR_ALTERED", "SYMBOL_IMAGE_MISMATCH"})
 # Fault class -> blocking check ids that count as "blocked for the right reason".
 EXPECTED: dict[str, frozenset[str]] = {
-    "MISSING_OBLIGATION": frozenset({"TEXT_MISSING_OR_ALTERED"}),
+    "MISSING_OBLIGATION": ARTWORK_CONTENT,
     "BAD_CHECK_DIGIT": frozenset({"UDI_INVALID"}),
     "WRONG_DI": frozenset({"UDI_DI_MISMATCH"}),
     "MISSING_PI": frozenset({"UDI_PI_MISSING"}),
     "NON_GS1_BARCODE": frozenset({"UDI_NOT_GS1"}),
     "HRI_MISMATCH": frozenset({"HRI_BARCODE_MISMATCH"}),
-    "WRONG_SYMBOL": frozenset({"TEXT_MISSING_OR_ALTERED"}),
+    "WRONG_SYMBOL": frozenset({"SYMBOL_IMAGE_MISMATCH"}),
     "WRONG_LANGUAGE": frozenset({"TEXT_MISSING_OR_ALTERED"}),
     "VISUAL_CORRUPTION": frozenset({"UDI_NOT_DECODED"}),
-    "STALE_ARTWORK": frozenset({"TEXT_MISSING_OR_ALTERED", "UDI_PI_MISMATCH"}),
-    "WRONG_MARKET": frozenset({"TEXT_MISSING_OR_ALTERED"}),
+    "STALE_ARTWORK": ARTWORK_CONTENT | {"UDI_PI_MISMATCH"},
+    "WRONG_MARKET": ARTWORK_CONTENT,
     "WRONG_FILE": frozenset({"UDI_DI_MISMATCH"}),
     "UNKNOWN_FACT": frozenset({"UNRESOLVED_UNKNOWN"}),
     "CONFLICT_FACT": frozenset({"UNRESOLVED_CONFLICT"}),
@@ -206,13 +208,13 @@ def _wrong_di(ds: Dataset, c: CleanLabel, rng: random.Random) -> tuple[bytes, Au
 def _wrong_symbol(
     ds: Dataset, c: CleanLabel, rng: random.Random
 ) -> tuple[bytes, Authored, str] | None:
-    symbols = [s for s in c.a.plan.slots if s.kind == "symbol" and s.text.startswith("[")]
+    symbols = [s for s in c.a.plan.slots if s.symbol_key and not s.text]
     if not symbols:
         return None
     slot = rng.choice(symbols)
-    other = rng.choice(sorted({f"[{s.key}]" for s in ds.library.symbols} - {slot.text}))
-    pdf = M.replace_text(c.a.label.pdf, c.a.label.layout, slot.element_key, other)
-    return pdf, c.a, f"{slot.element_key}: {slot.text} -> {other}"
+    other = rng.choice(sorted({s.key for s in ds.library.symbols} - {slot.symbol_key}))
+    pdf = M.wrong_symbol_image(c.a.label.pdf, c.a.label.layout, slot.element_key, other)
+    return pdf, c.a, f"{slot.element_key}: {slot.symbol_key} -> {other}"
 
 
 def _wrong_language(

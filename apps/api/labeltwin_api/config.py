@@ -29,6 +29,11 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     gemini_model: str = ""
     ai_daily_call_cap: int = 0
+    # Regulation watch (FR-77): checks the official sources by itself while the API runs. 0 = off.
+    regulation_watch_minutes: int = 1440
+    # Off: only versions already saved are compared. On: eCFR and the EU Publications Office are
+    # asked for a newer text first (read-only public pages; nothing about the products is sent).
+    regulation_fetch_enabled: bool = False
     cors_allow_origins: str = "http://localhost:5173"
     ruleset_mode: str = "demo_approved_only"
     allow_public_demo_reset: bool = False

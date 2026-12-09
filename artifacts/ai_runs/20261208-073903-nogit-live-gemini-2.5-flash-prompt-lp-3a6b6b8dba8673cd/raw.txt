@@ -1,0 +1,12 @@
+{
+  "sku": "WR-83-S",
+  "pack_level": "unit",
+  "market": "US",
+  "language": "en",
+  "change_id": null,
+  "ignored": [
+    "We require the short wound ruler label on a US English pouch."
+  ],
+  "rationale": "The request asks for the short wound ruler on a US English pouch, which maps to SKU WR-83-S, unit pack level, US market, and English language.",
+  "abstain": false
+}

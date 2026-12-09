@@ -33,6 +33,11 @@ RESET_ORDER: list[type[Base]] = [
     m.PhraseDraft,  # adopted wording overlays the library file; a reset returns to the file
     m.BackTranslation,  # advisory AI readings of phrase text (FR-65)
     m.LabelPrompt,  # plain-language label requests (FR-66); refer to revisions by id only
+    m.ChangePrompt,  # product changes in plain words (FR-69); refer to changes by id only
+    m.SourceAlert,  # regulation watch (FR-77)
+    m.WatchRun,
+    m.AgentRun,  # agent runs (FR-76); refer to everything by id only
+    m.LayoutSuggestion,  # layout suggestions (FR-67); refer to revisions by id only
     m.ArtifactManifest,
     m.Approval,
     m.ValidationFinding,

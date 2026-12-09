@@ -1,0 +1,16 @@
+{
+  "skus": [
+    "CVC-7020-20-1L"
+  ],
+  "changes": [
+    {
+      "fact": "sterilization_method",
+      "value": "STEAM"
+    }
+  ],
+  "ignored": [
+    "A small change, only on one of the catheters - the 20 cm single lumen catheter will now be steam sterilised."
+  ],
+  "rationale": "The sentence specifies a change to the sterilization method of the 20 cm single lumen CVC-7020 SKU to steam.",
+  "abstain": false
+}

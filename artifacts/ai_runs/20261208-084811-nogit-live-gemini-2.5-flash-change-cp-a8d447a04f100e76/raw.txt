@@ -1,0 +1,17 @@
+{
+  "skus": [
+    "CVC-7020-20-3L"
+  ],
+  "changes": [
+    {
+      "fact": "mri_safety",
+      "value": "MR Conditional"
+    }
+  ],
+  "ignored": [
+    "Let you know that",
+    "not MR Unsafe"
+  ],
+  "rationale": "The sentence updates the MRI safety status of the 20 cm triple lumen catheter SKU to MR Conditional.",
+  "abstain": false
+}

@@ -121,10 +121,12 @@ name the two new elements.
 
 1. Take the compiled obligations for one variant.
 2. Resolve each slot. Fact → formatted value. Phrase → `phrases[key][language]` and **its status**.
-   Symbol → placeholder glyph plus reference ID. Method facts map via a table
+   Symbol → the project's own drawing plus reference ID (ADR-038). Method facts map via a table
    (`EO → STERILE_EO phrase + symbol`).
 3. Lay out on the pack template (`templates/<pack>.yaml`: size in mm, slot order, font, min size).
-   If text doesn't fit at the minimum size: **block**, never shrink further.
+   If text doesn't fit at the minimum size: **block**, never shrink further. A person may choose
+   another checked arrangement of the same elements (FR-67, ADR-039); it is stored with the
+   revision and is part of `template_hash`.
 4. GS1 element string `(01)<GTIN>(17)<YYMMDD>(10)<LOT>`. The variable-length AI goes last, FNC1
    per GS1 rules. Encode a DataMatrix with the encoder chosen in Phase 0. Print HRI below it.
 5. Render the PDF with ReportLab (deterministic mode; verify `rl_config.invariant` in Phase 3) and a
@@ -132,8 +134,9 @@ name the two new elements.
 6. Record `{artifact_hash, ruleset_hash, snapshot_hash, phrase_lib_hash, renderer_version,
    template_hash}`. A draft phrase sets `unapproved_phrase_count > 0`, which the gate blocks.
 
-AI (P1) may only suggest missing phrase/rule mappings into an UNAPPROVED queue. It is never called
-inside steps 1–6.
+AI (P1) may only suggest: missing phrase/rule mappings into an UNAPPROVED queue, and layouts for
+step 3 that fixed checks accept or refuse and a person picks before drafting (ADR-039). It is never
+called inside steps 1–6.
 
 ### 3.5 Engine 3: Verifier (FR-40…44)
 

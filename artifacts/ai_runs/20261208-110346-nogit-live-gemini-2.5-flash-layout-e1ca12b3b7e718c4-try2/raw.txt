@@ -1,0 +1,54 @@
+{
+  "options": [
+    {
+      "name": "bottom_left_barcode_balanced",
+      "reason": "Moves the barcode to the bottom left corner as requested, and balances the columns to fit within the height limits.",
+      "columns": [
+        [
+          "MANUFACTURER_NAME",
+          "MANUFACTURER_ADDRESS",
+          "STERILE_INDICATION",
+          "SINGLE_USE_STATEMENT",
+          "DO_NOT_REUSE_SYMBOL"
+        ],
+        [
+          "AUTHORISED_REP_NAME",
+          "AUTHORISED_REP_ADDRESS",
+          "LOT_NUMBER",
+          "USE_BY_DATE",
+          "CE_MARK",
+          "CE_NOTIFIED_BODY_ID",
+          "MEDICAL_DEVICE_INDICATION"
+        ]
+      ],
+      "first_column_percent": 50,
+      "barcode": "bottom_left"
+    },
+    {
+      "name": "bottom_left_barcode_adjusted_width",
+      "reason": "Places the barcode at the bottom left with a 45 percent split to accommodate text lengths.",
+      "columns": [
+        [
+          "MANUFACTURER_NAME",
+          "MANUFACTURER_ADDRESS",
+          "STERILE_INDICATION",
+          "SINGLE_USE_STATEMENT",
+          "DO_NOT_REUSE_SYMBOL"
+        ],
+        [
+          "AUTHORISED_REP_NAME",
+          "AUTHORISED_REP_ADDRESS",
+          "LOT_NUMBER",
+          "USE_BY_DATE",
+          "CE_MARK",
+          "CE_NOTIFIED_BODY_ID",
+          "MEDICAL_DEVICE_INDICATION"
+        ]
+      ],
+      "first_column_percent": 45,
+      "barcode": "bottom_left"
+    }
+  ],
+  "ignored": [],
+  "abstain": false
+}

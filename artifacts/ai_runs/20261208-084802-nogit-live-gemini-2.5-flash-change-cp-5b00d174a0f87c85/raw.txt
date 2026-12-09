@@ -1,0 +1,17 @@
+{
+  "skus": [
+    "CVC-7020-15-1L",
+    "CVC-7020-15-3L",
+    "CVC-7020-20-1L",
+    "CVC-7020-20-3L"
+  ],
+  "changes": [
+    {
+      "fact": "single_use",
+      "value": false
+    }
+  ],
+  "ignored": [],
+  "rationale": "The sentence indicates that the catheters are no longer single use, updating the single_use fact to false for all CVC-7020 SKUs.",
+  "abstain": false
+}

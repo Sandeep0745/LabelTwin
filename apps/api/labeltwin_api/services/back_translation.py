@@ -129,7 +129,7 @@ def request(
                     "code": "NO_PROPOSAL",
                     "severity": "info",
                     "detail": "AI requests are off or the model was unavailable, and there is no "
-                    "hand-written fixture for this phrase and language",
+                    "recorded answer or hand-written fixture for this phrase and language",
                 },
             ),
         )

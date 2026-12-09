@@ -1,0 +1,29 @@
+{
+  "run_id": "20261208-085000-nogit-live-gemini-2.5-flash-phrase-STERILE_STEAM-en",
+  "kind": "LIVE",
+  "provider": "gemini",
+  "model": "gemini-2.5-flash",
+  "called_at": "2026-12-08T08:50:00.132855+00:00",
+  "prompt_version": "phrase-draft-1",
+  "prompt_hash": "sha256:414873288e67de61bde6e5fdd729247dc072085a15d45a986e3395660834d6e4",
+  "raw_sha256": "sha256:541cc4d59e4267fd07e4b85e0d6bfb59ecb25e9f80bd6b17e7648498c8b4b0b8",
+  "phrase_key": "STERILE_STEAM",
+  "language": "en",
+  "grounding": [
+    "data/sources/eu-mdr-2017-745.json#Annex I 23.2"
+  ],
+  "current": null,
+  "check": {
+    "decision": "NEEDS_REVIEW",
+    "text": "Sterile. Sterilized using steam.",
+    "rationale": "Following the pattern of the sister phrase for ethylene oxide, this indicates the sterile state and steam sterilization method.",
+    "source_quote": "",
+    "findings": [
+      {
+        "code": "NO_QUOTE",
+        "severity": "info",
+        "detail": "no source sentence quoted"
+      }
+    ]
+  }
+}

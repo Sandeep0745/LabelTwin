@@ -1,0 +1,5 @@
+source,event,variant,class,key
+rules_present,CE-02,CVC-7020-20-3L:shelf:US-en,variants_impacted,*
+rules_present,CE-02,CVC-7020-20-3L:unit:US-en,variants_impacted,*
+rules_present,CE-02,CVC-7020-20-3L:shelf:US-en,existing_elements,MR_UNSAFE_SYMBOL
+rules_present,CE-02,CVC-7020-20-3L:unit:US-en,existing_elements,MR_UNSAFE_SYMBOL

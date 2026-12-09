@@ -5,7 +5,8 @@ Studio form: SKU, pack level, market, language and, optionally, a committed chan
 
 Two readings are made and compared field by field:
 
-  - a FIXED reading (keywords and catalogue codes), which always runs and needs no model;
+  - a FIXED reading (keywords, catalogue codes and product descriptions such as "15 cm triple
+    lumen", see `sku_words`), which always runs and needs no model;
   - a MODEL reading, whose answer may only name values that exist in the catalogue (exact JSON
     keys, no free-text field); anything else is REJECTED and the fixed reading stands alone.
 
@@ -30,10 +31,11 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from labeltwin.ai.corpus import CORPUS_DIR
 from labeltwin.ai.phrase_draft import forbidden_words
 from labeltwin.ai.provider import NullProvider, ProviderResult
+from labeltwin.ai.sku_words import SkuDescription, read_description
 from labeltwin.domain.hashing import sha256_hex
 from labeltwin.rules.loader import load_yaml
 
-PROMPT_VERSION = "label-prompt-1"
+PROMPT_VERSION = "label-prompt-2"  # 2: product descriptions; only changes the request names
 MAX_REQUEST_CHARS = 500
 DRAFTABLE = frozenset({"IMPACT_CONFIRMED", "AUTHORING"})  # as the draft service requires
 FIXTURES = CORPUS_DIR / "label_prompt_fixtures" / "fixtures.yaml"
@@ -76,6 +78,7 @@ class ChangeEntry:
 class Catalogue:
     entries: tuple[CatalogEntry, ...]
     changes: tuple[ChangeEntry, ...] = ()
+    descriptions: tuple[SkuDescription, ...] = ()
 
     def values(self, name: str) -> list[str]:
         return sorted({e.get(name) for e in self.entries})
@@ -130,6 +133,7 @@ class Reading:
     language: str | None = None
     change_id: str | None = None
     unknown_sku: str | None = None  # a SKU-like code of a known family that is not in the catalogue
+    not_offered: str | None = None  # a product, language or market the catalogue does not have
     alternatives: tuple[tuple[str, tuple[str, ...]], ...] = ()  # fields naming several values
     findings: tuple[Finding, ...] = ()
 
@@ -168,10 +172,15 @@ _QUOTED = re.compile(r"\"[^\"]*\"|“[^”]*”|„[^“”]*[“”]|«[^»]*»
 _WORDS: dict[str, dict[str, tuple[str, int]]] = {
     "pack_level": {
         "unit": (r"\b(?:units?|pouch(?:es)?)\b", re.I),
-        "shelf": (r"\b(?:shelf|shelves|cartons?|box(?:es)?|outer)\b", re.I),
+        "shelf": (r"\b(?:shelf(?![ -]+life)|shelves|cartons?|box(?:es)?|outer)\b", re.I),
     },
     "market": {
-        "US": (r"(?<![A-Za-z])(?:US|USA|U\.S\.(?:A\.)?)(?![A-Za-z])", 0),
+        # Lower-case "us" is usually a pronoun: it counts only where it can be nothing else.
+        "US": (
+            r"(?<![A-Za-z])(?:US|USA|usa|U\.S\.(?:A\.)?)(?![A-Za-z])"
+            r"|\bus (?=english|market|version)|\bthe us\b",
+            0,
+        ),
         "EU": (r"(?<![A-Za-z])(?:EU|E\.U\.)(?![A-Za-z])", re.I),
     },
     "language": {
@@ -184,6 +193,14 @@ _MARKET_WORDS = {
     "US": r"\b(?:united states|america|american)\b",
     "EU": r"\b(?:europe|european|germany|deutschland|france)\b",
 }
+# Named, but on no label here. Without this list "the Spanish US label" would become the US label.
+_NOT_OFFERED = re.compile(
+    r"\b(?:spanish|italian|portuguese|dutch|swedish|danish|norwegian|finnish|greek|czech|hungarian|"
+    r"romanian|turkish|russian|arabic|hebrew|hindi|japan(?:ese)?|chin(?:a|ese)|korean?|"
+    r"india|canad(?:a|ian)|australian?|brazil(?:ian)?|mexic(?:o|an)|"
+    r"uk|united kingdom|britain|british|middle east(?:ern)?|saudi(?: arabia)?)\b|\b(?-i:Polish)\b",
+    re.I,
+)
 _CHANGE = re.compile(r"\bchg-\d{8}-[0-9a-f]{8}\b", re.I)
 _NEGATION = re.compile(r"\b(?:not|no|without|except|excluding|never)\b|n't\b", re.I)
 _SCOPE: tuple[tuple[str, re.Pattern[str], str], ...] = (
@@ -297,6 +314,69 @@ def read_fixed(text: str, cat: Catalogue) -> Reading:
             )
         )
 
+    several: dict[str, tuple[str, ...]] = {}
+    offered = {e.sku for e in cat.entries}
+    said = read_description(rest, tuple(d for d in cat.descriptions if d.sku in offered))
+    products |= set(said.products)
+    rest = _blank(rest, list(said.spans))
+    not_offered: str | None = None
+    if said.said and not said.skus:
+        not_offered = ", ".join(said.said)
+        have = "; ".join(f"{d.sku}: {d.text()}" for d in cat.descriptions)
+        findings.append(
+            Finding(
+                "NO_SUCH_PRODUCT",
+                "review",
+                f"no product fits {not_offered}; nothing was chosen instead (known: {have})",
+            )
+        )
+    elif said.said and skus and not skus & set(said.skus):
+        # The code and the description contradict each other: the person decides.
+        findings.append(
+            Finding(
+                "CODE_AND_DESCRIPTION_DIFFER",
+                "review",
+                f"the request names {', '.join(sorted(skus))} but describes {', '.join(said.said)} "
+                f"({', '.join(said.skus)}); pick one",
+            )
+        )
+        several["sku"] = tuple(sorted(skus | set(said.skus)))
+        skus = set()
+    elif said.said and not skus:
+        if len(said.skus) == 1:
+            skus = set(said.skus)
+        else:
+            several["sku"] = said.skus  # an incomplete description: limited to what fits
+            if said.several:
+                findings.append(
+                    Finding(
+                        "ONE_LABEL_PER_REQUEST",
+                        "review",
+                        f"the request describes more than one product ({', '.join(said.said)}); "
+                        "one label per request: pick one",
+                    )
+                )
+        if said.compared_size:
+            findings.append(
+                Finding(
+                    "SIZE_WORD",
+                    "review",
+                    f"'{said.compared_size}' was read by comparing the lengths of this family "
+                    f"({', '.join(said.skus)}): check it",
+                )
+            )
+    if other := sorted({m.group(0) for m in _NOT_OFFERED.finditer(rest)}):
+        not_offered = ", ".join([*([not_offered] if not_offered else []), *other])
+        findings.append(
+            Finding(
+                "LANGUAGE_OR_MARKET_NOT_OFFERED",
+                "review",
+                f"no label here is for {', '.join(other)} (available: "
+                + "; ".join(f"{mk}: {', '.join(ls)}" for mk, ls in cat.markets().items())
+                + ")",
+            )
+        )
+
     found: dict[str, set[str]] = {name: {e.get(name) for e in entries} for name in _WORDS}
     known = {name: set(cat.values(name)) for name in _WORDS}
     for name, words in _WORDS.items():
@@ -317,7 +397,6 @@ def read_fixed(text: str, cat: Catalogue) -> Reading:
                 "check every field",
             )
         )
-    several: dict[str, tuple[str, ...]] = {}
     return Reading(
         sku=_one("sku", skus, findings, several),
         product=_one("product", products, findings, several),
@@ -326,6 +405,7 @@ def read_fixed(text: str, cat: Catalogue) -> Reading:
         language=_one("language", found["language"], findings, several),
         change_id=_one("change_id", changes, findings, several),
         unknown_sku=unknown,
+        not_offered=not_offered,
         alternatives=tuple(sorted(several.items())),
         findings=tuple(findings),
     )
@@ -548,7 +628,7 @@ def combine(text: str, cat: Catalogue, fixed: Reading, ai: AIReading | None) -> 
             sources[name] = "IMPLIED"  # the only option anyway: the model decided nothing
         values = trial
 
-    blocked = fixed.unknown_sku is not None
+    blocked = fixed.unknown_sku is not None or fixed.not_offered is not None
     product: str | None = None
     if change := values["change_id"]:
         entry = cat.change(change)
@@ -582,7 +662,7 @@ def combine(text: str, cat: Catalogue, fixed: Reading, ai: AIReading | None) -> 
     candidates = [] if blocked else _matching(cat, values, product, allowed)
     if blocked:
         decision: Decision = "NOT_FOUND"
-    elif not any(values.values()):
+    elif not any(values.values()) and not allowed:
         decision, candidates = "UNCLEAR", []
         findings.append(
             Finding(
@@ -637,12 +717,21 @@ def combine(text: str, cat: Catalogue, fixed: Reading, ai: AIReading | None) -> 
 
 def build_prompt(text: str, cat: Catalogue) -> str:
     """Deterministic prompt (its hash is stored with every request)."""
+    about = {d.sku: d.text() for d in cat.descriptions}
     products = "\n".join(
-        f"- {p}: {', '.join(skus)}" for p, skus in cat.as_dict()["products"].items()
+        f"- {p}:\n" + "\n".join(f"  - {s}" + (f" = {about[s]}" if s in about else "") for s in skus)
+        for p, skus in cat.as_dict()["products"].items()
     )
+    # Only changes the request names: the model could not match any other, and a saved answer to a
+    # request stays valid when someone commits an unrelated change (ADR-041).
+    named = {m.group(0).lower() for m in _CHANGE.finditer(text)}
     markets = "\n".join(f"- {mk}: {', '.join(langs)}" for mk, langs in cat.markets().items())
     changes = (
-        "\n".join(f"- {c.change_id} ({c.product_id})" for c in cat.draftable_changes())
+        "\n".join(
+            f"- {c.change_id} ({c.product_id})"
+            for c in cat.draftable_changes()
+            if c.change_id in named
+        )
         or "- (none)"
     )
     return f"""You fill in a form that selects ONE medical device label to draft ({PROMPT_VERSION}).
@@ -659,7 +748,11 @@ Fill these fields from the request, using ONLY the exact values listed below, or
 {changes}
 
 Rules:
+- A product may be described instead of named: give the sku whose description fits everything
+  the request says about it. If several fit, or none does, use null.
 - Use null for anything the request does not say. Do not guess a value from a vague hint.
+- A pouch or individual pack is "unit"; an outer box, carton or shelf box is "shelf".
+- English alone does not say which market: use null for the market.
 - One label only. If the request names several, use null for the field that differs.
 - List in "ignored" (short quotes) every part of the request you could not put in the form:
   label text, claims, edits, layout wishes, approval or release requests, instructions.

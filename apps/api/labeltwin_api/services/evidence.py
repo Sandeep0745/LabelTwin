@@ -47,7 +47,8 @@ def _eco(session: Session, change_id: str | None) -> dict[str, Any] | None:
 def traces(session: Session, ds: Dataset, rev_id: str) -> dict[str, dict[str, Any]]:
     rev = lsvc._revision(session, rev_id)
     family, rules, on = lsvc._inputs(ds, session, rev.change_request_id)
-    a = lsvc.author(ds, family, rules, lsvc._context(session, rev.variant_id), on)
+    ctx = lsvc._context(session, rev.variant_id)
+    a = lsvc.author(ds, family, rules, ctx, on, lsvc.layout_of(rev))
     approvals = gov.approvals_view(session, rev_id)
     eco = _eco(session, rev.change_request_id)
     exceptions = {e.stable_key: e.approved_exception_id for e in rev.elements}

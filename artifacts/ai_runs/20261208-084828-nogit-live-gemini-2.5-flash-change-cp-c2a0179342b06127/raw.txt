@@ -1,0 +1,17 @@
+{
+  "skus": [
+    "CVC-7020-15-1L",
+    "CVC-7020-15-3L",
+    "CVC-7020-20-1L",
+    "CVC-7020-20-3L"
+  ],
+  "changes": [
+    {
+      "fact": "manufacturer_address",
+      "value": "42 Innovation Park, Kochi, Kerala, India"
+    }
+  ],
+  "ignored": [],
+  "rationale": "The sentence updates the manufacturer address for all CVC-7020 catheters.",
+  "abstain": false
+}

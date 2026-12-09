@@ -1,0 +1,52 @@
+{
+  "run_id": "20261208-084925-nogit-live-gemini-2.5-flash-change-cp-03ace53cabe73fea",
+  "kind": "LIVE",
+  "model": "gemini-2.5-flash",
+  "called_at": "2026-12-08T08:49:25.166938+00:00",
+  "prompt_version": "change-prompt-1",
+  "prompt_hash": "sha256:9f2610daaff5e3ba1999fba130afd3121058a849413f548058cee05fc40f9518",
+  "raw_sha256": "sha256:3b7995bdcf8cd90751991285fa3cb22433b7ad75347b5799a85458d173ca9edc",
+  "request": "All catheters are now sterilised by radiation instead of ethylene oxide",
+  "proposal": {
+    "decision": "PROPOSED",
+    "product_id": "CVC-7020",
+    "skus": [
+      "CVC-7020-15-1L",
+      "CVC-7020-15-3L",
+      "CVC-7020-20-1L",
+      "CVC-7020-20-3L"
+    ],
+    "skus_source": "AGREE",
+    "rows": [
+      {
+        "fact": "sterilization_method",
+        "after": "RADIATION",
+        "fixed": "RADIATION",
+        "ai": "RADIATION",
+        "source": "AGREE",
+        "before": {
+          "CVC-7020-15-1L": "EO",
+          "CVC-7020-15-3L": "EO",
+          "CVC-7020-20-1L": "EO",
+          "CVC-7020-20-3L": "EO"
+        }
+      }
+    ],
+    "change": {
+      "type": "facts",
+      "skus": "all",
+      "set": {
+        "sterilization_method": "RADIATION"
+      }
+    },
+    "findings": [],
+    "ignored": [
+      "instead of ethylene oxide"
+    ],
+    "ai": {
+      "decision": "OK",
+      "rationale": "The sentence updates the sterilization method for all CVC-7020 catheters to radiation.",
+      "findings": []
+    }
+  }
+}

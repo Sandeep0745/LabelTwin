@@ -1,37 +1,30 @@
-// Compliance check of an uploaded label PDF (FR-45, ADR-029). Rule-based and advisory: it shows
-// which required elements were found, missing, altered or could not be read, with the rule behind
-// each one. It never signs, approves or releases anything, and the file is not stored.
-import { useEffect, useMemo, useState } from 'react'
+// Compliance check of an uploaded label: PDF (FR-45, ADR-029) or picture (FR-79, ADR-049). Rule-based
+// and advisory: it shows which required elements were found, missing, different or could not be
+// read, with the rule behind each one. It never signs, approves or releases anything, and the file
+// is not stored.
+import { useEffect, useState } from 'react'
 import { fetchVariants, type Variant } from '../api/labels'
-import {
-  checkUpload,
-  type CheckFinding,
-  type ElementStatus,
-  type UploadCheckResult,
-} from '../api/compliance'
+import { checkUpload, fetchSample, type CheckFinding, type UploadCheckResult } from '../api/compliance'
+import { STATUS } from '../components/check-status'
+import { FileDrop } from '../components/FileDrop'
+import { labelName } from '../components/label-state'
+import { PageMarks } from '../components/PageMarks'
+import { SampleFiles } from '../components/SampleFiles'
+import { elementName } from '../components/scan-verdict'
 import { useSession } from '../components/session-context'
+import { intoView } from '../components/into-view'
 
-const VERDICT_STYLE: Record<UploadCheckResult['verdict'], string> = {
-  BLOCKED: 'bg-red-100 text-red-800 border-red-300',
-  REVIEW_REQUIRED: 'bg-amber-100 text-amber-900 border-amber-300',
-  SELECTED_CHECKS_PASSED: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+const PANEL = 'rounded-lg border border-slate-100 bg-white p-5'
+const FIELD = 'w-full rounded-md border border-slate-300 px-3 py-2'
+const VERDICT: Record<UploadCheckResult['verdict'], { tone: string; title: string }> = {
+  BLOCKED: { tone: 'bg-st-blocked text-[#1c0508]', title: 'Blocked' },
+  REVIEW_REQUIRED: { tone: 'bg-st-waiting text-[#1a0f00]', title: 'A person must review this' },
+  SELECTED_CHECKS_PASSED: { tone: 'bg-st-released text-[#02130d]', title: 'Selected checks passed' },
 }
-const VERDICT_TEXT: Record<UploadCheckResult['verdict'], string> = {
-  BLOCKED: 'Blocked: required content missing or wrong',
-  REVIEW_REQUIRED: 'Review required: some items could not be confirmed',
-  SELECTED_CHECKS_PASSED: 'Selected checks passed (not a compliance determination)',
-}
-const STATUS_STYLE: Record<ElementStatus, string> = {
-  FOUND: 'text-emerald-700',
-  MISSING: 'text-red-700 font-semibold',
-  MISMATCH: 'text-red-700 font-semibold',
-  NOT_APPROVED: 'text-red-700',
-  UNKNOWN: 'text-amber-700',
-}
-const SEVERITY_STYLE: Record<CheckFinding['severity'], string> = {
-  blocking: 'text-red-700',
-  review: 'text-amber-700',
-  info: 'text-slate-500',
+const SEVERITY: Record<CheckFinding['severity'], { text: string; style: string }> = {
+  blocking: { text: 'Blocking', style: 'text-red-700' },
+  review: { text: 'Review', style: 'text-amber-700' },
+  info: { text: 'Info', style: 'text-slate-500' },
 }
 
 const show = (v: unknown): string =>
@@ -46,12 +39,26 @@ const gs1 = (elements: Record<string, string>): string =>
     .sort(([a], [b]) => (AI_ORDER[a] ?? 9) - (AI_ORDER[b] ?? 9) || a.localeCompare(b))
     .map(([ai, v]) => `(${ai})${v}`)
     .join('')
+const printed = (v: unknown): string =>
+  v !== null && typeof v === 'object' ? gs1(v as Record<string, string>) : show(v)
 
 const expectedText = (kind: string, v: unknown): string => {
   if (kind !== 'barcode' || v === null || typeof v !== 'object') return show(v)
   const udi = v as { '01'?: string; requires?: string[] }
   const extra = (udi.requires ?? []).map((ai) => ` + ${AI_NAME[ai] ?? 'AI'} (${ai})`).join('')
   return `GS1 DataMatrix: GTIN (01)${udi['01'] ?? '?'}${extra}`
+}
+
+function summary(r: UploadCheckResult): string {
+  const total = r.elements.length
+  const found = r.elements.filter((e) => e.status === 'FOUND').length
+  const wrong = r.elements.filter((e) => STATUS[e.status].bad).length
+  const open = total - found - wrong
+  const parts = [`${found} of ${total} required elements found`]
+  if (wrong) parts.push(`${wrong} missing or different`)
+  if (open) parts.push(`${open} to confirm by eye`)
+  if (r.verdict === 'SELECTED_CHECKS_PASSED') return `${parts.join(', ')}. This is not a compliance determination.`
+  return `${parts.join(', ')}.${r.file_kind === 'picture' ? ' A picture never passes by itself.' : ''}`
 }
 
 export function ComplianceCheck() {
@@ -62,169 +69,193 @@ export function ComplianceCheck() {
   const [lot, setLot] = useState('')
   const [expiry, setExpiry] = useState('')
   const [file, setFile] = useState<File>()
+  const [sample, setSample] = useState<string>()
   const [result, setResult] = useState<UploadCheckResult>()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const preview = useMemo(() => (file ? URL.createObjectURL(file) : undefined), [file])
-  useEffect(() => () => {
-    if (preview) URL.revokeObjectURL(preview)
-  }, [preview])
+  const [hover, setHover] = useState<string | null>(null)
   useEffect(() => {
     fetchVariants().then(setVariants).catch((e: unknown) => setError(String(e)))
   }, [])
 
-  async function run() {
-    if (!file || busy) return
+  const change = (set: (v: string) => void, value: string) => {
+    set(value)
+    setResult(undefined)
+  }
+
+  /** `load` gives the file: the one the user dropped, or a sample from the API. */
+  async function run(load: () => Promise<File> | File, sampleId?: string) {
+    if (busy) return
     setBusy(true)
     setError('')
     setResult(undefined)
+    setHover(null)
+    setSample(sampleId)
     try {
+      const f = await load()
+      setFile(f)
       setResult(
         await checkUpload({
           variantId: variant,
-          file,
+          file: f,
           changeId: changeId.trim() || undefined,
           lot: lot.trim() || undefined,
           expiry: expiry || undefined,
         }),
       )
     } catch (e) {
-      setError(String(e))
+      setError(String(e).replace('Error: ', ''))
     } finally {
       setBusy(false)
     }
   }
 
-  const elementKeys = new Set(result?.elements.map((e) => e.element_key))
-  const otherFindings = result?.findings.filter(
-    (f) => f.element_key === null || !elementKeys.has(f.element_key),
-  )
-
+  const off = !me || busy
   return (
-    <section className="space-y-4">
+    <section className="space-y-5">
       <div>
-        <h2 className="text-lg font-semibold text-slate-900">Compliance Check (upload)</h2>
-        <p className="text-sm text-slate-500">
-          For: anyone signed in · FR-45 · rule-based, advisory. Upload any label PDF and choose
-          the variant it is for. Each element the approved rules require is looked for in the
-          file; the GS1 barcode is decoded from the page image.
+        <h2>Compliance Check</h2>
+        <p className="mt-1 text-sm text-slate-600">
+          Upload a label as a PDF, a picture or a phone photo. Every element the approved rules require is looked for, and
+          the barcode is read. Fixed rules, no AI; advisory.
         </p>
       </div>
 
-      <fieldset disabled={!me || busy} className="grid gap-3 rounded border border-slate-200 bg-white p-4 text-sm">
-        {!me && <p className="text-amber-700">Sign in to check a file.</p>}
-        <label className="grid gap-1">
-          Label variant
-          <select className="rounded border px-2 py-1" value={variant} onChange={(e) => { setVariant(e.target.value); setResult(undefined) }}>
-            {(variants.length ? variants : [{ variant_id: variant } as Variant]).map((v) => (
-              <option key={v.variant_id} value={v.variant_id}>{v.variant_id}</option>
-            ))}
-          </select>
-        </label>
-        <label className="grid gap-1">
-          Check against a change (optional: change ID from Impact Workspace; blank = rules in effect today)
-          <input className="rounded border px-2 py-1" value={changeId} placeholder="chg-…" onChange={(e) => { setChangeId(e.target.value); setResult(undefined) }} />
-        </label>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="grid gap-1">
-            Lot on the production record (optional)
-            <input className="rounded border px-2 py-1" value={lot} maxLength={20} onChange={(e) => { setLot(e.target.value); setResult(undefined) }} />
-          </label>
-          <label className="grid gap-1">
-            Expiry date on the production record (optional)
-            <input className="rounded border px-2 py-1" type="date" value={expiry} onChange={(e) => { setExpiry(e.target.value); setResult(undefined) }} />
-          </label>
+      <div className={`${PANEL} space-y-4`}>
+        {!me && <p className="rounded-md bg-amber-50 px-3 py-2 text-amber-800">Sign in to check a file.</p>}
+        <div className="grid gap-4 lg:grid-cols-2">
+          <div className="space-y-3 text-sm">
+            <label className="block">
+              <span className="mb-1 block text-slate-600">Which label should it be?</span>
+              <select className={FIELD} disabled={off} value={variant} onChange={(e) => change(setVariant, e.target.value)}>
+                {variants.length === 0 && <option value={variant}>{variant}</option>}
+                {variants.map((v) => (
+                  <option key={v.variant_id} value={v.variant_id}>{v.sku} · {labelName(v)}</option>
+                ))}
+              </select>
+            </label>
+            <details>
+              <summary className="cursor-pointer text-slate-600 hover:text-accent">Lot, use-by date or a planned change (optional)</summary>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                <label className="block">
+                  <span className="mb-1 block text-slate-600">Lot on the production record</span>
+                  <input className={FIELD} disabled={off} value={lot} maxLength={20} onChange={(e) => change(setLot, e.target.value)} />
+                </label>
+                <label className="block">
+                  <span className="mb-1 block text-slate-600">Use-by date on the production record</span>
+                  <input className={FIELD} disabled={off} type="date" value={expiry} onChange={(e) => change(setExpiry, e.target.value)} />
+                </label>
+                <label className="block sm:col-span-2">
+                  <span className="mb-1 block text-slate-600">Rules after this change (ID from Impact Workspace; empty = today)</span>
+                  <input className={FIELD} disabled={off} value={changeId} placeholder="chg-" onChange={(e) => change(setChangeId, e.target.value)} />
+                </label>
+              </div>
+            </details>
+          </div>
+          <FileDrop label={file ? 'Check another file' : 'Label to check'} file={file} disabled={off} onFile={(f) => void run(() => f)} onProblem={setError} />
         </div>
-        <label className="grid gap-1">
-          Label PDF (up to 8 MB; page 1 is checked)
-          <input type="file" accept=".pdf,application/pdf" onChange={(e) => { setFile(e.target.files?.[0]); setResult(undefined) }} />
-        </label>
-        <div>
-          <button type="button" className="rounded bg-slate-900 px-3 py-1.5 text-white disabled:opacity-50" disabled={!file || !me || busy} onClick={() => void run()}>
-            {busy ? 'Checking…' : 'Check label'}
+        <SampleFiles use="check" signedIn={!!me} disabled={off} active={sample} onPick={(id) => void run(() => fetchSample(id, variant), id)} />
+        {file && !result && !busy && (
+          <button type="button" disabled={off} onClick={() => void run(() => (sample ? fetchSample(sample, variant) : file), sample)} className="rounded-md bg-slate-900 px-5 py-2.5 font-semibold text-white disabled:opacity-50">
+            Check label
           </button>
-        </div>
-      </fieldset>
+        )}
+      </div>
 
-      {error && <p className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+      {error && <div role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">{error}</div>}
+      {busy && (
+        <div role="status" className="relative overflow-hidden rounded-lg border border-slate-200 bg-white px-5 py-4 text-slate-700">
+          Reading the file and looking for every required element
+          <span className="sweep absolute bottom-0 left-0 h-1 w-1/4 bg-accent" />
+        </div>
+      )}
 
       {result && (
-        <div className="space-y-4">
-          <div className={`rounded border p-3 text-sm ${VERDICT_STYLE[result.verdict]}`}>
-            <p className="font-semibold">{VERDICT_TEXT[result.verdict]}</p>
-            <p>
-              {result.counts.blocking} blocking · {result.counts.review} review · {result.counts.info} info ·
-              requirements as of {result.requirements_as_of}
-              {result.change_id ? ` after change ${result.change_id}` : ' (in effect today)'} ·{' '}
-              {result.context.sku} {result.context.pack_level} {result.context.market}-{result.context.language}
-            </p>
+        <div ref={intoView} className="scroll-mt-20 space-y-5">
+          <div role="status" className={`rise flex flex-wrap items-baseline gap-x-4 gap-y-1 rounded-lg px-5 py-3 ${VERDICT[result.verdict].tone}`}>
+            <span className="text-2xl font-bold [font-stretch:112%]">{VERDICT[result.verdict].title}</span>
+            <span>{summary(result)}</span>
           </div>
 
-          <div className="grid min-w-0 gap-4 lg:grid-cols-[1fr_16rem]">
-            <div className="min-w-0 overflow-x-auto">
-            <table className="w-full border-collapse text-left text-sm">
-              <thead>
-                <tr className="border-b text-slate-500">
-                  <th className="py-1 pr-2">Required element</th>
-                  <th className="py-1 pr-2">Status</th>
-                  <th className="py-1 pr-2">Expected</th>
-                  <th className="py-1 pr-2">Printed instead</th>
-                  <th className="py-1">Required by</th>
-                </tr>
-              </thead>
-              <tbody>
-                {result.elements.map((e) => (
-                  <tr key={e.element_key} className="border-b align-top">
-                    <td className="py-1 pr-2 font-mono text-xs">{e.element_key}{e.severity === 'review' ? ' (not a rule)' : ''}</td>
-                    <td className={`py-1 pr-2 ${STATUS_STYLE[e.status]}`}>{e.status}</td>
-                    <td className="py-1 pr-2 [overflow-wrap:anywhere]">{expectedText(e.kind, e.expected)}</td>
-                    <td className="py-1 pr-2 [overflow-wrap:anywhere]">{show(e.actual)}</td>
-                    <td className="py-1 text-xs text-slate-600">
-                      {e.rules.length ? e.rules.map((r) => <div key={r.rule}>{r.rule}: {r.citation}</div>) : '—'}
-                    </td>
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+            <figure className="min-w-0">
+              <PageMarks key={result.file_sha256} result={result} hover={hover} />
+              <figcaption className="mt-2 text-sm text-slate-600">
+                {result.marks.length === 0
+                  ? 'This file has another layout than the required label, so the elements are not marked in it.'
+                  : result.file_kind === 'picture'
+                    ? 'Your picture, straightened. Each box is the place where the element belongs.'
+                    : 'Page 1 of your file. Each box is the place where the element belongs.'}
+              </figcaption>
+            </figure>
+            <ul className={`${PANEL} min-w-0 self-start divide-y divide-slate-100`}>
+              {result.elements.map((e) => {
+                const s = STATUS[e.status]
+                const open = s.bad || e.status === 'UNKNOWN'
+                return (
+                  <li key={e.element_key} onMouseEnter={() => setHover(e.element_key)} onMouseLeave={() => setHover(null)} className="flex items-start gap-3 py-2.5 first:pt-0 last:pb-0">
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full" style={{ background: s.color }}>
+                      <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={s.icon} /></svg>
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block font-semibold text-slate-900">{elementName(e.element_key)}</span>
+                      <span className={`block text-sm ${open ? 'text-slate-900' : 'text-slate-600'}`}>{s.text}</span>
+                      {s.bad && show(e.actual) && <span className="block text-sm [overflow-wrap:anywhere] text-slate-600">Printed: {printed(e.actual)}</span>}
+                      {open && e.rules[0] && <span className="block text-sm text-slate-500">{e.rules[0].citation}</span>}
+                    </span>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+
+          <details className={PANEL}>
+            <summary className="cursor-pointer font-semibold text-slate-900">Expected text, rules and all findings</summary>
+            <div className="mt-4 min-w-0 overflow-x-auto">
+              <table className="w-full border-collapse text-left text-sm">
+                <thead>
+                  <tr className="border-b text-slate-500">
+                    <th className="py-1.5 pr-3 font-medium">Required element</th>
+                    <th className="py-1.5 pr-3 font-medium">Expected</th>
+                    <th className="py-1.5 font-medium">Required by</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {result.elements.map((e) => (
+                    <tr key={e.element_key} className="border-b align-top">
+                      <td className="py-1.5 pr-3 text-slate-900">{elementName(e.element_key)}{e.severity === 'review' ? ' (not a rule)' : ''}</td>
+                      <td className="py-1.5 pr-3 [overflow-wrap:anywhere]">{expectedText(e.kind, e.expected)}</td>
+                      <td className="py-1.5 text-slate-600">
+                        {e.rules.length ? e.rules.map((r) => <div key={r.rule}>{r.citation} <span className="font-mono text-xs text-slate-500">{r.rule}</span></div>) : 'No rule'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-            {preview && (
-              <div className="text-xs text-slate-500">
-                <p>Uploaded file (shown from your browser, not stored)</p>
-                <iframe title="Uploaded label" src={preview} className="h-64 w-full rounded border" />
-              </div>
-            )}
-          </div>
-
-          <div>
-            <h3 className="text-sm font-semibold text-slate-900">Findings</h3>
-            <ul className="mt-1 space-y-1 text-sm">
+            <h3 className="mt-5 mb-2 font-semibold text-slate-900">Findings</h3>
+            <ul className="space-y-1.5 text-sm">
               {result.findings.length === 0 && <li className="text-slate-500">None.</li>}
               {result.findings.map((f, i) => (
                 <li key={`${f.check_id}-${f.element_key ?? ''}-${i}`}>
-                  <span className={`font-mono text-xs ${SEVERITY_STYLE[f.severity]}`}>{f.severity.toUpperCase()} {f.check_id}</span>{' '}
-                  {f.element_key && <span className="font-mono text-xs">[{f.element_key}]</span>} {f.message}
+                  <span className={`font-semibold ${SEVERITY[f.severity].style}`}>{SEVERITY[f.severity].text}</span>{' '}
+                  {f.element_key && <span className="text-slate-900">{elementName(f.element_key)}: </span>}{f.message}
                   {(f.expected !== null || f.actual !== null) && (
-                    <span className="text-xs text-slate-500"> · expected {show(f.expected) || '—'} · found {show(f.actual) || '—'}</span>
-                  )}
+                    <span className="text-slate-500"> (expected {show(f.expected) || 'nothing'}, found {show(f.actual) || 'nothing'})</span>
+                  )}{' '}
+                  <span className="font-mono text-xs text-slate-500">{f.check_id}</span>
                 </li>
               ))}
             </ul>
-            {otherFindings && otherFindings.length > 0 && (
-              <p className="mt-1 text-xs text-slate-500">
-                {otherFindings.length} finding(s) concern the file or content no rule requires.
-              </p>
-            )}
-          </div>
-
-          <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-slate-600 md:grid-cols-3">
-            <div><dt className="inline font-semibold">Pages: </dt><dd className="inline">{result.pages}</dd></div>
-            <div><dt className="inline font-semibold">Text layer: </dt><dd className="inline">{result.text_layer ? 'yes' : 'no (no OCR: text UNKNOWN)'}</dd></div>
-            <div><dt className="inline font-semibold">Symbols: </dt><dd className="inline">{result.symbol_mode === 'project' ? 'project schematic symbols, read from pixels' : 'not readable here: confirm by eye'}</dd></div>
-            <div><dt className="inline font-semibold">Lot/expiry compared with: </dt><dd className="inline">{result.production_basis === 'supplied' ? 'the production record you entered' : 'the printed text only'}</dd></div>
-            <div><dt className="inline font-semibold">Barcode: </dt><dd className="inline break-all">{result.decoded?.elements ? gs1(result.decoded.elements) : 'not decoded'}</dd></div>
-            <div><dt className="inline font-semibold">File SHA-256: </dt><dd className="inline break-all font-mono">{result.file_sha256.slice(0, 23)}…</dd></div>
-            <div><dt className="inline font-semibold">Checker: </dt><dd className="inline">{result.checker_version}</dd></div>
-          </dl>
+            <dl className="mt-5 grid gap-x-6 gap-y-1 text-sm text-slate-600 md:grid-cols-2">
+              <div><dt className="inline font-semibold">Rules: </dt><dd className="inline">{result.change_id ? `after change ${result.change_id}, ` : ''}as of {result.requirements_as_of}</dd></div>
+              <div><dt className="inline font-semibold">Text: </dt><dd className="inline">{result.text_layer ? 'from the PDF' : 'read from the picture (OCR)'}</dd></div>
+              <div><dt className="inline font-semibold">Barcode: </dt><dd className="inline break-all">{result.decoded?.elements ? gs1(result.decoded.elements) : 'not decoded'}</dd></div>
+              <div><dt className="inline font-semibold">Lot and use-by date compared with: </dt><dd className="inline">{result.production_basis === 'supplied' ? 'the production record you entered' : 'the printed text only'}</dd></div>
+              <div><dt className="inline font-semibold">File: </dt><dd className="inline font-mono text-xs break-all">{result.file_sha256}</dd></div>
+              <div><dt className="inline font-semibold">Checker: </dt><dd className="inline">{result.checker_version}</dd></div>
+            </dl>
+          </details>
           <p className="text-xs text-slate-500">{result.notice}</p>
         </div>
       )}

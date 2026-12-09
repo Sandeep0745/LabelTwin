@@ -12,7 +12,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from labeltwin.domain.enums import Jurisdiction, RuleStatus
-from labeltwin.rules.loader import DATA_DIR, PROPOSED_DIR, DatasetError, load_proposed_rule
+from labeltwin.rules.loader import DatasetError, load_proposed_rule, proposed_rule_files
 from labeltwin_api.db import get_session
 from labeltwin_api.db import models as m
 from labeltwin_api.routes.errors import not_found
@@ -282,28 +282,30 @@ def list_rules(
 
 @router.get("/rules/proposed")
 def proposed_rules() -> list[dict[str, Any]]:
-    """Reviewed rules that are NOT active (ADR-023); each enters only via a rule_add change.
+    """Reviewed rules that are NOT active (ADR-023); they enter only via a rule_add change (or
+    several at once via rules_add, ADR-038).
     Files that fail the review or fixture checks are listed with the reason, never as usable."""
     out: list[dict[str, Any]] = []
-    for path in sorted((DATA_DIR / PROPOSED_DIR).glob("*.yaml")):
+    for name in proposed_rule_files():
         try:
-            rule = load_proposed_rule(path.name)
+            rule = load_proposed_rule(name)
         except DatasetError as exc:
-            out.append({"rule_file": path.name, "usable": False, "problem": str(exc)})
+            out.append({"rule_file": name, "usable": False, "problem": str(exc)})
             continue
         out.append(
             {
-                "rule_file": path.name,
+                "rule_file": name,
                 "usable": True,
                 "rule": rule.key,
                 "title": rule.title,
                 "jurisdiction": rule.jurisdiction.value,
                 "citation": rule.source.exact_clause,
+                "basis": rule.source.basis,
                 "reviewer_kind": rule.review.reviewer_kind,
                 "content_hash": rule.content_hash,
                 "change": {
                     "type": "rule_add",
-                    "rule_file": path.name,
+                    "rule_file": name,
                     "content_hash": rule.content_hash,
                 },
             }

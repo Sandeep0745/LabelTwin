@@ -55,13 +55,15 @@ export function ReleaseRisk() {
       <div>
         <h2 className="text-lg font-semibold text-slate-900">Release Risk</h2>
         <p className="text-sm text-slate-500">
-          For: RA / QA / anyone signed in · FR-49 · rule-based, advisory. Ranks label variants before release by
+          Rule-based and advisory. Ranks label variants before release by
           signals you can see: open obligations, unknowns, unapproved wording, rule and source changes, look-alike
           sibling packs and verifier findings. A triage order, not a prediction model.
         </p>
       </div>
       {!me && <p className="text-sm text-amber-700">Sign in to see the ranking.</p>}
       {error && <p className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+
+      {me && !report && !error && <p role="status" className="text-sm text-slate-600">Checking every label. This takes a few seconds…</p>}
 
       {report && (
         <>

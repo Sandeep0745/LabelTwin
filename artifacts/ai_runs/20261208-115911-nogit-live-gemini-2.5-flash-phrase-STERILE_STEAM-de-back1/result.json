@@ -1,0 +1,11 @@
+{
+  "run_id": "20261208-115911-nogit-live-gemini-2.5-flash-phrase-STERILE_STEAM-de-back1",
+  "kind": "LIVE",
+  "model": "gemini-2.5-flash",
+  "called_at": "2026-12-08T11:59:11.922075+00:00",
+  "prompt_version": "phrase-draft-1",
+  "prompt_hash": "sha256:aa18e68d4f64f4cca8bc7d3429d031d80bd0d0358981d28fde602436514656cd",
+  "raw_sha256": "sha256:7a4702864497c1144451b8527091ccf1276e8c8e81679ff23c2e8944318b0ce2",
+  "task": "phrase-STERILE_STEAM-de-back1",
+  "phrase": "STERILE_STEAM-de"
+}

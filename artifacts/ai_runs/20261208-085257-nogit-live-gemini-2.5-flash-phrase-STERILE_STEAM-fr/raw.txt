@@ -1,0 +1,6 @@
+{
+  "text": "Stérile. Stérilisé à la vapeur.",
+  "rationale": "Translated the English text following the approved sister pattern using the glossary term 'Stérile' and standard medical French terminology for steam sterilization.",
+  "source_quote": "",
+  "abstain": false
+}

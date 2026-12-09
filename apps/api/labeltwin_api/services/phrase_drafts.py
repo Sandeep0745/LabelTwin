@@ -3,7 +3,9 @@
 request  -> a model (LIVE Gemini only if enabled and under the shared daily cap; otherwise a
             HAND-WRITTEN fixture labelled FIXTURE, else nothing) drafts one phrase in one language,
             grounded on the saved clauses its rules cite. Fixed checks decide NEEDS_REVIEW /
-            REJECTED / ABSTAINED; the FR-47 consistency check is attached as advice.
+            REJECTED / ABSTAINED; the FR-47 consistency check is attached as advice. If they find a
+            problem, or a translation read back into English says something else, the model gets
+            the reasons and tries again, at most 3 times (ADR-047). Every try is kept.
 adopt    -> an engineer or RA puts a NEEDS_REVIEW text (or their edit, re-checked) into the
             library as DRAFT_PENDING_REVIEW. Every label using it now fails verification and the
             release gate (UNAPPROVED_PHRASE), and authored labels go STALE_PHRASES.
@@ -30,13 +32,11 @@ from labeltwin.ai.phrase_draft import (
     PROMPT_VERSION,
     DraftRequest,
     Excerpt,
-    build_prompt,
-    check_response,
     check_text,
     prompt_hash,
-    task_id,
 )
-from labeltwin.ai.provider import AIProvider, FixtureProvider, NullProvider
+from labeltwin.ai.phrase_loop import MAX_ROUNDS, Try, best, run_loop
+from labeltwin.ai.provider import AIProvider, FixtureProvider, NullProvider, ProviderResult
 from labeltwin.authoring.phrase_overlay import OverlayEntry, apply_overlay
 from labeltwin.authoring.slots import METHOD_MAP
 from labeltwin.domain.catalog import PhraseText
@@ -47,7 +47,7 @@ from labeltwin_api.ai_gemini import GeminiUnavailable
 from labeltwin_api.config import Settings
 from labeltwin_api.db import models as m
 from labeltwin_api.services import ledger
-from labeltwin_api.services.aodcl import choose_provider, live_calls_today
+from labeltwin_api.services.aodcl import ai_mode, choose_provider, live_calls_today
 from labeltwin_api.services.workflow import WorkflowError
 
 FIXTURES = CORPUS_DIR / "phrase_fixtures"
@@ -167,24 +167,41 @@ def _glossary_lines(language: str) -> tuple[str, ...]:
     return tuple(lines)
 
 
+def _sister_text(ds: Dataset, phrase_key: str, language: str) -> str:
+    """The approved wording for another value of the same fact (e.g. ethylene oxide), if any."""
+    for methods in METHOD_MAP.values():
+        keys = [phrase for phrase, _ in methods.values()]
+        for key in keys if phrase_key in keys else []:
+            sister = ds.library.phrase(key)
+            text = sister.translations.get(language) if sister else None
+            if key != phrase_key and text and text.status == "APPROVED_FOR_DEMO":
+                return text.text
+    return ""
+
+
 def draft_request(ds: Dataset, phrase_key: str, language: str, note: str) -> DraftRequest:
     phrase = ds.library.phrase(phrase_key)
     if phrase is None:
         raise WorkflowError(404, "NOT_FOUND", f"phrase {phrase_key!r} not found")
     english = phrase.translations.get("en")
-    if english is None:
-        raise WorkflowError(409, "NO_ENGLISH_TEXT", f"{phrase_key} has no English text")
+    if language != "en" and (english is None or english.status != "APPROVED_FOR_DEMO"):
+        raise WorkflowError(
+            409,
+            "NO_ENGLISH_TEXT",
+            f"{phrase_key} has no approved English text: draft it and have an RA approve it first",
+        )
     current = phrase.translations.get(language)
     return DraftRequest(
         phrase_key=phrase_key,
         purpose=phrase.purpose,
         language=language,
-        english_text=english.text,
+        english_text=english.text if english else "",
         current_text=current.text if current else None,
         current_status=current.status if current else None,
         excerpts=tuple(grounding(ds, phrase_key)),
         glossary=_glossary_lines(language),
         note=note,
+        example=_sister_text(ds, phrase_key, language) if current is None else "",
     )
 
 
@@ -219,6 +236,17 @@ def view(session: Session, row: m.PhraseDraft) -> dict[str, Any]:
         "rationale": c.get("rationale", ""),
         "source_quote": c.get("source_quote", ""),
         "findings": c.get("findings", []),
+        "rounds": [
+            {k: v for k, v in r.items() if k != "raw_output"}
+            | {
+                "back": {k: v for k, v in r["back"].items() if k != "raw_output"}
+                if r["back"]
+                else None
+            }
+            for r in c.get("rounds", [])  # drafts from before the loop (ADR-047) have none
+        ],
+        "shown_round": c.get("shown_round"),
+        "max_rounds": MAX_ROUNDS,
         "translation_check": c.get("translation_check"),
         "current": c.get("current"),
         "note": row.note,
@@ -262,15 +290,14 @@ def listing(session: Session, ds: Dataset, settings: Settings) -> dict[str, Any]
         select(m.PhraseDraft).order_by(m.PhraseDraft.created_at.desc(), m.PhraseDraft.id)
     ).all()
     languages = sorted({lang for mk in ds.family.markets for lang in mk.languages})
-    live = settings.ai_requests_enabled and bool(settings.gemini_api_key)
     return {
         "phrases": phrases,
         "languages": languages,
         "drafts": [view(session, r) for r in rows],
         "ai": {
-            "mode": "LIVE" if live else "OFFLINE (hand-written fixtures, else no proposal)",
+            "mode": ai_mode(session, settings),
             "live_calls_today": live_calls_today(session),
-            "daily_cap": settings.ai_daily_call_cap if live else 0,
+            "daily_cap": settings.ai_daily_call_cap if settings.ai_requests_enabled else 0,
             "prompt_version": PROMPT_VERSION,
         },
         "notice": NOTICE,
@@ -278,6 +305,30 @@ def listing(session: Session, ds: Dataset, settings: Settings) -> dict[str, Any]
 
 
 # ---- actions ----
+
+
+def _round(t: Try) -> dict[str, Any]:
+    back = t.back
+    return {
+        "no": t.no,
+        "provider_kind": t.result.kind,
+        "text": t.check.text,
+        "decision": t.check.decision,
+        "problems": [{"code": code, "detail": detail} for code, detail in t.problems],
+        "prompt_hash": prompt_hash(t.prompt),
+        "raw_output": t.result.raw_text,
+        "back": (
+            {
+                "provider_kind": back.result.kind,
+                "text": back.answer.text if back.answer else None,
+                "verdict": back.comparison.verdict if back.comparison else "NOT_CHECKED",
+                "prompt_hash": prompt_hash(back.prompt),
+                "raw_output": back.result.raw_text,
+            }
+            if back
+            else None
+        ),
+    }
 
 
 def request(
@@ -291,29 +342,28 @@ def request(
     provider: AIProvider | None = None,
 ) -> dict[str, Any]:
     req = draft_request(ds, phrase_key, language, note)
-    prompt = build_prompt(req)
-    chosen = provider or choose_provider(session, settings, FixtureProvider(FIXTURES))
-    try:
-        result = chosen.propose(task_id(req), prompt)
-    except GeminiUnavailable:
-        result = NullProvider().propose(task_id(req), prompt)
-    if result.kind == "NULL":
-        check: dict[str, Any] = {
-            "decision": "ABSTAINED",
-            "text": None,
-            "rationale": "",
-            "source_quote": "",
-            "findings": [
-                {
-                    "code": "NO_PROPOSAL",
-                    "severity": "info",
-                    "detail": "AI requests are off or the model was unavailable, and there is "
-                    "no hand-written fixture for this phrase and language",
-                }
-            ],
-        }
-    else:
-        check = check_response(result.raw_text, req).as_dict()
+    live_calls = 0
+
+    def propose(task: str, prompt: str) -> ProviderResult:
+        nonlocal live_calls
+        # Chosen per call: the shared daily cap may be reached in the middle of the loop.
+        chosen = provider or choose_provider(
+            session, settings, FixtureProvider(FIXTURES), unsaved_calls=live_calls
+        )
+        try:
+            result = chosen.propose(task, prompt)
+        except GeminiUnavailable:
+            result = NullProvider().propose(task, prompt)
+        live_calls += result.kind == "LIVE"
+        return result
+
+    tries = run_loop(req, load_glossary(), propose)
+    shown = best(tries)
+    prompt, result = shown.prompt, shown.result
+    check: dict[str, Any] = shown.check.as_dict()
+    check["rounds"] = [_round(t) for t in tries]
+    check["shown_round"] = shown.no
+    check["live_calls"] = live_calls
     check["translation_check"] = _translation_check(ds, phrase_key, language, check["text"])
     check["current"] = (
         {"text": req.current_text, "status": req.current_status}
@@ -326,7 +376,7 @@ def request(
         language=language,
         status="PROPOSED",
         decision=check["decision"],
-        provider_kind=result.kind,
+        provider_kind="LIVE" if live_calls else result.kind,
         provider=result.provider,
         model=result.model,
         prompt_version=PROMPT_VERSION,
@@ -358,6 +408,17 @@ def request(
             "grounding": [e.ref for e in req.excerpts],
             "decision": row.decision,
             "finding_codes": [f["code"] for f in check["findings"]],
+            "rounds": [
+                {
+                    "no": r["no"],
+                    "provider_kind": r["provider_kind"],
+                    "decision": r["decision"],
+                    "problems": [p["code"] for p in r["problems"]],
+                    "raw_output_sha256": _text_hash(r["raw_output"]),
+                    "back_verdict": r["back"]["verdict"] if r["back"] else None,
+                }
+                for r in check["rounds"]
+            ],
         },
     )
     session.commit()

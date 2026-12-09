@@ -66,7 +66,9 @@ def one_run(tmp: Path, ds: object, pw_hash: str) -> tuple[float, float]:
     app.dependency_overrides[get_session] = _session
     app.dependency_overrides[get_dataset] = lambda: ds
     app.dependency_overrides[get_store] = lambda: LocalArtifactStore(tmp / "store")
-    app.dependency_overrides[get_settings] = lambda: Settings(app_env="test")
+    app.dependency_overrides[get_settings] = lambda: Settings(
+        app_env="test", ai_requests_enabled=False
+    )
     with TestClient(app, headers=CSRF) as c:
 
         def as_user(uid: str) -> None:

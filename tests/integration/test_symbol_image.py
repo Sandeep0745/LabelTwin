@@ -1,19 +1,17 @@
-"""Wrong symbol image under the correct caption is caught from the pixels (review fix 2, ADR-022).
+"""A wrong or damaged symbol picture is caught from the pixels (review fix 2, ADR-022, ADR-038).
 
-Before ADR-022 every symbol was drawn with the same placeholder mark, so only the caption could be
-checked. Each symbol now has its own schematic pattern (vector shapes, no text) and the verifier
-reads the pattern back from the rendered image (FR-40, FR-43 symbol part).
+Each symbol is drawn with vector shapes, never text, and the verifier compares the rendered image
+with the expected drawing (FR-40, FR-43 symbol part). The text beside a symbol cannot vouch for it.
 """
-
-import itertools
 
 import pymupdf
 import pytest
 
-from labeltwin.authoring.symbols import symbol_pattern
+from labeltwin.authoring.symbols import drawable, glyph, outline, symbol_size
 from labeltwin.compiler.model import VariantContext
 from labeltwin.evaluation import mutations as M
 from labeltwin.rules.loader import Dataset
+from labeltwin.verification.symbol_image import read_symbol
 from labeltwin.verification.verify import verify_label
 from tests.integration.test_authoring_verification import PROD, Case, approved, ds, make
 
@@ -42,16 +40,53 @@ def checks(c: Case, pdf: bytes, known: list[str]) -> dict[str, list[dict[str, ob
     return out
 
 
-def test_library_symbols_have_distinct_patterns(ds: Dataset) -> None:
-    """Any two library symbols differ in at least 3 of the 16 cells."""
-    keys = [s.key for s in ds.library.symbols]
-    assert all(symbol_pattern(k) for k in keys)
-    for a, b in itertools.combinations(keys, 2):
-        assert len(symbol_pattern(a) ^ symbol_pattern(b)) >= 3, (a, b)
+def test_every_library_symbol_has_a_drawing(ds: Dataset) -> None:
+    """A library symbol without a drawing would block drafting, so none may be missing."""
+    assert {s.key for s in ds.library.symbols} == set(drawable())
+
+
+def test_ce_mark_is_at_least_5_mm_high(ds: Dataset) -> None:
+    """MDR Annex V, point 3."""
+    c = make(ds, *EU_UNIT)
+    box = next(p.symbol_bbox for p in c.label.layout.placed if p.element_key == "CE_MARK")
+    assert box is not None and box[3] - box[1] >= 5 * 72 / 25.4 - 1e-6
+
+
+def test_symbols_are_pictures_not_text(ds: Dataset) -> None:
+    """The text layer holds no symbol names, letters or placeholders in brackets."""
+    printed = words(make(ds, *EU_UNIT).label.pdf)
+    assert not {"CE", "MD", "LOT", "EC", "REP"} & set(printed)
+    assert not any(w.startswith("[") for w in printed)
+
+
+@pytest.mark.parametrize("symbol", sorted(k for k in drawable() if len(glyph(k).shapes) > 1))
+def test_a_symbol_with_any_part_missing_is_rejected(symbol: str) -> None:
+    """E.g. the bar of a prohibition sign, or one letter: not averaged away by the rest."""
+    w, h = symbol_size(symbol)
+    box = (5.3, 5.7, 5.3 + w, 5.7 + h)
+    parts = list(outline(symbol, box))
+    for left_out in [None, *range(len(parts))]:
+        with pymupdf.open() as doc:
+            page = doc.new_page(width=w + 20, height=h + 20)
+            for i, s in enumerate(parts):
+                if i == left_out:
+                    continue
+                shape = page.new_shape()
+                shape.draw_polyline([pymupdf.Point(*p) for p in s.points])
+                shape.finish(
+                    color=(0, 0, 0) if s.stroke else None,
+                    fill=None if s.stroke else (0, 0, 0),
+                    width=s.stroke or 0,
+                    closePath=s.closed,
+                    lineCap=1,
+                    lineJoin=1,
+                )
+                shape.commit()
+            assert read_symbol(page, symbol, box).matches is (left_out is None), left_out
 
 
 def test_every_clean_variant_reads_its_symbols_back(ds: Dataset) -> None:
-    """No false alarm: all 32 variants, every symbol pattern read back as drawn."""
+    """No false alarm: all 32 variants, every symbol read back as drawn."""
     lib = approved(ds.library)
     seen = 0
     for v in ds.family.variant_contexts():

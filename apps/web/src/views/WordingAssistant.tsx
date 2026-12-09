@@ -10,9 +10,11 @@ import {
   fetchPhraseDrafts,
   requestDraft,
   withdrawDraft,
+  type DraftRound,
   type PhraseDraft,
   type PhraseDraftList,
 } from '../api/phraseDrafts'
+import { hashParam } from '../api/labels'
 import { useSession } from '../components/session-context'
 
 const STATUS_STYLE: Record<string, string> = {
@@ -28,6 +30,33 @@ function Chip({ text }: { text: string }) {
     <span className={`rounded border px-1.5 py-0.5 font-mono text-xs ${STATUS_STYLE[text] ?? 'border-slate-300 bg-white text-slate-700'}`}>
       {text}
     </span>
+  )
+}
+
+function Rounds({ d }: { d: PhraseDraft }) {
+  const answered = d.rounds.filter((r) => r.provider_kind !== 'NULL')
+  if (answered.length === 0) return null
+  const backText = (r: DraftRound) =>
+    r.back === null ? null
+    : r.back.text === null ? 'Not read back into English: no model answered.'
+    : `Read back into English (the reader did not see the English): “${r.back.text}” · ${r.back.verdict === 'NO_DIFFERENCE_FOUND' ? 'no difference found by the fixed checks' : 'the meaning may differ'}`
+  return (
+    <details className="rounded border border-violet-200 bg-violet-50/40 p-2 text-xs" open={answered.length > 1}>
+      <summary className="cursor-pointer font-medium text-slate-900">
+        {answered.length === 1 ? '1 try' : `${answered.length} tries; try ${d.shown_round} is shown above`} (at most {d.max_rounds}): if the checks find a problem, the AI gets the reasons and tries again
+      </summary>
+      <ol className="mt-1 space-y-1">
+        {answered.map((r) => (
+          <li key={r.no}>
+            <b>Try {r.no}:</b> {r.text ?? 'no text'}
+            {backText(r) && <div className={r.back?.verdict === 'REVIEW' ? 'text-amber-800' : 'text-slate-600'}>{backText(r)}</div>}
+            {r.problems.map((p, i) => (
+              <div key={`${p.code}-${i}`} className="text-red-800">{p.detail} <span className="font-mono">({p.code})</span></div>
+            ))}
+          </li>
+        ))}
+      </ol>
+    </details>
   )
 }
 
@@ -59,7 +88,7 @@ function DraftCard({ d, onDone }: { d: PhraseDraft; onDone: (d: PhraseDraft) => 
         <span className="font-mono">{d.language}</span>
         <Chip text={d.decision} />
         <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-xs text-white">{d.status}</span>
-        <span className={`text-xs ${d.provider_kind === 'LIVE' ? 'text-violet-700' : 'text-amber-700'}`}>
+        <span className={`text-xs ${d.provider_kind === 'LIVE' || d.provider_kind === 'RECORDED' ? 'text-violet-700' : 'text-amber-700'}`}>
           {d.provider_label}{d.model ? ` · ${d.model}` : ''}
         </span>
         <span className="ml-auto font-mono text-xs text-slate-400">{d.id} · {d.created_by}</span>
@@ -94,10 +123,11 @@ function DraftCard({ d, onDone }: { d: PhraseDraft; onDone: (d: PhraseDraft) => 
           ))}
         </ul>
       )}
+      <Rounds d={d} />
       {d.translation_check && (
         <details className="text-xs">
           <summary className="cursor-pointer text-slate-600">
-            Translation consistency (FR-47, advisory): {d.translation_check.verdict} · {d.translation_check.findings.length} finding(s)
+            Translation consistency (advisory): {d.translation_check.verdict} · {d.translation_check.findings.length} finding(s)
           </summary>
           <ul className="list-disc pl-5">
             {d.translation_check.findings.map((f, i) => (
@@ -153,8 +183,9 @@ function DraftCard({ d, onDone }: { d: PhraseDraft; onDone: (d: PhraseDraft) => 
 export function WordingAssistant() {
   const { me } = useSession()
   const [data, setData] = useState<PhraseDraftList>()
-  const [key, setKey] = useState('')
-  const [lang, setLang] = useState('de')
+  // The Impact Workspace links here with the missing phrase and language.
+  const [key, setKey] = useState(() => hashParam('phrase') ?? '')
+  const [lang, setLang] = useState(() => hashParam('lang') ?? 'de')
   const [note, setNote] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -196,7 +227,7 @@ export function WordingAssistant() {
       <div>
         <h2 className="text-lg font-semibold text-slate-900">Wording Assistant</h2>
         <p className="text-sm text-slate-500">
-          For: engineer / RA · FR-64 · AI-assisted, human-approved. AI drafts a phrase wording or translation from the
+          AI-assisted, human-approved. AI drafts a phrase wording or translation from the
           saved clause its rules cite, the reviewed English text and the glossary. Fixed checks reject claims, invented
           quotes and untranslated text. An adopted text is a DRAFT that blocks every label using it until a different RA
           approves it.
@@ -267,6 +298,18 @@ export function WordingAssistant() {
                 Note for the model (optional, treated as data)
                 <input className="rounded border px-2 py-1" maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
               </label>
+              <button
+                type="button"
+                className="py-1.5 text-xs text-violet-700 underline"
+                onClick={() => {
+                  // The exact input of a committed Gemini run, so its saved answer can be replayed offline.
+                  setKey('MR_CONDITIONAL_STATEMENT')
+                  setLang('de')
+                  setNote('German label planned for the MR Conditional catheter')
+                }}
+              >
+                Example with a saved Gemini answer
+              </button>
               <button className="rounded bg-slate-900 px-3 py-1.5 text-white disabled:opacity-50" disabled={busy || !key} onClick={() => void ask()}>
                 {busy ? 'Drafting…' : 'Draft wording'}
               </button>

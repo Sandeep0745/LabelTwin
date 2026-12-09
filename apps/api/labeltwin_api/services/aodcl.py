@@ -20,8 +20,14 @@ from labeltwin.compiler.model import RuleSet, VariantContext
 from labeltwin.compiler.simulate import compile_variant
 from labeltwin.rules.dsl import Predicate
 from labeltwin.rules.loader import Dataset
-from labeltwin_api.ai_gemini import GeminiProvider, GeminiUnavailable
-from labeltwin_api.ai_recorded import RECORDED, RecordedProvider, RecordingUnavailable
+from labeltwin_api.ai_gemini import PLACEHOLDER_MODELS, GeminiProvider, GeminiUnavailable
+from labeltwin_api.ai_recorded import (
+    RECORDED,
+    LiveProvider,
+    RecordedProvider,
+    RecordingUnavailable,
+    ReplayProvider,
+)
 from labeltwin_api.config import Settings
 from labeltwin_api.db import models as m
 from labeltwin_api.services import ledger
@@ -82,7 +88,12 @@ def live_calls_today(session: Session) -> int:
     """LIVE model calls since midnight UTC, across every AI feature (one shared daily cap)."""
     today = datetime.now(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
     total = 0
-    for table in (m.AICandidate, m.PhraseDraft, m.BackTranslation, m.LabelPrompt):
+    for table in (
+        m.AICandidate,
+        m.BackTranslation,
+        m.LabelPrompt,
+        m.ChangePrompt,
+    ):
         total += (
             session.scalar(
                 select(func.count())
@@ -91,20 +102,52 @@ def live_calls_today(session: Session) -> int:
             )
             or 0
         )
-    return total
+    # One layout suggestion or wording draft can make several calls (ADR-044, ADR-047); rows from
+    # before the loops made one.
+    layouts = session.scalars(
+        select(m.LayoutSuggestion.result_json).where(
+            m.LayoutSuggestion.provider_kind == "LIVE", m.LayoutSuggestion.created_at >= today
+        )
+    )
+    drafts = session.scalars(
+        select(m.PhraseDraft.check_json).where(
+            m.PhraseDraft.provider_kind == "LIVE", m.PhraseDraft.created_at >= today
+        )
+    )
+    return total + sum(int(body.get("live_calls", 1)) for body in [*layouts, *drafts])
+
+
+def ai_mode(session: Session, settings: Settings) -> str:
+    """LIVE, or OFFLINE with what is missing, for the status lines. Never shows the key."""
+    if not settings.ai_requests_enabled:
+        return "OFFLINE (recorded real answers, else hand-written fixtures, else no suggestion)"
+    if not settings.gemini_api_key or settings.gemini_model in PLACEHOLDER_MODELS:
+        return "OFFLINE (AI is on, but GEMINI_API_KEY or GEMINI_MODEL is not set in .env)"
+    cap = settings.ai_daily_call_cap
+    if cap <= 0:
+        return "OFFLINE (AI is on, but AI_DAILY_CALL_CAP is 0 in .env)"
+    if live_calls_today(session) >= cap:
+        return f"OFFLINE (today's limit of {cap} live calls is used up)"
+    return "LIVE"
 
 
 def choose_provider(
-    session: Session, settings: Settings, fallback: AIProvider | None = None
+    session: Session,
+    settings: Settings,
+    fallback: AIProvider | None = None,
+    unsaved_calls: int = 0,
 ) -> AIProvider:
-    """LIVE only when explicitly enabled, configured and under the daily cap; otherwise the
-    hand-written FIXTURE for the task (labelled as such), else NULL (abstain)."""
-    if settings.ai_requests_enabled and live_calls_today(session) < settings.ai_daily_call_cap:
+    """LIVE only when explicitly enabled, configured and under the daily cap; otherwise a
+    RECORDED real answer to exactly this prompt (ADR-040), else the hand-written FIXTURE for the
+    task (both labelled as such), else NULL (abstain).
+    `unsaved_calls`: LIVE calls this request already made, which have no row yet."""
+    used = live_calls_today(session) + unsaved_calls
+    if settings.ai_requests_enabled and used < settings.ai_daily_call_cap:
         try:
-            return GeminiProvider(settings.gemini_api_key, settings.gemini_model)
+            return LiveProvider(GeminiProvider(settings.gemini_api_key, settings.gemini_model))
         except GeminiUnavailable:
             pass
-    return fallback or FixtureProvider()
+    return ReplayProvider(fallback or FixtureProvider())
 
 
 def run(

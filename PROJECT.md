@@ -16,7 +16,7 @@ This is the agreed **WHAT, WHY, HOW, PRIORITY, TEST, and RELEASE CRITERIA** for 
 
 - **P0 / must:** working obligation compiler and change-impact workflow, trustworthy scoped checks, label draft, reviewer-controlled demo release, trace pack, baseline comparison, and failure demonstration. Reserve a small, clearly marked **AI shadow-mode** demonstration only after the G1 vertical-slice gate; it must never gate the core build.
 - **P1 / after the vertical slice:** evidence-grounded **AI Obligation Discovery + Counterexample Lab (AODCL)** with source spans, candidate rule DSL, contrastive tests and RA approval; broader OCR, glossary and visual checks; second regulatory-change story; richer benchmarking.
-- **P2 / roadmap:** production connectors, full regulatory crawler, predictive recall ML, YOLO training, AR, line-side camera, unrestricted global regulation coverage and production Part 11 validation.
+- **P2 / roadmap:** production connectors, full regulatory crawler, predictive recall ML, YOLO training, AR glasses and fixed line-side camera (a camera demo on a laptop exists since 8 Dec, ADR-048), unrestricted global regulation coverage and production Part 11 validation.
 - **Freeze rule:** No new P1/P2 work until P0's end-to-end acceptance test passes. **Feature freeze 6 December.**
 - **Grounding labels:** `[SOURCE]` observed in the official brief or shortlisted proposal; `[VERIFIED]` independently checked public reference; `[RESEARCH]` reported in the team's prior research; `[ASSUMPTION]` implementation choice or illustrative device condition; `[TARGET]` not yet achieved; `[MEASURED]` only after a reproducible test has been run and logged.
 - **Safety boundary shown on every demo screen:** *“Engineering prototype using synthetic/public test data. Checks selected, reviewed rules only. Not validated for regulated use and does not certify medical-device compliance.”*
@@ -184,7 +184,7 @@ No published TELIPORT jury weights or historical team scores are available; don'
 | **P0 core** | Snapshot/versioned product facts; 10 carefully verified starter rules + fixtures; compiler and 4-way closure; impact view; constrained renderer; GS1 DataMatrix/HRI actual decode; basic compliance checks; RA/QA demo approval gate; source trace + evidence JSON/PDF; where-used baseline; fault demo; frozen evaluation manifest |
 | **P1** | **AODCL on two curated public regulatory excerpts**: grounded candidate rule/obligation + matched source span + contrastive fixtures + abstention + RA approval; rule library growth toward ~20 verified rules if time; separate EU change scenario; OCR/symbol checks, glossary, visual redline and stronger benchmark |
 | **Stretch** | ~30–40 rules, 300 labels/600 faults, 60 change events, external expert review, volunteer review-time experiment, extra packaging level or what-if UI |
-| **Roadmap** | Real manufacturer connectors; validated Part 11/QMS implementation; licensed/complete global rule library; predictive failure ML; continuous crawling; AR/line camera; Japan/China; self-hosted enterprise LLM; Neo4j mirror |
+| **Roadmap** | Real manufacturer connectors; validated Part 11/QMS implementation; licensed/complete global rule library; predictive failure ML; continuous crawling; AR glasses/fixed line camera (laptop camera demo: ADR-048); Japan/China; self-hosted enterprise LLM; Neo4j mirror |
 
 **Fallback that preserves competition value:** If P1 is behind schedule, ship a smaller **Label-as-Code + obligation compiler** with 10 source-qualified rules and excellent change-impact ablations. A completed, measured prototype beats an unfinished 40-rule feature checklist.
 
@@ -1680,7 +1680,7 @@ C14 stays first in every scheme. Its lowest margin (6.0 points) is under feasibi
 - **Real code + real data:** GUDID attribute ingestion (openFDA/AccessGUDID); GS1 parsing and check digits; rule compiler; closure diff; rendering; barcode encode/decode; OCR; audit ledger; approvals; trace pack.
 - **Real code + synthetic data:** EU attributes (Basic UDI-DI, NB number, EC REP), packaging hierarchy beyond GUDID, phrase library, translations (EN/DE/FR authored with care, flagged "not linguist-validated"), PLM revisions, ECOs.
 - **Simulated:** SAP/Windchill/Teamcenter/Veeva connectors (file adapters with the same interface), regulatory feed (a curated "new clause" file).
-- **Conceptual / roadmap:** line-side camera, AR, Japan/China rule packs, ML risk prediction, validated Part 11 deployment, self-hosted LLM in a customer VPC.
+- **Conceptual / roadmap:** fixed line-side camera, AR glasses (a laptop camera demo exists, ADR-048), Japan/China rule packs, ML risk prediction, validated Part 11 deployment, self-hosted LLM in a customer VPC.
 
 ##### 6.3 Risk register for the top four
 

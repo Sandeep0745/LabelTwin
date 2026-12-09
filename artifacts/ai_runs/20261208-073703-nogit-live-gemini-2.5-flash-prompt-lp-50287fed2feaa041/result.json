@@ -1,0 +1,66 @@
+{
+  "run_id": "20261208-073703-nogit-live-gemini-2.5-flash-prompt-lp-50287fed2feaa041",
+  "kind": "LIVE",
+  "model": "gemini-2.5-flash",
+  "called_at": "2026-12-08T07:37:03.695673+00:00",
+  "prompt_version": "label-prompt-2",
+  "prompt_hash": "sha256:11b56cd59a13568647a7b480d140d3a2cb70d5bc1aa2448c28bdcd098d443611",
+  "raw_sha256": "sha256:79e7938b9f2aab82829b0c585fb908be898406f20e856eef0b2470febeaccba2",
+  "request": "Could you prepare the US English shelf box label for the 20 cm single lumen catheter?",
+  "catalogue": "data files: both demo families, no change requests",
+  "resolution": {
+    "decision": "RESOLVED",
+    "variant_id": "CVC-7020-20-1L:shelf:US-en",
+    "candidates": [
+      "CVC-7020-20-1L:shelf:US-en"
+    ],
+    "change_id": null,
+    "fields": {
+      "sku": {
+        "value": "CVC-7020-20-1L",
+        "fixed": "CVC-7020-20-1L",
+        "ai": "CVC-7020-20-1L",
+        "source": "AGREE"
+      },
+      "product": {
+        "value": "CVC-7020",
+        "fixed": "CVC-7020",
+        "ai": null,
+        "source": "FIXED_ONLY"
+      },
+      "pack_level": {
+        "value": "shelf",
+        "fixed": "shelf",
+        "ai": "shelf",
+        "source": "AGREE"
+      },
+      "market": {
+        "value": "US",
+        "fixed": "US",
+        "ai": "US",
+        "source": "AGREE"
+      },
+      "language": {
+        "value": "en",
+        "fixed": "en",
+        "ai": "en",
+        "source": "AGREE"
+      },
+      "change_id": {
+        "value": null,
+        "fixed": null,
+        "ai": null,
+        "source": "NONE"
+      }
+    },
+    "findings": [],
+    "ignored": [
+      "Could you prepare the ... label"
+    ],
+    "ai": {
+      "decision": "OK",
+      "rationale": "The request specifies the US English shelf box label for the 20 cm single lumen catheter, which corresponds to SKU CVC-7020-20-1L.",
+      "findings": []
+    }
+  }
+}

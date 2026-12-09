@@ -1,27 +1,47 @@
-import { useEffect, useState } from 'react'
-import { fetchHealth, type Health } from './api/health'
+import { useEffect, useState, type ReactNode } from 'react'
+import { fetchHealth, type HealthState } from './api/health'
+import { AlertPill } from './components/AlertPill'
+import { Logo } from './components/Logo'
 import { SafetyBanner } from './components/SafetyBanner'
 import { SessionBox, SessionProvider } from './components/Session'
-import { StatusBadge } from './components/StatusBadge'
+import { AgentRunView } from './views/AgentRun'
+import { AiLab } from './views/AiLab'
+import { ArtworkCompare } from './views/ArtworkCompare'
+import { BenchmarkDashboard } from './views/BenchmarkDashboard'
+import { ChangeForecast } from './views/ChangeForecast'
+import { ComplianceCheck } from './views/ComplianceCheck'
+import { Home } from './views/Home'
 import { ImpactWorkspace } from './views/ImpactWorkspace'
 import { LabelStudio } from './views/LabelStudio'
-import { AiLab } from './views/AiLab'
-import { ComplianceCheck } from './views/ComplianceCheck'
-import { ArtworkCompare } from './views/ArtworkCompare'
-import { TranslationCheck } from './views/TranslationCheck'
-import { SourceRecheck } from './views/SourceRecheck'
-import { ReleaseRisk } from './views/ReleaseRisk'
-import { WordingAssistant } from './views/WordingAssistant'
-import { BenchmarkDashboard } from './views/BenchmarkDashboard'
 import { LineCheck } from './views/LineCheck'
+import { LiveScanner } from './views/LiveScanner'
+import { ReleaseRisk } from './views/ReleaseRisk'
 import { ReviewEvidence } from './views/ReviewEvidence'
+import { RegulationWatch } from './views/RegulationWatch'
+import { SystemStatus } from './views/SystemStatus'
+import { TranslationCheck } from './views/TranslationCheck'
 import { ValidationView } from './views/ValidationView'
-import { VIEWS, type ViewDef } from './views/registry'
+import { WordingAssistant } from './views/WordingAssistant'
+import { GROUPS, VIEWS } from './views/registry'
 
-type HealthState =
-  | { kind: 'loading' }
-  | { kind: 'ok'; data: Health }
-  | { kind: 'down'; error: string }
+const SCREENS: Record<string, () => ReactNode> = {
+  agents: AgentRunView,
+  impact: ImpactWorkspace,
+  studio: LabelStudio,
+  validation: ValidationView,
+  review: ReviewEvidence,
+  check: ComplianceCheck,
+  compare: ArtworkCompare,
+  translations: TranslationCheck,
+  sources: RegulationWatch,
+  risk: ReleaseRisk,
+  forecast: ChangeForecast,
+  wording: WordingAssistant,
+  ai: AiLab,
+  benchmarks: BenchmarkDashboard,
+  line: LineCheck,
+  scan: LiveScanner,
+}
 
 function useHash(): string {
   // '#studio?rev=…' -> 'studio'; views read their own parameters
@@ -49,93 +69,20 @@ function useHealth(): HealthState {
   return state
 }
 
-function ApiPill({ health }: { health: HealthState }) {
-  const [label, cls] =
+function SystemLink({ health }: { health: HealthState }) {
+  const [label, dot] =
     health.kind === 'loading'
-      ? ['API: checking…', 'bg-slate-100 text-slate-600']
+      ? ['Checking the system…', 'bg-slate-400']
       : health.kind === 'down'
-        ? ['API: unreachable', 'bg-red-100 text-red-800']
+        ? ['API unreachable', 'bg-st-blocked']
         : health.data.status === 'ok'
-          ? ['API: ok', 'bg-emerald-100 text-emerald-800']
-          : ['API: degraded', 'bg-amber-100 text-amber-800']
-  return <span className={`rounded-full px-3 py-1 text-xs font-medium ${cls}`}>{label}</span>
-}
-
-function StatusView({ health }: { health: HealthState }) {
+          ? [health.data.ai_requests_enabled ? 'System ok · AI requests on' : 'System ok · AI requests off', 'bg-st-released']
+          : ['System degraded', 'bg-st-waiting']
   return (
-    <section className="space-y-6">
-      <div>
-        <h2 className="text-lg font-semibold text-slate-900">System status</h2>
-        <p className="text-sm text-slate-600">
-          Data, rules, compiler, change impact, label rendering, verification, sign-offs, release gate, audit ledger, evidence packs and the benchmark are built. Rules and phrases carry AI-provisional review; demo accounts are simulated.
-        </p>
-      </div>
-
-      {health.kind === 'down' && (
-        <div className="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-          Can’t reach the API. Start it with{' '}
-          <code className="font-mono">python scripts/dev.py api</code>.
-        </div>
-      )}
-
-      {health.kind === 'ok' && (
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 rounded-md border border-slate-200 bg-white p-4 text-sm sm:grid-cols-3">
-          {[
-            ['API version', health.data.version],
-            ['Environment', health.data.app_env],
-            ['Database', `${health.data.database.dialect} · ${health.data.database.status}`],
-            ['Schema revision', health.data.database.schema_revision ?? 'not migrated'],
-            ['AI requests', health.data.ai_requests_enabled ? 'enabled' : 'off (templates only)'],
-            ['Data mode', health.data.demo_data_only ? 'synthetic/public only' : 'UNRESTRICTED'],
-          ].map(([k, v]) => (
-            <div key={k}>
-              <dt className="text-slate-500">{k}</dt>
-              <dd className="font-medium text-slate-900">{v}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
-
-      <div>
-        <h3 className="mb-2 text-sm font-semibold text-slate-700">Views ({VIEWS.length})</h3>
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {VIEWS.map((v) => (
-            <li key={v.id}>
-              <a
-                href={`#${v.id}`}
-                className="block rounded-md border border-slate-200 bg-white p-4 hover:border-slate-400"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-medium text-slate-900">{v.title}</span>
-                  <StatusBadge state={v.state} />
-                </div>
-                <p className="mt-1 text-xs text-slate-500">
-                  {v.persona} · {v.requirement}
-                </p>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  )
-}
-
-function PlannedView({ view }: { view: ViewDef }) {
-  return (
-    <section className="space-y-3">
-      <div className="flex items-center gap-3">
-        <h2 className="text-lg font-semibold text-slate-900">{view.title}</h2>
-        <StatusBadge state={view.state} />
-      </div>
-      <p className="text-sm text-slate-500">
-        For: {view.persona} · {view.requirement}
-      </p>
-      <div className="rounded-md border border-dashed border-slate-300 bg-white p-6 text-sm text-slate-700">
-        <p>{view.purpose}</p>
-        <p className="mt-3 text-slate-500">Not built yet. Planned for {view.phase}.</p>
-      </div>
-    </section>
+    <a href="#status" className="flex items-center gap-2 rounded-md px-3 py-2 text-xs text-slate-500 hover:bg-white hover:text-slate-900">
+      <span className={`h-2 w-2 rounded-full ${dot}`} />
+      {label}
+    </a>
   )
 }
 
@@ -150,73 +97,77 @@ export default function App() {
 function Shell() {
   const hash = useHash()
   const health = useHealth()
-  const active = VIEWS.find((v) => v.id === hash)
+  const [menu, setMenu] = useState(false)
+  const Screen = SCREENS[hash]
+  const here = Screen || hash === 'status' ? hash : ''
 
-  const navItem = (id: string, label: string) => {
-    const on = (id === '' && !active) || active?.id === id
-    return (
-      <a
-        key={id || 'status'}
-        href={`#${id}`}
-        className={`block rounded px-3 py-2 text-sm ${
-          on ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-200'
-        }`}
-      >
-        {label}
-      </a>
-    )
-  }
+  const item = (id: string, label: string) => (
+    <a
+      key={id || 'home'}
+      href={`#${id}`}
+      aria-current={here === id ? 'page' : undefined}
+      onClick={() => setMenu(false)}
+      className={`block rounded-md px-3 py-1.5 text-sm transition-colors ${
+        here === id ? 'bg-slate-100 font-semibold text-accent' : 'text-slate-700 hover:bg-white hover:text-slate-900'
+      }`}
+    >
+      {label}
+    </a>
+  )
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <SafetyBanner />
-      <header className="flex items-center justify-between border-b border-slate-200 bg-white px-6 py-3">
-        <h1 className="text-base font-semibold text-slate-900">
-          VariantSafe <span className="font-normal text-slate-500">· medical device labeling</span>
-        </h1>
-        <div className="flex items-center gap-3">
-          <SessionBox />
-          <ApiPill health={health} />
-        </div>
-      </header>
-      <div className="mx-auto flex max-w-6xl gap-6 px-6 py-6">
-        <nav className="w-52 shrink-0 space-y-1">
-          {navItem('', 'System status')}
-          {VIEWS.map((v) => navItem(v.id, v.title))}
+    <div className="flex min-h-screen">
+      <aside
+        className={`fixed inset-y-0 left-0 z-30 flex w-60 flex-col overflow-y-auto border-r border-slate-100 bg-rail px-3 pb-3 transition-transform lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:translate-x-0 ${
+          menu ? 'translate-x-0' : 'invisible -translate-x-full lg:visible'
+        }`}
+      >
+        <a href="#" onClick={() => setMenu(false)} className="flex h-16 shrink-0 items-center gap-3 px-3">
+          <Logo />
+          <div>
+            <h1 className="text-base leading-tight font-bold text-slate-900 [font-stretch:112%]">VariantSafe</h1>
+            <div className="text-xs text-slate-500">Medical device labeling</div>
+          </div>
+        </a>
+        <nav aria-label="Screens" className="flex-1 space-y-4 pt-2">
+          <div className="space-y-0.5">
+            {item('', 'Mission Control')}
+            {VIEWS.filter((v) => v.group === null).map((v) => item(v.id, v.title))}
+          </div>
+          {GROUPS.map((g) => (
+            <div key={g} className="space-y-0.5">
+              <div className="px-3 pb-1 text-xs text-slate-500">{g}</div>
+              {VIEWS.filter((v) => v.group === g).map((v) => item(v.id, v.title))}
+            </div>
+          ))}
         </nav>
-        <main className="min-w-0 flex-1">
-          {active?.id === 'impact' ? (
-            <ImpactWorkspace />
-          ) : active?.id === 'studio' ? (
-            <LabelStudio />
-          ) : active?.id === 'validation' ? (
-            <ValidationView />
-          ) : active?.id === 'review' ? (
-            <ReviewEvidence />
-          ) : active?.id === 'check' ? (
-            <ComplianceCheck />
-          ) : active?.id === 'compare' ? (
-            <ArtworkCompare />
-          ) : active?.id === 'translations' ? (
-            <TranslationCheck />
-          ) : active?.id === 'sources' ? (
-            <SourceRecheck />
-          ) : active?.id === 'risk' ? (
-            <ReleaseRisk />
-          ) : active?.id === 'wording' ? (
-            <WordingAssistant />
-          ) : active?.id === 'ai' ? (
-            <AiLab />
-          ) : active?.id === 'benchmarks' ? (
-            <BenchmarkDashboard />
-          ) : active?.id === 'line' ? (
-            <LineCheck />
-          ) : active ? (
-            <PlannedView view={active} />
-          ) : (
-            <StatusView health={health} />
+        <div className="pt-3">
+          <SystemLink health={health} />
+        </div>
+      </aside>
+      {menu && <button type="button" aria-label="Close menu" onClick={() => setMenu(false)} className="fixed inset-0 z-20 bg-rail/70 lg:hidden" />}
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-10 flex min-h-14 flex-wrap items-center gap-3 border-b border-slate-100 bg-ground/90 px-4 py-2 backdrop-blur lg:px-8">
+          <button type="button" aria-expanded={menu} onClick={() => setMenu(true)} className="rounded-md border border-slate-300 px-3 py-1.5 text-sm lg:hidden">
+            Menu
+          </button>
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
+            <AlertPill />
+            <SessionBox />
+          </div>
+        </header>
+        <main className="mx-auto w-full max-w-[1480px] flex-1 px-4 py-6 lg:px-8">
+          {health.kind === 'down' && (
+            <div className="mb-6 rounded-md border border-red-300 bg-red-50 p-4 text-sm text-red-800">
+              Can’t reach the API. Start it with <code className="font-mono">python scripts/dev.py api</code>, then reload this page.
+            </div>
           )}
+          {Screen ? <Screen /> : hash === 'status' ? <SystemStatus health={health} /> : <Home />}
         </main>
+        <div className="sticky bottom-0 z-10">
+          <SafetyBanner />
+        </div>
       </div>
     </div>
   )

@@ -1,0 +1,22 @@
+{
+  "locked_at": "2026-12-08T05:50:40+00:00",
+  "note": "Locked before the app's check was run on any of these labels.",
+  "app_hash": "sha256:46c272919e6390d83073a25dcfb4d601b4a998674f227d95d7c5e8c736a1441c",
+  "checker_version": "upload-check-0.3.0",
+  "files": {
+    "keep-private/answer-key.yaml": "sha256:96bc1a7096b2ea90e7c0885df02fec3885bf839750148309eb5dccd5a094aa60",
+    "send-to-testers/tester-pack.zip": "sha256:46514da064690ba581a10bfb0d455b20e9b250e25995c2f9a19bc39a6617ea72",
+    "keep-private/labels/L01.pdf": "sha256:0257f9dca3dcee20aad05d548e926c2350faa9278034e288ee0a58752c2c7189",
+    "keep-private/labels/L02.pdf": "sha256:38a2ae22b429d057062071e2fdc53a8a7e2d87bad9cdb52bb9a6bd2aab756538",
+    "keep-private/labels/L03.pdf": "sha256:52fd3cc87762853efee6dca7c0fdaeae4f689b33898e573ee628e1a5f8cd7992",
+    "keep-private/labels/L04.pdf": "sha256:5ffecf153f93fe20015b2917408f921f860c3e1ae2ae2944761ccf19014a7ad0",
+    "keep-private/labels/L05.pdf": "sha256:f724afe9805ea27a42605f0f6524cd5f3805dc8e62c62963e1461829870c5f57",
+    "keep-private/labels/L06.pdf": "sha256:8d4f74ea0d9e43046f4cc56968e2a379067b0718375dd8fdc6b148b2e990cdfe",
+    "keep-private/labels/L07.pdf": "sha256:2393825ee0a69cf0c91cae2b6d8f484a962b7393af99d1083f4070783a1576c8",
+    "keep-private/labels/L08.pdf": "sha256:5e7e9a9013060709ae8f668b2228c3d47de915af7ae4b99cd6b3e9ce9edc8a45",
+    "keep-private/labels/L09.pdf": "sha256:c2c2a7e0ebbe3225bf520d0dd30327529531145111681c31df7273d2e84380ee",
+    "keep-private/labels/L10.pdf": "sha256:898c4f15bd74d7fa1101c82787cb7cd01c35d65f9c8dc04847f23931bac52299",
+    "keep-private/labels/L11.pdf": "sha256:a60b42e5846c1ee06111cdc504e5496a74cd0966f2bcedc89c5aaa357e1a990d",
+    "keep-private/labels/L12.pdf": "sha256:5b2a05e06e402dbad1637f52fc7fc2d6fac87127fd020da67630edf22fecdb04"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "text": "Stérile. Stérilisé à l'oxyde d'éthylène.",
+  "rationale": "Translated 'Sterile. Sterilized using ethylene oxide.' into French using the approved glossary terms, maintaining the exact meaning without adding claims or warnings.",
+  "source_quote": "if the device is supplied sterile, an indication of its sterile state and the sterilisation method",
+  "abstain": false
+}

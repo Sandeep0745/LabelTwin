@@ -11,6 +11,7 @@ variants). Every SKU has a use-by date, is in package form, and its fictional ma
 India (outside the Union).
 """
 
+import base64
 import re
 from typing import Any
 
@@ -125,3 +126,98 @@ def test_us_and_eu_date_rules_agree_on_one_element(env: Env) -> None:
     body = simulate(env, "us-date-format.yaml")
     assert US_UNIT in {v["variant_id"] for v in body["affected"]}
     assert not body.get("conflicts")
+
+
+# ---- ADR-038: all EU rules in one change, and labels that are not complete say so ----
+
+EU_FILES = [
+    "eu-mfr-name-address.yaml",
+    "eu-authorised-rep.yaml",
+    "eu-use-by-date.yaml",
+    "eu-md-indication.yaml",
+]
+EU_ELEMENTS = {
+    "MANUFACTURER_NAME",
+    "MANUFACTURER_ADDRESS",
+    "AUTHORISED_REP_NAME",
+    "AUTHORISED_REP_ADDRESS",
+    "USE_BY_DATE",
+    "MEDICAL_DEVICE_INDICATION",
+}
+
+
+def rules_add(files: list[str]) -> dict[str, Any]:
+    refs = [{k: v for k, v in rule_add(f).items() if k != "type"} for f in files]
+    return {"type": "rules_add", "rules": refs}
+
+
+def gaps(report: dict[str, Any]) -> set[str]:
+    found = [f for f in report["findings"] if f["check_id"] == "REQUIREMENT_NOT_IN_FORCE"]
+    assert all(f["severity"] == "review" for f in found)
+    return {e for f in found for e in f["expected"]}
+
+
+def test_eu_label_is_completed_by_one_change(env: Env) -> None:
+    """Simulate -> commit -> draft -> verify -> RA + QA -> release, once for all four rules."""
+    env.as_user("engineer")
+    r = env.c.post(
+        "/api/v1/changes/simulate",
+        json={"change": rules_add(EU_FILES), "effective_at": "2026-12-07T00:00:00Z"},
+    )
+    assert r.status_code == 201, r.text
+    body = r.json()
+    assert len(body["affected"]) == 24 and all(":EU-" in v["variant_id"] for v in body["affected"])
+    assert all(set(v["created"]) == EU_ELEMENTS for v in body["affected"])
+    cid = body["change_id"]
+    assert env.c.post(f"/api/v1/changes/{cid}/commit", headers=idem()).status_code == 200
+    revs = env.c.post(f"/api/v1/changes/{cid}/draft-labels").json()["revisions"]
+    assert len(revs) == 24 and all(x["blocked_reason"] is None for x in revs)
+    rev = next(x["revision_id"] for x in revs if x["variant_id"] == EU_UNIT_DE)
+    v = env.c.post(f"/api/v1/labels/{rev}/verify").json()
+    assert v["verdict"] == "SELECTED_CHECKS_PASSED", v["findings"]
+    assert gaps(v) == set()
+
+    pdf = env.c.get(f"/api/v1/labels/{rev}/artwork", params={"format": "pdf"}).content
+    text = " ".join(pymupdf.open(stream=pdf, filetype="pdf")[0].get_text().split())
+    for expected in ("Zenith Demo Medical Pvt. Ltd.", "Zenith Demo EU Representative B.V."):
+        assert expected in text
+
+    assert sign(env, "ra", rev, v["artifact_hash"]).json()["status"] == "PENDING_QA"
+    assert sign(env, "qa", rev, v["artifact_hash"]).json()["status"] == "APPROVED"
+    approve_siblings(env, cid, rev)
+    assert release(env, rev).status_code == 200
+
+
+def test_the_combined_change_applies_all_rules_or_none(env: Env) -> None:
+    env.as_user("engineer")
+    stale = rules_add(EU_FILES)
+    stale["rules"][3]["content_hash"] = "sha256:" + "0" * 64
+    twice = rules_add([EU_FILES[0], EU_FILES[0]])
+    for change, code in ((stale, "CHANGE_INVALID"), (twice, None), (rules_add(EU_FILES[:1]), None)):
+        r = env.c.post("/api/v1/changes/simulate", json={"change": change})
+        assert r.status_code == 422, r.text
+        if code:
+            assert r.json()["error"]["code"] == code
+
+
+@pytest.mark.parametrize(
+    ("variant", "missing", "verdict"),
+    [
+        (EU_UNIT_DE, EU_ELEMENTS, "REVIEW_REQUIRED"),
+        (US_UNIT, set(), "SELECTED_CHECKS_PASSED"),  # US-DATE-FORMAT is policy, not a gap
+    ],
+)
+def test_a_label_missing_known_requirements_does_not_look_complete(
+    env: Env, variant: str, missing: set[str], verdict: str
+) -> None:
+    env.as_user("engineer")
+    rev = env.c.post("/api/v1/labels/draft", json={"variant_id": variant}).json()["revision_id"]
+    v = env.c.post(f"/api/v1/labels/{rev}/verify").json()
+    assert gaps(v) == missing
+    assert v["verdict"] == verdict and v["status"] == "PENDING_RA"
+    pdf = env.c.get(f"/api/v1/labels/{rev}/artwork", params={"format": "pdf"}).content
+    checked = env.c.post(
+        "/api/v1/compliance/check-upload",
+        json={"variant_id": variant, "file_b64": base64.b64encode(pdf).decode()},
+    ).json()
+    assert gaps(checked) == missing and checked["verdict"] == verdict

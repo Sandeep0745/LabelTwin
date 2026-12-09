@@ -1,13 +1,16 @@
 """Label API: draft for a change, artwork, redline, verify, findings, and storage integrity."""
 
+import io
 from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from PIL import Image
 from sqlalchemy import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
+from labeltwin.authoring.redline import COLORS
 from labeltwin.domain.hashing import bytes_hash
 from labeltwin.rules.loader import Dataset, load_dataset
 from labeltwin_api.deps import get_dataset, get_store
@@ -83,6 +86,25 @@ def test_draft_verify_and_redline_for_demo_a(client: tuple[TestClient, Path]) ->
     assert c.get(f"/api/v1/labels/{rid}/redline.png").headers["content-type"] == "image/png"
     assert c.get(f"/api/v1/labels/{rid}/findings").json()["verdict"] == "SELECTED_CHECKS_PASSED"
     assert c.get(f"/api/v1/labels/{rid}").json()["status"] == "PENDING_RA"
+
+
+def test_redline_shows_a_new_barcode_date(client: tuple[TestClient, Path]) -> None:
+    """A new shelf life changes no required element, only the printed date: the redline says so."""
+    c, _ = client
+    change = {"type": "facts", "skus": ["CVC-7020-15-1L"], "set": {"shelf_life_months": 36}}
+    sim = c.post(
+        "/api/v1/changes/simulate", json={"change": change, "effective_at": "2026-11-25T00:00:00Z"}
+    ).json()
+    cid = sim["change_id"]
+    assert c.post(f"/api/v1/changes/{cid}/commit", headers=idem()).status_code == 200
+    rid = c.post(f"/api/v1/changes/{cid}/draft-labels").json()["revisions"][0]["revision_id"]
+    red = c.get(f"/api/v1/labels/{rid}/redline").json()
+    assert red["added"] == red["changed"] == []
+    assert red["printed"] == {"UDI_DI": {"Barcode use by (17)": ["281130", "291130"]}}
+    png = Image.open(io.BytesIO(c.get(f"/api/v1/labels/{rid}/redline.png").content)).convert("RGB")
+    below_legend = png.crop((0, 80, png.width, png.height))
+    colors = {color for _, color in below_legend.getcolors(1 << 24) or []}
+    assert COLORS["changed"] in colors
 
 
 def test_tampered_stored_file_is_never_served_or_verified(client: tuple[TestClient, Path]) -> None:

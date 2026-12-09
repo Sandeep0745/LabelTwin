@@ -1,0 +1,1 @@
+{"sku": "CVC-7020-20-3L", "pack_level": "shelf", "market": "EU", "language": "en", "change_id": null, "ignored": ["Will you please arrange the European English outer packaging label"], "rationale": "The request specifies an outer packaging label (shelf) for the 20 cm triple lumen catheter (CVC-7020-20-3L) for the European market in English.", "abstain": false}

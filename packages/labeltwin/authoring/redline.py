@@ -95,12 +95,15 @@ def overlay(preview_png: bytes, layout: Layout, redline: Redline) -> bytes:
         )
         if kind is None:
             continue
-        x0, top, x1, bot = p.bbox
-        draw.rectangle(
-            [x0 * scale - 4, band + top * scale - 4, x1 * scale + 4, band + bot * scale + 4],
-            outline=COLORS[kind],
-            width=6,
-        )
+        boxes = [p.bbox]  # of a barcode this is only the text beside it
+        if p.kind == "barcode" and layout.barcode_bbox:
+            boxes.append(layout.barcode_bbox)
+        for x0, top, x1, bot in boxes:
+            draw.rectangle(
+                [x0 * scale - 4, band + top * scale - 4, x1 * scale + 4, band + bot * scale + 4],
+                outline=COLORS[kind],
+                width=6,
+            )
     buf = io.BytesIO()
     img.save(buf, format="PNG")
     return buf.getvalue()

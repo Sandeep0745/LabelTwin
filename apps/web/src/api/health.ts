@@ -14,3 +14,8 @@ export async function fetchHealth(signal?: AbortSignal): Promise<Health> {
   if (!res.ok) throw new Error(`API returned ${res.status}`)
   return (await res.json()) as Health
 }
+
+export type HealthState =
+  | { kind: 'loading' }
+  | { kind: 'ok'; data: Health }
+  | { kind: 'down'; error: string }

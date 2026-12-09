@@ -1,0 +1,19 @@
+﻿row,question,your_answer,item_number,what_is_wrong
+Q1,Your name or a nickname,Mohit Singh,,
+Q2,Your field of study or work,Retired school teacher,,
+Q3,Did you work on this project or see its answers? (yes / no),no,,
+Q4,How many minutes did the 12 labels take?,22,,
+L01,Label L01: OK or WRONG?,OK,,
+L02,Label L02: OK or WRONG?,OK,,
+L03,Label L03: OK or WRONG?,WRONG,7,The French single-use instruction incorrectly reads Reutiliser.
+L04,Label L04: OK or WRONG?,OK,,
+L05,Label L05: OK or WRONG?,OK,,
+L06,Label L06: OK or WRONG?,WRONG,10,The use-by date is printed as 2029-11-30 instead of 2028-11-30.
+L07,Label L07: OK or WRONG?,WRONG,1,The device header lists 20 cm length whereas the reference is 15 cm.
+L08,Label L08: OK or WRONG?,OK,,
+L09,Label L09: OK or WRONG?,WRONG,6,The UDI product number 10614141702036 belongs to a different variant.
+L10,Label L10: OK or WRONG?,OK,,
+L11,Label L11: OK or WRONG?,OK,,
+L12,Label L12: OK or WRONG?,WRONG,4,The Rx prescription statement is omitted from the label.
+M1,Your own mistake: which label?,L08,9,PRINT: DEMO-LOT-088
+M2,Your own mistake: which label?,L11,10,PRINT: 2031-12-31

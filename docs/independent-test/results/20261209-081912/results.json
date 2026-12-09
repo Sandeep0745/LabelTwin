@@ -1,0 +1,540 @@
+{
+  "scored_at": "2026-12-09T08:19:12+00:00",
+  "locked_at": "2026-12-08T05:50:40+00:00",
+  "app_changed_since_lock": true,
+  "checker_version": "upload-check-0.3.0",
+  "app": {
+    "L01": {
+      "says": "WRONG",
+      "items": [
+        "LOT_NUMBER"
+      ],
+      "findings": [
+        "SYMBOL_MISSING LOT_NUMBER"
+      ]
+    },
+    "L02": {
+      "says": "OK",
+      "items": [],
+      "findings": []
+    },
+    "L03": {
+      "says": "WRONG",
+      "items": [
+        "SINGLE_USE_STATEMENT"
+      ],
+      "findings": [
+        "TEXT_MISSING SINGLE_USE_STATEMENT"
+      ]
+    },
+    "L04": {
+      "says": "WRONG",
+      "items": [
+        "MR_CONDITIONAL",
+        "MR_UNSAFE_SYMBOL"
+      ],
+      "findings": [
+        "SYMBOL_MISSING MR_UNSAFE_SYMBOL",
+        "UNEXPECTED_CONTENT MR_CONDITIONAL"
+      ]
+    },
+    "L05": {
+      "says": "OK",
+      "items": [],
+      "findings": []
+    },
+    "L06": {
+      "says": "WRONG",
+      "items": [
+        "USE_BY_DATE"
+      ],
+      "findings": [
+        "SYMBOL_MISSING USE_BY_DATE"
+      ]
+    },
+    "L07": {
+      "says": "REVIEW",
+      "items": [
+        "DEVICE_IDENTIFICATION"
+      ],
+      "findings": [
+        "TEXT_ALTERED DEVICE_IDENTIFICATION"
+      ]
+    },
+    "L08": {
+      "says": "OK",
+      "items": [],
+      "findings": []
+    },
+    "L09": {
+      "says": "WRONG",
+      "items": [
+        "UDI_DI"
+      ],
+      "findings": [
+        "UDI_DI_MISMATCH UDI_DI"
+      ]
+    },
+    "L10": {
+      "says": "WRONG",
+      "items": [
+        "STERILE_INDICATION"
+      ],
+      "findings": [
+        "TEXT_MISSING STERILE_INDICATION",
+        "SYMBOL_MISSING STERILE_INDICATION"
+      ]
+    },
+    "L11": {
+      "says": "OK",
+      "items": [],
+      "findings": []
+    },
+    "L12": {
+      "says": "WRONG",
+      "items": [
+        "RX_STATEMENT"
+      ],
+      "findings": [
+        "TEXT_MISSING RX_STATEMENT"
+      ]
+    }
+  },
+  "app_counts": {
+    "mistakes": 8,
+    "found": 7,
+    "right_item": 7,
+    "correct_labels": 4,
+    "false_alarms": 0,
+    "sent_to_review": 1,
+    "no_answer": 0
+  },
+  "testers": [
+    {
+      "sheet": "answers_person1_awnikant_ajay_v2.csv",
+      "sheet_sha256": "sha256:1ae6f01902361b6114df4bed27b6cb8340c4d150d8fe670e86693204547e52b2",
+      "who": "Awnikant Ajay",
+      "field": "BTech CSE student",
+      "outside": true,
+      "minutes": "26",
+      "answers": {
+        "L01": {
+          "says": "WRONG",
+          "items": [
+            "LOT_NUMBER"
+          ]
+        },
+        "L02": {
+          "says": "OK",
+          "items": []
+        },
+        "L03": {
+          "says": "WRONG",
+          "items": [
+            "SINGLE_USE_STATEMENT"
+          ]
+        },
+        "L04": {
+          "says": "WRONG",
+          "items": [
+            "MR_UNSAFE_SYMBOL"
+          ]
+        },
+        "L05": {
+          "says": "OK",
+          "items": []
+        },
+        "L06": {
+          "says": "WRONG",
+          "items": [
+            "USE_BY_DATE"
+          ]
+        },
+        "L07": {
+          "says": "WRONG",
+          "items": [
+            "DEVICE_IDENTIFICATION"
+          ]
+        },
+        "L08": {
+          "says": "OK",
+          "items": []
+        },
+        "L09": {
+          "says": "OK",
+          "items": []
+        },
+        "L10": {
+          "says": "WRONG",
+          "items": [
+            "STERILE_INDICATION"
+          ]
+        },
+        "L11": {
+          "says": "OK",
+          "items": []
+        },
+        "L12": {
+          "says": "WRONG",
+          "items": [
+            "RX_STATEMENT"
+          ]
+        }
+      },
+      "counts": {
+        "mistakes": 8,
+        "found": 7,
+        "right_item": 7,
+        "correct_labels": 4,
+        "false_alarms": 0,
+        "sent_to_review": 0,
+        "no_answer": 0
+      },
+      "own": [
+        {
+          "label": "L02",
+          "wanted": "PRINT: DEMO-LOT-999",
+          "not_usable": "needs exactly one item number from that label"
+        },
+        {
+          "label": "L08",
+          "wanted": "REMOVE",
+          "item": "USE_BY_DATE",
+          "app": {
+            "says": "WRONG",
+            "items": [
+              "USE_BY_DATE"
+            ],
+            "findings": [
+              "SYMBOL_MISSING USE_BY_DATE"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "sheet": "answers_person2_rahul_sharma_v2.csv",
+      "sheet_sha256": "sha256:387f9eeb5c1366c0820a820e8ef7a7934498f8198403ffa00849536eeb9626f2",
+      "who": "Rahul Sharma",
+      "field": "Pharmacy / medical store",
+      "outside": true,
+      "minutes": "35",
+      "answers": {
+        "L01": {
+          "says": "WRONG",
+          "items": [
+            "LOT_NUMBER"
+          ]
+        },
+        "L02": {
+          "says": "OK",
+          "items": []
+        },
+        "L03": {
+          "says": "WRONG",
+          "items": [
+            "SINGLE_USE_STATEMENT"
+          ]
+        },
+        "L04": {
+          "says": "WRONG",
+          "items": [
+            "MR_UNSAFE_SYMBOL"
+          ]
+        },
+        "L05": {
+          "says": "OK",
+          "items": []
+        },
+        "L06": {
+          "says": "WRONG",
+          "items": [
+            "USE_BY_DATE"
+          ]
+        },
+        "L07": {
+          "says": "OK",
+          "items": []
+        },
+        "L08": {
+          "says": "OK",
+          "items": []
+        },
+        "L09": {
+          "says": "WRONG",
+          "items": [
+            "UDI_DI"
+          ]
+        },
+        "L10": {
+          "says": "WRONG",
+          "items": [
+            "STERILE_INDICATION"
+          ]
+        },
+        "L11": {
+          "says": "OK",
+          "items": []
+        },
+        "L12": {
+          "says": "WRONG",
+          "items": [
+            "RX_STATEMENT"
+          ]
+        }
+      },
+      "counts": {
+        "mistakes": 8,
+        "found": 7,
+        "right_item": 7,
+        "correct_labels": 4,
+        "false_alarms": 0,
+        "sent_to_review": 0,
+        "no_answer": 0
+      },
+      "own": [
+        {
+          "label": "L05",
+          "wanted": "PRINT: 2025-01-01",
+          "item": "USE_BY_DATE",
+          "app": {
+            "says": "WRONG",
+            "items": [
+              "USE_BY_DATE"
+            ],
+            "findings": [
+              "SYMBOL_MISSING USE_BY_DATE"
+            ]
+          }
+        },
+        {
+          "label": "L11",
+          "wanted": "REMOVE",
+          "item": "SINGLE_USE_STATEMENT",
+          "app": {
+            "says": "WRONG",
+            "items": [
+              "SINGLE_USE_STATEMENT"
+            ],
+            "findings": [
+              "TEXT_MISSING SINGLE_USE_STATEMENT"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "sheet": "answers_person3_mahendra_singh_v2.csv",
+      "sheet_sha256": "sha256:808d3a3b58afc886960e5e896a8326e41886c5e469938f33c78c1c8ae68506b3",
+      "who": "Mahendra Singh",
+      "field": "Small business",
+      "outside": true,
+      "minutes": "24",
+      "answers": {
+        "L01": {
+          "says": "WRONG",
+          "items": [
+            "LOT_NUMBER"
+          ]
+        },
+        "L02": {
+          "says": "OK",
+          "items": []
+        },
+        "L03": {
+          "says": "WRONG",
+          "items": [
+            "SINGLE_USE_STATEMENT"
+          ]
+        },
+        "L04": {
+          "says": "OK",
+          "items": []
+        },
+        "L05": {
+          "says": "OK",
+          "items": []
+        },
+        "L06": {
+          "says": "WRONG",
+          "items": [
+            "USE_BY_DATE"
+          ]
+        },
+        "L07": {
+          "says": "OK",
+          "items": []
+        },
+        "L08": {
+          "says": "OK",
+          "items": []
+        },
+        "L09": {
+          "says": "WRONG",
+          "items": [
+            "UDI_DI"
+          ]
+        },
+        "L10": {
+          "says": "OK",
+          "items": []
+        },
+        "L11": {
+          "says": "OK",
+          "items": []
+        },
+        "L12": {
+          "says": "OK",
+          "items": []
+        }
+      },
+      "counts": {
+        "mistakes": 8,
+        "found": 4,
+        "right_item": 4,
+        "correct_labels": 4,
+        "false_alarms": 0,
+        "sent_to_review": 0,
+        "no_answer": 0
+      },
+      "own": [
+        {
+          "label": "L02",
+          "wanted": "PRINT: CentraLine Demo CVC 9 Fr",
+          "item": "DEVICE_IDENTIFICATION",
+          "app": {
+            "says": "REVIEW",
+            "items": [
+              "DEVICE_IDENTIFICATION"
+            ],
+            "findings": [
+              "TEXT_MISSING DEVICE_IDENTIFICATION"
+            ]
+          }
+        },
+        {
+          "label": "L05",
+          "wanted": "REMOVE",
+          "item": "STERILE_INDICATION",
+          "app": {
+            "says": "WRONG",
+            "items": [
+              "STERILE_INDICATION"
+            ],
+            "findings": [
+              "TEXT_MISSING STERILE_INDICATION",
+              "SYMBOL_MISSING STERILE_INDICATION"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "sheet": "answers_person4_mohit_singh_v2.csv",
+      "sheet_sha256": "sha256:63b1e9e4d7df209721a5e0d64527fa7572741b6f93f458857efd537e74e2e197",
+      "who": "Mohit Singh",
+      "field": "Retired school teacher",
+      "outside": true,
+      "minutes": "22",
+      "answers": {
+        "L01": {
+          "says": "OK",
+          "items": []
+        },
+        "L02": {
+          "says": "OK",
+          "items": []
+        },
+        "L03": {
+          "says": "WRONG",
+          "items": [
+            "SINGLE_USE_STATEMENT"
+          ]
+        },
+        "L04": {
+          "says": "OK",
+          "items": []
+        },
+        "L05": {
+          "says": "OK",
+          "items": []
+        },
+        "L06": {
+          "says": "WRONG",
+          "items": [
+            "USE_BY_DATE"
+          ]
+        },
+        "L07": {
+          "says": "WRONG",
+          "items": [
+            "DEVICE_IDENTIFICATION"
+          ]
+        },
+        "L08": {
+          "says": "OK",
+          "items": []
+        },
+        "L09": {
+          "says": "WRONG",
+          "items": [
+            "UDI_DI"
+          ]
+        },
+        "L10": {
+          "says": "OK",
+          "items": []
+        },
+        "L11": {
+          "says": "OK",
+          "items": []
+        },
+        "L12": {
+          "says": "WRONG",
+          "items": [
+            "RX_STATEMENT"
+          ]
+        }
+      },
+      "counts": {
+        "mistakes": 8,
+        "found": 5,
+        "right_item": 5,
+        "correct_labels": 4,
+        "false_alarms": 0,
+        "sent_to_review": 0,
+        "no_answer": 0
+      },
+      "own": [
+        {
+          "label": "L08",
+          "wanted": "PRINT: DEMO-LOT-088",
+          "item": "LOT_NUMBER",
+          "app": {
+            "says": "WRONG",
+            "items": [
+              "LOT_NUMBER"
+            ],
+            "findings": [
+              "SYMBOL_MISSING LOT_NUMBER"
+            ]
+          }
+        },
+        {
+          "label": "L11",
+          "wanted": "PRINT: 2031-12-31",
+          "item": "USE_BY_DATE",
+          "app": {
+            "says": "WRONG",
+            "items": [
+              "USE_BY_DATE"
+            ],
+            "findings": [
+              "SYMBOL_MISSING USE_BY_DATE"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

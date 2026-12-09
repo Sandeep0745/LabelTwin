@@ -1,0 +1,63 @@
+{
+  "B1": {
+    "flagged": false,
+    "reason": "identical file"
+  },
+  "F": {
+    "blocking_checks": [
+      "UNRESOLVED_UNKNOWN"
+    ],
+    "findings": [
+      {
+        "actual": null,
+        "check_id": "UNRESOLVED_UNKNOWN",
+        "element_key": "EU-LOT-NUMBER@1.0",
+        "expected": null,
+        "message": "applicability unknown",
+        "severity": "blocking"
+      },
+      {
+        "actual": null,
+        "check_id": "SCHEMATIC_SYMBOL",
+        "element_key": "STERILE_INDICATION",
+        "expected": null,
+        "message": "symbol STERILE_EO is this project's own drawing; it has not been compared with the licensed standard",
+        "severity": "info"
+      },
+      {
+        "actual": null,
+        "check_id": "SCHEMATIC_SYMBOL",
+        "element_key": "DO_NOT_REUSE_SYMBOL",
+        "expected": null,
+        "message": "symbol DO_NOT_REUSE is this project's own drawing; it has not been compared with the licensed standard",
+        "severity": "info"
+      },
+      {
+        "actual": null,
+        "check_id": "SCHEMATIC_SYMBOL",
+        "element_key": "LOT_NUMBER",
+        "expected": null,
+        "message": "symbol LOT is this project's own drawing; it has not been compared with the licensed standard",
+        "severity": "info"
+      },
+      {
+        "actual": null,
+        "check_id": "SCHEMATIC_SYMBOL",
+        "element_key": "CE_MARK",
+        "expected": null,
+        "message": "symbol CE_MARK is this project's own drawing; it has not been compared with the licensed standard",
+        "severity": "info"
+      }
+    ],
+    "verdict": "BLOCKED"
+  },
+  "case": "STEADY:CVC-7020-15-1L:shelf:EU-de#UNKNOWN_FACT",
+  "detail": "has_lot_or_batch_number -> null",
+  "expected_block": true,
+  "expected_checks": [
+    "UNRESOLVED_UNKNOWN"
+  ],
+  "fault_class": "UNKNOWN_FACT",
+  "screenshot": "../screenshots/STEADY_CVC-7020-15-1L_shelf_EU-de_UNKNOWN_FACT.png",
+  "why_selected": "F detected (example for this fault class)"
+}

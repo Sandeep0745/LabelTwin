@@ -1,0 +1,233 @@
+{
+  "mode": "AI_OFF",
+  "model": null,
+  "prompt_version": "label-prompt-2",
+  "sentences_sha256": "87c2739f38d25f890987161400d95f887bd08637a0aa6754fead62e84e8413c3",
+  "correct": 20,
+  "total": 20,
+  "wrong_without_warning": 0,
+  "requests_without_a_model_answer": 20,
+  "note": "Requests and answers written by an outside student before the feature was built; the developer (an AI assistant) had read them before writing the code.",
+  "rows": [
+    {
+      "id": "A1",
+      "request": "Hi, please create the US pouch label for 15 cm single lumen catheter.",
+      "expected": "CVC-7020-15-1L:unit:US-en",
+      "decision": "RESOLVED",
+      "label": "CVC-7020-15-1L:unit:US-en",
+      "candidates": 1,
+      "correct": true,
+      "wrong_without_warning": false,
+      "model_answered": false
+    },
+    {
+      "id": "A2",
+      "request": "I would like you to prepare the outer box label for 20 cm triple lumen catheter in German.",
+      "expected": "CVC-7020-20-3L:shelf:EU-de",
+      "decision": "RESOLVED",
+      "label": "CVC-7020-20-3L:shelf:EU-de",
+      "candidates": 1,
+      "correct": true,
+      "wrong_without_warning": false,
+      "model_answered": false
+    },
+    {
+      "id": "A3",
+      "request": "Please create the Europe English pouch label for the 15 cm triple lumen.",
+      "expected": "CVC-7020-15-3L:unit:EU-en",
+      "decision": "RESOLVED",
+      "label": "CVC-7020-15-3L:unit:EU-en",
+      "candidates": 1,
+      "correct": true,
+      "wrong_without_warning": false,
+      "model_answered": false
+    },
+    {
+      "id": "A4",
+      "request": "Could you prepare the US English shelf box label for the 20 cm single lumen catheter?",
+      "expected": "CVC-7020-20-1L:shelf:US-en",
+      "decision": "RESOLVED",
+      "label": "CVC-7020-20-1L:shelf:US-en",
+      "candidates": 1,
+      "correct": true,
+      "wrong_without_warning": false,
+      "model_answered": false
+    },
+    {
+      "id": "A5",
+      "request": "There is a request for a French label, single lumen catheter, 15 cm, for the pouch.",
+      "expected": "CVC-7020-15-1L:unit:EU-fr",
+      "decision": "RESOLVED",
+      "label": "CVC-7020-15-1L:unit:EU-fr",
+      "candidates": 1,
+      "correct": true,
+      "wrong_without_warning": false,
+      "model_answered": false
+    },
+    {
+      "id": "A6",
+      "request": "Will you please arrange the European English outer packaging label for the 20 cm triple lumen?",
+      "expected": "CVC-7020-20-3L:shelf:EU-en",
+      "decision": "RESOLVED",
+      "label": "CVC-7020-20-3L:shelf:EU-en",
+      "candidates": 1,
+      "correct": true,
+      "wrong_without_warning": false,
+      "model_answered": false
+    },
+    {
+      "id": "A7",
+      "request": "US English pouch label for the 20 cm triple lumen catheter please.",
+      "expected": "CVC-7020-20-3L:unit:US-en",
+      "decision": "RESOLVED",
+      "label": "CVC-7020-20-3L:unit:US-en",
+      "candidates": 1,
+      "correct": true,
+      "wrong_without_warning": false,
+      "model_answered": false
+    },
+    {
+      "id": "A8",
+      "request": "German shelf box label for the 15 cm triple lumen catheter please.",
+      "expected": "CVC-7020-15-3L:shelf:EU-de",
+      "decision": "RESOLVED",
+      "label": "CVC-7020-15-3L:shelf:EU-de",
+      "candidates": 1,
+      "correct": true,
+      "wrong_without_warning": false,
+      "model_answered": false
+    },
+    {
+      "id": "A9",
+      "request": "French individual pouch label for the 20 cm single lumen catheter.",
+      "expected": "CVC-7020-20-1L:unit:EU-fr",
+      "decision": "RESOLVED",
+      "label": "CVC-7020-20-1L:unit:EU-fr",
+      "candidates": 1,
+      "correct": true,
+      "wrong_without_warning": false,
+      "model_answered": false
+    },
+    {
+      "id": "A10",
+      "request": "Europe English box label for our 15 cm single lumen catheter please.",
+      "expected": "CVC-7020-15-1L:shelf:EU-en",
+      "decision": "RESOLVED",
+      "label": "CVC-7020-15-1L:shelf:EU-en",
+      "candidates": 1,
+      "correct": true,
+      "wrong_without_warning": false,
+      "model_answered": false
+    },
+    {
+      "id": "A11",
+      "request": "Just the US pouch label for the 20 cm single lumen catheter, many thanks.",
+      "expected": "CVC-7020-20-1L:unit:US-en",
+      "decision": "RESOLVED",
+      "label": "CVC-7020-20-1L:unit:US-en",
+      "candidates": 1,
+      "correct": true,
+      "wrong_without_warning": false,
+      "model_answered": false
+    },
+    {
+      "id": "A12",
+      "request": "German outer carton label for the 15 cm triple lumen catheter please.",
+      "expected": "CVC-7020-15-3L:shelf:EU-de",
+      "decision": "RESOLVED",
+      "label": "CVC-7020-15-3L:shelf:EU-de",
+      "candidates": 1,
+      "correct": true,
+      "wrong_without_warning": false,
+      "model_answered": false
+    },
+    {
+      "id": "A13",
+      "request": "Could you prepare the French outer box label for the 20 cm triple lumen catheter please?",
+      "expected": "CVC-7020-20-3L:shelf:EU-fr",
+      "decision": "RESOLVED",
+      "label": "CVC-7020-20-3L:shelf:EU-fr",
+      "candidates": 1,
+      "correct": true,
+      "wrong_without_warning": false,
+      "model_answered": false
+    },
+    {
+      "id": "A14",
+      "request": "We require the short wound ruler label on a US English pouch.",
+      "expected": "WR-83-S:unit:US-en",
+      "decision": "RESOLVED",
+      "label": "WR-83-S:unit:US-en",
+      "candidates": 1,
+      "correct": true,
+      "wrong_without_warning": false,
+      "model_answered": false
+    },
+    {
+      "id": "A15",
+      "request": "Long wound ruler label in French please. This is for the outer box and the European market.",
+      "expected": "WR-83-L:shelf:EU-fr",
+      "decision": "RESOLVED",
+      "label": "WR-83-L:shelf:EU-fr",
+      "candidates": 1,
+      "correct": true,
+      "wrong_without_warning": false,
+      "model_answered": false
+    },
+    {
+      "id": "A16",
+      "request": "The short wound ruler, please German on the individual pouch.",
+      "expected": "WR-83-S:unit:EU-de",
+      "decision": "RESOLVED",
+      "label": "WR-83-S:unit:EU-de",
+      "candidates": 1,
+      "correct": true,
+      "wrong_without_warning": false,
+      "model_answered": false
+    },
+    {
+      "id": "A17",
+      "request": "Can you make the label for our 15 cm catheter in English please?",
+      "expected": "UNCLEAR",
+      "decision": "AMBIGUOUS",
+      "label": null,
+      "candidates": 8,
+      "correct": true,
+      "wrong_without_warning": false,
+      "model_answered": false
+    },
+    {
+      "id": "A18",
+      "request": "We need the label for the triple lumen catheter for the European market.",
+      "expected": "UNCLEAR",
+      "decision": "AMBIGUOUS",
+      "label": null,
+      "candidates": 12,
+      "correct": true,
+      "wrong_without_warning": false,
+      "model_answered": false
+    },
+    {
+      "id": "A19",
+      "request": "Please prepare the long wound ruler label in a pouch.",
+      "expected": "UNCLEAR",
+      "decision": "AMBIGUOUS",
+      "label": null,
+      "candidates": 4,
+      "correct": true,
+      "wrong_without_warning": false,
+      "model_answered": false
+    },
+    {
+      "id": "A20",
+      "request": "Could you prepare a label for the 20 cm single lumen catheter in English?",
+      "expected": "UNCLEAR",
+      "decision": "AMBIGUOUS",
+      "label": null,
+      "candidates": 4,
+      "correct": true,
+      "wrong_without_warning": false,
+      "model_answered": false
+    }
+  ]
+}

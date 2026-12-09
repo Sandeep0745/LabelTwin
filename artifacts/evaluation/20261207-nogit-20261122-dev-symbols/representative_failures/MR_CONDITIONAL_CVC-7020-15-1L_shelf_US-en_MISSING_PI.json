@@ -1,0 +1,62 @@
+{
+  "B1": {
+    "flagged": true,
+    "reason": "text differs"
+  },
+  "F": {
+    "blocking_checks": [
+      "HRI_BARCODE_MISMATCH",
+      "UDI_PI_MISSING"
+    ],
+    "findings": [
+      {
+        "actual": null,
+        "check_id": "SCHEMATIC_SYMBOL",
+        "element_key": "MR_CONDITIONAL_SYMBOL",
+        "expected": null,
+        "message": "symbol MR_CONDITIONAL is this project's own drawing; it has not been compared with the licensed standard",
+        "severity": "info"
+      },
+      {
+        "actual": null,
+        "check_id": "UDI_PI_MISSING",
+        "element_key": "UDI_DI",
+        "expected": "281130",
+        "message": "production identifier (17) required on this label is missing from the barcode (21 CFR 801.40(b))",
+        "severity": "blocking"
+      },
+      {
+        "actual": null,
+        "check_id": "UDI_PI_MISSING",
+        "element_key": "UDI_DI",
+        "expected": "DEMO-LOT-001",
+        "message": "production identifier (10) required on this label is missing from the barcode (21 CFR 801.40(b))",
+        "severity": "blocking"
+      },
+      {
+        "actual": {
+          "01": "10614141702012",
+          "10": "DEMO-LOT-001",
+          "17": "281130"
+        },
+        "check_id": "HRI_BARCODE_MISMATCH",
+        "element_key": "UDI_DI",
+        "expected": {
+          "01": "10614141702012"
+        },
+        "message": "printed human-readable text differs from the barcode data",
+        "severity": "blocking"
+      }
+    ],
+    "verdict": "BLOCKED"
+  },
+  "case": "MR_CONDITIONAL:CVC-7020-15-1L:shelf:US-en#MISSING_PI",
+  "detail": "(17)/(10) dropped",
+  "expected_block": true,
+  "expected_checks": [
+    "UDI_PI_MISSING"
+  ],
+  "fault_class": "MISSING_PI",
+  "screenshot": "../screenshots/MR_CONDITIONAL_CVC-7020-15-1L_shelf_US-en_MISSING_PI.png",
+  "why_selected": "F detected (example for this fault class)"
+}

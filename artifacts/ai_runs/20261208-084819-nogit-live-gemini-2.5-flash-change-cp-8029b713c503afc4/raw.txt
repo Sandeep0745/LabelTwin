@@ -1,0 +1,20 @@
+{
+  "skus": [
+    "CVC-7020-15-1L",
+    "CVC-7020-15-3L",
+    "CVC-7020-20-1L",
+    "CVC-7020-20-3L"
+  ],
+  "changes": [
+    {
+      "fact": "manufacturer_name",
+      "value": "NovaCare Medical Technologies Pvt. Ltd."
+    }
+  ],
+  "ignored": [
+    "A new manufacturer name needs to be used on all catheter labels.",
+    "Please substitute the existing company name"
+  ],
+  "rationale": "The sentence instructs to change the manufacturer name to NovaCare Medical Technologies Pvt. Ltd. for all catheter SKUs.",
+  "abstain": false
+}

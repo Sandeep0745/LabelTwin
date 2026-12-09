@@ -101,7 +101,9 @@ def _app(tmp: Path, ds: Dataset) -> tuple[TestClient, Any]:
     app.dependency_overrides[get_session] = _session
     app.dependency_overrides[get_dataset] = lambda: ds
     app.dependency_overrides[get_store] = lambda: LocalArtifactStore(tmp / "store")
-    app.dependency_overrides[get_settings] = lambda: Settings(app_env="test")
+    app.dependency_overrides[get_settings] = lambda: Settings(
+        app_env="test", ai_requests_enabled=False
+    )
     return TestClient(app, headers=CSRF), engine
 
 

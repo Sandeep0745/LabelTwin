@@ -24,7 +24,7 @@ FAMILY_FILE = "synthetic_products/cvc-7020.yaml"
 LIBRARY_FILE = "approved_demo_phrases/library.yaml"
 SOURCES_FILE = "curated_rules/sources.yaml"
 RULES_DIR = "curated_rules/rules"
-# ADR-023: reviewed rules that are NOT active; they enter only through a rule_add change.
+# ADR-023, ADR-038: reviewed rules that are NOT active; they enter only through a change.
 PROPOSED_DIR = "curated_rules/proposed"
 TEMPLATES_DIR = "templates"
 BASELINE_FILE = "baseline_labels/revision_c.yaml"
@@ -225,6 +225,10 @@ def load_dataset(root: Path = DATA_DIR, *, strict: bool = True) -> Dataset:
         if problems:
             raise DatasetError("dataset is inconsistent:\n  - " + "\n  - ".join(problems))
     return ds
+
+
+def proposed_rule_files(root: Path = DATA_DIR) -> list[str]:
+    return sorted(p.name for p in (root / PROPOSED_DIR).glob("*.yaml"))
 
 
 def load_proposed_rule(file_name: str, root: Path = DATA_DIR) -> Rule:

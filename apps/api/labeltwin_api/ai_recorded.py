@@ -4,15 +4,21 @@ For a repeatable demo, AI Lab can replay a response that a real model gave in a 
 instead of calling the model again. It is labelled RECORDED everywhere, never FIXTURE (a
 hand-written test input) and never LIVE (a new call). The replay is refused if the committed file
 changed or if today's prompt differs from the prompt the model actually received.
+
+The smaller AI features (wording, back-translation, plain request, layout) use `ReplayProvider`
+(ADR-040): any committed LIVE run in artifacts/ai_runs/ answers the exact prompt it was made for.
 """
 
-from dataclasses import dataclass
+import json
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from labeltwin.ai.blinded import load_cases
 from labeltwin.ai.corpus import Task
-from labeltwin.ai.provider import ProviderResult
+from labeltwin.ai.phrase_draft import prompt_hash
+from labeltwin.ai.provider import AIProvider, NullProvider, ProviderResult
 from labeltwin.domain.hashing import sha256_hex
+from labeltwin_api.ai_gemini import GeminiUnavailable
 from labeltwin_api.config import REPO_ROOT
 
 RUN_DIR = "artifacts/ai_runs/20261122-190941-2126766+dirty-live-gemini-2.5-flash-blinded_v1-POSTHOC"
@@ -60,6 +66,60 @@ class RecordedProvider:
                 "cannot be replayed against it (run the model again instead)"
             )
         return ProviderResult(raw.decode("utf-8"), "RECORDED", "gemini", rec.model)
+
+
+AI_RUNS = REPO_ROOT / "artifacts" / "ai_runs"
+
+
+def find_recording(prompt: str, root: Path = AI_RUNS) -> ProviderResult | None:
+    """The newest recorded LIVE answer to exactly this prompt, if its files are intact."""
+    wanted = prompt_hash(prompt)
+    for folder in sorted((p for p in root.glob("*-live-*") if p.is_dir()), reverse=True):
+        # Written by the scripts/run_*_live.py recorders; a failed call leaves no such file.
+        record = next(
+            (f for n in ("result.json", "check.json") if (f := folder / n).is_file()), None
+        )
+        if record is None:
+            continue
+        try:
+            meta = json.loads(record.read_text(encoding="utf-8"))
+            if meta["kind"] != "LIVE" or meta["prompt_hash"] != wanted:
+                continue
+            raw = (folder / "raw.txt").read_bytes()
+            sent = (folder / "prompt.txt").read_bytes().decode("utf-8")
+            if sent != prompt or "sha256:" + sha256_hex(raw) != meta["raw_sha256"]:
+                continue  # changed since it was recorded: never replayed
+            return ProviderResult(raw.decode("utf-8"), "RECORDED", "gemini", str(meta["model"]))
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+    return None
+
+
+@dataclass(frozen=True)
+class ReplayProvider:
+    """A recorded real answer to exactly this prompt, else the fallback (a labelled hand-written
+    fixture, or nothing). Makes no network call."""
+
+    fallback: AIProvider
+    root: Path = AI_RUNS
+
+    def propose(self, task_id: str, prompt: str) -> ProviderResult:
+        return find_recording(prompt, self.root) or self.fallback.propose(task_id, prompt)
+
+
+@dataclass(frozen=True)
+class LiveProvider:
+    """A new call; if it fails, a recorded real answer to the same prompt, else nothing. Never a
+    hand-written fixture: with AI on, every answer shown is a model's."""
+
+    live: AIProvider
+    backup: AIProvider = field(default_factory=lambda: ReplayProvider(NullProvider()))
+
+    def propose(self, task_id: str, prompt: str) -> ProviderResult:
+        try:
+            return self.live.propose(task_id, prompt)
+        except GeminiUnavailable:
+            return self.backup.propose(task_id, prompt)
 
 
 def recorded_tasks() -> dict[str, Task]:

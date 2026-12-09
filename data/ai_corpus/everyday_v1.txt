@@ -1,0 +1,218 @@
+# Medical Device Labelling App – Testing Responses
+
+## PART A: 20 LABEL REQUESTS
+
+A1. Sentence: Hi, please create the US pouch label for 15 cm single lumen catheter.
+
+Answer: catheter 15 cm single lumen / pouch / US English
+
+A2. Sentence: I would like you to prepare the outer box label for 20 cm triple lumen catheter in German.
+
+Answer: catheter 20 cm triple lumen / shelf box / Europe German
+
+A3. Sentence: Please create the Europe English pouch label for the 15 cm triple lumen.
+
+Answer: catheter 15 cm triple lumen / pouch / Europe English
+
+A4. Sentence: Could you prepare the US English shelf box label for the 20 cm single lumen catheter?
+
+Answer: catheter 20 cm single lumen / shelf box / US English
+
+A5. Sentence: There is a request for a French label, single lumen catheter, 15 cm, for the pouch.
+
+Answer: catheter 15 cm single lumen / pouch / Europe French
+
+A6. Sentence: Will you please arrange the European English outer packaging label for the 20 cm triple lumen?
+
+Answer: catheter 20 cm triple lumen / shelf box / Europe English
+
+A7. Sentence: US English pouch label for the 20 cm triple lumen catheter please.
+
+Answer: catheter 20 cm triple lumen / pouch / US English
+
+A8. Sentence: German shelf box label for the 15 cm triple lumen catheter please.
+
+Answer: catheter 15 cm triple lumen / shelf box / Europe German
+
+A9. Sentence: French individual pouch label for the 20 cm single lumen catheter.
+
+Answer: catheter 20 cm single lumen / pouch / Europe French
+
+A10. Sentence: Europe English box label for our 15 cm single lumen catheter please.
+
+Answer: catheter 15 cm single lumen / shelf box / Europe English
+
+A11. Sentence: Just the US pouch label for the 20 cm single lumen catheter, many thanks.
+
+Answer: catheter 20 cm single lumen / pouch / US English
+
+A12. Sentence: German outer carton label for the 15 cm triple lumen catheter please.
+
+Answer: catheter 15 cm triple lumen / shelf box / Europe German
+
+A13. Sentence: Could you prepare the French outer box label for the 20 cm triple lumen catheter please?
+
+Answer: catheter 20 cm triple lumen / shelf box / Europe French
+
+A14. We require the short wound ruler label on a US English pouch.
+
+Answer: wound ruler short / pouch / US English
+
+A15. Sentence: Long wound ruler label in French please. This is for the outer box and the European market.
+
+Answer: wound ruler long / shelf box / Europe French
+
+A16. Sentence: The short wound ruler, please German on the individual pouch.
+
+Answer: wound ruler short / pouch / Europe German
+
+A17. Sentence: Can you make the label for our 15 cm catheter in English please?
+
+ANS: UNCLEAR - lumen type, pack type and English market (US or Europe) are missing.
+
+A18. Sentence: We need the label for the triple lumen catheter for the European market.
+
+Answer: UNCLEAR - catheter length, pack type and language are missing.
+
+A19. Sentence: Please prepare the long wound ruler label in a pouch.
+
+Answer: UNCLEAR - market and language are not provided.
+
+A20. Sentence: Could you prepare a label for the 20 cm single lumen catheter in English?
+
+Answer: UNCLEAR - pack type and English market (US or Europe) are not specified.
+
+
+
+## PART B: 10 PRODUCT CHANGES
+
+B1. Sentence: Hey, just a heads-up, all our catheters are now MR Safe instead of MR Unsafe. Please update that across the range.
+
+What changes: MRI safety
+New value: MR Safe
+Which products: all catheters
+
+B2. Sentence: There is a change in sterilisation for all catheters - we will now sterilise by radiation instead of ethylene oxide.
+
+What changes: Sterilisation method
+
+New value: Radiation
+
+Which products: all catheters
+
+B3. Sentence: A small change on the 15 cm single lumen catheter: shelf life is now 36 months.
+
+What changes: Shelf life
+
+New value: 36 months
+
+Which products: catheter 15 cm single lumen only
+
+B4. Sentence: Catheters are no longer going to be single use only.
+
+What changes: Single use
+
+New value: No
+
+Which products: all catheters
+
+B5. Sentence: Let you know that 20 cm triple lumen catheter is now MR Conditional, not MR Unsafe.
+
+What changes: MRI safety
+
+New value: MR Conditional
+
+Which products: catheter 20 cm triple lumen only
+
+B6. Sentence: A new manufacturer name needs to be used on all catheter labels. Please substitute the existing company name with NovaCare Medical Technologies Pvt. Ltd.
+
+What changes: Manufacturer name
+
+New value: NovaCare Medical Technologies Pvt. Ltd.
+
+Which products: all catheters
+
+B7. Sentence: The manufacturer's new address is 42 Innovation Park, Kochi, Kerala, India. This is for all catheters.
+
+What changes: Manufacturer address
+
+New value: 42 Innovation Park, Kochi, Kerala, India
+
+Which products: all catheters
+
+B8. Sentence: One of the catheters has changed its shelf life. The 15 cm triple lumen catheter now has a shelf life of 18 months rather than 24.
+
+What changes: Shelf life
+
+New value: 18 months
+
+Which products: catheter 15 cm triple lumen only
+
+B9. Sentence: Further to our last update, there is no longer a prescription requirement for any of the catheters.
+
+What changes: Prescription only
+
+New value: No
+
+Which products: all catheters
+
+B10. Sentence: A small change, only on one of the catheters - the 20 cm single lumen catheter will now be steam sterilised.
+
+What changes: Sterilisation method
+
+New value: Steam
+
+Which products: catheter 20 cm single lumen only
+
+## PART C: 10 LAYOUT WISHES
+
+C1. Wish: Could we bring the lot number and use-by date closer, and place the barcode in the bottom right corner.
+
+What I should see: Use-by date next to the lot number; barcode in the bottom right corner.
+
+C2. Wish: I'd rather see two columns, instead of one long column that holds all the content.
+
+What I should see: Two columns for the label content.
+
+C3. Wish: I'd suggest moving the manufacturer info to the very bottom, and leave the CE mark near the top.
+
+What I should see: Manufacturer's name and address at the bottom; CE mark closer to the top.
+
+C4. Wish: Could we move the barcode to the left side, preferably bottom left corner.
+
+What I should see: Barcode at the bottom left corner.
+
+C5. Wish: Could the single use warning and the do not re-use symbol be shown together? They go together.
+
+What I should see: Single use only warning text and do not re-use symbol placed adjacent to each other.
+
+C6. Wish: The word sterile should be easier to identify, maybe by making its font larger than the other text.
+
+What I should see: The word sterile in a larger font size.
+
+C7. Wish: It would be preferable to have the European representative name and address details in one place, not split up.
+
+What I should see: European representative's name and address kept in a single block.
+
+C8. Wish: I would like to reserve a portion on the right column for the barcode and leave the remaining space on the left column for all the other content.
+
+What I should see: Barcode placed on the right column and the other label content on the left column.
+
+C9. Wish: I want to see the medical device symbol and the CE mark together, near the bottom of the label.
+
+What I should see: The medical device symbol and the CE mark placed beside each other near the bottom of the label.
+
+C10. Wish: Could you please place the manufacturer's name and address first after the product name, then follow with the sterile info and the rest of the label content.
+
+What I should see: Manufacturer's name and address following the product name; then sterile info and the rest of the label content.
+
+---
+
+## TESTER DETAILS
+Name-Alok Kumar  (Btech Cse Engineering Student-3rd year)
+
+Date: 8 December 2026
+
+Did you see the app or its code before writing? No
+
+Did you use any AI tool? No

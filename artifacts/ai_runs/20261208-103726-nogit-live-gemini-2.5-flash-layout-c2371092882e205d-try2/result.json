@@ -1,0 +1,15 @@
+{
+  "run_id": "20261208-103726-nogit-live-gemini-2.5-flash-layout-c2371092882e205d-try2",
+  "kind": "LIVE",
+  "model": "gemini-2.5-flash",
+  "called_at": "2026-12-08T10:37:26.701009+00:00",
+  "prompt_version": "label-layout-2",
+  "prompt_hash": "sha256:2943265da546ee6ce5656b87d406c7b5c4207c543bd94dd2f18a5df9553aaee6",
+  "raw_sha256": "sha256:6f6cd834140068240db88a52f7146c675334677bc740c1fb402f83d973e6b9d4",
+  "task": "layout-c2371092882e205d-try2",
+  "answer": "OK",
+  "detail": "",
+  "ignored": [
+    "I'd rather see two columns, instead of one long column that holds all the content."
+  ]
+}

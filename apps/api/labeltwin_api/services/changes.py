@@ -41,6 +41,29 @@ class SimulationResult:
     response: dict[str, Any]
 
 
+def missing_wording(report: ImpactReport, ds: Dataset) -> list[dict[str, Any]]:
+    """Library phrases an affected label needs but that have no text in its language yet."""
+    out: dict[tuple[str, str], list[str]] = {}
+    for v in report.variants:
+        if v.impacted:
+            for phrase in v.missing_phrases:
+                out.setdefault((phrase, v.context.language), []).append(v.context.variant_id)
+    rows: list[dict[str, Any]] = []
+    for (phrase, language), variants in out.items():
+        entry = ds.library.phrase(phrase)
+        rows.append(
+            {
+                "phrase_key": phrase,
+                "language": language,
+                "variants": variants,
+                # A translation is drafted from the approved English text.
+                "needs_english_first": language != "en"
+                and (entry is None or "en" not in entry.translations),
+            }
+        )
+    return sorted(rows, key=lambda r: (r["phrase_key"], r["language"] != "en", r["language"]))
+
+
 def check_in_sync(session: Session, ds: Dataset) -> list[str]:
     """The DB must hold exactly the validated files' rules and snapshots (else: re-seed)."""
     problems = []
@@ -99,6 +122,7 @@ def simulate_and_record(
 
     change_id = f"chg-{datetime.now(UTC):%Y%m%d}-{secrets.token_hex(4)}"
     response = build_response(change_id, report, baseline, elapsed_ms, dry_run, start)
+    response["missing_wording"] = missing_wording(report, ds)
     _record(
         session, change_id, product_id, change, effective_at, report, baseline, response, author_id
     )

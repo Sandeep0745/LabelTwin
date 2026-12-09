@@ -1,0 +1,6 @@
+{
+  "text": "Stérile. Stérilisé par irradiation.",
+  "rationale": "Translated 'Sterile. Sterilized using irradiation.' into French following the established pattern 'Stérile. Stérilisé à l'oxyde d'éthylène.' using approved terminology.",
+  "source_quote": "",
+  "abstain": false
+}

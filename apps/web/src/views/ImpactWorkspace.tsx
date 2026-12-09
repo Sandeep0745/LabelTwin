@@ -1,12 +1,15 @@
 // FR-70 Impact Workspace: submit a change, see every affected variant with the reason why, and the
 // where-used baseline side by side. Real API data only; nothing here is mocked.
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { ChangePromptPanel } from './ChangePromptPanel'
 import { SiblingImpact } from './SiblingImpact'
 import { useSession } from '../components/session-context'
+import { HANDOVER, type Handover } from '../api/forecast'
 import { commitChange } from '../api/governance'
 import { draftForChange, type DraftResult } from '../api/labels'
 import {
   CLOSURE_ORDER,
+  completeEuChange,
   fetchFactKeys,
   fetchProducts,
   fetchProposedRules,
@@ -74,6 +77,7 @@ function ChangeForm({ productId, onSubmit, busy }: { productId: string; onSubmit
     return () => { active = false }
   }, [productId])
 
+  const completeEu = completeEuChange(proposed)
   const facts = snapshots[sku === 'all' ? skus[0] ?? '' : sku] ?? []
   const current = facts.find((f) => f.key === factKey)
   const mixed = sku === 'all' && Object.values(snapshots).some(entries =>
@@ -89,20 +93,36 @@ function ChangeForm({ productId, onSubmit, busy }: { productId: string; onSubmit
         >
           Run Demo A: MR Unsafe → MR Conditional
         </button>}
-        {productId === 'CVC-7020' && proposed.map((p) => (
-          <button
-            key={p.rule_file}
-            type="button"
-            disabled={busy}
-            onClick={() => p.change && onSubmit(p.change)}
-            title={`${p.title ?? ''} · ${p.citation ?? ''} · rule review: ${p.reviewer_kind ?? ''}`}
-            className="rounded border border-indigo-700 px-3 py-1.5 text-sm font-medium text-indigo-800 disabled:opacity-50"
-          >
-            Add reviewed rule {p.rule}
-          </button>
-        ))}
+        {productId === 'CVC-7020' && completeEu && <button
+          type="button"
+          disabled={busy}
+          onClick={() => onSubmit(completeEu)}
+          title="Adds the manufacturer, authorised representative, use-by date and medical device rules in one change"
+          className="rounded bg-indigo-700 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50"
+        >
+          Complete the EU labels: add {(completeEu.rules as unknown[]).length} reviewed rules
+        </button>}
         {loadError && <span role="alert">{loadError}</span>}
       </div>
+      {productId === 'CVC-7020' && proposed.length > 0 && (
+        <details className="text-sm">
+          <summary className="cursor-pointer text-slate-600">Add one reviewed rule at a time</summary>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {proposed.map((p) => (
+              <button
+                key={p.rule_file}
+                type="button"
+                disabled={busy}
+                onClick={() => p.change && onSubmit(p.change)}
+                title={`${p.title ?? ''} · ${p.citation ?? ''} · rule review: ${p.reviewer_kind ?? ''}`}
+                className="rounded border border-indigo-700 px-3 py-1.5 text-sm font-medium text-indigo-800 disabled:opacity-50"
+              >
+                Add reviewed rule {p.rule}
+              </button>
+            ))}
+          </div>
+        </details>
+      )}
       <div className="flex flex-wrap items-end gap-2 text-sm">
         <label className="flex flex-col">
           <span className="text-xs text-slate-500">SKU</span>
@@ -169,7 +189,7 @@ function VariantGroup({ variants, result }: { variants: AffectedVariant[]; resul
               {Object.entries(fields).map(([field, [before, after]]) => (
                 <p key={field}>
                   <span className="text-slate-500">{field} · {element}</span>{' '}
-                  {before ?? 'absent'} → {after ?? 'absent'}
+                  {before || 'absent'} → {after || 'absent'}
                 </p>
               ))}
             </div>
@@ -222,6 +242,11 @@ export function ImpactWorkspace() {
   const [result, setResult] = useState<ImpactResponse | null>(null)
   const [drafts, setDrafts] = useState<DraftResult[] | null>(null)
   const [committed, setCommitted] = useState<string | null>(null)
+  const [fromForecast, setFromForecast] = useState(() => JSON.parse(sessionStorage.getItem(HANDOVER) ?? 'null') as Handover | null)
+
+  // The result stands below the forms: bring it into view.
+  const summary = useRef<HTMLDivElement>(null)
+  useEffect(() => { if (result) summary.current?.scrollIntoView({ block: 'start' }) }, [result])
 
   useEffect(() => { fetchProducts().then(setProducts).catch(e => setError(String(e))) }, [])
 
@@ -234,12 +259,20 @@ export function ImpactWorkspace() {
     return [...map.values()]
   }, [result])
 
-  const run = (change: Record<string, unknown>) => {
+  const dropForecast = () => {
+    sessionStorage.removeItem(HANDOVER)
+    setFromForecast(null)
+  }
+
+  const run = (change: Record<string, unknown>, product = productId, promptId?: string) => {
+    dropForecast()
+    setProductId(product)
     setBusy(true)
     setError(null)
     setDrafts(null)
     setCommitted(null)
-    simulateChange(change, productId)
+    setResult(null)
+    simulateChange(change, product, promptId)
       .then((r) => {
         setResult(r)
         localStorage.setItem('lastChangeId', r.change_id)
@@ -247,6 +280,23 @@ export function ImpactWorkspace() {
       .catch((e: unknown) => setError(String(e)))
       .finally(() => setBusy(false))
   }
+
+  // One click by the person who looked at the impact: commit it, then draft every affected label.
+  const confirmAndDraft = async (changeId: string) => {
+    setBusy(true)
+    setError(null)
+    try {
+      const c = await commitChange(changeId)
+      setCommitted(c.eco_id)
+      setDrafts((await draftForChange(changeId)).revisions)
+    } catch (e) {
+      setError(String(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+  const blocked = drafts?.filter((d) => d.blocked_reason) ?? []
+  const rendered = drafts?.filter((d) => !d.blocked_reason) ?? []
 
   return (
     <section className="space-y-4">
@@ -256,6 +306,18 @@ export function ImpactWorkspace() {
           Checks each variant for changes to its requirements and printed content.
         </p>
       </div>
+      {fromForecast && (
+        <div className="flex flex-wrap items-center gap-3 rounded-md border border-accent bg-white p-4 text-sm">
+          <span className="mr-auto">
+            From the forecast: <b className="text-slate-900">{fromForecast.title}</b>. Checking the impact records it as a proposed change; no label changes yet.
+          </span>
+          <button type="button" disabled={busy} onClick={dropForecast} className="rounded border border-slate-400 px-3 py-1.5">Discard</button>
+          <button type="button" disabled={busy} onClick={() => run(fromForecast.change, fromForecast.product)} className="rounded bg-slate-900 px-3 py-1.5 font-medium text-white disabled:opacity-50">
+            Check the impact
+          </button>
+        </div>
+      )}
+      <ChangePromptPanel busy={busy} onCheck={(p) => { if (p.change && p.product_id) run(p.change, p.product_id, p.id) }} />
       <label>Product family <select disabled={busy} value={productId} onChange={e => {
         setProductId(e.target.value)
         setResult(null)
@@ -266,19 +328,33 @@ export function ImpactWorkspace() {
       }}>
         {products.map(p => <option key={p.id} value={p.id}>{p.family} ({p.id})</option>)}
       </select></label>
-      <ChangeForm key={productId} productId={productId} onSubmit={run} busy={busy} />
+      <ChangeForm key={productId} productId={productId} onSubmit={(c) => run(c)} busy={busy} />
       {productId === 'CVC-7020' && <SiblingImpact />}
-      {busy && <p className="text-sm text-slate-500">Simulating…</p>}
+      {busy && <p className="text-sm text-slate-500">Working…</p>}
       {error && <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</div>}
       {result && (
         <>
-          <div className="flex flex-wrap gap-x-6 gap-y-1 rounded-md border border-slate-200 bg-white p-3 text-sm">
+          <div ref={summary} className="flex flex-wrap gap-x-6 gap-y-1 rounded-md border border-slate-200 bg-white p-3 text-sm">
             <span><b>{result.affected.length}</b> of {result.variant_count} variants affected</span>
             <span><b>{result.unaffected_variant_ids.length}</b> unaffected</span>
-            <span>Human review: <b>{result.requires_human_review ? 'required' : 'not required'}</b></span>
+            <span>
+              Open questions for an expert: <b>{result.requires_human_review ? 'yes' : 'none'}</b>
+            </span>
+            {result.affected.length > 0 && <span>Every changed label still needs RA and QA sign-off</span>}
             <span className="text-slate-500">where-used missed {result.where_used_baseline.variants_missed.length} affected variant(s)</span>
             <span className="font-mono text-xs text-slate-500">{result.change_id} · {result.impact_hash.slice(0, 19)}…</span>
-            {result.affected.length > 0 && !committed && (
+            {result.affected.length > 0 && !committed && result.missing_wording.length === 0 && canDraft && (
+              <button
+                type="button"
+                disabled={busy}
+                title="Commits this impact (opens an ECO record) and drafts every affected label"
+                onClick={() => void confirmAndDraft(result.change_id)}
+                className="ml-auto rounded bg-emerald-700 px-3 py-1 text-xs font-medium text-white disabled:opacity-50"
+              >
+                Confirm change and draft {result.affected.length} labels
+              </button>
+            )}
+            {result.affected.length > 0 && !committed && result.missing_wording.length === 0 && (
               <button
                 type="button"
                 disabled={busy}
@@ -290,13 +366,13 @@ export function ImpactWorkspace() {
                     .catch((e: unknown) => setError(String(e)))
                     .finally(() => setBusy(false))
                 }}
-                className="ml-auto rounded bg-slate-900 px-2 py-0.5 text-xs font-medium text-white"
+                className={`rounded border border-slate-400 px-2 py-0.5 text-xs font-medium hover:bg-slate-100 ${canDraft ? '' : 'ml-auto'}`}
               >
                 Commit impact (open ECO)
               </button>
             )}
             {committed && <span className="ml-auto text-xs text-emerald-800">Committed · {committed}</span>}
-            {result.affected.length > 0 && committed && (
+            {result.affected.length > 0 && committed && !drafts && (
               <button
                 type="button"
                 disabled={busy || !canDraft}
@@ -314,10 +390,35 @@ export function ImpactWorkspace() {
               </button>
             )}
           </div>
+          {result.missing_wording.length > 0 && (
+            <div className="space-y-1 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+              <p className="font-medium">
+                These labels need wording the phrase library does not have yet. Draft it, have an RA approve it, then
+                check the affected labels again. The change cannot be confirmed before.
+              </p>
+              <ul className="list-disc pl-5 text-xs">
+                {result.missing_wording.map((w) => (
+                  <li key={`${w.phrase_key}-${w.language}`}>
+                    <span className="font-mono">{w.phrase_key}</span> in {w.language} ({w.variants.length} labels)
+                    {w.needs_english_first ? ' · after the English text is approved' : ''}{' · '}
+                    <a className="underline" href={`#wording?phrase=${w.phrase_key}&lang=${w.language}`}>open in the Wording Assistant</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {blocked.length > 0 && (
+            <div className="rounded-md border border-red-200 bg-red-50 p-3 text-xs text-red-800">
+              {blocked.length} label(s) could not be drafted:
+              <ul className="list-disc pl-5">
+                {blocked.map((d) => <li key={d.revision_id}><span className="font-mono">{d.variant_id}</span>: {d.blocked_reason}</li>)}
+              </ul>
+            </div>
+          )}
           {drafts && (
             <div className="rounded-md border border-emerald-200 bg-emerald-50 p-3 text-xs">
-              {drafts.length} drafts rendered:{' '}
-              {drafts.map((d) => (
+              {rendered.length} drafts rendered:{' '}
+              {rendered.map((d) => (
                 <a key={d.revision_id} href={`#studio?rev=${d.revision_id}`} className="mr-2 font-mono underline">{d.variant_id}</a>
               ))}
             </div>

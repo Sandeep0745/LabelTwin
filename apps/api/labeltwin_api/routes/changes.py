@@ -21,7 +21,7 @@ from labeltwin_api.db import models as m
 from labeltwin_api.deps import get_store, product_dataset, workflow_dataset
 from labeltwin_api.idempotency import IdemKey, run_once
 from labeltwin_api.routes.errors import ApiError, not_found
-from labeltwin_api.services import design_review, ledger, sibling_impact
+from labeltwin_api.services import change_prompts, design_review, ledger, sibling_impact
 from labeltwin_api.services import governance as gov
 from labeltwin_api.services.change_forecast import CandidateRequest, candidate
 from labeltwin_api.services.changes import (
@@ -158,11 +158,12 @@ class SimulateRequest(BaseModel):
     effective_at: datetime | None = None
     change: ChangeSpec
     dry_run: bool = True
+    prompt_id: str | None = None  # FR-69: proposed from a plain sentence (ADR-042)
 
 
 @router.post("/simulate", status_code=201)
 def simulate(req: SimulateRequest, session: DbSession, ds: Data, user: Author) -> dict[str, Any]:
-    ds = product_dataset(ds, req.product_id)
+    all_products, ds = ds, product_dataset(ds, req.product_id)
     if session.get(m.Product, req.product_id) is None or ds.family.product_id != req.product_id:
         raise not_found("product", req.product_id)
     if req.baseline_revision != ds.baseline.revision:
@@ -170,6 +171,13 @@ def simulate(req: SimulateRequest, session: DbSession, ds: Data, user: Author) -
             422,
             "UNSUPPORTED_BASELINE",
             f"only baseline revision {ds.baseline.revision} is available",
+        )
+    if req.prompt_id is not None:
+        prompt_id = req.prompt_id
+        gov.guard(
+            lambda: change_prompts.check_use(
+                session, all_products, prompt_id, req.product_id, req.change
+            )
         )
     try:
         result = simulate_and_record(
@@ -186,6 +194,8 @@ def simulate(req: SimulateRequest, session: DbSession, ds: Data, user: Author) -
         raise ApiError(422, "CHANGE_INVALID", str(exc)) from exc
     except DatasetOutOfSync as exc:
         raise ApiError(409, "DATASET_OUT_OF_SYNC", str(exc)) from exc
+    if req.prompt_id is not None:
+        change_prompts.mark_used(session, user, req.prompt_id, result.change_id)
     return result.response
 
 

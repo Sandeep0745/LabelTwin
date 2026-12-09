@@ -1,0 +1,30 @@
+{
+  "options": [
+    {
+      "name": "wish-aligned-two-col-repaired",
+      "reason": "Moves manufacturer info to the bottom and leaves CE mark near the top, using the suggested second_column barcode placement to fit within the height limits and achieve a larger text size.",
+      "columns": [
+        [
+          "CE_MARK",
+          "CE_NOTIFIED_BODY_ID",
+          "AUTHORISED_REP_NAME",
+          "AUTHORISED_REP_ADDRESS",
+          "STERILE_INDICATION",
+          "SINGLE_USE_STATEMENT",
+          "DO_NOT_REUSE_SYMBOL",
+          "MEDICAL_DEVICE_INDICATION"
+        ],
+        [
+          "LOT_NUMBER",
+          "USE_BY_DATE",
+          "MANUFACTURER_NAME",
+          "MANUFACTURER_ADDRESS"
+        ]
+      ],
+      "first_column_percent": 55,
+      "barcode": "second_column"
+    }
+  ],
+  "ignored": [],
+  "abstain": false
+}

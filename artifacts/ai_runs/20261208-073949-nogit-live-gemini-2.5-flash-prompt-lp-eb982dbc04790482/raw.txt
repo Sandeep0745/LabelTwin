@@ -1,0 +1,12 @@
+{
+  "sku": null,
+  "pack_level": null,
+  "market": null,
+  "language": "en",
+  "change_id": null,
+  "ignored": [
+    "Can you make the label for our 15 cm catheter in English please?"
+  ],
+  "rationale": "Multiple SKUs match a 15 cm catheter (CVC-7020-15-1L and CVC-7020-15-3L), so sku must be null.",
+  "abstain": false
+}

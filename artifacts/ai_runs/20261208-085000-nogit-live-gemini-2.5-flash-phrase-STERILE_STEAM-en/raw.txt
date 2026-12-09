@@ -1,0 +1,1 @@
+{"text": "Sterile. Sterilized using steam.", "rationale": "Following the pattern of the sister phrase for ethylene oxide, this indicates the sterile state and steam sterilization method.", "source_quote": "", "abstain": false}

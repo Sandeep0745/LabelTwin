@@ -1,0 +1,56 @@
+[
+  {
+    "options": [
+      {
+        "name": "balanced_two_column",
+        "reason": "Balances the content evenly across two columns and places the barcode efficiently at the bottom right.",
+        "columns": [
+          [
+            "MANUFACTURER_NAME",
+            "MANUFACTURER_ADDRESS",
+            "AUTHORISED_REP_NAME",
+            "AUTHORISED_REP_ADDRESS",
+            "STERILE_INDICATION",
+            "SINGLE_USE_STATEMENT"
+          ],
+          [
+            "DO_NOT_REUSE_SYMBOL",
+            "LOT_NUMBER",
+            "USE_BY_DATE",
+            "CE_MARK",
+            "CE_NOTIFIED_BODY_ID",
+            "MEDICAL_DEVICE_INDICATION"
+          ]
+        ],
+        "first_column_percent": 50,
+        "barcode": "bottom_right"
+      },
+      {
+        "name": "nurse_focused_split",
+        "reason": "Keeps identification and usage information together in the first column and logistics in the second.",
+        "columns": [
+          [
+            "MANUFACTURER_NAME",
+            "MANUFACTURER_ADDRESS",
+            "AUTHORISED_REP_NAME",
+            "AUTHORISED_REP_ADDRESS",
+            "SINGLE_USE_STATEMENT",
+            "MEDICAL_DEVICE_INDICATION"
+          ],
+          [
+            "STERILE_INDICATION",
+            "DO_NOT_REUSE_SYMBOL",
+            "LOT_NUMBER",
+            "USE_BY_DATE",
+            "CE_MARK",
+            "CE_NOTIFIED_BODY_ID"
+          ]
+        ],
+        "first_column_percent": 55,
+        "barcode": "bottom_left"
+      }
+    ],
+    "ignored": [],
+    "abstain": false
+  }
+]

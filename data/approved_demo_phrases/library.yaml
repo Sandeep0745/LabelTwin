@@ -8,8 +8,10 @@
 # medical-device translation and is not linguist-validated; demo approval does not change that.
 #
 # Symbols are reference IDs only. Official ISO 15223-1 / ASTM F2503 artwork is licensed, so the
-# renderer draws visibly marked schematic placeholders. Reference numbers stay unverified until
-# someone with lawful access to the standard checks them (reference_verified: true).
+# renderer draws the project's own version of each symbol (packages/labeltwin/authoring/symbols.py,
+# ADR-038). Nobody has compared those drawings with the licensed standards, so every symbol stays
+# schematic_placeholder: true, and reference numbers stay unverified until someone with lawful
+# access to the standard checks them (reference_verified: true).
 provenance: UNVERIFIED_DRAFT
 
 phrases:
@@ -45,6 +47,16 @@ phrases:
       fr: {text: "Stérile. Stérilisé à l'oxyde d'éthylène.", status: APPROVED_FOR_DEMO, reviewed_by: "Salil Jha (peer reviewer, undergraduate engineering student; H-3)", reviewed_at: 2026-12-01, reviewer_kind: human,
           notes: "MDR Annex I 23.2(l): sterile state and sterilisation method (data/sources/eu-mdr-2017-745.json). DE/FR: not linguist-validated. H-3 (1 Dec): wording reviewed by Salil Jha (French: partial, with Google Translate); peer review, not independent; still not linguist-validated."}
 
+  # No text on purpose (8 Dec, ADR-043): a label with one of these methods is blocked until the
+  # wording was drafted in the Wording Assistant and an RA approved it.
+  - key: STERILE_R
+    purpose: Sterile state and sterilisation method (radiation)
+    translations: {}
+
+  - key: STERILE_STEAM
+    purpose: Sterile state and sterilisation method (steam)
+    translations: {}
+
   - key: LOT_LABEL
     purpose: Caption printed next to the lot number
     translations:
@@ -59,40 +71,60 @@ symbols:
   - key: MR_UNSAFE
     meaning: MR Unsafe
     standard_ref: "ASTM F2503 (MR Unsafe symbol)"
-    asset_license: "ASTM licensed artwork - not included; schematic placeholder"
+    asset_license: "ASTM licensed artwork - not included; the project's own drawing"
     schematic_placeholder: true
   - key: MR_CONDITIONAL
     meaning: MR Conditional
     standard_ref: "ASTM F2503 (MR Conditional symbol)"
-    asset_license: "ASTM licensed artwork - not included; schematic placeholder"
+    asset_license: "ASTM licensed artwork - not included; the project's own drawing"
     schematic_placeholder: true
   - key: STERILE_EO
     meaning: Sterilized using ethylene oxide
     standard_ref: "ISO 15223-1 ref. 5.2.3 (to verify)"
-    asset_license: "ISO licensed artwork - not included; schematic placeholder"
+    asset_license: "ISO licensed artwork - not included; the project's own drawing"
+    schematic_placeholder: true
+  - key: STERILE_R
+    meaning: Sterilized using irradiation
+    standard_ref: "ISO 15223-1 ref. 5.2.4 (to verify)"
+    asset_license: "ISO licensed artwork - not included; the project's own drawing"
+    schematic_placeholder: true
+  - key: STERILE_STEAM
+    meaning: Sterilized using steam or dry heat
+    standard_ref: "ISO 15223-1 ref. 5.2.5 (to verify)"
+    asset_license: "ISO licensed artwork - not included; the project's own drawing"
     schematic_placeholder: true
   - key: DO_NOT_REUSE
     meaning: Do not re-use
     standard_ref: "ISO 15223-1 ref. 5.4.2 (to verify)"
-    asset_license: "ISO licensed artwork - not included; schematic placeholder"
+    asset_license: "ISO licensed artwork - not included; the project's own drawing"
     schematic_placeholder: true
   - key: LOT
     meaning: Batch code
     standard_ref: "ISO 15223-1 ref. 5.1.5 (to verify)"
-    asset_license: "ISO licensed artwork - not included; schematic placeholder"
+    asset_license: "ISO licensed artwork - not included; the project's own drawing"
     schematic_placeholder: true
   - key: USE_BY
     meaning: Use-by date
     standard_ref: "ISO 15223-1 ref. 5.1.4 (to verify)"
-    asset_license: "ISO licensed artwork - not included; schematic placeholder"
+    asset_license: "ISO licensed artwork - not included; the project's own drawing"
     schematic_placeholder: true
   - key: MEDICAL_DEVICE
     meaning: Medical device
     standard_ref: "ISO 15223-1 ref. 5.7.7 (to verify)"
-    asset_license: "ISO licensed artwork - not included; schematic placeholder"
+    asset_license: "ISO licensed artwork - not included; the project's own drawing"
     schematic_placeholder: true
   - key: CE_MARK
     meaning: CE marking of conformity
     standard_ref: "Regulation (EU) 2017/745 Annex V (confirmed against the public EU text, 1 Dec 2026, H-4 row 6)"
-    asset_license: "Graphic defined in EU law; drawn as a schematic placeholder in the prototype"
+    asset_license: "Graphic defined in EU law; drawn by the project from commonly published proportions, not checked against the official drawing"
+    schematic_placeholder: true
+  - key: MANUFACTURER
+    meaning: Manufacturer (printed before the name and address on EU labels)
+    standard_ref: "ISO 15223-1 ref. 5.1.1 (to verify)"
+    asset_license: "ISO licensed artwork - not included; the project's own drawing"
+    schematic_placeholder: true
+  - key: AUTHORISED_REP
+    meaning: Authorised representative in the European Union
+    standard_ref: "ISO 15223-1 ref. 5.1.2 (to verify; 'EC REP' form, which Amd 1:2025 replaced with a non-country-specific design)"
+    asset_license: "ISO licensed artwork - not included; the project's own drawing"
     schematic_placeholder: true

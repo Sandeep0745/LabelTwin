@@ -1,0 +1,12 @@
+{
+  "sku": "CVC-7020-20-3L",
+  "pack_level": "unit",
+  "market": "US",
+  "language": "en",
+  "change_id": null,
+  "ignored": [
+    "US English pouch label for the 20 cm triple lumen catheter please."
+  ],
+  "rationale": "The request specifies a US English pouch label for the 20 cm triple lumen catheter, which corresponds to SKU CVC-7020-20-3L and unit pack level.",
+  "abstain": false
+}

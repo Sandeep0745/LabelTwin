@@ -27,10 +27,22 @@ def digest(path):
 
 def read_artwork(label, symbols):
     """Use placement boxes for location, PDF text and pixels for the field values."""
-    from labeltwin.authoring.symbols import identify
     from labeltwin.domain.gs1 import AIS, parse_hri
     from labeltwin.verification.barcode import decode_gs1_datamatrix
-    from labeltwin.verification.verify import read_symbol_pattern
+
+    try:
+        from labeltwin.verification.symbol_image import read_symbol
+    except ImportError:  # the pre-fix engine draws the older cell patterns (ADR-022)
+        from labeltwin.authoring.symbols import identify
+        from labeltwin.verification.verify import read_symbol_pattern
+
+        def picture_at(page, slot):
+            return identify(read_symbol_pattern(page, slot.bbox[0], slot.bbox[1]), symbols)
+    else:
+
+        def picture_at(page, slot):
+            keys = sorted(symbols)
+            return next((k for k in keys if read_symbol(page, k, slot.symbol_bbox).matches), None)
 
     fields = {}
     with pymupdf.open(stream=label.pdf, filetype="pdf") as doc:
@@ -52,7 +64,7 @@ def read_artwork(label, symbols):
                     key, "Printed header" if key == "DEVICE_IDENTIFICATION" else "Printed text"
                 ] = text
             if slot.kind == "symbol":
-                picture = identify(read_symbol_pattern(page, box.x0, box.y0), symbols)
+                picture = picture_at(page, slot)
                 assert picture is not None, (key, box)
                 fields[key, "Printed symbol"] = picture
     return fields

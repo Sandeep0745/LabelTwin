@@ -6,7 +6,7 @@ export const SAFETY_NOTICE =
 
 export function SafetyBanner() {
   return (
-    <div role="note" className="bg-amber-100 px-4 py-2 text-center text-xs text-amber-900">
+    <div role="note" className="border-t border-amber-200 bg-amber-50 px-4 py-1.5 text-center text-xs text-amber-800">
       {SAFETY_NOTICE}
     </div>
   )

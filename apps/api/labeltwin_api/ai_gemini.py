@@ -1,13 +1,15 @@
 """Live Gemini provider for AODCL (PROJECT.md §4.1). OFF unless the user enables it.
 
-Status: BUILT but NEVER RUN against the real API (user decision, 22 Nov: offline now, Gemini
-later). It is used only when AI_REQUESTS_ENABLED=true AND GEMINI_API_KEY and GEMINI_MODEL are set
-AND the daily cap is above zero. Uses the standard library (no new dependency). The key travels
-in a header, never in the URL, and is never logged or stored. One attempt, no retries, 30 s
-timeout. Only public/synthetic text is sent (PROJECT.md §4.4).
+Status: run against the real API a few times by hand; every recorded response is in
+artifacts/ai_runs/ and the demo replays those recordings. A live call is made only when
+AI_REQUESTS_ENABLED=true AND GEMINI_API_KEY and GEMINI_MODEL are set AND the daily cap is above
+zero. Uses the standard library (no new dependency). The key travels in a header, never in the
+URL, and is never logged or stored. One attempt, no retries, 30 s timeout. Only public/synthetic
+text is sent (PROJECT.md §4.4).
 """
 
 import json
+import re
 import urllib.error
 import urllib.request
 
@@ -19,6 +21,17 @@ PLACEHOLDER_MODELS = {"", "SELECT_A_MODEL_VERIFIED_AS_FREE_ON_THE_CURRENT_PRICIN
 
 class GeminiUnavailable(RuntimeError):
     pass
+
+
+def _reason(exc: urllib.error.HTTPError, key: str) -> str:
+    """Google's own short explanation, without the key, links or long (project) numbers."""
+    try:
+        text = str(json.loads(exc.read())["error"]["message"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return ""
+    text = re.sub(r"https?://\S+", "[link]", text.replace(key, "[key]"))
+    text = " ".join(re.sub(r"\d{6,}", "[number]", text).split())
+    return f" ({text[:240]})" if text else ""
 
 
 class GeminiProvider:
@@ -41,6 +54,9 @@ class GeminiProvider:
         try:
             with urllib.request.urlopen(req, timeout=self.timeout_s) as resp:  # noqa: S310
                 payload = json.loads(resp.read())
+        except urllib.error.HTTPError as exc:  # e.g. 400/403 key, 404 model, 429 quota
+            why = _reason(exc, self._key)
+            raise GeminiUnavailable(f"Gemini request failed: HTTP {exc.code}{why}") from exc
         except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
             # The message never contains the key: it is only in a request header.
             raise GeminiUnavailable(f"Gemini request failed: {type(exc).__name__}") from exc

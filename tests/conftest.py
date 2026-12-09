@@ -18,6 +18,13 @@ from sqlalchemy.orm import Session, sessionmaker
 from labeltwin_api.config import REPO_ROOT, Settings, get_settings
 from labeltwin_api.db.session import get_session, make_engine
 
+# Tests never call a model, whatever the developer's .env says: on 8 Dec a .env with AI switched on
+# made tests call Gemini. Environment variables win over .env, here and in child processes.
+os.environ.update(
+    AI_REQUESTS_ENABLED="false", GEMINI_API_KEY="", GEMINI_MODEL="", AI_DAILY_CALL_CAP="0"
+)
+os.environ.update(REGULATION_WATCH_MINUTES="0", REGULATION_FETCH_ENABLED="false")
+
 
 def alembic_config(url: str) -> Config:
     cfg = Config(str(REPO_ROOT / "alembic.ini"))

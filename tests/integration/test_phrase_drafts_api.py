@@ -8,11 +8,13 @@ Offline (the test settings), the provider replays HAND-WRITTEN fixtures labelled
 
 from typing import Any
 
+import pytest
 from sqlalchemy import select
 
 from labeltwin_api.db import models as m
 from tests.integration.conftest import Env
 
+pytestmark = pytest.mark.usefixtures("no_recordings")
 BASE = "/api/v1/phrase-drafts"
 EU_FR = "CVC-7020-20-1L:unit:EU-fr"
 

@@ -1,0 +1,19 @@
+{
+  "skus": [
+    "CVC-7020-15-1L",
+    "CVC-7020-15-3L",
+    "CVC-7020-20-1L",
+    "CVC-7020-20-3L"
+  ],
+  "changes": [
+    {
+      "fact": "sterilization_method",
+      "value": "RADIATION"
+    }
+  ],
+  "ignored": [
+    "instead of ethylene oxide"
+  ],
+  "rationale": "The sentence updates the sterilization method for all CVC-7020 catheters to radiation.",
+  "abstain": false
+}

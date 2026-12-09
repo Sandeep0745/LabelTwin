@@ -1,0 +1,12 @@
+{
+  "sku": null,
+  "pack_level": null,
+  "market": "EU",
+  "language": null,
+  "change_id": null,
+  "ignored": [
+    "We need the label for the triple lumen catheter for the European market."
+  ],
+  "rationale": "The request specifies the European market and a triple lumen catheter, but there are multiple matching SKUs (15 cm and 20 cm) and no pack level or language is provided.",
+  "abstain": false
+}

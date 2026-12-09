@@ -1,0 +1,66 @@
+{
+  "run_id": "20261208-073721-nogit-live-gemini-2.5-flash-prompt-lp-177924bcd4d5c2b0",
+  "kind": "LIVE",
+  "model": "gemini-2.5-flash",
+  "called_at": "2026-12-08T07:37:21.463271+00:00",
+  "prompt_version": "label-prompt-2",
+  "prompt_hash": "sha256:8b09c053c0555721faa34477426a0b1c7863734f459c3e366a93a8f977b18c6b",
+  "raw_sha256": "sha256:9ae5a8edd86c991e8a8e7c67df6e89364462b219198054a35ed7d8cc678ef21e",
+  "request": "Will you please arrange the European English outer packaging label for the 20 cm triple lumen?",
+  "catalogue": "data files: both demo families, no change requests",
+  "resolution": {
+    "decision": "RESOLVED",
+    "variant_id": "CVC-7020-20-3L:shelf:EU-en",
+    "candidates": [
+      "CVC-7020-20-3L:shelf:EU-en"
+    ],
+    "change_id": null,
+    "fields": {
+      "sku": {
+        "value": "CVC-7020-20-3L",
+        "fixed": "CVC-7020-20-3L",
+        "ai": "CVC-7020-20-3L",
+        "source": "AGREE"
+      },
+      "product": {
+        "value": "CVC-7020",
+        "fixed": null,
+        "ai": null,
+        "source": "IMPLIED"
+      },
+      "pack_level": {
+        "value": "shelf",
+        "fixed": "shelf",
+        "ai": "shelf",
+        "source": "AGREE"
+      },
+      "market": {
+        "value": "EU",
+        "fixed": "EU",
+        "ai": "EU",
+        "source": "AGREE"
+      },
+      "language": {
+        "value": "en",
+        "fixed": "en",
+        "ai": "en",
+        "source": "AGREE"
+      },
+      "change_id": {
+        "value": null,
+        "fixed": null,
+        "ai": null,
+        "source": "NONE"
+      }
+    },
+    "findings": [],
+    "ignored": [
+      "Will you please arrange the European English outer packaging label"
+    ],
+    "ai": {
+      "decision": "OK",
+      "rationale": "The request specifies an outer packaging label (shelf) for the 20 cm triple lumen catheter (CVC-7020-20-3L) for the European market in English.",
+      "findings": []
+    }
+  }
+}

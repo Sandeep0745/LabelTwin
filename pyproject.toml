@@ -83,10 +83,12 @@ ignore_missing_imports = true
 module = [
     "labeltwin.authoring.render",
     "labeltwin.verification.verify",
+    "labeltwin.verification.symbol_image",
     "labeltwin.verification.upload_check",
     "labeltwin.evaluation.mutations",
     "labeltwin.evaluation.t1_defects",
     "labeltwin.manufacturing.linecheck",
+    "labeltwin.evaluation.photo",
     "labeltwin.evaluation.artwork_features",
 ]
 disallow_untyped_calls = false

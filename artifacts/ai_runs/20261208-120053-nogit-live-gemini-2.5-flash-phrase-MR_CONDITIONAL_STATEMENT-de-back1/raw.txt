@@ -1,0 +1,1 @@
+{"back_translation": "MR-conditional safe. See the section on MRI safety in the instructions for use.", "notes": "", "abstain": false}

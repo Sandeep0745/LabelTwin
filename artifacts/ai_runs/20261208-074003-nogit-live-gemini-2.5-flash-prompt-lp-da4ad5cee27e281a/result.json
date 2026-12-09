@@ -1,0 +1,77 @@
+{
+  "run_id": "20261208-074003-nogit-live-gemini-2.5-flash-prompt-lp-da4ad5cee27e281a",
+  "kind": "LIVE",
+  "model": "gemini-2.5-flash",
+  "called_at": "2026-12-08T07:40:03.057185+00:00",
+  "prompt_version": "label-prompt-2",
+  "prompt_hash": "sha256:ddd2289ad31226a1f74250ef0b4a3c2d9b1231db1470ef45c2016ee74492a2f0",
+  "raw_sha256": "sha256:3ace4c135eb3c14425f56c25ecc46339ee3bf93ab964d5aff939f49aab247b5a",
+  "request": "We need the label for the triple lumen catheter for the European market.",
+  "catalogue": "data files: both demo families, no change requests",
+  "resolution": {
+    "decision": "AMBIGUOUS",
+    "variant_id": null,
+    "candidates": [
+      "CVC-7020-15-3L:shelf:EU-de",
+      "CVC-7020-15-3L:shelf:EU-en",
+      "CVC-7020-15-3L:shelf:EU-fr",
+      "CVC-7020-15-3L:unit:EU-de",
+      "CVC-7020-15-3L:unit:EU-en",
+      "CVC-7020-15-3L:unit:EU-fr",
+      "CVC-7020-20-3L:shelf:EU-de",
+      "CVC-7020-20-3L:shelf:EU-en",
+      "CVC-7020-20-3L:shelf:EU-fr",
+      "CVC-7020-20-3L:unit:EU-de",
+      "CVC-7020-20-3L:unit:EU-en",
+      "CVC-7020-20-3L:unit:EU-fr"
+    ],
+    "change_id": null,
+    "fields": {
+      "sku": {
+        "value": null,
+        "fixed": null,
+        "ai": null,
+        "source": "NONE"
+      },
+      "product": {
+        "value": "CVC-7020",
+        "fixed": "CVC-7020",
+        "ai": null,
+        "source": "FIXED_ONLY"
+      },
+      "pack_level": {
+        "value": null,
+        "fixed": null,
+        "ai": null,
+        "source": "NONE"
+      },
+      "market": {
+        "value": "EU",
+        "fixed": "EU",
+        "ai": "EU",
+        "source": "AGREE"
+      },
+      "language": {
+        "value": null,
+        "fixed": null,
+        "ai": null,
+        "source": "NONE"
+      },
+      "change_id": {
+        "value": null,
+        "fixed": null,
+        "ai": null,
+        "source": "NONE"
+      }
+    },
+    "findings": [],
+    "ignored": [
+      "We need the label for the triple lumen catheter for the European market."
+    ],
+    "ai": {
+      "decision": "OK",
+      "rationale": "The request specifies the European market and a triple lumen catheter, but there are multiple matching SKUs (15 cm and 20 cm) and no pack level or language is provided.",
+      "findings": []
+    }
+  }
+}

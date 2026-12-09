@@ -45,6 +45,7 @@ class VariantImpact:
     before: CompiledSet
     after: CompiledSet
     printed_changes: dict[str, dict[str, tuple[str | None, str | None]]]
+    missing_phrases: tuple[str, ...] = ()  # not part of the result or its hash (ADR-043)
 
     @property
     def impacted(self) -> bool:
@@ -165,7 +166,7 @@ def _printed_changes(
     after_family: ProductFamily,
     before: CompiledSet,
     after: CompiledSet,
-) -> dict[str, dict[str, tuple[str | None, str | None]]]:
+) -> tuple[dict[str, dict[str, tuple[str | None, str | None]]], tuple[str, ...]]:
     ctx = before.context
     rev = ds.baseline.revision
     old = plan_variant(ds, family, before, family.fact_view(ctx.sku, rev, ctx.pack_level))
@@ -178,7 +179,7 @@ def _printed_changes(
         values = old_fields.get((key, field)), new_fields.get((key, field))
         if values[0] != values[1]:
             changes.setdefault(key, {})[field] = values
-    return changes
+    return changes, new.missing_phrases
 
 
 @dataclass(frozen=True)
@@ -219,6 +220,7 @@ def simulate_change(
         cb, ca = closure_diff(before, label), closure_diff(after, label)
         b, a = before.obligations, after.obligations
         both = set(b) & set(a)
+        printed, missing = _printed_changes(ds, family, after_family, before, after)
         variants.append(
             VariantImpact(
                 context=ctx,
@@ -241,7 +243,8 @@ def simulate_change(
                 resolved=tuple(sorted(cb.pairs() - ca.pairs())),
                 before=before,
                 after=after,
-                printed_changes=_printed_changes(ds, family, after_family, before, after),
+                printed_changes=printed,
+                missing_phrases=missing,
             )
         )
     return ImpactReport(

@@ -1,0 +1,6 @@
+{
+  "text": "Steril. Sterilisiert durch Bestrahlung.",
+  "rationale": "Translated 'Sterile. Sterilized using irradiation.' into German following the approved pattern and glossary terms ('Steril', 'Sterilisiert').",
+  "source_quote": "",
+  "abstain": false
+}

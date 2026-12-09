@@ -1,0 +1,1 @@
+{"text": "Stérile. Stérilisé au moyen d'oxyde d'éthylène.", "rationale": "Translated the stereo-type using glossary terms while ensuring a fresh valid wording different from the previous attempt.", "source_quote": "", "abstain": false}

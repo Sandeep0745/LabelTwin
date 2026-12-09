@@ -1,0 +1,19 @@
+﻿row,question,your_answer,item_number,what_is_wrong
+Q1,Your name or a nickname,Rahul Sharma,,
+Q2,Your field of study or work,Pharmacy / medical store,,
+Q3,Did you work on this project or see its answers? (yes / no),no,,
+Q4,How many minutes did the 12 labels take?,35,,
+L01,Label L01: OK or WRONG?,WRONG,9,"LOT code printed as DEMO-LOT-010, does not match"
+L02,Label L02: OK or WRONG?,OK,,
+L03,Label L03: OK or WRONG?,WRONG,7,single use warning in French says to reuse it
+L04,Label L04: OK or WRONG?,WRONG,5,MR Conditional sign is printed where MR Unsafe should be
+L05,Label L05: OK or WRONG?,OK,,
+L06,Label L06: OK or WRONG?,WRONG,10,"use-by date shows 2029-11-30, one year ahead"
+L07,Label L07: OK or WRONG?,OK,,
+L08,Label L08: OK or WRONG?,OK,,
+L09,Label L09: OK or WRONG?,WRONG,6,UDI GTIN is 10614141702036 (1-lumen box code)
+L10,Label L10: OK or WRONG?,WRONG,6,"Sterilisiert mit Ethylenoxid is German, rest of label is French"
+L11,Label L11: OK or WRONG?,OK,,
+L12,Label L12: OK or WRONG?,WRONG,4,prescription / Rx statement not printed
+M1,Your own mistake: which label?,L05,10,PRINT: 2025-01-01
+M2,Your own mistake: which label?,L11,7,REMOVE

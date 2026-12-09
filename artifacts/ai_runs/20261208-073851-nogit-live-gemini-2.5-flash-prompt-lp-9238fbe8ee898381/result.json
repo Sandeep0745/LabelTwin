@@ -1,0 +1,66 @@
+{
+  "run_id": "20261208-073851-nogit-live-gemini-2.5-flash-prompt-lp-9238fbe8ee898381",
+  "kind": "LIVE",
+  "model": "gemini-2.5-flash",
+  "called_at": "2026-12-08T07:38:51.719785+00:00",
+  "prompt_version": "label-prompt-2",
+  "prompt_hash": "sha256:94e61f2fd9f4b1f1c8f19fe15ad053d6fc65d63a02b681aeb56425d56dde8339",
+  "raw_sha256": "sha256:57400f1984680f6ec5c095f95b0a58faf823e0b17bde6591f2ee1d43df36c031",
+  "request": "Could you prepare the French outer box label for the 20 cm triple lumen catheter please?",
+  "catalogue": "data files: both demo families, no change requests",
+  "resolution": {
+    "decision": "RESOLVED",
+    "variant_id": "CVC-7020-20-3L:shelf:EU-fr",
+    "candidates": [
+      "CVC-7020-20-3L:shelf:EU-fr"
+    ],
+    "change_id": null,
+    "fields": {
+      "sku": {
+        "value": "CVC-7020-20-3L",
+        "fixed": "CVC-7020-20-3L",
+        "ai": "CVC-7020-20-3L",
+        "source": "AGREE"
+      },
+      "product": {
+        "value": "CVC-7020",
+        "fixed": "CVC-7020",
+        "ai": null,
+        "source": "FIXED_ONLY"
+      },
+      "pack_level": {
+        "value": "shelf",
+        "fixed": "shelf",
+        "ai": "shelf",
+        "source": "AGREE"
+      },
+      "market": {
+        "value": "EU",
+        "fixed": null,
+        "ai": "EU",
+        "source": "IMPLIED"
+      },
+      "language": {
+        "value": "fr",
+        "fixed": "fr",
+        "ai": "fr",
+        "source": "AGREE"
+      },
+      "change_id": {
+        "value": null,
+        "fixed": null,
+        "ai": null,
+        "source": "NONE"
+      }
+    },
+    "findings": [],
+    "ignored": [
+      "Could you prepare the French outer box label for the 20 cm triple lumen catheter please?"
+    ],
+    "ai": {
+      "decision": "OK",
+      "rationale": "The SKU CVC-7020-20-3L matches the 20 cm triple lumen catheter, outer box corresponds to the shelf pack level, and French corresponds to the EU market and 'fr' language.",
+      "findings": []
+    }
+  }
+}

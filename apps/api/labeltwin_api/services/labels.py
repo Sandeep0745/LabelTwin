@@ -18,9 +18,11 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from labeltwin.authoring.layout_spec import LayoutSpec
 from labeltwin.authoring.redline import diff_elements, overlay
 from labeltwin.authoring.render import LayoutBlocked, RenderedLabel, render_label
 from labeltwin.authoring.slots import DEMO_PRODUCTION, NON_OBLIGATION_KEYS, SlotPlan, plan_variant
+from labeltwin.compiler.coverage import coverage_gaps
 from labeltwin.compiler.model import CompiledSet, RuleSet, VariantContext
 from labeltwin.compiler.simulate import compile_variant
 from labeltwin.domain.catalog import ProductFamily
@@ -82,8 +84,55 @@ def _context(session: Session, variant_id: str) -> VariantContext:
     return VariantContext(v.sku_id, pack.level_name.value, v.jurisdiction.value, v.language)
 
 
+@dataclass(frozen=True)
+class ChosenLayout:
+    """FR-67: the layout a person picked and the file they saw it as."""
+
+    spec: LayoutSpec | None  # None: they picked the standard layout
+    artifact_hash: str
+
+
+def layout_of(rev: m.LabelRevision) -> LayoutSpec | None:
+    """A revision is always rebuilt with the layout it was drafted with."""
+    return LayoutSpec.model_validate(rev.layout_json) if rev.layout_json else None
+
+
+def _scope(ctx: VariantContext) -> str:
+    return f"{ctx.pack_level}:{ctx.market}-{ctx.language}"
+
+
+def check_layout_free(
+    session: Session, family: ProductFamily, ctx: VariantContext, change_id: str | None
+) -> None:
+    """A family design review compares whole rendered pouches (ADR-026), so its result must not be
+    undone by choosing another layout for one of them."""
+    cr = session.get(m.ChangeRequest, change_id) if change_id else None
+    reviewed = _scope(ctx) in family.sku(ctx.sku).prominent_headers
+    if reviewed or (cr is not None and cr.change_type == "pouch_design"):
+        raise WorkflowError(
+            409,
+            "LAYOUT_CONTROLLED",
+            "the design of this label was decided in a family design review; change it there",
+        )
+
+
+def check_draftable(session: Session, change_id: str | None) -> None:
+    cr = session.get(m.ChangeRequest, change_id) if change_id else None
+    if cr is not None and cr.status not in {"IMPACT_CONFIRMED", "AUTHORING"}:
+        raise WorkflowError(
+            409,
+            "CHANGE_NOT_CONFIRMED",
+            f"change is {cr.status}: commit (confirm) its impact before drafting labels",
+        )
+
+
 def author(
-    ds: Dataset, family: ProductFamily, rules: RuleSet, ctx: VariantContext, on: date
+    ds: Dataset,
+    family: ProductFamily,
+    rules: RuleSet,
+    ctx: VariantContext,
+    on: date,
+    layout: LayoutSpec | None = None,
 ) -> Authored:
     rev = ds.baseline.revision
     compiled = compile_variant(family, rev, ctx, rules, on)
@@ -95,12 +144,11 @@ def author(
             ctx, compiled, facts, plan, None, "; ".join(f"{k}: {msg}" for k, msg in plan.issues)
         )
     try:
-        key = f"{ctx.pack_level}:{ctx.market}-{ctx.language}"
+        key = _scope(ctx)
         prominent = key in family.sku(ctx.sku).prominent_headers
         extra = 5 if key in family.sku(ctx.sku).enlarged_header_scopes else 3
-        return Authored(
-            ctx, compiled, facts, plan, render_label(plan, template, prominent, extra), None
-        )
+        rendered = render_label(plan, template, prominent, extra, layout)
+        return Authored(ctx, compiled, facts, plan, rendered, None)
     except LayoutBlocked as exc:
         return Authored(ctx, compiled, facts, plan, None, str(exc))
 
@@ -116,23 +164,23 @@ def draft(
     variant_ids: list[str],
     change_id: str | None,
     actor_id: str | None = None,
+    chosen: ChosenLayout | None = None,
 ) -> list[dict[str, Any]]:
     family, rules, on = _inputs(ds, session, change_id)
+    check_draftable(session, change_id)
     if change_id is not None:
         cr = session.get(m.ChangeRequest, change_id)
         assert cr is not None  # _inputs checked
-        if cr.status not in {"IMPACT_CONFIRMED", "AUTHORING"}:
-            raise WorkflowError(
-                409,
-                "CHANGE_NOT_CONFIRMED",
-                f"change is {cr.status}: commit (confirm) its impact before drafting labels",
-            )
         if cr.status == "IMPACT_CONFIRMED":
             move_change(session, cr, "AUTHORING", actor_id, "AUTHORING_STARTED")
     p_hash = phrase_hash(ds)
     out = []
     for vid in variant_ids:
-        a = author(ds, family, rules, _context(session, vid), on)
+        ctx = _context(session, vid)
+        if chosen is not None:
+            check_layout_free(session, family, ctx, change_id)
+        layout = chosen.spec if chosen else None
+        a = author(ds, family, rules, ctx, on, layout)
         rev_id = f"rev-{secrets.token_hex(5)}"
         r = a.rendered
         if change_id and cr and cr.change_type == "pouch_design":
@@ -141,6 +189,12 @@ def draft(
                 raise WorkflowError(
                     409, "STALE_DESIGN", "The draft differs from the selected Studio proof."
                 )
+        if chosen is not None and (r is None or r.artifact_hash != chosen.artifact_hash):
+            raise WorkflowError(
+                409,
+                "STALE_LAYOUT",
+                "the label changed after this layout was suggested; ask for new suggestions",
+            )
         elements = [s for s in a.plan.slots]
         session.add(
             m.LabelRevision(
@@ -160,6 +214,7 @@ def draft(
                 template_hash=r.template_hash if r else None,
                 font_size=r.layout.font_size if r else None,
                 blocked_reason=a.blocked_reason,
+                layout_json=layout.model_dump(mode="json") if layout else None,
                 change_request_id=change_id,
                 content_hash=content_hash([[s.element_key, s.kind, s.text] for s in elements]),
             )
@@ -199,6 +254,8 @@ def draft(
             "facts_hash": rev_row.facts_hash,
             "phrase_hash": p_hash,
         }
+        if layout is not None:
+            ledger_payload["layout"] = rev_row.layout_json
         ledger_append(session, f"revision:{rev_id}", actor_id, "REVISION_DRAFTED", ledger_payload)
         if r is None:
             move_revision(
@@ -252,7 +309,7 @@ def verify_revision(
             f"revision is {rev.status}: re-verifying now would void signatures; draft a new one",
         )
     family, rules, on = _inputs(ds, session, rev.change_request_id)
-    a = author(ds, family, rules, _context(session, rev.variant_id), on)
+    a = author(ds, family, rules, _context(session, rev.variant_id), on, layout_of(rev))
     if a.rendered is None:
         raise LabelError(f"cannot re-derive the expected layout: {a.blocked_reason}")
     pdf = store.get(rev.artifact_hash, "pdf")
@@ -267,8 +324,28 @@ def verify_revision(
         known_symbols=[s.key for s in ds.library.symbols],
     )
     report = _with_input_drift(report, rev, a, phrase_hash(ds))
+    gaps = gap_findings(ds, family, rules, a.ctx, on)
+    report = replace(report, findings=report.findings + gaps)
     _record_run(session, rev, report, a, actor_id)
     return {"revision_id": rev_id, "status": rev.status, **report.as_dict()}
+
+
+def gap_findings(
+    ds: Dataset, family: ProductFamily, rules: RuleSet, ctx: VariantContext, on: date
+) -> tuple[Finding, ...]:
+    """ADR-038: known regulatory requirements that no active rule covers go to review, so a label
+    that passes the active checks does not look complete."""
+    return tuple(
+        Finding(
+            "REQUIREMENT_NOT_IN_FORCE",
+            None,
+            "review",
+            f"{gap.title} ({gap.citation}): reviewed rule {gap.rule} applies to this label but has "
+            "not been added yet, so nothing checks it; add it in the Impact Workspace",
+            list(gap.elements),
+        )
+        for gap in coverage_gaps(family, ds.baseline.revision, ctx, rules, on)
+    )
 
 
 def _with_input_drift(
@@ -382,6 +459,7 @@ def detail(session: Session, rev_id: str) -> dict[str, Any]:
         "renderer_version": rev.renderer_version,
         "font_size": rev.font_size,
         "blocked_reason": rev.blocked_reason,
+        "layout": rev.layout_json,
         "elements": [
             {
                 "key": e.stable_key,
@@ -454,17 +532,31 @@ def redline(
         else {}
     )
     red = diff_elements(new, old)
+    # Text can change while the required element stays the same, e.g. the date in the barcode after
+    # a new shelf life. The impact calculation stored those differences with the change.
+    printed: dict[str, Any] = {
+        i.element_key: i.proof_refs_json["printed_changes"]
+        for i in session.scalars(
+            select(m.ImpactItem).where(
+                m.ImpactItem.change_request_id == rev.change_request_id,
+                m.ImpactItem.variant_id == rev.variant_id,
+                m.ImpactItem.delta_type == "PRINTED_CHANGED",
+            )
+        )
+    }
     if not image:
         return {
             "revision_id": rev_id,
             "against": baseline.id if baseline else None,
             **red.as_dict(),
+            "printed": printed,
         }
     if not rev.preview_hash:
         raise LabelError("this revision has no preview (layout blocked)")
     family, rules, on = _inputs(ds, session, rev.change_request_id)
-    a = author(ds, family, rules, _context(session, rev.variant_id), on)
+    a = author(ds, family, rules, _context(session, rev.variant_id), on, layout_of(rev))
     if a.rendered is None:
         raise LabelError(str(a.blocked_reason))
     layout = a.rendered.layout
-    return overlay(store.get(rev.preview_hash, "png"), layout, red)
+    boxed = replace(red, changed=tuple(sorted({*red.changed, *printed})))
+    return overlay(store.get(rev.preview_hash, "png"), layout, boxed)

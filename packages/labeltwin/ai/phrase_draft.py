@@ -40,6 +40,14 @@ _HUNDRED = re.compile(r"\b100\s?%")
 _QUOTES = dict.fromkeys(map(ord, "\"'“”„‟«»‘’‚‛`´�"), None)
 
 
+# A sterilisation text must name its own method and no other (ADR-043). English, German, French.
+METHOD_WORDS: dict[str, str] = {
+    "STERILE_EO": r"ethylene oxide|ethylenoxid|oxyde d['’]éthylène",
+    "STERILE_R": r"radiation|strahl|rayonnement",
+    "STERILE_STEAM": r"\bsteam|dampf|vapeur",
+}
+
+
 @dataclass(frozen=True)
 class Excerpt:
     ref: str  # data/sources/<file>.json#<clause>
@@ -57,6 +65,7 @@ class DraftRequest:
     excerpts: tuple[Excerpt, ...]
     glossary: tuple[str, ...]  # "english -> target" lines for this language
     note: str = ""
+    example: str = ""  # approved text of a sister phrase, as a pattern for a phrase with no text
 
 
 @dataclass(frozen=True)
@@ -116,16 +125,24 @@ def build_prompt(req: DraftRequest) -> str:
         if req.language != "en"
         else "Propose a clearer English wording for the label phrase"
     )
+    english = f'English text (reviewed): "{req.english_text}"'
+    meaning = "Keep the meaning of the English text."
+    if not req.english_text:
+        task = "Write the first English wording of the label phrase"
+        english = "English text (reviewed): (none: this phrase has no text in any language yet)"
+        meaning = "Say what the phrase's purpose says and nothing else."
+    if req.example:
+        english += f'\nFollow the pattern of this approved sister phrase: "{req.example}"'
     return f"""You draft medical device label wording for a DEMO with synthetic products.
 Your answer is a candidate only: a person reviews it and an RA approves it before any label uses it.
 
 Task: {task}. Phrase {req.phrase_key} ({req.purpose}); target language: {req.language}.
-English text (reviewed): "{req.english_text}"
+{english}
 Current {req.language} text: {current}
 
 Rules:
 - At most {MAX_CHARS} characters. Plain label wording, no markup.
-- Keep the meaning of the English text. Do not add warnings, claims or facts it does not contain.
+- {meaning} Do not add warnings, claims or facts it does not contain.
 - Never claim certification, approval, clearance, conformity, compliance or guaranteed safety.
 - Use the glossary terms for this language where they apply.
 - If you quote the source, copy one short sentence or phrase exactly from the excerpts below.
@@ -191,6 +208,11 @@ def check_text(text: str, req: DraftRequest) -> tuple[Finding, ...]:
     if hits := _forbidden(text):
         detail = f"claim words not allowed on a label: {', '.join(hits)}"
         out.append(Finding("FORBIDDEN_CLAIM", "reject", detail))
+    if req.phrase_key in METHOD_WORDS:
+        named = {k for k, words in METHOD_WORDS.items() if re.search(words, text, re.I)}
+        if named != {req.phrase_key}:
+            detail = f"names {', '.join(sorted(named)) or 'no method'}, expected {req.phrase_key}"
+            out.append(Finding("WRONG_METHOD", "reject", detail))
     if req.current_text is not None and normalise(text) == normalise(req.current_text):
         out.append(Finding("UNCHANGED", "reject", "same as today's text"))
     if req.language != "en" and normalise(text) == normalise(req.english_text):

@@ -22,11 +22,11 @@ export function SessionBox() {
 
   if (me) {
     return (
-      <div className="flex items-center gap-2 text-xs">
-        <span className="rounded bg-slate-100 px-2 py-1">
+      <div className="flex items-center gap-2 text-sm">
+        <span className="px-1 text-slate-700">
           {me.display_name} · <b>{me.role}</b>
         </span>
-        <button type="button" onClick={() => void logout().finally(refresh)} className="rounded border border-slate-300 px-2 py-1 hover:bg-slate-100">
+        <button type="button" onClick={() => void logout().finally(refresh)} className="rounded-md border border-slate-300 px-3 py-1.5 hover:bg-slate-100">
           Sign out
         </button>
       </div>
@@ -34,7 +34,7 @@ export function SessionBox() {
   }
   return (
     <form
-      className="flex items-center gap-1 text-xs"
+      className="flex flex-wrap items-center gap-2 text-sm"
       onSubmit={(e) => {
         e.preventDefault()
         setError(null)
@@ -46,13 +46,13 @@ export function SessionBox() {
           .catch((err: unknown) => setError(String(err)))
       }}
     >
-      <select aria-label="Demo user" value={user} onChange={(e) => setUser(e.target.value)} className="rounded border border-slate-300 px-1 py-1">
+      <select aria-label="Demo user" value={user} onChange={(e) => setUser(e.target.value)} className="rounded-md border border-slate-300 bg-white px-2 py-1.5">
         {USERS.map((u) => (
           <option key={u}>{u}</option>
         ))}
       </select>
-      <input aria-label="Password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="password" className="w-28 rounded border border-slate-300 px-2 py-1" />
-      <button type="submit" className="rounded bg-slate-900 px-2 py-1 font-medium text-white">Sign in</button>
+      <input aria-label="Password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="password" className="w-32 rounded-md border border-slate-300 bg-white px-2 py-1.5" />
+      <button type="submit" className="rounded-md bg-slate-900 px-3 py-1.5 font-semibold text-white">Sign in</button>
       {error && <span className="text-red-700">{error.replace('Error: ', '')}</span>}
     </form>
   )

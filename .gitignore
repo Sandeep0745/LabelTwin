@@ -11,6 +11,7 @@ __pycache__/
 .env
 *.db
 *.db-journal
+backups/
 
 # Generated outputs (PROJECT.md §6.3). Exception: benchmark run folders are evidence the deck
 # cites, so they are committed (user decision, 22 Nov); so are blinded AI run folders (review

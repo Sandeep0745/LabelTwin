@@ -1,0 +1,15 @@
+{
+  "run_id": "20261208-103659-nogit-live-gemini-2.5-flash-layout-649e2d256a1f37c7-try3",
+  "kind": "LIVE",
+  "model": "gemini-2.5-flash",
+  "called_at": "2026-12-08T10:36:59.342964+00:00",
+  "prompt_version": "label-layout-2",
+  "prompt_hash": "sha256:75071287b23f8d43095f0c76ff574f417b55251edbe7fcfbb244a3bfaf4df21e",
+  "raw_sha256": "sha256:71781ac96714944a608557e6b6a614df584669ea0ab1192f5eb3709d82bf4d70",
+  "task": "layout-649e2d256a1f37c7-try3",
+  "answer": "OK",
+  "detail": "",
+  "ignored": [
+    "place the barcode in the bottom right corner"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "sku": "CVC-7020-15-1L",
+  "pack_level": "shelf",
+  "market": "EU",
+  "language": "en",
+  "change_id": null,
+  "ignored": [
+    "box label for our 15 cm single lumen catheter please"
+  ],
+  "rationale": "The request specifies a 15 cm single lumen catheter for the EU market in English, which uniquely maps to SKU CVC-7020-15-1L and a shelf pack level.",
+  "abstain": false
+}

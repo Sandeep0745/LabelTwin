@@ -1,6 +1,166 @@
 @import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
+
+/* Mission-control theme. The Tailwind scales are inverted here, once: bg-white is the panel colour,
+   bg-*-50 a deep tint and text-*-900 the lightest ink. Every view keeps its ordinary classes. */
+@theme {
+  --font-sans: "Archivo Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", Consolas, monospace;
+
+  --color-white: oklch(0.245 0.025 218);
+  --color-slate-50: oklch(0.205 0.022 218); --color-slate-100: oklch(0.285 0.026 218); --color-slate-200: oklch(0.335 0.028 218); --color-slate-300: oklch(0.42 0.03 218); --color-slate-400: oklch(0.6 0.026 218); --color-slate-500: oklch(0.715 0.024 218); --color-slate-600: oklch(0.78 0.022 218); --color-slate-700: oklch(0.85 0.018 218); --color-slate-800: oklch(0.91 0.012 218); --color-slate-900: oklch(0.96 0.008 218);
+  --color-red-50: oklch(0.265 0.035 18); --color-red-100: oklch(0.305 0.05 18); --color-red-200: oklch(0.37 0.065 18); --color-red-300: oklch(0.46 0.085 18); --color-red-400: oklch(0.56 0.11 18); --color-red-500: oklch(0.68 0.135 18); --color-red-600: oklch(0.74 0.135 18); --color-red-700: oklch(0.81 0.115 18); --color-red-800: oklch(0.87 0.085 18); --color-red-900: oklch(0.92 0.055 18);
+  --color-rose-50: oklch(0.265 0.035 8); --color-rose-100: oklch(0.305 0.05 8); --color-rose-200: oklch(0.37 0.065 8); --color-rose-300: oklch(0.46 0.085 8); --color-rose-400: oklch(0.56 0.11 8); --color-rose-500: oklch(0.68 0.135 8); --color-rose-600: oklch(0.74 0.135 8); --color-rose-700: oklch(0.81 0.115 8); --color-rose-800: oklch(0.87 0.085 8); --color-rose-900: oklch(0.92 0.055 8);
+  --color-orange-50: oklch(0.265 0.035 52); --color-orange-100: oklch(0.305 0.05 52); --color-orange-200: oklch(0.37 0.065 52); --color-orange-300: oklch(0.46 0.085 52); --color-orange-400: oklch(0.56 0.11 52); --color-orange-500: oklch(0.68 0.135 52); --color-orange-600: oklch(0.74 0.135 52); --color-orange-700: oklch(0.81 0.115 52); --color-orange-800: oklch(0.87 0.085 52); --color-orange-900: oklch(0.92 0.055 52);
+  --color-amber-50: oklch(0.265 0.035 78); --color-amber-100: oklch(0.305 0.05 78); --color-amber-200: oklch(0.37 0.065 78); --color-amber-300: oklch(0.46 0.085 78); --color-amber-400: oklch(0.56 0.11 78); --color-amber-500: oklch(0.68 0.135 78); --color-amber-600: oklch(0.74 0.135 78); --color-amber-700: oklch(0.81 0.115 78); --color-amber-800: oklch(0.87 0.085 78); --color-amber-900: oklch(0.92 0.055 78);
+  --color-emerald-50: oklch(0.265 0.035 165); --color-emerald-100: oklch(0.305 0.05 165); --color-emerald-200: oklch(0.37 0.065 165); --color-emerald-300: oklch(0.46 0.085 165); --color-emerald-400: oklch(0.56 0.11 165); --color-emerald-500: oklch(0.68 0.135 165); --color-emerald-600: oklch(0.74 0.135 165); --color-emerald-700: oklch(0.81 0.115 165); --color-emerald-800: oklch(0.87 0.085 165); --color-emerald-900: oklch(0.92 0.055 165);
+  --color-sky-50: oklch(0.265 0.035 232); --color-sky-100: oklch(0.305 0.05 232); --color-sky-200: oklch(0.37 0.065 232); --color-sky-300: oklch(0.46 0.085 232); --color-sky-400: oklch(0.56 0.11 232); --color-sky-500: oklch(0.68 0.135 232); --color-sky-600: oklch(0.74 0.135 232); --color-sky-700: oklch(0.81 0.115 232); --color-sky-800: oklch(0.87 0.085 232); --color-sky-900: oklch(0.92 0.055 232);
+  --color-indigo-50: oklch(0.265 0.035 275); --color-indigo-100: oklch(0.305 0.05 275); --color-indigo-200: oklch(0.37 0.065 275); --color-indigo-300: oklch(0.46 0.085 275); --color-indigo-400: oklch(0.56 0.11 275); --color-indigo-500: oklch(0.68 0.135 275); --color-indigo-600: oklch(0.74 0.135 275); --color-indigo-700: oklch(0.81 0.115 275); --color-indigo-800: oklch(0.87 0.085 275); --color-indigo-900: oklch(0.92 0.055 275);
+  --color-violet-50: oklch(0.265 0.035 295); --color-violet-100: oklch(0.305 0.05 295); --color-violet-200: oklch(0.37 0.065 295); --color-violet-300: oklch(0.46 0.085 295); --color-violet-400: oklch(0.56 0.11 295); --color-violet-500: oklch(0.68 0.135 295); --color-violet-600: oklch(0.74 0.135 295); --color-violet-700: oklch(0.81 0.115 295); --color-violet-800: oklch(0.87 0.085 295); --color-violet-900: oklch(0.92 0.055 295);
+  --color-fuchsia-50: oklch(0.265 0.035 325); --color-fuchsia-100: oklch(0.305 0.05 325); --color-fuchsia-200: oklch(0.37 0.065 325); --color-fuchsia-300: oklch(0.46 0.085 325); --color-fuchsia-400: oklch(0.56 0.11 325); --color-fuchsia-500: oklch(0.68 0.135 325); --color-fuchsia-600: oklch(0.74 0.135 325); --color-fuchsia-700: oklch(0.81 0.115 325); --color-fuchsia-800: oklch(0.87 0.085 325); --color-fuchsia-900: oklch(0.92 0.055 325);
+
+  --color-ground: oklch(0.175 0.02 218);
+  --color-rail: oklch(0.15 0.018 218);
+  --color-accent: oklch(0.84 0.105 200);
+  --color-accent-ink: oklch(0.2 0.04 218);
+  --color-paper: #ffffff;
+
+  /* Status marks (checked for colour-blind separation on the panel colour; always with an icon). */
+  --color-st-released: #1fa37a;
+  --color-st-waiting: #d0881a;
+  --color-st-blocked: #e4505c;
+  --color-st-drafting: #3f8fd6;
+}
+
+/* A bare "border" class gets the quiet line colour, not the text colour. */
+@layer base {
+  *, ::before, ::after {
+    border-color: var(--color-slate-200);
+  }
+  :is(input, select, textarea) {
+    border-color: var(--color-slate-300);
+  }
+}
 
 :root {
-  font-family: "Noto Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  color-scheme: light;
+  color-scheme: dark;
+  accent-color: var(--color-accent);
+}
+
+body {
+  background: var(--color-ground);
+  color: var(--color-slate-800);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Shared control styling for every view. */
+main h2 {
+  font-size: 1.75rem;
+  line-height: 2.1rem;
+  font-weight: 650;
+  font-stretch: 112%;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+main h2 + p {
+  max-width: 78ch;
+  text-wrap: pretty;
+}
+main button,
+main select,
+main input,
+main textarea {
+  transition: background-color 0.15s, border-color 0.15s, filter 0.15s;
+}
+main :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea) {
+  background-color: var(--color-slate-50);
+}
+main select option {
+  background-color: var(--color-slate-50);
+}
+/* The main action of a view is the accent colour; AI actions stay violet. */
+:is(button, a).bg-slate-900 {
+  background-color: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+button:not(:disabled) {
+  cursor: pointer;
+}
+:is(button, a):is([class*="-700"], .bg-slate-900).text-white:not(:disabled):hover {
+  filter: brightness(1.1);
+}
+::placeholder {
+  color: var(--color-slate-400);
+}
+input[type="file"]::file-selector-button {
+  margin-right: 0.75rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--color-slate-300);
+  border-radius: 0.25rem;
+  background: var(--color-slate-100);
+  color: var(--color-slate-900);
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+::selection {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+/* Label map: cells appear once; the sweep runs only while a request is being read. */
+@keyframes cell-in {
+  from { opacity: 0; transform: scale(0.6); }
+}
+@keyframes cell-hit {
+  from { transform: scale(1); box-shadow: 0 0 0 0 var(--color-accent); filter: brightness(0.5); }
+  45% { transform: scale(1.14); box-shadow: 0 0 22px 2px var(--color-accent); filter: brightness(1.35); }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+}
+@keyframes orbit {
+  to { transform: rotate(360deg); }
+}
+@keyframes sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(500%); }
+}
+.cell-in {
+  animation: cell-in 0.35s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+.cell-hit {
+  animation: cell-hit 0.6s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+.rise {
+  animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+.orbit {
+  animation: orbit 1.1s linear infinite;
+}
+.sweep {
+  animation: sweep 1.4s linear infinite;
+}
+/* Live scanner: the guide breathes while no label is found; the boxes appear one after the other. */
+@keyframes scan-guide {
+  50% { opacity: 0.35; }
+}
+@keyframes scan-box {
+  from { opacity: 0; }
+}
+.scan-guide {
+  animation: scan-guide 2.2s ease-in-out infinite;
+}
+.scan-box {
+  animation: scan-box 0.3s ease-out backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

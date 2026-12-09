@@ -1,0 +1,1068 @@
+{
+  "note": "Current engine only, on the frozen cases of the 1 Dec printed-impact challenge, after the symbols were redrawn (ADR-038). Development regression record, not an independent challenge; the 1 Dec record is unchanged and describes render-0.2.0.",
+  "renderer_version": "render-0.3.0",
+  "cases_sha256": "819a7f16f176800b837f5310632efbc14d6528a8ecebf427d6f7cec320b9ab26",
+  "current": {
+    "code_sha256": "40855f1c8bb084b45819244646ea003b8853035f2c9f37fbfd7eacb98865f0b0",
+    "variants": [
+      {
+        "case": "lot-one-sku",
+        "variant": "WR-83-S:unit:US-en",
+        "flagged": true,
+        "pdf_before": "sha256:6b1e88fff98923b745a20af882972690069a45c897aa4ebbd4805aae37beeeeb",
+        "pdf_after": "sha256:234565c6db071a16025c3d46ccc933f6794dc1e0a3c803f40c9018bee6d3514f",
+        "pdf_changed": true,
+        "observed_field_changes": {
+          "UDI_DI": {
+            "Barcode batch/lot (10)": [
+              null,
+              "DEMO-LOT-001"
+            ]
+          }
+        },
+        "reported_field_changes": {
+          "UDI_DI": {
+            "Barcode batch/lot (10)": [
+              null,
+              "DEMO-LOT-001"
+            ]
+          }
+        },
+        "rule_deltas": {}
+      },
+      {
+        "case": "lot-one-sku",
+        "variant": "WR-83-S:unit:EU-en",
+        "flagged": true,
+        "pdf_before": "sha256:bc190bd747342db679774cbe93f4438b490720fe481e214861e144fb3ff831b3",
+        "pdf_after": "sha256:e3a5e88d36334cb16a0461739f481f6c089538dd2ca6bb1fb8943724452781db",
+        "pdf_changed": true,
+        "observed_field_changes": {
+          "LOT_NUMBER": {
+            "Printed symbol": [
+              null,
+              "LOT"
+            ],
+            "Printed text": [
+              null,
+              "DEMO-LOT-001"
+            ]
+          },
+          "UDI_DI": {
+            "Barcode batch/lot (10)": [
+              null,
+              "DEMO-LOT-001"
+            ]
+          }
+        },
+        "reported_field_changes": {
+          "LOT_NUMBER": {
+            "Printed symbol": [
+              null,
+              "LOT"
+            ],
+            "Printed text": [
+              null,
+              "DEMO-LOT-001"
+            ]
+          },
+          "UDI_DI": {
+            "Barcode batch/lot (10)": [
+              null,
+              "DEMO-LOT-001"
+            ]
+          }
+        },
+        "rule_deltas": {
+          "created": [
+            "LOT_NUMBER"
+          ]
+        }
+      },
+      {
+        "case": "lot-one-sku",
+        "variant": "WR-83-S:unit:EU-de",
+        "flagged": true,
+        "pdf_before": "sha256:bc190bd747342db679774cbe93f4438b490720fe481e214861e144fb3ff831b3",
+        "pdf_after": "sha256:e3a5e88d36334cb16a0461739f481f6c089538dd2ca6bb1fb8943724452781db",
+        "pdf_changed": true,
+        "observed_field_changes": {
+          "LOT_NUMBER": {
+            "Printed symbol": [
+              null,
+              "LOT"
+            ],
+            "Printed text": [
+              null,
+              "DEMO-LOT-001"
+            ]
+          },
+          "UDI_DI": {
+            "Barcode batch/lot (10)": [
+              null,
+              "DEMO-LOT-001"
+            ]
+          }
+        },
+        "reported_field_changes": {
+          "LOT_NUMBER": {
+            "Printed symbol": [
+              null,
+              "LOT"
+            ],
+            "Printed text": [
+              null,
+              "DEMO-LOT-001"
+            ]
+          },
+          "UDI_DI": {
+            "Barcode batch/lot (10)": [
+              null,
+              "DEMO-LOT-001"
+            ]
+          }
+        },
+        "rule_deltas": {
+          "created": [
+            "LOT_NUMBER"
+          ]
+        }
+      },
+      {
+        "case": "lot-one-sku",
+        "variant": "WR-83-S:unit:EU-fr",
+        "flagged": true,
+        "pdf_before": "sha256:bc190bd747342db679774cbe93f4438b490720fe481e214861e144fb3ff831b3",
+        "pdf_after": "sha256:e3a5e88d36334cb16a0461739f481f6c089538dd2ca6bb1fb8943724452781db",
+        "pdf_changed": true,
+        "observed_field_changes": {
+          "LOT_NUMBER": {
+            "Printed symbol": [
+              null,
+              "LOT"
+            ],
+            "Printed text": [
+              null,
+              "DEMO-LOT-001"
+            ]
+          },
+          "UDI_DI": {
+            "Barcode batch/lot (10)": [
+              null,
+              "DEMO-LOT-001"
+            ]
+          }
+        },
+        "reported_field_changes": {
+          "LOT_NUMBER": {
+            "Printed symbol": [
+              null,
+              "LOT"
+            ],
+            "Printed text": [
+              null,
+              "DEMO-LOT-001"
+            ]
+          },
+          "UDI_DI": {
+            "Barcode batch/lot (10)": [
+              null,
+              "DEMO-LOT-001"
+            ]
+          }
+        },
+        "rule_deltas": {
+          "created": [
+            "LOT_NUMBER"
+          ]
+        }
+      },
+      {
+        "case": "lot-one-sku",
+        "variant": "WR-83-S:shelf:US-en",
+        "flagged": true,
+        "pdf_before": "sha256:068dff8041c1d6f09821ad5fe71adc20c9c8b006516e79b65272ca87ff59e155",
+        "pdf_after": "sha256:974e8e232dde38841589d13149d7e9b0b6a7545883c93ad25858480e424de7a2",
+        "pdf_changed": true,
+        "observed_field_changes": {
+          "UDI_DI": {
+            "Barcode batch/lot (10)": [
+              null,
+              "DEMO-LOT-001"
+            ]
+          }
+        },
+        "reported_field_changes": {
+          "UDI_DI": {
+            "Barcode batch/lot (10)": [
+              null,
+              "DEMO-LOT-001"
+            ]
+          }
+        },
+        "rule_deltas": {}
+      },
+      {
+        "case": "lot-one-sku",
+        "variant": "WR-83-S:shelf:EU-en",
+        "flagged": true,
+        "pdf_before": "sha256:c1059ce9d1a335cdfa1ac55512ae9a6e88bf072c903086758f84a586cd2fba80",
+        "pdf_after": "sha256:ff164a0529e702a3aa09eb305a5eab95b07dda7556e1fc0ee7a7df6c3da3f6c6",
+        "pdf_changed": true,
+        "observed_field_changes": {
+          "LOT_NUMBER": {
+            "Printed symbol": [
+              null,
+              "LOT"
+            ],
+            "Printed text": [
+              null,
+              "DEMO-LOT-001"
+            ]
+          },
+          "UDI_DI": {
+            "Barcode batch/lot (10)": [
+              null,
+              "DEMO-LOT-001"
+            ]
+          }
+        },
+        "reported_field_changes": {
+          "LOT_NUMBER": {
+            "Printed symbol": [
+              null,
+              "LOT"
+            ],
+            "Printed text": [
+              null,
+              "DEMO-LOT-001"
+            ]
+          },
+          "UDI_DI": {
+            "Barcode batch/lot (10)": [
+              null,
+              "DEMO-LOT-001"
+            ]
+          }
+        },
+        "rule_deltas": {
+          "created": [
+            "LOT_NUMBER"
+          ]
+        }
+      },
+      {
+        "case": "lot-one-sku",
+        "variant": "WR-83-S:shelf:EU-de",
+        "flagged": true,
+        "pdf_before": "sha256:c1059ce9d1a335cdfa1ac55512ae9a6e88bf072c903086758f84a586cd2fba80",
+        "pdf_after": "sha256:ff164a0529e702a3aa09eb305a5eab95b07dda7556e1fc0ee7a7df6c3da3f6c6",
+        "pdf_changed": true,
+        "observed_field_changes": {
+          "LOT_NUMBER": {
+            "Printed symbol": [
+              null,
+              "LOT"
+            ],
+            "Printed text": [
+              null,
+              "DEMO-LOT-001"
+            ]
+          },
+          "UDI_DI": {
+            "Barcode batch/lot (10)": [
+              null,
+              "DEMO-LOT-001"
+            ]
+          }
+        },
+        "reported_field_changes": {
+          "LOT_NUMBER": {
+            "Printed symbol": [
+              null,
+              "LOT"
+            ],
+            "Printed text": [
+              null,
+              "DEMO-LOT-001"
+            ]
+          },
+          "UDI_DI": {
+            "Barcode batch/lot (10)": [
+              null,
+              "DEMO-LOT-001"
+            ]
+          }
+        },
+        "rule_deltas": {
+          "created": [
+            "LOT_NUMBER"
+          ]
+        }
+      },
+      {
+        "case": "lot-one-sku",
+        "variant": "WR-83-S:shelf:EU-fr",
+        "flagged": true,
+        "pdf_before": "sha256:c1059ce9d1a335cdfa1ac55512ae9a6e88bf072c903086758f84a586cd2fba80",
+        "pdf_after": "sha256:ff164a0529e702a3aa09eb305a5eab95b07dda7556e1fc0ee7a7df6c3da3f6c6",
+        "pdf_changed": true,
+        "observed_field_changes": {
+          "LOT_NUMBER": {
+            "Printed symbol": [
+              null,
+              "LOT"
+            ],
+            "Printed text": [
+              null,
+              "DEMO-LOT-001"
+            ]
+          },
+          "UDI_DI": {
+            "Barcode batch/lot (10)": [
+              null,
+              "DEMO-LOT-001"
+            ]
+          }
+        },
+        "reported_field_changes": {
+          "LOT_NUMBER": {
+            "Printed symbol": [
+              null,
+              "LOT"
+            ],
+            "Printed text": [
+              null,
+              "DEMO-LOT-001"
+            ]
+          },
+          "UDI_DI": {
+            "Barcode batch/lot (10)": [
+              null,
+              "DEMO-LOT-001"
+            ]
+          }
+        },
+        "rule_deltas": {
+          "created": [
+            "LOT_NUMBER"
+          ]
+        }
+      },
+      {
+        "case": "lot-one-sku",
+        "variant": "WR-83-L:unit:US-en",
+        "flagged": false,
+        "pdf_before": "sha256:406cf239982af768010c4058e71db39c33a1e2d4b98a922a755060f9c1ed753d",
+        "pdf_after": "sha256:406cf239982af768010c4058e71db39c33a1e2d4b98a922a755060f9c1ed753d",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "lot-one-sku",
+        "variant": "WR-83-L:unit:EU-en",
+        "flagged": false,
+        "pdf_before": "sha256:76b8e3c6225f953a0549e65bd41ca11bf417f51b173674540f4858cb327d9c85",
+        "pdf_after": "sha256:76b8e3c6225f953a0549e65bd41ca11bf417f51b173674540f4858cb327d9c85",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "lot-one-sku",
+        "variant": "WR-83-L:unit:EU-de",
+        "flagged": false,
+        "pdf_before": "sha256:76b8e3c6225f953a0549e65bd41ca11bf417f51b173674540f4858cb327d9c85",
+        "pdf_after": "sha256:76b8e3c6225f953a0549e65bd41ca11bf417f51b173674540f4858cb327d9c85",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "lot-one-sku",
+        "variant": "WR-83-L:unit:EU-fr",
+        "flagged": false,
+        "pdf_before": "sha256:76b8e3c6225f953a0549e65bd41ca11bf417f51b173674540f4858cb327d9c85",
+        "pdf_after": "sha256:76b8e3c6225f953a0549e65bd41ca11bf417f51b173674540f4858cb327d9c85",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "lot-one-sku",
+        "variant": "WR-83-L:shelf:US-en",
+        "flagged": false,
+        "pdf_before": "sha256:931b99e226967f98510870369bda19c2c25646054d8564b3e0b345f84d6d74dc",
+        "pdf_after": "sha256:931b99e226967f98510870369bda19c2c25646054d8564b3e0b345f84d6d74dc",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "lot-one-sku",
+        "variant": "WR-83-L:shelf:EU-en",
+        "flagged": false,
+        "pdf_before": "sha256:0c930ce72b63e07ac4d5f59e2ceb15ccb5dee36ce5ebb029f82eb2cf73f02727",
+        "pdf_after": "sha256:0c930ce72b63e07ac4d5f59e2ceb15ccb5dee36ce5ebb029f82eb2cf73f02727",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "lot-one-sku",
+        "variant": "WR-83-L:shelf:EU-de",
+        "flagged": false,
+        "pdf_before": "sha256:0c930ce72b63e07ac4d5f59e2ceb15ccb5dee36ce5ebb029f82eb2cf73f02727",
+        "pdf_after": "sha256:0c930ce72b63e07ac4d5f59e2ceb15ccb5dee36ce5ebb029f82eb2cf73f02727",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "lot-one-sku",
+        "variant": "WR-83-L:shelf:EU-fr",
+        "flagged": false,
+        "pdf_before": "sha256:0c930ce72b63e07ac4d5f59e2ceb15ccb5dee36ce5ebb029f82eb2cf73f02727",
+        "pdf_after": "sha256:0c930ce72b63e07ac4d5f59e2ceb15ccb5dee36ce5ebb029f82eb2cf73f02727",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "shelf-box-gtin",
+        "variant": "CVC-7020-15-1L:unit:US-en",
+        "flagged": false,
+        "pdf_before": "sha256:dd9447517ee2f0c8608c48acaa0456c7c4278339db8f6859710caea363579f73",
+        "pdf_after": "sha256:dd9447517ee2f0c8608c48acaa0456c7c4278339db8f6859710caea363579f73",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "shelf-box-gtin",
+        "variant": "CVC-7020-15-1L:unit:EU-en",
+        "flagged": false,
+        "pdf_before": "sha256:40d31d129a191b9aaa6acaf469f22289bdcfec597324ea17cd7087a4ab7a748b",
+        "pdf_after": "sha256:40d31d129a191b9aaa6acaf469f22289bdcfec597324ea17cd7087a4ab7a748b",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "shelf-box-gtin",
+        "variant": "CVC-7020-15-1L:unit:EU-de",
+        "flagged": false,
+        "pdf_before": "sha256:be3764b5fa21ed67f9d5f5d4324d7a52038bfcdd76264625a8d766dff086e6dc",
+        "pdf_after": "sha256:be3764b5fa21ed67f9d5f5d4324d7a52038bfcdd76264625a8d766dff086e6dc",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "shelf-box-gtin",
+        "variant": "CVC-7020-15-1L:unit:EU-fr",
+        "flagged": false,
+        "pdf_before": "sha256:545a8e8c7cba0223b8d474d9ead3889a7a096d90a8c9ecae93f91dbf8e7626b8",
+        "pdf_after": "sha256:545a8e8c7cba0223b8d474d9ead3889a7a096d90a8c9ecae93f91dbf8e7626b8",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "shelf-box-gtin",
+        "variant": "CVC-7020-15-1L:shelf:US-en",
+        "flagged": false,
+        "pdf_before": "sha256:5a50831353b267c782babe8d287f68e902fc1077f2bd3c82d475713fb21825de",
+        "pdf_after": "sha256:5a50831353b267c782babe8d287f68e902fc1077f2bd3c82d475713fb21825de",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "shelf-box-gtin",
+        "variant": "CVC-7020-15-1L:shelf:EU-en",
+        "flagged": false,
+        "pdf_before": "sha256:589143f88cf66f5633e6bbe70e5ff924f6bdb2bbaf95d12146a215069c36a75e",
+        "pdf_after": "sha256:589143f88cf66f5633e6bbe70e5ff924f6bdb2bbaf95d12146a215069c36a75e",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "shelf-box-gtin",
+        "variant": "CVC-7020-15-1L:shelf:EU-de",
+        "flagged": false,
+        "pdf_before": "sha256:8b6bbea556769d459517c36f080fcbc1923559e6232db68818ef91ae6c35a6c2",
+        "pdf_after": "sha256:8b6bbea556769d459517c36f080fcbc1923559e6232db68818ef91ae6c35a6c2",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "shelf-box-gtin",
+        "variant": "CVC-7020-15-1L:shelf:EU-fr",
+        "flagged": false,
+        "pdf_before": "sha256:0fa2ed7877be46800574e035db4afe9c24d113fb07f5edac15851fd93ff1b2af",
+        "pdf_after": "sha256:0fa2ed7877be46800574e035db4afe9c24d113fb07f5edac15851fd93ff1b2af",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "shelf-box-gtin",
+        "variant": "CVC-7020-15-3L:unit:US-en",
+        "flagged": false,
+        "pdf_before": "sha256:5f9fdeb3cd8aa97e622320397b963556611b46e269314a28d80d44f084e1a6bf",
+        "pdf_after": "sha256:5f9fdeb3cd8aa97e622320397b963556611b46e269314a28d80d44f084e1a6bf",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "shelf-box-gtin",
+        "variant": "CVC-7020-15-3L:unit:EU-en",
+        "flagged": false,
+        "pdf_before": "sha256:5bf3a50564712ef05d4debebb50dbc7691b7bad7696e866d9e32cb857f6a2c03",
+        "pdf_after": "sha256:5bf3a50564712ef05d4debebb50dbc7691b7bad7696e866d9e32cb857f6a2c03",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "shelf-box-gtin",
+        "variant": "CVC-7020-15-3L:unit:EU-de",
+        "flagged": false,
+        "pdf_before": "sha256:1e62e2c7dc69e7d3b92778c9526b9915a41349afec1e52dc072af1ef92007e37",
+        "pdf_after": "sha256:1e62e2c7dc69e7d3b92778c9526b9915a41349afec1e52dc072af1ef92007e37",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "shelf-box-gtin",
+        "variant": "CVC-7020-15-3L:unit:EU-fr",
+        "flagged": false,
+        "pdf_before": "sha256:91184a536643fd2ff0a047b4327d9d971bffc0459807997b9de46241069d0441",
+        "pdf_after": "sha256:91184a536643fd2ff0a047b4327d9d971bffc0459807997b9de46241069d0441",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "shelf-box-gtin",
+        "variant": "CVC-7020-15-3L:shelf:US-en",
+        "flagged": false,
+        "pdf_before": "sha256:38a2ae22b429d057062071e2fdc53a8a7e2d87bad9cdb52bb9a6bd2aab756538",
+        "pdf_after": "sha256:38a2ae22b429d057062071e2fdc53a8a7e2d87bad9cdb52bb9a6bd2aab756538",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "shelf-box-gtin",
+        "variant": "CVC-7020-15-3L:shelf:EU-en",
+        "flagged": false,
+        "pdf_before": "sha256:71a92e6ffc67fcbc43eccf25a5172e84b55b53d1c3b2bb0a9ad5213c1f3690f5",
+        "pdf_after": "sha256:71a92e6ffc67fcbc43eccf25a5172e84b55b53d1c3b2bb0a9ad5213c1f3690f5",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "shelf-box-gtin",
+        "variant": "CVC-7020-15-3L:shelf:EU-de",
+        "flagged": false,
+        "pdf_before": "sha256:0f74bac5ed7f8249227fb0d3723fda091211c978e6361ba61a6bc29b2b31b2dc",
+        "pdf_after": "sha256:0f74bac5ed7f8249227fb0d3723fda091211c978e6361ba61a6bc29b2b31b2dc",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "shelf-box-gtin",
+        "variant": "CVC-7020-15-3L:shelf:EU-fr",
+        "flagged": false,
+        "pdf_before": "sha256:405c7b4f6b485344a4f8348f530f13a72562bea3259b09dffc9b56b0c02dce50",
+        "pdf_after": "sha256:405c7b4f6b485344a4f8348f530f13a72562bea3259b09dffc9b56b0c02dce50",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "shelf-box-gtin",
+        "variant": "CVC-7020-20-1L:unit:US-en",
+        "flagged": false,
+        "pdf_before": "sha256:d872fe5008b08f84578d544145bdb8741121cb19a87ce33a8f707b446d424904",
+        "pdf_after": "sha256:d872fe5008b08f84578d544145bdb8741121cb19a87ce33a8f707b446d424904",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "shelf-box-gtin",
+        "variant": "CVC-7020-20-1L:unit:EU-en",
+        "flagged": false,
+        "pdf_before": "sha256:d3f168ebc3bf9c3c9e2848d1cf640f0229ba2b58268e4098b80a9a6758376583",
+        "pdf_after": "sha256:d3f168ebc3bf9c3c9e2848d1cf640f0229ba2b58268e4098b80a9a6758376583",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "shelf-box-gtin",
+        "variant": "CVC-7020-20-1L:unit:EU-de",
+        "flagged": false,
+        "pdf_before": "sha256:6c1a2dfcb9825514433912f25a0dd39443bcfe7fbc75f9249d650143dfcc6f99",
+        "pdf_after": "sha256:6c1a2dfcb9825514433912f25a0dd39443bcfe7fbc75f9249d650143dfcc6f99",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "shelf-box-gtin",
+        "variant": "CVC-7020-20-1L:unit:EU-fr",
+        "flagged": false,
+        "pdf_before": "sha256:a8ba78aa19af4d71869bda24b70e3aec8bb3fef6945c833fd7fd9bbc23193273",
+        "pdf_after": "sha256:a8ba78aa19af4d71869bda24b70e3aec8bb3fef6945c833fd7fd9bbc23193273",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "shelf-box-gtin",
+        "variant": "CVC-7020-20-1L:shelf:US-en",
+        "flagged": false,
+        "pdf_before": "sha256:5920c45eb249fa70c25f3af051414946d3bd7a3fa32413a961c7c0bdee30cbbc",
+        "pdf_after": "sha256:5920c45eb249fa70c25f3af051414946d3bd7a3fa32413a961c7c0bdee30cbbc",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "shelf-box-gtin",
+        "variant": "CVC-7020-20-1L:shelf:EU-en",
+        "flagged": false,
+        "pdf_before": "sha256:2f158108e88255927a9fb9fd131d3df033757be018e11676f02bb0dee10e85e2",
+        "pdf_after": "sha256:2f158108e88255927a9fb9fd131d3df033757be018e11676f02bb0dee10e85e2",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "shelf-box-gtin",
+        "variant": "CVC-7020-20-1L:shelf:EU-de",
+        "flagged": false,
+        "pdf_before": "sha256:1a40ee9fdc9358910865455c20954081ae618fa9bdbc9adeae5debb41c089b03",
+        "pdf_after": "sha256:1a40ee9fdc9358910865455c20954081ae618fa9bdbc9adeae5debb41c089b03",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "shelf-box-gtin",
+        "variant": "CVC-7020-20-1L:shelf:EU-fr",
+        "flagged": false,
+        "pdf_before": "sha256:8d2ae4b61067ef4323b6ca4ca92775f4714a34981046c3cce2ff699978313ff7",
+        "pdf_after": "sha256:8d2ae4b61067ef4323b6ca4ca92775f4714a34981046c3cce2ff699978313ff7",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "shelf-box-gtin",
+        "variant": "CVC-7020-20-3L:unit:US-en",
+        "flagged": false,
+        "pdf_before": "sha256:133bc07c0a06892c3bb95d084c1a6d263cce7cb524ba89ac6e1dc9647a3c7ee4",
+        "pdf_after": "sha256:133bc07c0a06892c3bb95d084c1a6d263cce7cb524ba89ac6e1dc9647a3c7ee4",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "shelf-box-gtin",
+        "variant": "CVC-7020-20-3L:unit:EU-en",
+        "flagged": false,
+        "pdf_before": "sha256:13e255f64cfb68a911483850e3512840f4c9f7601eeaf000fd139d4aee3f7122",
+        "pdf_after": "sha256:13e255f64cfb68a911483850e3512840f4c9f7601eeaf000fd139d4aee3f7122",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "shelf-box-gtin",
+        "variant": "CVC-7020-20-3L:unit:EU-de",
+        "flagged": false,
+        "pdf_before": "sha256:97d26c2f8e8af5fb8d9c5f51c3feef983bd5d80ddc164a85987b13f340628320",
+        "pdf_after": "sha256:97d26c2f8e8af5fb8d9c5f51c3feef983bd5d80ddc164a85987b13f340628320",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "shelf-box-gtin",
+        "variant": "CVC-7020-20-3L:unit:EU-fr",
+        "flagged": false,
+        "pdf_before": "sha256:b37e9c1579ab7dd5d703b9392fc680a6982dc00b4fcd52af8d761c949a1ee052",
+        "pdf_after": "sha256:b37e9c1579ab7dd5d703b9392fc680a6982dc00b4fcd52af8d761c949a1ee052",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "shelf-box-gtin",
+        "variant": "CVC-7020-20-3L:shelf:US-en",
+        "flagged": true,
+        "pdf_before": "sha256:d99cf8d34e6356ae6d13d7426531d35e856c0aca729b387d04cf15b8133eb640",
+        "pdf_after": "sha256:9fb3d515fe7368c922227db5b72b243f1366a8a53430fc41a96191bc76ae1305",
+        "pdf_changed": true,
+        "observed_field_changes": {
+          "UDI_DI": {
+            "Barcode gtin (01)": [
+              "10614141702043",
+              "10614141987426"
+            ]
+          }
+        },
+        "reported_field_changes": {
+          "UDI_DI": {
+            "Barcode gtin (01)": [
+              "10614141702043",
+              "10614141987426"
+            ]
+          }
+        },
+        "rule_deltas": {
+          "value_changed": [
+            "UDI_DI"
+          ]
+        }
+      },
+      {
+        "case": "shelf-box-gtin",
+        "variant": "CVC-7020-20-3L:shelf:EU-en",
+        "flagged": true,
+        "pdf_before": "sha256:6b65247df36147689a148bc02043977ab598d4c023acd64dd053fa6e154d76cb",
+        "pdf_after": "sha256:f803f679949076e565e3ebaa27d06ff0f2e82ad4a131d0bc04b975dcc1c1d322",
+        "pdf_changed": true,
+        "observed_field_changes": {
+          "UDI_DI": {
+            "Barcode gtin (01)": [
+              "10614141702043",
+              "10614141987426"
+            ]
+          }
+        },
+        "reported_field_changes": {
+          "UDI_DI": {
+            "Barcode gtin (01)": [
+              "10614141702043",
+              "10614141987426"
+            ]
+          }
+        },
+        "rule_deltas": {
+          "value_changed": [
+            "UDI_DI"
+          ]
+        }
+      },
+      {
+        "case": "shelf-box-gtin",
+        "variant": "CVC-7020-20-3L:shelf:EU-de",
+        "flagged": true,
+        "pdf_before": "sha256:d2f83ab828980deb34ee2338c358f28a4574a33de9c041eb34c877db118f8298",
+        "pdf_after": "sha256:9ab5376abf63910b4f7b94fbdee500a16ef80ea96c43d31584d605879fa848da",
+        "pdf_changed": true,
+        "observed_field_changes": {
+          "UDI_DI": {
+            "Barcode gtin (01)": [
+              "10614141702043",
+              "10614141987426"
+            ]
+          }
+        },
+        "reported_field_changes": {
+          "UDI_DI": {
+            "Barcode gtin (01)": [
+              "10614141702043",
+              "10614141987426"
+            ]
+          }
+        },
+        "rule_deltas": {
+          "value_changed": [
+            "UDI_DI"
+          ]
+        }
+      },
+      {
+        "case": "shelf-box-gtin",
+        "variant": "CVC-7020-20-3L:shelf:EU-fr",
+        "flagged": true,
+        "pdf_before": "sha256:93a0342a99b696a88448efe0240f84a51188c7d63981ed218e9f103f7f953f28",
+        "pdf_after": "sha256:34c170ab084bcaaec733982f1da59d3e6ef735eacc8936dd203c135d5d650b9c",
+        "pdf_changed": true,
+        "observed_field_changes": {
+          "UDI_DI": {
+            "Barcode gtin (01)": [
+              "10614141702043",
+              "10614141987426"
+            ]
+          }
+        },
+        "reported_field_changes": {
+          "UDI_DI": {
+            "Barcode gtin (01)": [
+              "10614141702043",
+              "10614141987426"
+            ]
+          }
+        },
+        "rule_deltas": {
+          "value_changed": [
+            "UDI_DI"
+          ]
+        }
+      },
+      {
+        "case": "unprinted-shelf-life",
+        "variant": "WR-83-S:unit:US-en",
+        "flagged": false,
+        "pdf_before": "sha256:6b1e88fff98923b745a20af882972690069a45c897aa4ebbd4805aae37beeeeb",
+        "pdf_after": "sha256:6b1e88fff98923b745a20af882972690069a45c897aa4ebbd4805aae37beeeeb",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "unprinted-shelf-life",
+        "variant": "WR-83-S:unit:EU-en",
+        "flagged": false,
+        "pdf_before": "sha256:bc190bd747342db679774cbe93f4438b490720fe481e214861e144fb3ff831b3",
+        "pdf_after": "sha256:bc190bd747342db679774cbe93f4438b490720fe481e214861e144fb3ff831b3",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "unprinted-shelf-life",
+        "variant": "WR-83-S:unit:EU-de",
+        "flagged": false,
+        "pdf_before": "sha256:bc190bd747342db679774cbe93f4438b490720fe481e214861e144fb3ff831b3",
+        "pdf_after": "sha256:bc190bd747342db679774cbe93f4438b490720fe481e214861e144fb3ff831b3",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "unprinted-shelf-life",
+        "variant": "WR-83-S:unit:EU-fr",
+        "flagged": false,
+        "pdf_before": "sha256:bc190bd747342db679774cbe93f4438b490720fe481e214861e144fb3ff831b3",
+        "pdf_after": "sha256:bc190bd747342db679774cbe93f4438b490720fe481e214861e144fb3ff831b3",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "unprinted-shelf-life",
+        "variant": "WR-83-S:shelf:US-en",
+        "flagged": false,
+        "pdf_before": "sha256:068dff8041c1d6f09821ad5fe71adc20c9c8b006516e79b65272ca87ff59e155",
+        "pdf_after": "sha256:068dff8041c1d6f09821ad5fe71adc20c9c8b006516e79b65272ca87ff59e155",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "unprinted-shelf-life",
+        "variant": "WR-83-S:shelf:EU-en",
+        "flagged": false,
+        "pdf_before": "sha256:c1059ce9d1a335cdfa1ac55512ae9a6e88bf072c903086758f84a586cd2fba80",
+        "pdf_after": "sha256:c1059ce9d1a335cdfa1ac55512ae9a6e88bf072c903086758f84a586cd2fba80",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "unprinted-shelf-life",
+        "variant": "WR-83-S:shelf:EU-de",
+        "flagged": false,
+        "pdf_before": "sha256:c1059ce9d1a335cdfa1ac55512ae9a6e88bf072c903086758f84a586cd2fba80",
+        "pdf_after": "sha256:c1059ce9d1a335cdfa1ac55512ae9a6e88bf072c903086758f84a586cd2fba80",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "unprinted-shelf-life",
+        "variant": "WR-83-S:shelf:EU-fr",
+        "flagged": false,
+        "pdf_before": "sha256:c1059ce9d1a335cdfa1ac55512ae9a6e88bf072c903086758f84a586cd2fba80",
+        "pdf_after": "sha256:c1059ce9d1a335cdfa1ac55512ae9a6e88bf072c903086758f84a586cd2fba80",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "unprinted-shelf-life",
+        "variant": "WR-83-L:unit:US-en",
+        "flagged": false,
+        "pdf_before": "sha256:406cf239982af768010c4058e71db39c33a1e2d4b98a922a755060f9c1ed753d",
+        "pdf_after": "sha256:406cf239982af768010c4058e71db39c33a1e2d4b98a922a755060f9c1ed753d",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "unprinted-shelf-life",
+        "variant": "WR-83-L:unit:EU-en",
+        "flagged": false,
+        "pdf_before": "sha256:76b8e3c6225f953a0549e65bd41ca11bf417f51b173674540f4858cb327d9c85",
+        "pdf_after": "sha256:76b8e3c6225f953a0549e65bd41ca11bf417f51b173674540f4858cb327d9c85",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "unprinted-shelf-life",
+        "variant": "WR-83-L:unit:EU-de",
+        "flagged": false,
+        "pdf_before": "sha256:76b8e3c6225f953a0549e65bd41ca11bf417f51b173674540f4858cb327d9c85",
+        "pdf_after": "sha256:76b8e3c6225f953a0549e65bd41ca11bf417f51b173674540f4858cb327d9c85",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "unprinted-shelf-life",
+        "variant": "WR-83-L:unit:EU-fr",
+        "flagged": false,
+        "pdf_before": "sha256:76b8e3c6225f953a0549e65bd41ca11bf417f51b173674540f4858cb327d9c85",
+        "pdf_after": "sha256:76b8e3c6225f953a0549e65bd41ca11bf417f51b173674540f4858cb327d9c85",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "unprinted-shelf-life",
+        "variant": "WR-83-L:shelf:US-en",
+        "flagged": false,
+        "pdf_before": "sha256:931b99e226967f98510870369bda19c2c25646054d8564b3e0b345f84d6d74dc",
+        "pdf_after": "sha256:931b99e226967f98510870369bda19c2c25646054d8564b3e0b345f84d6d74dc",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "unprinted-shelf-life",
+        "variant": "WR-83-L:shelf:EU-en",
+        "flagged": false,
+        "pdf_before": "sha256:0c930ce72b63e07ac4d5f59e2ceb15ccb5dee36ce5ebb029f82eb2cf73f02727",
+        "pdf_after": "sha256:0c930ce72b63e07ac4d5f59e2ceb15ccb5dee36ce5ebb029f82eb2cf73f02727",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "unprinted-shelf-life",
+        "variant": "WR-83-L:shelf:EU-de",
+        "flagged": false,
+        "pdf_before": "sha256:0c930ce72b63e07ac4d5f59e2ceb15ccb5dee36ce5ebb029f82eb2cf73f02727",
+        "pdf_after": "sha256:0c930ce72b63e07ac4d5f59e2ceb15ccb5dee36ce5ebb029f82eb2cf73f02727",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      },
+      {
+        "case": "unprinted-shelf-life",
+        "variant": "WR-83-L:shelf:EU-fr",
+        "flagged": false,
+        "pdf_before": "sha256:0c930ce72b63e07ac4d5f59e2ceb15ccb5dee36ce5ebb029f82eb2cf73f02727",
+        "pdf_after": "sha256:0c930ce72b63e07ac4d5f59e2ceb15ccb5dee36ce5ebb029f82eb2cf73f02727",
+        "pdf_changed": false,
+        "observed_field_changes": {},
+        "reported_field_changes": {},
+        "rule_deltas": {}
+      }
+    ]
+  },
+  "scores": {
+    "lot-one-sku": {
+      "expected": 8,
+      "flagged": 8,
+      "missed": [],
+      "false_alarms": [],
+      "wrong_or_incomplete_printed_reasons_on_flagged": [],
+      "artwork_disagreements": []
+    },
+    "shelf-box-gtin": {
+      "expected": 4,
+      "flagged": 4,
+      "missed": [],
+      "false_alarms": [],
+      "wrong_or_incomplete_printed_reasons_on_flagged": [],
+      "artwork_disagreements": []
+    },
+    "unprinted-shelf-life": {
+      "expected": 0,
+      "flagged": 0,
+      "missed": [],
+      "false_alarms": [],
+      "wrong_or_incomplete_printed_reasons_on_flagged": [],
+      "artwork_disagreements": []
+    }
+  }
+}

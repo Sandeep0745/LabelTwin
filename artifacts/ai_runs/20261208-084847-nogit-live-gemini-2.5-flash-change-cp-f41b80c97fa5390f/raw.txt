@@ -1,0 +1,19 @@
+{
+  "skus": [
+    "CVC-7020-15-1L",
+    "CVC-7020-15-3L",
+    "CVC-7020-20-1L",
+    "CVC-7020-20-3L"
+  ],
+  "changes": [
+    {
+      "fact": "rx_device",
+      "value": false
+    }
+  ],
+  "ignored": [
+    "Further to our last update"
+  ],
+  "rationale": "The sentence indicates that the prescription requirement is removed for all CVC-7020 catheters, changing the rx_device fact to false.",
+  "abstain": false
+}

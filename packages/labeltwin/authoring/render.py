@@ -20,16 +20,21 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 
 from labeltwin.authoring.barcode import render_gs1_datamatrix
+from labeltwin.authoring.layout_spec import HEADER_KEY, LayoutSpec
 from labeltwin.authoring.slots import Slot, SlotPlan
-from labeltwin.authoring.symbols import SYMBOL_BOX_MM, cell_rect, symbol_pattern
+from labeltwin.authoring.symbols import CAPTION_GAP, outline, symbol_size
 from labeltwin.domain.catalog import LabelTemplate
 from labeltwin.domain.hashing import bytes_hash, content_hash
 
-RENDERER_VERSION = "render-0.2.0"  # 0.2.0: distinct schematic symbol patterns (ADR-022)
+# 0.2.0: distinct schematic patterns (ADR-022); 0.3.0: drawn symbols in rows (ADR-038)
+RENDERER_VERSION = "render-0.3.0"
 MM = 72 / 25.4
 FONT, FONT_BOLD = "Vera", "VeraBd"  # Bitstream Vera, bundled with ReportLab (proposed ADR-016)
 BARCODE_MM = {"unit": 18.0, "shelf": 24.0}
-FOOTER = "Prototype - synthetic data - schematic placeholder symbols - not for clinical use"
+BARCODE_CLEAR_MM = 2.0  # below the barcode in a column; its own quiet zone is in the image
+FOOTER_H = 6.0  # pt above the bottom margin, kept free for the footer line
+COLUMN_GAP = 4 * MM
+FOOTER = "Prototype - synthetic data - project-drawn symbols - not for clinical use"
 PREVIEW_DPI = 300
 
 _fonts_ready = False
@@ -57,6 +62,8 @@ class Placed:
     bbox: tuple[float, float, float, float]  # x0, top, x1, bottom (pt, top-left origin)
     font: str
     size: float
+    # Where the symbol picture goes; None for elements without one.
+    symbol_bbox: tuple[float, float, float, float] | None = None
 
 
 @dataclass(frozen=True)
@@ -83,6 +90,7 @@ class Layout:
                     "bbox": list(p.bbox),
                     "font": p.font,
                     "size": p.size,
+                    "symbol_bbox": list(p.symbol_bbox) if p.symbol_bbox else None,
                 }
                 for p in self.placed
             ],
@@ -116,8 +124,13 @@ def _wrap(text: str, font: str, size: float, width: float) -> list[str]:
 
 
 def layout_label(
-    plan: SlotPlan, template: LabelTemplate, prominent: bool = False, header_extra_pt: int = 3
+    plan: SlotPlan,
+    template: LabelTemplate,
+    prominent: bool = False,
+    header_extra_pt: int = 3,
+    spec: LayoutSpec | None = None,
 ) -> Layout:
+    """`spec` is a checked layout choice (FR-67); None is the standard stacked layout."""
     _register_fonts()
     w, h = template.width_mm * MM, template.height_mm * MM
     m = template.margin_mm * MM
@@ -125,8 +138,8 @@ def layout_label(
     text_slots = [s for s in plan.slots if s.kind != "barcode"]
     barcode = next((s for s in plan.slots if s.kind == "barcode"), None)
     bc = BARCODE_MM.get(template.pack_level.value, 18.0) * MM if barcode else 0.0
-    footer_h = 6.0
     size = template.max_font_pt
+    reason: LayoutBlocked | None = None
     while size >= template.min_font_pt - 1e-9:
         try:
             return _try_layout(
@@ -138,16 +151,127 @@ def layout_label(
                 m,
                 content_w,
                 bc,
-                footer_h,
+                FOOTER_H,
                 prominent,
                 header_extra_pt,
+                spec,
             )
-        except LayoutBlocked:
+        except LayoutBlocked as exc:
+            reason = exc
             size = round(size - 0.5, 2)
     raise LayoutBlocked(
         f"content does not fit on {template.key} at the minimum {template.min_font_pt} pt; "
         "shrinking further is not allowed (FR-31)"
+    ) from reason
+
+
+ROW_GAP = 8.0  # pt between neighbouring symbols in a row
+# Printed directly after the element before it (MDR Annex I 23.2(l) asks for the number of the
+# notified body with the CE marking), so it shares the mark's row.
+ROW_FOLLOWERS = {"CE_NOTIFIED_BODY_ID": "CE_MARK"}
+
+
+def _indent(s: Slot) -> float:
+    if s.kind != "symbol" or s.symbol_key is None:
+        return 0.0
+    return symbol_size(s.symbol_key)[0] + (CAPTION_GAP if s.text else 0.0)
+
+
+def _row_item_size(s: Slot, size: float, content_w: float) -> tuple[float, float]:
+    """(width, height) of a symbol with its text, or of a follower text."""
+    indent = _indent(s)
+    lines = _wrap(s.text, FONT, size, content_w - indent)
+    text_w = max((pdfmetrics.stringWidth(line, FONT, size) for line in lines), default=0.0)
+    symbol_h = symbol_size(s.symbol_key)[1] if s.symbol_key else 0.0
+    return indent + text_w, max(len(lines) * size * 1.25, symbol_h)
+
+
+def _row_gap(s: Slot) -> float:
+    return CAPTION_GAP if s.element_key in ROW_FOLLOWERS.values() else ROW_GAP
+
+
+def _rows(slots: list[Slot], size: float, content_w: float) -> list[list[Slot]]:
+    """Neighbouring symbols share a line while they fit; every other element has its own."""
+    rows: list[list[Slot]] = []
+    used = 0.0
+    for s in slots:
+        prev = rows[-1][-1] if rows else None
+        follows = prev is not None and ROW_FOLLOWERS.get(s.element_key) == prev.element_key
+        if s.kind != "symbol" and not follows:
+            rows.append([s])
+            continue
+        item_w = _row_item_size(s, size, content_w)[0]
+        in_row = prev is not None and (
+            follows or prev.kind == "symbol" or prev.element_key in ROW_FOLLOWERS
+        )
+        # A mark and the text that must follow it move to the next line together.
+        need = item_w
+        if s.element_key in ROW_FOLLOWERS.values():
+            after = slots[slots.index(s) + 1 :][:1]
+            if after and ROW_FOLLOWERS.get(after[0].element_key) == s.element_key:
+                need += CAPTION_GAP + _row_item_size(after[0], size, content_w)[0]
+        if in_row and prev is not None and used + _row_gap(prev) + need <= content_w:
+            rows[-1].append(s)
+            used += _row_gap(prev) + item_w
+        else:
+            rows.append([s])
+            used = item_w
+    return rows
+
+
+def _place_in_row(
+    s: Slot, x: float, y: float, item_w: float, row_h: float, size: float, content_w: float
+) -> Placed:
+    indent = _indent(s)
+    lines = _wrap(s.text, FONT, size, content_w - indent)
+    symbol_bbox = None
+    if s.symbol_key is not None:
+        w, h = symbol_size(s.symbol_key)
+        top = y + (row_h - h) / 2
+        symbol_bbox = (x, top, x + w, top + h)
+    return Placed(
+        s.element_key,
+        s.kind,
+        tuple(lines),
+        (x, y, x + item_w, y + row_h),
+        FONT,
+        size,
+        symbol_bbox,
     )
+
+
+def _stack(
+    slots: list[Slot],
+    x0: float,
+    y: float,
+    width: float,
+    size: float,
+    prominent: bool,
+    header_extra_pt: int,
+) -> tuple[list[Placed], float]:
+    """Place elements below each other in a column; returns them and the next free top."""
+    gap = size * 0.45
+    placed: list[Placed] = []
+    for row in _rows(slots, size, width):
+        if len(row) > 1 or row[0].kind == "symbol":
+            height = max(_row_item_size(s, size, width)[1] for s in row)
+            x = x0
+            for s in row:
+                item_w, _ = _row_item_size(s, size, width)
+                placed.append(_place_in_row(s, x, y, item_w, height, size, width))
+                x += item_w + _row_gap(s)
+            y += height + gap
+            continue
+        s = row[0]
+        header = s.element_key == HEADER_KEY
+        font = FONT_BOLD if header else FONT
+        text_size = size + header_extra_pt if prominent and header else size
+        lines = _wrap(s.text, font, text_size, width) or [""]
+        block_h = len(lines) * text_size * 1.25
+        box = (x0, y, x0 + width, y + block_h)
+        placed.append(Placed(s.element_key, s.kind, tuple(lines), box, font, text_size))
+        y += block_h + gap
+    return placed, y
 
 
 def _try_layout(
@@ -162,58 +286,116 @@ def _try_layout(
     footer_h: float,
     prominent: bool,
     header_extra_pt: int,
+    spec: LayoutSpec | None,
 ) -> Layout:
-    leading = size * 1.25
-    gap = size * 0.45
-    y = m  # running top (top-left origin)
-    placed: list[Placed] = []
-    for s in text_slots:
-        font = FONT_BOLD if s.element_key == "DEVICE_IDENTIFICATION" else FONT
-        indent = (SYMBOL_BOX_MM * MM + 2) if s.kind == "symbol" else 0.0
-        text_size = (
-            size + header_extra_pt
-            if prominent and s.element_key == "DEVICE_IDENTIFICATION"
-            else size
+    if spec is None:
+        placed, y = _stack(text_slots, m, m, content_w, size, prominent, header_extra_pt)
+        block = (m, y, content_w)
+    else:
+        placed, block = _place_columns(
+            spec, text_slots, m, content_w, size, prominent, header_extra_pt
         )
-        lines = _wrap(s.text, font, text_size, content_w - indent) or [""]
-        block_h = max(
-            len(lines) * text_size * 1.25, SYMBOL_BOX_MM * MM if s.kind == "symbol" else 0.0
-        )
-        placed.append(
-            Placed(
-                s.element_key,
-                s.kind,
-                tuple(lines),
-                (m, y, m + content_w, y + block_h),
-                font,
-                text_size,
-            )
-        )
-        y += block_h + gap
     barcode_bbox = hri_bbox = None
+    y = block[1]
     if barcode is not None:
-        hri_w = content_w - bc - 3 * MM
-        # Allow a line break before each AI "(nn)"; the verifier ignores whitespace in the HRI.
-        hri_lines = _wrap(re.sub(r"(?<!^)\(", " (", barcode.text), FONT, size, hri_w)
-        hri_h = len(hri_lines) * leading
-        block_h = max(bc, hri_h)
-        top = y + gap
-        barcode_bbox = (m, top, m + bc, top + bc)
-        hri_bbox = (m + bc + 3 * MM, top, m + content_w, top + hri_h)
-        placed.append(
-            Placed(barcode.element_key, "barcode", tuple(hri_lines), hri_bbox, FONT, size)
-        )
-        y = top + block_h
+        place = spec.barcode if spec else "bottom_left"
+        barcode_bbox, hri_bbox, lines, y = _place_barcode(barcode.text, place, block, bc, size)
+        placed.append(Placed(barcode.element_key, "barcode", tuple(lines), hri_bbox, FONT, size))
+    if spec is not None:  # the column beside the barcode may reach further down
+        y = max(y, *(p.bbox[3] for p in placed))
     if y > h - m - footer_h:
         raise LayoutBlocked(f"needs {y:.1f} pt of {h - m - footer_h:.1f} pt at {size} pt")
     return Layout(w, h, size, tuple(placed), barcode_bbox, hri_bbox)
 
 
+def _place_columns(
+    spec: LayoutSpec,
+    text_slots: list[Slot],
+    m: float,
+    content_w: float,
+    size: float,
+    prominent: bool,
+    header_extra_pt: int,
+) -> tuple[list[Placed], tuple[float, float, float]]:
+    """Header across the label, then the columns. Also returns (x, next free top, width) of the
+    space for the barcode."""
+    by_key = {s.element_key: s for s in text_slots}
+    head = [by_key[HEADER_KEY]] if HEADER_KEY in by_key else []
+    placed, top = _stack(head, m, m, content_w, size, prominent, header_extra_pt)
+    boxes = [(m, content_w)]
+    if spec.first_column_percent is not None:
+        first = (content_w - COLUMN_GAP) * spec.first_column_percent / 100
+        second_x = m + first + COLUMN_GAP
+        boxes = [(m, first), (second_x, m + content_w - second_x)]
+    ends = []
+    for keys, (x0, width) in zip(spec.columns, boxes, strict=True):
+        more, end = _stack(
+            [by_key[k] for k in keys], x0, top, width, size, prominent, header_extra_pt
+        )
+        placed += more
+        ends.append(end)
+    if spec.barcode == "second_column":
+        return placed, (boxes[1][0], ends[1], boxes[1][1])
+    return placed, (m, max(ends), content_w)
+
+
+Box = tuple[float, float, float, float]
+
+
+def _place_barcode(
+    text: str, place: str, block: tuple[float, float, float], bc: float, size: float
+) -> tuple[Box, Box, list[str], float]:
+    """Barcode and its readable text: side by side, or one below the other inside a column."""
+    x, y, width = block
+    if bc > width:
+        raise LayoutBlocked("the barcode is wider than its column")
+    below = place == "second_column"
+    hri_w = width if below else width - bc - 3 * MM
+    # Allow a line break before each AI "(nn)"; the verifier ignores whitespace in the HRI.
+    lines = _wrap(re.sub(r"(?<!^)\(", " (", text), FONT, size, hri_w)
+    hri_h = len(lines) * size * 1.25
+    top = y + size * 0.45
+    if below:
+        hri_top = top + bc + BARCODE_CLEAR_MM * MM
+        hri = (x, hri_top, x + width, hri_top + hri_h)
+        return (x, top, x + bc, top + bc), hri, lines, hri[3]
+    end = top + max(bc, hri_h)
+    if place == "bottom_right":
+        bar_x = x + width - bc
+        return (bar_x, top, bar_x + bc, top + bc), (x, top, x + hri_w, top + hri_h), lines, end
+    hri = (x + bc + 3 * MM, top, x + width, top + hri_h)
+    return (x, top, x + bc, top + bc), hri, lines, end
+
+
+def _draw_symbol(
+    c: canvas.Canvas, key: str, box: tuple[float, float, float, float], page_height: float
+) -> None:
+    """Shapes only, no text (ADR-038): the picture can only be judged from the pixels."""
+    c.saveState()
+    c.setLineCap(1)
+    c.setLineJoin(1)
+    for s in outline(key, box):
+        path = c.beginPath()
+        path.moveTo(s.points[0][0], page_height - s.points[0][1])
+        for x, y in s.points[1:]:
+            path.lineTo(x, page_height - y)
+        if s.closed:
+            path.close()
+        if s.stroke is not None:
+            c.setLineWidth(s.stroke)
+        c.drawPath(path, stroke=int(s.stroke is not None), fill=int(s.stroke is None))
+    c.restoreState()
+
+
 def render_label(
-    plan: SlotPlan, template: LabelTemplate, prominent: bool = False, header_extra_pt: int = 3
+    plan: SlotPlan,
+    template: LabelTemplate,
+    prominent: bool = False,
+    header_extra_pt: int = 3,
+    spec: LayoutSpec | None = None,
 ) -> RenderedLabel:
     """Deterministic: ReportLab invariant mode (no timestamps or random IDs) and fixed fonts."""
-    layout = layout_label(plan, template, prominent, header_extra_pt)
+    layout = layout_label(plan, template, prominent, header_extra_pt, spec)
     by_key = {s.element_key: s for s in plan.slots}
     buf = io.BytesIO()
     c = canvas.Canvas(buf, pagesize=(layout.width, layout.height), invariant=1)
@@ -226,7 +408,7 @@ def render_label(
 
     for p in layout.placed:
         slot = by_key[p.element_key]
-        x0, top, _, _ = p.bbox
+        x0, top, _, bottom = p.bbox
         leading = p.size * 1.25
         if p.kind == "barcode":
             assert layout.barcode_bbox is not None and slot.text
@@ -234,16 +416,11 @@ def render_label(
             image = render_gs1_datamatrix(slot.text, px_per_module=8)
             c.drawImage(ImageReader(io.BytesIO(image.png)), bx0, flip(bbot), bx1 - bx0, bbot - btop)
         x_text = x0
-        if p.kind == "symbol":
-            box = SYMBOL_BOX_MM * MM
-            c.setDash(1, 1)
-            c.rect(x0, flip(top + box), box, box)
-            c.setDash()
-            # Schematic placeholder pattern, one per symbol (ADR-022): shapes only, no text.
-            for cell in sorted(symbol_pattern(slot.symbol_key)) if slot.symbol_key else []:
-                cx0, ctop, cx1, cbot = cell_rect(x0, top, cell)
-                c.rect(cx0, flip(cbot), cx1 - cx0, cbot - ctop, stroke=0, fill=1)
-            x_text = x0 + box + 2
+        if p.symbol_bbox is not None and slot.symbol_key is not None:
+            _draw_symbol(c, slot.symbol_key, p.symbol_bbox, layout.height)
+            x_text = p.symbol_bbox[2] + CAPTION_GAP
+        if p.kind != "barcode":  # centred on the row; a plain text block fills its own box
+            top += (bottom - top - len(p.lines) * leading) / 2
         c.setFont(p.font, p.size)
         for i, line in enumerate(p.lines):
             baseline = flip(top + (i + 1) * leading - p.size * 0.25)
@@ -260,6 +437,8 @@ def render_label(
     template_spec = template.model_dump(mode="json")
     if prominent:
         template_spec["identity_header_extra_pt"] = header_extra_pt
+    if spec is not None:
+        template_spec["layout_choice"] = spec.model_dump(mode="json")
     return RenderedLabel(
         pdf=pdf,
         png=png,

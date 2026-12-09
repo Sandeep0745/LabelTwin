@@ -1,0 +1,15 @@
+{
+  "run_id": "20261208-110829-nogit-live-gemini-2.5-flash-layout-54fecbc5de8bddb8",
+  "kind": "LIVE",
+  "model": "gemini-2.5-flash",
+  "called_at": "2026-12-08T11:08:29.956412+00:00",
+  "prompt_version": "label-layout-3",
+  "prompt_hash": "sha256:c3424c761fcc7afa3fdce56b553fda46f123b6c15ae19ce0ade751c925bbb338",
+  "raw_sha256": "sha256:45f9ed6d0631d4f4a90917e74802c3c10e729fad615ea94a4a54264037660108",
+  "task": "layout-54fecbc5de8bddb8",
+  "answer": "ABSTAINED",
+  "detail": "the model made no suggestion",
+  "ignored": [
+    "The word sterile should be easier to identify, maybe by making its font larger than the other text."
+  ]
+}

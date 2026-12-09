@@ -1,0 +1,30 @@
+{
+  "options": [
+    {
+      "name": "wish-optimized-2col-fitting",
+      "reason": "Groups single use statement and do not reuse symbol together as requested, using second_column barcode placement which successfully fits within height constraints.",
+      "columns": [
+        [
+          "MANUFACTURER_NAME",
+          "MANUFACTURER_ADDRESS",
+          "AUTHORISED_REP_NAME",
+          "AUTHORISED_REP_ADDRESS",
+          "STERILE_INDICATION",
+          "MEDICAL_DEVICE_INDICATION"
+        ],
+        [
+          "SINGLE_USE_STATEMENT",
+          "DO_NOT_REUSE_SYMBOL",
+          "LOT_NUMBER",
+          "USE_BY_DATE",
+          "CE_MARK",
+          "CE_NOTIFIED_BODY_ID"
+        ]
+      ],
+      "first_column_percent": 50,
+      "barcode": "second_column"
+    }
+  ],
+  "ignored": [],
+  "abstain": false
+}

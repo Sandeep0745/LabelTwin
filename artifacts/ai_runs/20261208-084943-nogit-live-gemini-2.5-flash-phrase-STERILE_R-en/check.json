@@ -1,0 +1,23 @@
+{
+  "run_id": "20261208-084943-nogit-live-gemini-2.5-flash-phrase-STERILE_R-en",
+  "kind": "LIVE",
+  "provider": "gemini",
+  "model": "gemini-2.5-flash",
+  "called_at": "2026-12-08T08:49:43.268844+00:00",
+  "prompt_version": "phrase-draft-1",
+  "prompt_hash": "sha256:e2075b77908f98e7f0010d3dbf994003279d68b657b44feb7fa428916e926fa6",
+  "raw_sha256": "sha256:04f1de4fe39b14d76e306cccda682ec14181561fe49b45a6873c440004b70af5",
+  "phrase_key": "STERILE_R",
+  "language": "en",
+  "grounding": [
+    "data/sources/eu-mdr-2017-745.json#Annex I 23.2"
+  ],
+  "current": null,
+  "check": {
+    "decision": "NEEDS_REVIEW",
+    "text": "Sterile. Sterilized using irradiation.",
+    "rationale": "Drafted label wording to indicate the sterile state and radiation sterilization method, following the pattern of the approved ethylene oxide phrase.",
+    "source_quote": "an indication of its sterile state and the sterilisation method",
+    "findings": []
+  }
+}

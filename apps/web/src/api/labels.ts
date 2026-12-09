@@ -32,6 +32,7 @@ export interface LabelDetail {
   renderer_version: string | null
   font_size: number | null
   blocked_reason: string | null
+  layout: { columns: string[][]; first_column_percent: number | null; barcode: string } | null
   elements: LabelElement[]
   latest_validation: { run_id: string; verdict: string; artifact_hash: string } | null
 }
@@ -103,9 +104,14 @@ export async function draftLabel(
   variantId: string,
   changeId: string | null,
   promptId: string | null = null,
+  layout: { suggestionId: string; option: number } | null = null,
 ): Promise<DraftResult> {
-  const body: Record<string, string | null> = { variant_id: variantId, change_id: changeId || null }
+  const body: Record<string, string | number | null> = { variant_id: variantId, change_id: changeId || null }
   if (promptId) body.prompt_id = promptId // FR-66: drafted from a plain-language request
+  if (layout) {
+    body.layout_suggestion_id = layout.suggestionId // FR-67: the layout the person picked
+    body.layout_option = layout.option
+  }
   return json<DraftResult>(
     await fetch('/api/v1/labels/draft', { method: 'POST', headers: MUTATE, body: JSON.stringify(body) }),
   )
@@ -122,6 +128,14 @@ export async function verifyLabel(rev: string): Promise<Verification> {
 export const artworkUrl = (rev: string, format: 'png' | 'pdf' = 'png') =>
   `/api/v1/labels/${encodeURIComponent(rev)}/artwork?format=${format}`
 export const redlineUrl = (rev: string) => `/api/v1/labels/${encodeURIComponent(rev)}/redline.png`
+
+/** Printed values that differ from the label this draft replaces: element -> field -> [before, after]. */
+export type Printed = Record<string, Record<string, [string | null, string | null]>>
+export async function fetchPrinted(rev: string): Promise<Printed> {
+  const r = await fetch(`/api/v1/labels/${encodeURIComponent(rev)}/redline`)
+  if (!r.ok) throw new Error(`HTTP ${r.status}`)
+  return ((await r.json()) as { printed?: Printed }).printed ?? {}
+}
 
 export function hashParam(name: string): string | null {
   return new URLSearchParams(window.location.hash.split('?')[1] ?? '').get(name)

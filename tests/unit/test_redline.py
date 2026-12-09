@@ -1,6 +1,7 @@
 """Redline overlay (FR-32): the legend must never cover label content."""
 
 import io
+from dataclasses import replace
 
 from PIL import Image, ImageChops
 
@@ -80,3 +81,15 @@ def test_change_boxes_are_shifted_below_the_band() -> None:
     left_edge = round(20.0 * SCALE - 2)
     assert out.getpixel((round(100 * SCALE), top_edge)) == COLORS["added"]
     assert out.getpixel((left_edge, round(band + 70 * SCALE))) == COLORS["added"]
+
+
+def test_changed_barcode_is_boxed_with_its_text() -> None:
+    """FR-32: for a barcode the symbol itself is framed as well, not only the text beside it."""
+    src = _preview()
+    p = Placed("UDI_DI", "barcode", ("(17)290530",), (120.0, 60.0, 200.0, 80.0), "Vera", 8.0)
+    layout = replace(_layout(p), barcode_bbox=(20.0, 60.0, 60.0, 100.0))
+    out = _open(overlay(src, layout, Redline((), (), ("UDI_DI",), ())))
+    band = out.height - _open(src).height
+    top_edge = round(band + 60.0 * SCALE - 2)
+    assert out.getpixel((round(160 * SCALE), top_edge)) == COLORS["changed"]
+    assert out.getpixel((round(40 * SCALE), top_edge)) == COLORS["changed"]

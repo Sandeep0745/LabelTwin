@@ -1,6 +1,7 @@
 """FR-65 (ADR-035): back-translation through the API. Engineers and RAs request it; anyone signed
 in reads it. It records the answer and one ledger event, and never changes the library or a label.
-Offline (test settings) it replays HAND-WRITTEN fixtures labelled FIXTURE."""
+Offline (test settings) it replays the recorded Gemini answer for the German SINGLE_USE text
+(labelled RECORDED, ADR-040) and HAND-WRITTEN fixtures labelled FIXTURE for the others."""
 
 from sqlalchemy import select
 
@@ -26,11 +27,12 @@ def test_sign_in_and_roles(env: Env) -> None:
 def test_good_back_translation_is_recorded_and_changes_nothing(env: Env) -> None:
     env.as_user("engineer")
     before = env.c.get("/api/v1/translations/library").json()["matrix"]
-    r = env.c.post(POST, json={"phrase_key": "SINGLE_USE", "language": "fr"})
+    r = env.c.post(POST, json={"phrase_key": "SINGLE_USE", "language": "de"})
     assert r.status_code == 201, r.text
     b = r.json()
-    assert b["provider_kind"] == "FIXTURE" and b["decision"] == "OK"
-    assert b["source_text"] == "À usage unique. Ne pas réutiliser."
+    assert b["provider_kind"] == "RECORDED" and b["model"] == "gemini-2.5-flash"
+    assert b["decision"] == "OK"
+    assert b["source_text"] == "Nur zum Einmalgebrauch. Nicht wiederverwenden."
     assert b["english_text"] == "Single use only. Do not re-use."
     assert b["comparison"]["verdict"] == "NO_DIFFERENCE_FOUND"
     assert b["stale"] is False and b["prompt_version"].startswith("back-translation-")
@@ -46,9 +48,10 @@ def test_good_back_translation_is_recorded_and_changes_nothing(env: Env) -> None
 
 
 def test_a_dropped_negation_goes_to_review(env: Env) -> None:
-    """The German fixture is deliberately bad (it drops 'not'): the check must say so."""
+    """The French fixture is deliberately bad (it drops 'not'): the check must say so."""
     env.as_user("ra")
-    b = env.c.post(POST, json={"phrase_key": "SINGLE_USE", "language": "de"}).json()
+    b = env.c.post(POST, json={"phrase_key": "SINGLE_USE", "language": "fr"}).json()
+    assert b["provider_kind"] == "FIXTURE"
     assert b["comparison"]["verdict"] == "REVIEW"
     assert "NEGATION_LOST" in {f["check_id"] for f in b["comparison"]["findings"]}
 

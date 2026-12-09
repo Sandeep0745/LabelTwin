@@ -1,0 +1,30 @@
+{
+  "options": [
+    {
+      "name": "wish-aligned-two-column",
+      "reason": "Places manufacturer name and address first in column 1, followed by sterile info and remaining elements balanced across two columns, with barcode at bottom right.",
+      "columns": [
+        [
+          "MANUFACTURER_NAME",
+          "MANUFACTURER_ADDRESS",
+          "STERILE_INDICATION",
+          "SINGLE_USE_STATEMENT",
+          "DO_NOT_REUSE_SYMBOL",
+          "LOT_NUMBER"
+        ],
+        [
+          "AUTHORISED_REP_NAME",
+          "AUTHORISED_REP_ADDRESS",
+          "USE_BY_DATE",
+          "CE_MARK",
+          "CE_NOTIFIED_BODY_ID",
+          "MEDICAL_DEVICE_INDICATION"
+        ]
+      ],
+      "first_column_percent": 50,
+      "barcode": "bottom_right"
+    }
+  ],
+  "ignored": [],
+  "abstain": false
+}

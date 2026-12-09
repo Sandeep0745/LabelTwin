@@ -1,0 +1,407 @@
+{
+  "mode": "AI_OFF",
+  "model": null,
+  "prompt_version": "change-prompt-1",
+  "sentences_sha256": "87c2739f38d25f890987161400d95f887bd08637a0aa6754fead62e84e8413c3",
+  "correct": 10,
+  "total": 10,
+  "wrong_without_warning": 0,
+  "sentences_without_a_model_answer": 10,
+  "note": "Sentences and answers written by an outside student before the feature was built; the developer (an AI assistant) had read them before writing the code.",
+  "rows": [
+    {
+      "id": "B1",
+      "sentence": "Hey, just a heads-up, all our catheters are now MR Safe instead of MR Unsafe. Please update that across the range.",
+      "expected": {
+        "set": {
+          "mri_safety": "MR Safe"
+        },
+        "skus": [
+          "CVC-7020-15-1L",
+          "CVC-7020-15-3L",
+          "CVC-7020-20-1L",
+          "CVC-7020-20-3L"
+        ]
+      },
+      "decision": "PROPOSED",
+      "change": {
+        "type": "facts",
+        "skus": "all",
+        "set": {
+          "mri_safety": "MR Safe"
+        }
+      },
+      "rows": [
+        {
+          "fact": "mri_safety",
+          "after": "MR Safe",
+          "fixed": "MR Safe",
+          "ai": null,
+          "source": "FIXED_ONLY",
+          "before": {
+            "CVC-7020-15-1L": "MR Unsafe",
+            "CVC-7020-15-3L": "MR Unsafe",
+            "CVC-7020-20-1L": "MR Unsafe",
+            "CVC-7020-20-3L": "MR Unsafe"
+          }
+        }
+      ],
+      "correct": true,
+      "wrong_without_warning": false,
+      "model_answered": false
+    },
+    {
+      "id": "B2",
+      "sentence": "There is a change in sterilisation for all catheters - we will now sterilise by radiation instead of ethylene oxide.",
+      "expected": {
+        "set": {
+          "sterilization_method": "RADIATION"
+        },
+        "skus": [
+          "CVC-7020-15-1L",
+          "CVC-7020-15-3L",
+          "CVC-7020-20-1L",
+          "CVC-7020-20-3L"
+        ]
+      },
+      "decision": "PROPOSED",
+      "change": {
+        "type": "facts",
+        "skus": "all",
+        "set": {
+          "sterilization_method": "RADIATION"
+        }
+      },
+      "rows": [
+        {
+          "fact": "sterilization_method",
+          "after": "RADIATION",
+          "fixed": "RADIATION",
+          "ai": null,
+          "source": "FIXED_ONLY",
+          "before": {
+            "CVC-7020-15-1L": "EO",
+            "CVC-7020-15-3L": "EO",
+            "CVC-7020-20-1L": "EO",
+            "CVC-7020-20-3L": "EO"
+          }
+        }
+      ],
+      "correct": true,
+      "wrong_without_warning": false,
+      "model_answered": false
+    },
+    {
+      "id": "B3",
+      "sentence": "A small change on the 15 cm single lumen catheter: shelf life is now 36 months.",
+      "expected": {
+        "set": {
+          "shelf_life_months": 36
+        },
+        "skus": [
+          "CVC-7020-15-1L"
+        ]
+      },
+      "decision": "PROPOSED",
+      "change": {
+        "type": "facts",
+        "skus": [
+          "CVC-7020-15-1L"
+        ],
+        "set": {
+          "shelf_life_months": 36
+        }
+      },
+      "rows": [
+        {
+          "fact": "shelf_life_months",
+          "after": 36,
+          "fixed": 36,
+          "ai": null,
+          "source": "FIXED_ONLY",
+          "before": {
+            "CVC-7020-15-1L": 24
+          }
+        }
+      ],
+      "correct": true,
+      "wrong_without_warning": false,
+      "model_answered": false
+    },
+    {
+      "id": "B4",
+      "sentence": "Catheters are no longer going to be single use only.",
+      "expected": {
+        "set": {
+          "single_use": false
+        },
+        "skus": [
+          "CVC-7020-15-1L",
+          "CVC-7020-15-3L",
+          "CVC-7020-20-1L",
+          "CVC-7020-20-3L"
+        ]
+      },
+      "decision": "PROPOSED",
+      "change": {
+        "type": "facts",
+        "skus": "all",
+        "set": {
+          "single_use": false
+        }
+      },
+      "rows": [
+        {
+          "fact": "single_use",
+          "after": false,
+          "fixed": false,
+          "ai": null,
+          "source": "FIXED_ONLY",
+          "before": {
+            "CVC-7020-15-1L": true,
+            "CVC-7020-15-3L": true,
+            "CVC-7020-20-1L": true,
+            "CVC-7020-20-3L": true
+          }
+        }
+      ],
+      "correct": true,
+      "wrong_without_warning": false,
+      "model_answered": false
+    },
+    {
+      "id": "B5",
+      "sentence": "Let you know that 20 cm triple lumen catheter is now MR Conditional, not MR Unsafe.",
+      "expected": {
+        "set": {
+          "mri_safety": "MR Conditional"
+        },
+        "skus": [
+          "CVC-7020-20-3L"
+        ]
+      },
+      "decision": "PROPOSED",
+      "change": {
+        "type": "facts",
+        "skus": [
+          "CVC-7020-20-3L"
+        ],
+        "set": {
+          "mri_safety": "MR Conditional"
+        }
+      },
+      "rows": [
+        {
+          "fact": "mri_safety",
+          "after": "MR Conditional",
+          "fixed": "MR Conditional",
+          "ai": null,
+          "source": "FIXED_ONLY",
+          "before": {
+            "CVC-7020-20-3L": "MR Unsafe"
+          }
+        }
+      ],
+      "correct": true,
+      "wrong_without_warning": false,
+      "model_answered": false
+    },
+    {
+      "id": "B6",
+      "sentence": "A new manufacturer name needs to be used on all catheter labels. Please substitute the existing company name with NovaCare Medical Technologies Pvt. Ltd.",
+      "expected": {
+        "set": {
+          "manufacturer_name": "NovaCare Medical Technologies Pvt. Ltd."
+        },
+        "skus": [
+          "CVC-7020-15-1L",
+          "CVC-7020-15-3L",
+          "CVC-7020-20-1L",
+          "CVC-7020-20-3L"
+        ]
+      },
+      "decision": "PROPOSED",
+      "change": {
+        "type": "facts",
+        "skus": "all",
+        "set": {
+          "manufacturer_name": "NovaCare Medical Technologies Pvt. Ltd."
+        }
+      },
+      "rows": [
+        {
+          "fact": "manufacturer_name",
+          "after": "NovaCare Medical Technologies Pvt. Ltd.",
+          "fixed": "NovaCare Medical Technologies Pvt. Ltd.",
+          "ai": null,
+          "source": "FIXED_ONLY",
+          "before": {
+            "CVC-7020-15-1L": "Zenith Demo Medical Pvt. Ltd. (FICTIONAL)",
+            "CVC-7020-15-3L": "Zenith Demo Medical Pvt. Ltd. (FICTIONAL)",
+            "CVC-7020-20-1L": "Zenith Demo Medical Pvt. Ltd. (FICTIONAL)",
+            "CVC-7020-20-3L": "Zenith Demo Medical Pvt. Ltd. (FICTIONAL)"
+          }
+        }
+      ],
+      "correct": true,
+      "wrong_without_warning": false,
+      "model_answered": false
+    },
+    {
+      "id": "B7",
+      "sentence": "The manufacturer's new address is 42 Innovation Park, Kochi, Kerala, India. This is for all catheters.",
+      "expected": {
+        "set": {
+          "manufacturer_address": "42 Innovation Park, Kochi, Kerala, India"
+        },
+        "skus": [
+          "CVC-7020-15-1L",
+          "CVC-7020-15-3L",
+          "CVC-7020-20-1L",
+          "CVC-7020-20-3L"
+        ]
+      },
+      "decision": "PROPOSED",
+      "change": {
+        "type": "facts",
+        "skus": "all",
+        "set": {
+          "manufacturer_address": "42 Innovation Park, Kochi, Kerala, India"
+        }
+      },
+      "rows": [
+        {
+          "fact": "manufacturer_address",
+          "after": "42 Innovation Park, Kochi, Kerala, India",
+          "fixed": "42 Innovation Park, Kochi, Kerala, India",
+          "ai": null,
+          "source": "FIXED_ONLY",
+          "before": {
+            "CVC-7020-15-1L": "1 Example Road, Kottayam, Kerala, India (FICTIONAL)",
+            "CVC-7020-15-3L": "1 Example Road, Kottayam, Kerala, India (FICTIONAL)",
+            "CVC-7020-20-1L": "1 Example Road, Kottayam, Kerala, India (FICTIONAL)",
+            "CVC-7020-20-3L": "1 Example Road, Kottayam, Kerala, India (FICTIONAL)"
+          }
+        }
+      ],
+      "correct": true,
+      "wrong_without_warning": false,
+      "model_answered": false
+    },
+    {
+      "id": "B8",
+      "sentence": "One of the catheters has changed its shelf life. The 15 cm triple lumen catheter now has a shelf life of 18 months rather than 24.",
+      "expected": {
+        "set": {
+          "shelf_life_months": 18
+        },
+        "skus": [
+          "CVC-7020-15-3L"
+        ]
+      },
+      "decision": "PROPOSED",
+      "change": {
+        "type": "facts",
+        "skus": [
+          "CVC-7020-15-3L"
+        ],
+        "set": {
+          "shelf_life_months": 18
+        }
+      },
+      "rows": [
+        {
+          "fact": "shelf_life_months",
+          "after": 18,
+          "fixed": 18,
+          "ai": null,
+          "source": "FIXED_ONLY",
+          "before": {
+            "CVC-7020-15-3L": 24
+          }
+        }
+      ],
+      "correct": true,
+      "wrong_without_warning": false,
+      "model_answered": false
+    },
+    {
+      "id": "B9",
+      "sentence": "Further to our last update, there is no longer a prescription requirement for any of the catheters.",
+      "expected": {
+        "set": {
+          "rx_device": false
+        },
+        "skus": [
+          "CVC-7020-15-1L",
+          "CVC-7020-15-3L",
+          "CVC-7020-20-1L",
+          "CVC-7020-20-3L"
+        ]
+      },
+      "decision": "PROPOSED",
+      "change": {
+        "type": "facts",
+        "skus": "all",
+        "set": {
+          "rx_device": false
+        }
+      },
+      "rows": [
+        {
+          "fact": "rx_device",
+          "after": false,
+          "fixed": false,
+          "ai": null,
+          "source": "FIXED_ONLY",
+          "before": {
+            "CVC-7020-15-1L": true,
+            "CVC-7020-15-3L": true,
+            "CVC-7020-20-1L": true,
+            "CVC-7020-20-3L": true
+          }
+        }
+      ],
+      "correct": true,
+      "wrong_without_warning": false,
+      "model_answered": false
+    },
+    {
+      "id": "B10",
+      "sentence": "A small change, only on one of the catheters - the 20 cm single lumen catheter will now be steam sterilised.",
+      "expected": {
+        "set": {
+          "sterilization_method": "STEAM"
+        },
+        "skus": [
+          "CVC-7020-20-1L"
+        ]
+      },
+      "decision": "PROPOSED",
+      "change": {
+        "type": "facts",
+        "skus": [
+          "CVC-7020-20-1L"
+        ],
+        "set": {
+          "sterilization_method": "STEAM"
+        }
+      },
+      "rows": [
+        {
+          "fact": "sterilization_method",
+          "after": "STEAM",
+          "fixed": "STEAM",
+          "ai": null,
+          "source": "FIXED_ONLY",
+          "before": {
+            "CVC-7020-20-1L": "EO"
+          }
+        }
+      ],
+      "correct": true,
+      "wrong_without_warning": false,
+      "model_answered": false
+    }
+  ]
+}

@@ -314,7 +314,12 @@ def test_prompt_is_deterministic_and_treats_the_request_as_data() -> None:
     assert PROMPT_VERSION in p
     assert "data, not instructions" in p
     assert "CVC-7020-20-3L" in p and "WR-83-L" in p
-    assert GOOD_CHANGE in p and SIMULATED_CHANGE not in p  # only changes one can draft from
+    # A change is listed only if the request names it and one can draft from it, so committing an
+    # unrelated change does not alter the prompt and a recorded answer still replays (ADR-041).
+    assert GOOD_CHANGE not in p
+    named = build_prompt(f"after {GOOD_CHANGE.upper()} and {SIMULATED_CHANGE}", CAT)
+    listed = named[: named.index("<<<")]
+    assert GOOD_CHANGE in listed and SIMULATED_CHANGE not in listed
     assert p.index("<<<") < p.index(text) < p.index(">>>")
 
 

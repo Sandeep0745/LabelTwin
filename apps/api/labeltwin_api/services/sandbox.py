@@ -52,7 +52,7 @@ def inject(
         raise WorkflowError(422, "BAD_SOURCE", "inject into a rendered, non-sandbox revision")
     family, rules, on = lsvc._inputs(ds, session, src.change_request_id)
     ctx = lsvc._context(session, src.variant_id)
-    a = lsvc.author(ds, family, rules, ctx, on)
+    a = lsvc.author(ds, family, rules, ctx, on, lsvc.layout_of(src))
     if a.rendered is None:
         raise WorkflowError(422, "BAD_SOURCE", f"source cannot be re-derived: {a.blocked_reason}")
     original = store.get(src.artifact_hash, "pdf")
@@ -140,6 +140,7 @@ def inject(
         renderer_version=src.renderer_version,
         template_hash=src.template_hash,
         font_size=src.font_size,
+        layout_json=src.layout_json,
         change_request_id=src.change_request_id,
         content_hash=src.content_hash,
         sandbox=True,

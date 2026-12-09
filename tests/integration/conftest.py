@@ -43,6 +43,15 @@ class Env:
 
 
 @pytest.fixture
+def no_recordings(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """Only the hand-written fixtures answer, not the real answers in artifacts/ai_runs."""
+    from labeltwin_api.ai_recorded import ReplayProvider
+    from labeltwin_api.services import aodcl
+
+    monkeypatch.setattr(aodcl, "ReplayProvider", lambda f: ReplayProvider(f, tmp_path / "none"))
+
+
+@pytest.fixture
 def env(migrated_engine: Engine, base_ds: Dataset, tmp_path: Path) -> Iterator[Env]:
     from labeltwin_api.db.session import get_session
 

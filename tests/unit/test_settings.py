@@ -15,3 +15,8 @@ def test_relative_sqlite_path_resolves_to_repo_root() -> None:
 def test_postgres_url_passes_through_unchanged() -> None:
     url = "postgresql+psycopg://u:p@db:5432/labeltwin"
     assert Settings(database_url=url).resolved_database_url == url
+
+
+def test_tests_never_use_the_ai_settings_of_the_local_env_file() -> None:
+    s = Settings()
+    assert (s.ai_requests_enabled, s.gemini_api_key, s.ai_daily_call_cap) == (False, "", 0)

@@ -2,17 +2,18 @@
 
 Unlike `verify.verify_label`, the file may come from anywhere: another layout, page size or tool.
 So every check is position-independent. Required text must appear in the page's text layer; the
-GS1 DataMatrix is decoded from the page pixels; symbol pictures are read only where they follow
-this project's schematic convention. A page with no text layer (a scan or outlined artwork) is read
-by OCR (bundled Tesseract, English model): OCR can only CONFIRM text (UNKNOWN -> FOUND); text it
-cannot read stays UNKNOWN for review, so an OCR error never passes a missing element and never
-blocks a correct one. What cannot be read (outside symbol artwork) is UNKNOWN and goes to review:
-it never passes. A green result means "selected checks passed",
-never "compliant". Deterministic: no AI, no network.
+GS1 DataMatrix is decoded from the page pixels; this project's own symbol drawings are found by
+their picture, wherever they are printed (ADR-038). A page with no text layer (a scan or outlined
+artwork) is read by OCR (bundled Tesseract, English model): OCR can only CONFIRM text (UNKNOWN ->
+FOUND); text it cannot read stays UNKNOWN for review, so an OCR error never passes a missing
+element and never blocks a correct one. What cannot be read (outside symbol artwork) is UNKNOWN and
+goes to review: it never passes. A green result means "selected checks passed", never "compliant".
+Deterministic: no AI, no network.
 """
 
 import re
 import unicodedata
+from calendar import monthrange
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date
@@ -23,17 +24,18 @@ from typing import Any, Literal
 import pymupdf
 
 from labeltwin.authoring.render import FOOTER
-from labeltwin.authoring.slots import Slot, SlotPlan
-from labeltwin.authoring.symbols import box_size, identify
-from labeltwin.authoring.symbols import symbol_pattern as expected_pattern
+from labeltwin.authoring.slots import VALUE_SYMBOLS, Slot, SlotPlan
+from labeltwin.authoring.symbols import CAPTION_GAP, Rect, drawable, symbol_size
 from labeltwin.compiler.model import CompiledSet
 from labeltwin.domain.catalog import PhraseLibrary
 from labeltwin.domain.gs1 import GS1Error, parse_hri
 from labeltwin.domain.hashing import bytes_hash
 from labeltwin.verification.barcode import BarcodeNotFound, decode_gs1_datamatrix
-from labeltwin.verification.verify import APPROVED, Finding, Severity, read_symbol_pattern
+from labeltwin.verification.symbol_image import SymbolFinder, read_symbol
+from labeltwin.verification.verify import APPROVED, Finding, Severity
 
-CHECKER_VERSION = "upload-check-0.2.0"  # 0.2.0: OCR fallback for pages without a text layer
+# 0.2.0: OCR fallback for pages without a text layer; 0.3.0: symbols found by picture (ADR-038)
+CHECKER_VERSION = "upload-check-0.3.0"
 TESSDATA = Path(__file__).parent.parent / "manufacturing" / "tessdata"
 OCR_DPI = 300
 Status = Literal["FOUND", "MISSING", "MISMATCH", "NOT_APPROVED", "UNKNOWN"]
@@ -42,7 +44,6 @@ MatchKind = Literal["FOUND", "CASE", "NEAR", "ABSENT"]
 NEAR_RATIO = 0.8  # similarity at or above which absent text counts as altered, not missing
 MAX_PIXELS = 40_000_000  # cap for the page image the barcode is decoded from
 BARCODE_DPI = 300
-_CAPTION_GAP = 2.0  # pt between a symbol box and its caption (authoring/render.py)
 
 _RANK: dict[Status, int] = {
     "FOUND": 0,
@@ -299,9 +300,9 @@ def check_upload(
             if not text_layer
             else "project"
             if locate(FOOTER, texts).kind == "FOUND"
-            or any(sp.text.startswith(f"[{k}]") for sp in spans for k in known)
             else "outside"
         )
+        finder = SymbolFinder(page) if symbol_mode == "project" else None
         if pages > 1:
             findings.append(
                 Finding("MULTI_PAGE", None, "review", f"only page 1 of {pages} was checked")
@@ -355,7 +356,13 @@ def check_upload(
                     "presence and against the printed text only, not against a production record",
                 )
             )
-        lot_value = lot or ((decoded or {}).get("elements") or {}).get("10")
+        in_barcode = (decoded or {}).get("elements") or {}
+        # What must stand beside the lot and use-by symbols: the production record if supplied,
+        # else what the label's own barcode says.
+        values = {
+            "LOT": lot or in_barcode.get("10"),
+            "USE_BY": expiry.isoformat() if expiry else _iso_date(in_barcode.get("17")),
+        }
 
         expected_of: dict[str, Any] = {}
         for slot in plan.slots:
@@ -374,9 +381,9 @@ def check_upload(
                 }
                 continue
             sev_bad: Severity = "blocking" if slot.obligation else "review"
-            caption_is_text = slot.kind != "symbol" or slot.phrase_key is not None
-            expected_of[slot.element_key] = slot.text
-            if caption_is_text:
+            is_value = slot.symbol_key in VALUE_SYMBOLS
+            expected_of[slot.element_key] = slot.text or slot.symbol_key
+            if slot.text and not is_value:
                 _check_text(slot, texts, text_layer, sev_bad, findings, ocr=text_source == "ocr")
             if slot.phrase_key and slot.phrase_status != APPROVED:
                 findings.append(
@@ -391,14 +398,14 @@ def check_upload(
                     )
                 )
             if slot.kind == "symbol":
-                caption = lot_value if slot.symbol_key == "LOT" else slot.text
-                if slot.symbol_key == "LOT":
-                    expected_of[slot.element_key] = caption or "the lot printed in the barcode"
-                _check_symbol(page, slot, caption, spans, symbol_mode, known, sev_bad, findings)
+                caption = values.get(slot.symbol_key or "", slot.text)
+                if is_value:
+                    expected_of[slot.element_key] = caption or "the value in the barcode"
+                _check_symbol(
+                    page, finder, slot, caption, spans, symbol_mode, known, sev_bad, findings
+                )
         if library is not None and text_layer:
-            _check_unexpected(
-                library, plan, compiled.context.language, texts, spans, symbol_mode, findings
-            )
+            _check_unexpected(library, plan, compiled.context.language, texts, finder, findings)
 
     elements = tuple(_element(slot, expected_of, compiled, findings) for slot in plan.slots)
     return UploadReport(
@@ -412,6 +419,15 @@ def check_upload(
         decoded,
         text_source=text_source,
     )
+
+
+def _iso_date(yymmdd: str | None) -> str | None:
+    """A barcode's AI (17) as the date the label prints. GS1 day 00 means the last day."""
+    try:
+        yy, mm, dd = (int(yymmdd[i : i + 2]) for i in (0, 2, 4)) if yymmdd else (0, 0, 0)
+        return date(2000 + yy, mm, dd or monthrange(2000 + yy, mm)[1]).isoformat()
+    except ValueError:
+        return None
 
 
 def _needs_expiry(facts: Mapping[str, Any]) -> bool:
@@ -479,22 +495,48 @@ def _check_text(
         )
 
 
-def _caption_span(spans: Sequence[_Span], caption: str) -> _Span | None:
-    """The text run that starts with the caption and has room for a symbol box on its left.
-    Matching runs, not page text, keeps the lot inside '(10)DEMO-LOT-001' from standing in
-    for the LOT caption (the D-003 trap)."""
+def _symbol_beside(
+    spans: Sequence[_Span], caption: str, places: Sequence[Rect]
+) -> tuple[bool, Rect | None]:
+    """(is the value printed after a picture at all?, the place found directly before it).
+    Matching text runs next to a picture, not page text, keeps the lot inside
+    '(10)DEMO-LOT-001' from standing in for the lot beside its symbol (the D-003 trap)."""
     cap = normalise(caption)
-    room = box_size() + _CAPTION_GAP - 0.5
+    printed = False
     for sp in spans:
-        if sp.x < room or re.match(r"\(\d{2,4}\)", sp.text):
+        if re.match(r"\(\d{2,4}\)", sp.text):
             continue
-        if sp.text.startswith(cap) or (len(sp.text) >= 4 and cap.startswith(sp.text)):
-            return sp
+        if not (sp.text.startswith(cap) or (len(sp.text) >= 4 and cap.startswith(sp.text))):
+            continue
+        printed = True
+        for box in places:
+            beside = abs(sp.x - box[2] - CAPTION_GAP) <= 1.5
+            level = box[1] - sp.size <= sp.y <= box[3] + sp.size
+            if beside and level:
+                return True, box
+    return printed, None
+
+
+def _picture_before(
+    page: pymupdf.Page, spans: Sequence[_Span], caption: str, symbol: str, known: set[str]
+) -> str | None:
+    """Names the wrong picture printed where the expected one belongs (message only)."""
+    cap = normalise(caption)
+    width, height = symbol_size(symbol)
+    for sp in spans:
+        if not sp.text.startswith(cap) or sp.x < width + CAPTION_GAP:
+            continue
+        right, middle = sp.x - CAPTION_GAP, sp.y - sp.size * 0.375
+        box = (right - width, middle - height / 2, right, middle + height / 2)
+        found = read_symbol(page, symbol, box, known).looks_like
+        if found is not None:
+            return found
     return None
 
 
 def _check_symbol(
     page: pymupdf.Page,
+    finder: SymbolFinder | None,
     slot: Slot,
     caption: str | None,
     spans: Sequence[_Span],
@@ -504,13 +546,13 @@ def _check_symbol(
     findings: list[Finding],
 ) -> None:
     key, symbol = slot.element_key, slot.symbol_key
-    if mode != "project" or symbol is None or caption is None:
+    if finder is None or symbol is None or caption is None:
         why = (
             "no text layer"
             if mode == "unknown"
-            else "the lot could not be read from the barcode or the request"
+            else "its value could not be read from the barcode or the request"
             if caption is None
-            else "outside artwork: this checker reads only the project's schematic symbols"
+            else "outside artwork: this checker reads only the project's own symbol drawings"
         )
         findings.append(
             Finding(
@@ -522,34 +564,39 @@ def _check_symbol(
             )
         )
         return
-    sp = _caption_span(spans, caption)
-    if sp is None:
+    places = finder.find(symbol)
+    if not caption:  # the symbol stands alone: the picture itself is the content
+        if not places:
+            findings.append(
+                Finding("SYMBOL_MISSING", key, sev, f"symbol {symbol} is not on the label", symbol)
+            )
+        return
+    printed, box = _symbol_beside(spans, caption, places)
+    if box is not None:
+        return
+    if not printed:
         findings.append(
             Finding(
                 "SYMBOL_MISSING",
                 key,
                 sev,
-                f"symbol {symbol} with its caption is not on the label",
+                f"symbol {symbol} with its text is not on the label",
                 normalise(caption),
             )
         )
         return
-    x0 = sp.x - box_size() - _CAPTION_GAP
-    top = sp.y - sp.size  # renderer: first baseline = block top + font size
-    seen = read_symbol_pattern(page, x0, top)
-    if seen != expected_pattern(symbol):
-        looks_like = identify(seen, known)
-        findings.append(
-            Finding(
-                "SYMBOL_IMAGE_MISMATCH",
-                key,
-                "blocking",
-                f"the symbol picture is not {symbol}"
-                + (f"; it looks like {looks_like}" if looks_like else "; not a known symbol"),
-                symbol,
-                looks_like,
-            )
+    looks_like = _picture_before(page, spans, caption, symbol, known)
+    findings.append(
+        Finding(
+            "SYMBOL_IMAGE_MISMATCH",
+            key,
+            "blocking",
+            f"the picture before {normalise(caption)!r} is not {symbol}"
+            + (f"; it looks like {looks_like}" if looks_like else "; not a known symbol"),
+            symbol,
+            looks_like,
         )
+    )
 
 
 def _check_unexpected(
@@ -557,8 +604,7 @@ def _check_unexpected(
     plan: SlotPlan,
     language: str,
     texts: Sequence[str],
-    spans: Sequence[_Span],
-    mode: str,
+    finder: SymbolFinder | None,
     findings: list[Finding],
 ) -> None:
     """Approved library content printed but not required for this variant (ORPHAN_REVIEW):
@@ -582,11 +628,10 @@ def _check_unexpected(
                     normalise(tr.text),
                 )
             )
-    if mode != "project":
+    if finder is None:
         return
     for sym in library.symbols:
-        caption = f"[{sym.key}]"
-        if sym.key not in symbols and any(sp.text.startswith(caption) for sp in spans):
+        if sym.key not in symbols and sym.key in drawable() and finder.find(sym.key):
             findings.append(
                 Finding(
                     "UNEXPECTED_CONTENT",
@@ -595,7 +640,7 @@ def _check_unexpected(
                     f"symbol {sym.key} is printed but no rule requires it for this variant: "
                     "confirm it should stay",
                     None,
-                    caption,
+                    sym.meaning,
                 )
             )
 

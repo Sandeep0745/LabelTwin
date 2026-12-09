@@ -1,0 +1,89 @@
+{
+  "B1": {
+    "flagged": true,
+    "reason": "text differs"
+  },
+  "F": {
+    "blocking_checks": [
+      "HEADER_MISMATCH",
+      "TEXT_MISSING_OR_ALTERED",
+      "UDI_DI_MISMATCH"
+    ],
+    "findings": [
+      {
+        "actual": "CentraLine Demo CVC · 7 Fr · 15 cm · 3-lumen · REF CVC7020-15-3L",
+        "check_id": "TEXT_MISSING_OR_ALTERED",
+        "element_key": "DEVICE_IDENTIFICATION",
+        "expected": "CentraLine Demo CVC · 7 Fr · 15 cm · 1-lumen · REF CVC7020-15-1L",
+        "message": "label text does not match the required content in its position",
+        "severity": "review"
+      },
+      {
+        "actual": null,
+        "check_id": "SCHEMATIC_SYMBOL",
+        "element_key": "STERILE_INDICATION",
+        "expected": null,
+        "message": "symbol STERILE_EO is this project's own drawing; it has not been compared with the licensed standard",
+        "severity": "info"
+      },
+      {
+        "actual": null,
+        "check_id": "SCHEMATIC_SYMBOL",
+        "element_key": "DO_NOT_REUSE_SYMBOL",
+        "expected": null,
+        "message": "symbol DO_NOT_REUSE is this project's own drawing; it has not been compared with the licensed standard",
+        "severity": "info"
+      },
+      {
+        "actual": null,
+        "check_id": "SCHEMATIC_SYMBOL",
+        "element_key": "LOT_NUMBER",
+        "expected": null,
+        "message": "symbol LOT is this project's own drawing; it has not been compared with the licensed standard",
+        "severity": "info"
+      },
+      {
+        "actual": null,
+        "check_id": "SCHEMATIC_SYMBOL",
+        "element_key": "CE_MARK",
+        "expected": null,
+        "message": "symbol CE_MARK is this project's own drawing; it has not been compared with the licensed standard",
+        "severity": "info"
+      },
+      {
+        "actual": "(01)10614141702029 (17)281130 (10)DEMO-LOT-001",
+        "check_id": "TEXT_MISSING_OR_ALTERED",
+        "element_key": "UDI_DI",
+        "expected": "(01)10614141702012(17)281130(10)DEMO-LOT-001",
+        "message": "label text does not match the required content in its position",
+        "severity": "blocking"
+      },
+      {
+        "actual": "CentraLine Demo CVC · 7 Fr · 15 cm · 3-lumen · REF CVC7020-15-3L",
+        "check_id": "HEADER_MISMATCH",
+        "element_key": "DEVICE_IDENTIFICATION",
+        "expected": "CentraLine Demo CVC · 7 Fr · 15 cm · 1-lumen · REF CVC7020-15-1L",
+        "message": "the printed header is not the family's approved description",
+        "severity": "blocking"
+      },
+      {
+        "actual": "10614141702029",
+        "check_id": "UDI_DI_MISMATCH",
+        "element_key": "UDI_DI",
+        "expected": "10614141702012",
+        "message": "decoded device identifier differs from the approved GTIN",
+        "severity": "blocking"
+      }
+    ],
+    "verdict": "BLOCKED"
+  },
+  "case": "STEADY:CVC-7020-15-1L:shelf:EU-de#WRONG_FILE",
+  "detail": "CVC-7020-15-3L:shelf:EU-de",
+  "expected_block": true,
+  "expected_checks": [
+    "UDI_DI_MISMATCH"
+  ],
+  "fault_class": "WRONG_FILE",
+  "screenshot": "../screenshots/STEADY_CVC-7020-15-1L_shelf_EU-de_WRONG_FILE.png",
+  "why_selected": "F detected (example for this fault class)"
+}

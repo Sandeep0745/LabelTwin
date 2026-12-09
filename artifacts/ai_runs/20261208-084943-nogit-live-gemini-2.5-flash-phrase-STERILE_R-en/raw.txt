@@ -1,0 +1,1 @@
+{"text": "Sterile. Sterilized using irradiation.", "rationale": "Drafted label wording to indicate the sterile state and radiation sterilization method, following the pattern of the approved ethylene oxide phrase.", "source_quote": "an indication of its sterile state and the sterilisation method", "abstain": false}

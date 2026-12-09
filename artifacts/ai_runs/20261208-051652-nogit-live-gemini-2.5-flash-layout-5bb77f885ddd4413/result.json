@@ -1,0 +1,63 @@
+{
+  "run_id": "20261208-051652-nogit-live-gemini-2.5-flash-layout-5bb77f885ddd4413",
+  "kind": "LIVE",
+  "model": "gemini-2.5-flash",
+  "called_at": "2026-12-08T05:16:52.124883+00:00",
+  "prompt_version": "label-layout-1",
+  "prompt_hash": "sha256:206b855c72f61affb69ffce4391091b6d3095bda55909510ce36a6e258e4e292",
+  "raw_sha256": "sha256:466eeb1e330e92c0431155312a50e5fcf92a043bf7e3554938407f888f7025b0",
+  "variant_id": "CVC-7020-15-1L:unit:EU-de",
+  "wish": "Larger text, with the barcode on the right",
+  "answer": "REJECTED",
+  "detail": "Input should be a valid dictionary or instance of _Answer",
+  "ignored": [],
+  "options": [
+    {
+      "source": "STANDARD",
+      "name": "Standard layout",
+      "accepted": true,
+      "problems": [],
+      "measured": {
+        "font_pt": 6.5,
+        "min_font_pt": 6.0,
+        "free_height_mm": 5.2,
+        "lines_of_text": 11.0
+      },
+      "layout": null
+    },
+    {
+      "source": "SEARCH",
+      "name": "Fixed search",
+      "accepted": true,
+      "problems": [],
+      "measured": {
+        "font_pt": 7.5,
+        "min_font_pt": 6.0,
+        "free_height_mm": 3.9,
+        "lines_of_text": 21.0
+      },
+      "layout": {
+        "columns": [
+          [
+            "MANUFACTURER_NAME",
+            "MANUFACTURER_ADDRESS",
+            "AUTHORISED_REP_NAME",
+            "AUTHORISED_REP_ADDRESS",
+            "STERILE_INDICATION",
+            "SINGLE_USE_STATEMENT"
+          ],
+          [
+            "DO_NOT_REUSE_SYMBOL",
+            "LOT_NUMBER",
+            "USE_BY_DATE",
+            "CE_MARK",
+            "CE_NOTIFIED_BODY_ID",
+            "MEDICAL_DEVICE_INDICATION"
+          ]
+        ],
+        "first_column_percent": 50,
+        "barcode": "second_column"
+      }
+    }
+  ]
+}

@@ -1,9 +1,10 @@
-// Mirrors apps/api/labeltwin_api/routes/compliance.py (FR-45, ADR-029). Advisory upload check:
+// Mirrors apps/api/labeltwin_api/routes/compliance.py (FR-45, ADR-029; pictures: FR-79, ADR-049). Advisory upload check:
 // selected checks only, never a compliance determination; it cannot sign, approve or release.
 import { MUTATE, json, type LabelSummary } from './labels'
 
 export type ElementStatus = 'FOUND' | 'MISSING' | 'MISMATCH' | 'NOT_APPROVED' | 'UNKNOWN'
 export type Severity = 'blocking' | 'review' | 'info'
+export type FileKind = 'pdf' | 'picture'
 
 export interface CheckedElement {
   element_key: string
@@ -40,6 +41,9 @@ export interface UploadCheckResult {
   elements: CheckedElement[]
   findings: CheckFinding[]
   decoded: { elements: Record<string, string> | null; is_gs1: boolean; printed_hri?: string } | null
+  file_kind: FileKind
+  page_png_b64: string
+  marks: { element_key: string; box: Box }[] // shares of the page; empty if the layout is another one
   notice: string
 }
 
@@ -110,6 +114,9 @@ export interface ArtworkComparison {
   approved_source: { kind: 'upload' | 'revision'; revision_id: string | null }
   approved_overlay_png_b64: string
   revised_overlay_png_b64: string
+  approved_page_png_b64: string
+  revised_page_png_b64: string
+  file_kinds: [FileKind, FileKind] // approved, revised
   notice: string
 }
 
@@ -126,6 +133,27 @@ export async function compareArtwork(approved: ApprovedSource, revised: File): P
       body: JSON.stringify(body),
     }),
   )
+}
+
+// ---- Sample files: made by the API from today's label, with known changes ----
+
+export interface SampleFile {
+  id: string
+  use: 'check' | 'compare'
+  title: string
+  what: string
+}
+
+const SAMPLES = '/api/v1/compliance/samples'
+export const fetchSamples = async (use: SampleFile['use']) => (await json<SampleFile[]>(await fetch(SAMPLES))).filter((s) => s.use === use)
+
+/** `id` "approved" is the unchanged label, the approved side of the comparison samples. */
+export async function fetchSample(id: string, variantId: string): Promise<File> {
+  const r = await fetch(`${SAMPLES}/${encodeURIComponent(id)}?variant_id=${encodeURIComponent(variantId)}`)
+  if (!r.ok) await json(r) // throws the message of the API
+  const data = await r.blob()
+  const ending = data.type === 'application/pdf' ? 'pdf' : data.type === 'image/png' ? 'png' : 'jpg'
+  return new File([data], `sample-${id}.${ending}`, { type: data.type })
 }
 
 /** Released (or superseded) LabelTwin artwork that can stand for the approved version. */

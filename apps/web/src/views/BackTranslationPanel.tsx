@@ -3,6 +3,8 @@
 // approves, blocks or changes anything.
 import { useEffect, useState } from 'react'
 import { backTranslate, fetchBackTranslations, type BackTranslation, type BackTranslationList } from '../api/translations'
+import { LANGUAGE } from '../components/label-state'
+import { elementName } from '../components/scan-verdict'
 import { useSession } from '../components/session-context'
 
 const VERDICT_STYLE = {
@@ -14,58 +16,52 @@ const VERDICT_TEXT = {
   REVIEW: 'Review: the back-translation differs from the English source',
 }
 
-function Result({ b }: { b: BackTranslation }) {
+function Step({ title, text, language, note }: { title: string; text: string | null; language: string; note: string }) {
   return (
-    <div className={`space-y-2 rounded border p-3 ${b.stale ? 'border-slate-200 opacity-70' : 'border-slate-300'}`}>
-      <div className="flex flex-wrap items-center gap-2 text-xs">
-        <span className="font-mono">{b.id}</span>
-        <span className={b.provider_kind === 'LIVE' ? 'text-violet-700' : 'text-amber-700'}>
-          {b.provider_label}{b.model ? ` · ${b.model}` : ''}
-        </span>
-        <span className="text-slate-500">{new Date(b.created_at).toLocaleString()} · {b.created_by}</span>
-        {b.stale && <span className="rounded bg-slate-200 px-1.5 py-0.5">STALE: the {b.language} text changed since</span>}
+    <div className="min-w-0 flex-1">
+      <p className="text-xs text-slate-600">{title}</p>
+      <p lang={language} className="mt-1 rounded-md bg-slate-50 px-4 py-3 text-base text-slate-900">{text ?? 'No answer'}</p>
+      <p className="mt-1 text-xs text-slate-500">{note}</p>
+    </div>
+  )
+}
+
+function Result({ b }: { b: BackTranslation }) {
+  const ai = b.provider_kind === 'LIVE' || b.provider_kind === 'RECORDED'
+  const name = LANGUAGE[b.language] ?? b.language
+  return (
+    <div className={`rise space-y-3 border-t border-slate-200 pt-4 ${b.stale ? 'opacity-70' : ''}`}>
+      <div className="flex flex-col gap-3 md:flex-row md:items-center">
+        <Step title={`${name} label text`} text={b.source_text} language={b.language} note="The only text the model gets" />
+        <span aria-hidden="true" className="text-center text-2xl text-violet-700 max-md:rotate-90">→</span>
+        <Step title="Translated back" text={b.back_translation} language="en" note={`${b.provider_label}${b.model ? ` · ${b.model}` : ''}`} />
+        <span aria-hidden="true" className="text-center text-2xl text-slate-500">=?</span>
+        <Step title="Reviewed English" text={b.english_text} language="en" note="Compared by fixed rules" />
       </div>
-      <div className="grid gap-2 md:grid-cols-3">
-        <div>
-          <p className="text-xs text-slate-500">{b.language} text ({b.source_status})</p>
-          <p className="rounded bg-slate-50 p-2">{b.source_text}</p>
-        </div>
-        <div>
-          <p className="text-xs text-slate-500">Reviewed English</p>
-          <p className="rounded bg-slate-50 p-2">{b.english_text}</p>
-        </div>
-        <div>
-          <p className="text-xs text-slate-500">Back-translation ({b.decision})</p>
-          <p className="rounded bg-sky-50 p-2">{b.back_translation ?? '—'}</p>
-        </div>
-      </div>
-      {b.findings.map((f, i) => (
-        <p key={i} className={`text-xs ${f.severity === 'reject' ? 'text-red-700' : 'text-slate-600'}`}>
-          <span className="font-mono">{f.code}</span>: {f.detail}
-        </p>
-      ))}
-      {b.notes && <p className="text-xs text-slate-600">Notes ({b.provider_kind === 'FIXTURE' ? 'hand-written fixture' : 'AI'}): {b.notes}</p>}
       {b.comparison && (
-        <>
-          <p className={`rounded border px-2 py-1 text-xs ${VERDICT_STYLE[b.comparison.verdict]}`}>{VERDICT_TEXT[b.comparison.verdict]}</p>
-          <p className="text-xs">
-            <span className="text-slate-500">English vs back-translation: </span>
+        <div className={`rounded-md border px-4 py-3 ${VERDICT_STYLE[b.comparison.verdict]}`}>
+          <p className="font-semibold">{VERDICT_TEXT[b.comparison.verdict]}</p>
+          <p className="mt-1 text-sm">
             {b.comparison.segments.map((s, i) => (
-              <span key={i} className={s.op === 'removed' ? 'bg-red-100 line-through' : s.op === 'added' ? 'bg-emerald-100' : ''}>{s.text}</span>
+              <span key={i} className={s.op === 'removed' ? 'bg-red-200 line-through' : s.op === 'added' ? 'bg-emerald-200' : ''}>{s.text}</span>
             ))}
           </p>
-          <ul className="list-disc pl-5 text-xs">
-            {b.comparison.findings.map((f, i) => (
-              <li key={i} className="text-amber-800">
-                <span className="font-mono">{f.check_id}</span> [{f.item}] {f.message}
-                {(f.expected !== null || f.actual !== null) && (
-                  <span className="text-slate-500"> · expected {JSON.stringify(f.expected)} · found {JSON.stringify(f.actual)}</span>
-                )}
-              </li>
-            ))}
-          </ul>
-        </>
+          {b.comparison.findings.map((f, i) => (
+            <p key={i} title={f.check_id} className="mt-1 text-sm">
+              {f.message}
+              {(f.expected !== null || f.actual !== null) && <> Expected {JSON.stringify(f.expected)}, found {JSON.stringify(f.actual)}.</>}
+            </p>
+          ))}
+        </div>
       )}
+      {b.findings.map((f, i) => (
+        <p key={i} className={`text-xs ${f.severity === 'reject' ? 'text-red-700' : 'text-slate-600'}`}><span className="font-mono">{f.code}</span>: {f.detail}</p>
+      ))}
+      <p className="text-xs text-slate-500">
+        {b.notes && <>Note from the {ai ? 'AI' : 'hand-written example'}: {b.notes} · </>}
+        {new Date(b.created_at).toLocaleString('en-GB')} by {b.created_by}
+        {b.stale && <b className="text-amber-900"> · Old: the {name} text has changed since</b>}
+      </p>
     </div>
   )
 }
@@ -98,39 +94,47 @@ export function BackTranslationPanel({ phrases }: { phrases: string[] }) {
   }
 
   return (
-    <div className="space-y-3 rounded border border-slate-200 bg-white p-4 text-sm">
-      <h3 className="font-semibold text-slate-900">4 · AI back-translation (FR-65, advisory)</h3>
-      <p className="text-xs text-slate-500">
-        The model reads only the {language} text, never the English, and translates it back. Fixed checks compare its English with
-        the reviewed English: numbers, units, codes, glossary terms and negations. Engineers and RAs can run it; anyone signed in can read it.
-      </p>
-      <div className="flex flex-wrap items-end gap-3">
-        <label className="grid gap-1">
-          Phrase
-          <select className="rounded border px-2 py-1" value={phrase} onChange={(e) => setPhrase(e.target.value)}>
-            {(phrases.length ? phrases : [phrase]).map((p) => <option key={p}>{p}</option>)}
-          </select>
-        </label>
-        <label className="grid gap-1">
-          Language
-          <select className="rounded border px-2 py-1" value={language} onChange={(e) => setLanguage(e.target.value)}>
-            <option value="de">de</option>
-            <option value="fr">fr</option>
-          </select>
-        </label>
-        {author && (
-          <button type="button" className="rounded bg-slate-900 px-3 py-1.5 text-white disabled:opacity-50" disabled={busy}
-            onClick={() => void run()}>
-            {busy ? 'Back-translating…' : 'Back-translate'}
-          </button>
-        )}
+    <div className="space-y-3 rounded-lg border border-violet-200 bg-white p-5 text-sm">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h3 className="font-semibold text-slate-900">Let an AI translate it back</h3>
+          <p className="mt-1 max-w-[65ch] text-xs text-slate-600">
+            The AI never sees the English text. If its answer says something else, the translation may be wrong. A person decides.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-end gap-3 text-xs text-slate-600">
+          <label className="grid gap-1">
+            Phrase
+            <select className="rounded border px-2 py-1.5 text-sm" value={phrase} onChange={(e) => setPhrase(e.target.value)}>
+              {(phrases.length ? phrases : [phrase]).map((p) => <option key={p} value={p}>{elementName(p)}</option>)}
+            </select>
+          </label>
+          <label className="grid gap-1">
+            Language
+            <select className="rounded border px-2 py-1.5 text-sm" value={language} onChange={(e) => setLanguage(e.target.value)}>
+              <option value="de">German</option>
+              <option value="fr">French</option>
+            </select>
+          </label>
+          {author ? (
+            <button type="button" className="rounded-md bg-violet-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50" disabled={busy} onClick={() => void run()}>
+              {busy ? 'Translating back…' : 'Back-translate'}
+            </button>
+          ) : <span className="py-2">Engineers and RAs can run it.</span>}
+        </div>
       </div>
       {error && <p className="rounded border border-red-300 bg-red-50 p-2 text-xs text-red-800">{error}</p>}
       {list && (
         <>
-          <p className="text-xs text-amber-900">{list.notice}</p>
-          {list.back_translations.length === 0 && <p className="text-xs text-slate-500">No back-translations for {phrase} {language} yet.</p>}
-          {list.back_translations.map((b) => <Result key={b.id} b={b} />)}
+          {list.back_translations.length === 0 && <p className="text-sm text-slate-600">Not tried yet for this phrase in {LANGUAGE[language] ?? language}.</p>}
+          {list.back_translations.slice(0, 1).map((b) => <Result key={b.id} b={b} />)}
+          {list.back_translations.length > 1 && (
+            <details className="text-xs text-slate-600">
+              <summary className="cursor-pointer">Earlier runs ({list.back_translations.length - 1})</summary>
+              {list.back_translations.slice(1).map((b) => <Result key={b.id} b={b} />)}
+            </details>
+          )}
+          <p className="text-xs text-slate-600">{list.notice}</p>
         </>
       )}
     </div>

@@ -1,5 +1,33 @@
 # Round 2 deck (PROJECT.md §10)
 
+**Current deck (9 Dec):** [PowerPoint](VariantSafe_Round2.pptx) and [PDF](VariantSafe_Round2.pdf), 10 slides on the
+official template (`teliport-s4-template.pptx`, from the organiser's zip). Build: `uv run python
+docs/deck/build_deck.py` (needs `python-pptx`), then export the PDF with PowerPoint. Add the college in
+`INSTITUTE` at the top of the script. Video: [video-script.md](video-script.md).
+
+| # | Slide | Criterion | Evidence |
+|---|---|---|---|
+| 1 | Cover | | Template |
+| 2 | Where the 18-step process fails | 1 | PROJECT.md §12, §16.3; scores are team judgements |
+| 3 | The gap | 1 | `docs/reviews/2026-12-06-openfda-recheck.md`; held-out run `20261122-ccbe61b-20261122-heldout` |
+| 4 | One sentence updates 24 labels | 5 | Screens 1, 3, 4: test copy of the clean start, 9 Dec, AI off (Agent Run, Live Scanner with a simulated photo, Review & Evidence of `rev-624e7fb934`); label 2: `artifacts/evaluation/20261208-hand-run-P2-D3/` |
+| 5 | Five agents | 4 | `artifacts/evaluation/20261208-practice-run-P3-P4/` (AI layout there was a stand-in; the slide claims none) |
+| 6 | AI designs the label | 3 | `20261208-120212-everyday-layouts-REPLAY`, `20261208-074046-everyday-LIVE`, `20261208-084903-everyday-changes-LIVE` |
+| 7 | Platform, regulation watch, Change Forecast, AI rule proposals | 2, 4 | `20261208-timer-online-check-P4`; forecast screen of 9 Dec (test copy); AI runs of 22 Nov; performance_review.md §1; 1,001 tests (9 Dec) |
+| 8 | Accuracy, time, cost | 6 | Held-out run; timing study of 1 Dec; cost is an assumed scenario |
+| 9 | Traceability | 7 | `assets/trace_MR_CONDITIONS_STATEMENT.json`; "Why am I here?" screen of 9 Dec (test copy) |
+| 10 | Ten approaches and roadmap | 5 | Requirement and ADR numbers in the notes (pictures FR-79, Live Scanner FR-78, Change Forecast FR-80); the roadmap is the team's plan |
+
+**9 Dec update:** new screens of the redesigned app on slides 4 and 9 (Agent Run, Live Scanner, signature cards with fingerprints, "Why am I here?"), Change Forecast on slide 7, approaches 2, 4, 8 and 9 on slide 10 (photos, Change Forecast, Live Scanner: tried with simulated photos only), 1,001 tests. Screens taken on a test copy, so the demo data is unchanged; the old images stay in `assets/`. PPTX about 2.4 MB, PDF about 1.4 MB.
+
+**Portal, read on 8 Dec:** 10 slides, PPT/PPTX/PDF under 5 MB; **3-minute MP4 video, at most 50 MB, with presenter and
+solution**; file name `Leader's First Name_Team Name_Institute Name`; only the team leader uploads; 13 Dec, 11:59 PM IST.
+**Open:** college and leader name, the video, the upload.
+
+Everything below describes the earlier deck (`archive-20261206/`).
+
+---
+
 The current submission is [VariantSafe PowerPoint](VariantSafe_Round2.pptx) or [PDF](VariantSafe_Round2.pdf). The original LabelTwin files below document the earlier submission.
 
 **6 Dec story fix (user: 'fix the deck', one name = VariantSafe):** slide 1 now states the change-to-release story and shows three measured headline figures read from the held-out run (`20261122-ccbe61b-20261122-heldout`): affected variants 262/262 vs where-used 226/262, new required elements 4/4 vs 0/4 (one event), seeded defects blocked 191/192 with 0/54 false alarms. The earlier slide 1 (9 Fr vs 7 Fr pouch, 13 pt, 3 of 3 scans, 0 selection sessions) is folded into the slide 4 panel as the look-alike check. Every on-slide "LabelTwin" now reads "VariantSafe" (slide 1 notes record the rename); slide 3 labels WR-83 as the second synthetic family; slide 4 is retitled "One Change, End to End". Not changed yet: slide 4 screen 1 still shows "LABELTWIN" inside the 22 Nov app capture (recapture pending), and the other review items (PostgreSQL count on slide 5, 10 vs 11 rules; both fixed later on 6 Dec, see below).

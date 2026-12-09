@@ -1,11 +1,14 @@
 // FR-71 Label Studio: draft a label for a variant (optionally after a simulated change), view the
 // real rendered artwork and its redline, and see which content is still a draft.
 // FR-66: an optional plain-language request can fill in the form (LabelPromptPanel).
-import { useEffect, useState } from 'react'
+// FR-67: optional layout suggestions for the chosen label (LayoutPanel).
+import { useEffect, useRef, useState } from 'react'
 import { DesignReview } from './DesignReview'
 import { LabelPromptPanel } from './LabelPromptPanel'
+import { LayoutPanel } from './LayoutPanel'
 import { useSession } from '../components/session-context'
 import type { LabelPrompt } from '../api/labelPrompts'
+import type { LayoutSuggestion } from '../api/layouts'
 import {
   artworkUrl,
   draftLabel,
@@ -21,7 +24,7 @@ function fmt(value: unknown): string {
   if (value && typeof value === 'object') {
     const v = value as Record<string, unknown>
     if ('phrase_key' in v) return `phrase ${String(v.phrase_key)} (${String(v.language)})`
-    if ('symbol_key' in v) return `symbol ${String(v.symbol_key)} (schematic placeholder)`
+    if ('symbol_key' in v) return `symbol ${String(v.symbol_key)} (project drawing)`
   }
   return value === null ? '—' : String(value)
 }
@@ -35,13 +38,15 @@ export function LabelStudio() {
 
 function RevisionStudio() {
   const [variants, setVariants] = useState<Variant[]>([])
-  const [variantId, setVariantId] = useState('CVC-7020-15-1L:unit:US-en')
+  const [variantId, setVariantId] = useState(() => hashParam('variant') ?? 'CVC-7020-15-1L:unit:US-en')
   const [changeId, setChangeId] = useState(() => localStorage.getItem('lastChangeId') ?? '')
   const [label, setLabel] = useState<LabelDetail | null>(null)
   const [showRedline, setShowRedline] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [prompt, setPrompt] = useState<LabelPrompt | null>(null)
+  const drafted = useRef<HTMLDivElement>(null)
+  const [layouts, setLayouts] = useState<LayoutSuggestion | null>(null)
   // A request read by one account is not shown to the next one (browser check, 6 Dec).
   const { me } = useSession()
   const canDraft = me?.role === 'ENGINEER' // the API allows drafting to ENGINEER only
@@ -49,6 +54,7 @@ function RevisionStudio() {
   if ((me?.user_id ?? null) !== promptOwner) {
     setPromptOwner(me?.user_id ?? null)
     setPrompt(null)
+    setLayouts(null)
   }
   // A draft is linked to the request only while the form still says what the request named.
   const linked =
@@ -75,17 +81,25 @@ function RevisionStudio() {
     }).catch((e: unknown) => setError(String(e)))
   }, [])
 
-  const draft = () => {
+  const draft = (chosen?: { suggestion: LayoutSuggestion; option: number }) => {
     setBusy(true)
     setError(null)
-    draftLabel(variantId, changeId.trim() || null, linked && prompt ? prompt.id : null)
+    draftLabel(
+      variantId,
+      changeId.trim() || null,
+      linked && prompt ? prompt.id : null,
+      chosen ? { suggestionId: chosen.suggestion.id, option: chosen.option } : null,
+    )
       .then((d) => {
+        if (chosen) setLayouts({ ...chosen.suggestion, used_option: chosen.option, used_revision_id: d.revision_id })
         if (linked && prompt) setPrompt({ ...prompt, used_revision_id: d.revision_id })
         return fetchLabel(d.revision_id)
       })
       .then((l) => {
         setLabel(l)
         window.location.hash = `studio?rev=${l.revision_id}`
+        // The layout cards are tall: bring the new draft into view once it is on the page.
+        if (chosen) window.setTimeout(() => drafted.current?.scrollIntoView({ behavior: 'smooth' }), 50)
       })
       .catch((e: unknown) => setError(String(e)))
       .finally(() => setBusy(false))
@@ -112,6 +126,7 @@ function RevisionStudio() {
         <label className="flex flex-col">
           <span className="text-xs text-slate-500">Variant</span>
           <select aria-label="Variant" value={variantId} onChange={(e) => setVariantId(e.target.value)} className="rounded border border-slate-300 px-2 py-1 font-mono">
+            {variants.length === 0 && <option value={variantId}>{variantId}</option>}
             {variants.map((v) => (
               <option key={v.variant_id} value={v.variant_id}>{v.variant_id}</option>
             ))}
@@ -124,7 +139,7 @@ function RevisionStudio() {
         <button
           type="button"
           disabled={busy || !canDraft}
-          onClick={draft}
+          onClick={() => draft()}
           title={canDraft ? undefined : 'Only an engineer drafts labels'}
           className="rounded bg-slate-900 px-3 py-1.5 font-medium text-white disabled:opacity-50"
         >
@@ -132,9 +147,18 @@ function RevisionStudio() {
         </button>
       </div>
       {!canDraft && <p className="text-xs text-slate-500">Only an engineer can draft a label. You can open and read existing drafts.</p>}
+      <LayoutPanel
+        variantId={variantId}
+        changeId={changeId.trim() || null}
+        canDraft={canDraft}
+        busy={busy}
+        suggestion={layouts}
+        onSuggestion={setLayouts}
+        onUse={(suggestion, option) => draft({ suggestion, option })}
+      />
       {error && <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</div>}
       {label && (
-        <div className="grid gap-4 lg:grid-cols-5">
+        <div ref={drafted} className="grid gap-4 lg:grid-cols-5">
           <div className="space-y-2 lg:col-span-3">
             <div className="flex items-center justify-between text-sm">
               <span className="font-mono text-xs text-slate-500">{label.revision_id} · {label.variant_id} · {label.status}</span>
@@ -179,6 +203,7 @@ function RevisionStudio() {
             </div>
             <div className="rounded-md border border-slate-200 bg-white p-3 font-mono text-[11px] text-slate-500">
               font {label.font_size} pt · {label.renderer_version}
+              <br />layout {label.layout ? 'chosen by a person from the suggestions' : 'standard'}
               <br />artifact {label.artifact_hash?.slice(0, 23)}…
               <br />rules {label.ruleset_hash?.slice(0, 23)}…
               <br />phrases {label.phrase_hash?.slice(0, 23)}…

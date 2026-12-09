@@ -1,0 +1,6 @@
+{
+  "text": "À usage unique. Ne pas réutiliser.",
+  "rationale": "Translation of the single use indication using the mandated glossary terms.",
+  "source_quote": "",
+  "abstain": false
+}

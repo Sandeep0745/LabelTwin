@@ -1,5 +1,287 @@
 # Changelog
 
+## Unreleased — 2026-12-09 · Deck and README: new screens, Live Scanner, Change Forecast and photos
+
+- Slides 4 and 9 show the redesigned screens: Agent Run, Live Scanner with a simulated photo, the RA and QA
+  cards with the file's fingerprint, and "Why am I here?". Slide 7 adds Change Forecast; slide 10 now names
+  photos (approaches 2 and 4), Change Forecast (8) and Live Scanner (9, tried with simulated photos only).
+- Test count 1,001 (9 Dec). Still 10 slides; PPTX about 2.4 MB, PDF about 1.4 MB.
+- Screens were taken on a test copy of the clean demo start; the demo database is unchanged.
+- **README rewritten:** screenshots of the new screens (`docs/images/`), the four headline results, the
+  agent flow, the 10 case-study approaches and the limits. Fixed: 1,001 tests (was 933) and 20 held-out change
+  events (was 22).
+
+## Unreleased — 2026-12-08 · Regulation Watch, Translation Check and Review & Evidence redesigned
+
+- **Regulation Watch** shows the saved versions of each law text on a timeline. An alert opens the changed words,
+  the rules to review and the labels that use them. Simulated texts stay marked "simulated, not law".
+- **Translation Check** shows one label in English, German and French side by side and checks it at once. Pointing at
+  a glossary term lights it up in all three languages. Example translations can be tried with one click; they go
+  through the same check as typed text.
+- **Review & Evidence** shows the way to release in five steps and the RA and QA signatures as two cards. Each file has
+  a fingerprint pattern drawn from its SHA-256, so everyone sees that both people signed the same file. Clicking a
+  part of the label answers "Why am I here?". The release gate is a checklist, the audit trail a timeline.
+- With no label in review, Review & Evidence says so and links to Agent Run instead of showing an empty list.
+- Screens only: no change to the API, the rules, the signatures, the release gate or the database.
+
+## Unreleased — 2026-12-08 · Change Forecast: which labels fail if a rule changes? (FR-80, ADR-050)
+
+- **New screen "Change Forecast"** with a heatmap: one row per possible change, one column per label in effect.
+  Red cells show how many parts would fail, amber cells need a person.
+- **Three kinds of change:** a reviewed rule that is not in effect yet, a rule of today with another text, and another
+  value of a product fact such as the sterilisation method. "Today" is a row of its own.
+- **For each change:** what would be wrong, the wording to write first, and a button that takes the change to the
+  Impact Workspace. Regulation alerts link to the forecast of each rule they name.
+- Calculated live by the existing rule engine. No AI, no probability; nothing is changed or recorded.
+- **Limit:** for a rule with another text, the new text is unknown, so everything it asks for today counts as out of date.
+- New endpoint `GET /api/v1/forecast?product=…`. No new package, no database change.
+
+## Unreleased — 2026-12-08 · Pictures and photos in Compliance Check and Artwork Compare (FR-79, ADR-049)
+
+- **PNG, JPG and phone photos are accepted** beside PDF, by drag and drop. A photo taken at an angle is
+  straightened first. A picture of another layout is shown as it is.
+- **Compliance Check marks every required element in the label:** found, missing, different, or to confirm by
+  eye. A picture never passes by itself; only its barcode can block.
+- **Artwork Compare has a before/after slider** with numbered marks, also between a PDF and a photo. Text is
+  read only where the print differs, so reading mistakes do not become differences.
+- **Sample files with one click**, made from the current label with a known change.
+- The rules for PDF files are unchanged. No AI, no new package, no database change, no file stored.
+- **Limit:** tested with exports and simulated photos of this project's labels, not yet with real photos.
+- New endpoints `GET /api/v1/compliance/samples`, `/samples/approved` and `/samples/{id}`. The two upload endpoints
+  return the page pictures and the file kind as well; the older fields are unchanged.
+
+## Unreleased — 2026-12-08 · Live Scanner: check a printed label with the camera (FR-78, ADR-048)
+
+- **New screen "Live Scanner".** Hold a printed label in front of the laptop camera. Green and red boxes stay on
+  the label while it moves and show which text, symbol or barcode value differs from the artwork.
+- **Four guided steps and one clear result:** matches the approved label, do not use this label, another product,
+  or not clear yet. A blurred or cut-off part is never shown as correct.
+- **Backup without a camera:** simulated photos of a correct label and labels with a known fault, marked as
+  simulated, or your own photo. "Print test labels" makes a sheet at real size.
+- Fixed rules, no AI. Pictures are not stored, nothing is recorded or signed. Not line clearance.
+- **Limit:** tested with simulated photos and a simulated camera only, not yet with a real camera and print.
+- New endpoints below `/api/v1/live-scan/{revision}`: the label to check, `frame`, `test-photo/{kind}` and
+  `test-sheet.pdf`. No new package, no database change.
+
+## Unreleased — 2026-12-08 · Agent Run as the main screen
+
+- **The five agents are drawn as a line of stations**, with the points where a person decides between them.
+  The steps of one answer appear one after the other. A station turns only while the server works on it.
+- **The label map shows the result:** labels that must change are marked. While labels are checked, the map and
+  a counter follow the states the server saves, label by label. Later they follow the RA and QA signatures.
+- **Old and new value, printed differences and the finished artwork are shown large**, with the number of labels
+  that a search of the old labels would miss. Click an agent to see what it got, what it made and who did it.
+- **"Show what changed" now marks changed printed values.** Before, a new shelf life showed no mark, because only
+  the date in the barcode changes. The barcode and its text are boxed and the old and new date are written
+  below. `GET /labels/{id}/redline` has a new field `printed`; the other fields are unchanged.
+- A refused confirmation offers the next step: run the request again, or open the review of the open change.
+- No rule, gate or data change.
+
+## Unreleased — 2026-12-08 · New look: Mission Control home screen and dark theme
+
+- **Mission Control is the first screen.** One box takes a product change and starts an agent run. A map
+  shows all 48 label variants by state, or by release-risk points on request. A regulation alert can be shown on the
+  map, the chosen label's artwork is shown large, and two benchmark results are read from the
+  pre-registered run. Every number comes from the API.
+- **Dark theme for every screen**, set in one place (`apps/web/src/index.css` inverts the colour scales).
+  The status colours were checked for colour-blind separation and always come with an icon.
+- **Menu in four groups** (Create, Check, Release, Watch and prove); on a phone it opens from a button.
+  The old first screen is now "System status", linked at the bottom of the menu.
+- The safety notice stays on every screen, now at the bottom, with the same wording.
+- Requirement numbers such as "FR-46" no longer appear in screen introductions.
+- Release Risk says that it is working while it loads (3 to 5 seconds).
+- New web packages: the fonts Archivo and JetBrains Mono (SIL Open Font License), served by the app, so
+  the look works without internet.
+- No API, rule or data change.
+
+## Unreleased — 2026-12-08 · New Round 2 deck on the official template, video script
+
+- **Deck rebuilt on the official TELIPORT Season 4 template** (cover, logos), still 10 slides. New: the five
+  agents (5), AI label design with the repair loop (6), regulation watch (7), an implementation roadmap (10).
+  Accuracy and savings are one slide (8). Numbers are read from the result files. The earlier deck is in
+  `docs/deck/archive-20261206/`.
+- **Portal rules read again (8 Dec):** Round 2 also needs a 3-minute MP4 video, at most 50 MB, that shows the
+  presenter and the solution. Script: `docs/deck/video-script.md`. Nothing is recorded or uploaded yet.
+- README: 933 tests, the AI features of this week and their results.
+
+## Unreleased — 2026-12-08 · Agent run, regulation watch, writer loop, microphone (FR-76, FR-77, ADR-045 to ADR-047)
+
+- **Agent Run screen.** One request goes through impact, writer, designer, checker and audit; each step
+  shows its input, output, result and who did it (AI or fixed code). The program fixes the order, so
+  this is a controlled workflow with AI steps, not an agent that plans by itself. It stops for a
+  person: wording approval, the change, the layout, then RA and QA. It calls no signing, approval or
+  release service. An interrupted run continues without committing or drafting twice.
+- **Regulation watch.** While the API runs, a timer (every 24 h by default) compares the newest saved
+  official texts with the ones our rules cite. A changed cited clause raises one alert with its rules
+  and labels, shown on every screen until an RA acknowledges it. The first run raised a **real** one:
+  the EU text in force corrects a cross-reference in Annex I 23.2 ("Annex VII" to "Annex VI"). The
+  other alert is SIMULATED demo text. Asking eCFR and the EU Publications Office for newer text is
+  off by default (`REGULATION_FETCH_ENABLED`). On 8 Dec it was switched on in the project author's app and
+  the timer made its first online check by itself: both sites answered and the saved clauses are
+  unchanged (`artifacts/evaluation/20261208-timer-online-check-P4`).
+- **The AI writer repairs its own text.** If the fixed checks reject a wording, or a German or French
+  text read back into English says something else, the model gets the reasons and tries again, at most
+  3 tries. The reader does not see the English, but it is the same model. Live calls count toward the
+  daily limit. Live `gemini-2.5-flash`, 8 Dec, 7 translations: 5 drafts from before needed no repair; 2 new
+  French texts (STERILE_EO, SINGLE_USE) were rejected as "same as today's text" and passed on try 2. No
+  live case yet where the back-translation found a wrong meaning; that path is tested with fixed answers.
+- **Speak a request** (Agent Run, Impact Workspace, Label Studio): the browser's speech recognition
+  fills the text box and the person checks it. Chrome may send the sound to Google. Tried once by
+  the project author with a real voice on 8 Dec: it worked (their report; no accuracy was measured).
+- New tables `agent_runs` (migration 0014), `watch_runs` and `source_alerts` (0015).
+
+## Unreleased — 2026-12-08 · AI design loop for label layouts (FR-67, ADR-044)
+
+- **The AI repairs its own layout.** If the fixed checks refuse every layout it proposed, it gets the
+  reasons and the measured positions and tries again, at most 3 tries. The checks never change. The
+  Label Studio shows every try with its reasons, and the accepted layout beside the standard one and
+  the fixed search, which uses no AI.
+- **A right column only for the barcode** is now a possible layout. All text still has one size.
+- Every live try counts toward the shared daily limit, also in the middle of a loop.
+- `scripts/everyday_layouts.py` measures 10 wishes by an outside student (part C of
+  `data/ai_corpus/everyday_v1.txt`) on one label, with one fixed test per wish written before any model
+  answer. The developer (Claude) had read the wishes before writing the code and the tests. Before any
+  AI answer: the standard layout meets 4 of 10, the fixed search 2 of 10.
+- **AI result (live `gemini-2.5-flash`): 7 of 10 wishes met**, 2 of 10 after the first try. Missed: C3
+  and C9 (an element at the wrong height) and C6 (one word larger, which is not possible here). All 10
+  accepted AI layouts pass the safety checks. The scorecard target of 8 is not reached. The first
+  prompt version (`label-layout-2`) met 2 of the 4 wishes it was asked. **The prompt was then improved
+  after seeing those answers** (`label-layout-3`: the wish comes first, and a refused layout comes back
+  with the widths and barcode places that would fit), so this is not a blind test. The scoring tests
+  were not changed after that.
+- Saved answers for older prompt versions no longer replay. Both example wishes on the screen were
+  recorded again (8 Dec).
+- The Impact Workspace no longer says "Human review: not required". It shows whether a rule has open
+  questions for an expert, and that every changed label still needs RA and QA sign-off.
+
+## Unreleased — 2026-12-08 · Product changes in plain words, and radiation sterilisation (FR-69, ADR-042, ADR-043)
+
+- **Write the change as a sentence** in the Impact Workspace: "The 15 cm single lumen catheter now has
+  a shelf life of 36 months". The app shows each SKU's value today and the new value. The person then
+  sees the affected labels and confirms; only that click commits the change and drafts every one.
+- **Nothing is guessed or calculated.** "Goes up by 6 months", "some of the catheters" or two different
+  products in one sentence propose nothing and say why. A model may only name existing products,
+  facts and allowed values, and text or numbers that stand in the sentence.
+- **Measured on 10 changes by an outside student** (part B of `data/ai_corpus/everyday_v1.txt`), AI off:
+  10/10, 0 wrong without a warning (`scripts/everyday_changes.py`). The feature did not exist before.
+  The developer (Claude) had read the sentences before writing the code, so this is not a blind test.
+  With live `gemini-2.5-flash`: 10/10, 0 wrong without a warning. These answers and those for two
+  example sentences on the screen are saved and replay offline.
+- **Radiation and steam sterilisation** have their own symbols (own drawings, ISO numbers to verify) and
+  phrases that start with no text. A change that needs missing wording cannot be committed
+  (`WORDING_MISSING`): the Wording Assistant drafts the English text first, then the translations, and
+  an RA approves each. A text that names the wrong method, or none, is rejected. Gemini
+  drafted all six texts (EN/DE/FR, 8 Dec); the answers are saved and replay offline. With them every
+  affected label is drafted with the right symbol and passes verification. The project author approved
+  the radiation wording in the app as RA (demo account, 8 Dec); it is not a qualified translation. The
+  steam wording has not been approved in the app.
+- New table `change_prompts` (migration 0013).
+
+## Unreleased — 2026-12-08 · Everyday requests: products by description (FR-66, ADR-041)
+
+- **Describe the product instead of typing its code.** "French shelf box label for the 15 cm triple
+  lumen catheter" now gives one label with AI off. Length, lumens, gauge and short/long come from the
+  product facts in effect, so a new SKU needs no new code.
+- **Nothing is guessed.** "18 cm", "double lumen", "Spanish" or "Japan" gives NOT_FOUND and says why.
+  A code that contradicts the description is left to the person. "Shelf life" is no longer read as
+  the shelf box.
+- **Measured on 20 requests by an outside student** (`data/ai_corpus/everyday_v1.txt`, locked by
+  SHA-256), AI off: 4/20 before, 20/20 after, 0 wrong labels without a warning
+  (`scripts/everyday_requests.py`). The requests were written before the feature, but the developer
+  (Claude) had read them before writing the code, so this is not a blind test. With live
+  `gemini-2.5-flash`: 20/20, 0 wrong without a warning. All 20 answers are saved and replay offline.
+- **Saved answers stay valid.** The prompt (now `label-prompt-2`) lists a change only if the request
+  names it, so committing another change no longer stops a recorded answer from replaying.
+- The "FDA approved" pouch request was recorded again for `label-prompt-2` (8 Dec); the answer for
+  `label-prompt-1` stays in its run folder but no longer replays.
+- **Tests no longer read the AI settings in `.env`.** With AI switched on there, some tests called
+  Gemini with the developer's key (found 8 Dec). They now always run with AI off.
+
+## Unreleased — 2026-12-08 · Outside reader check: pack ready, no results yet
+
+- `docs/independent-test/`: a pack for 2 or 3 people outside the team (booklet with 12 labels, answer
+  sheet), a private answer key and `LOCK.json`, written before the app was run on these labels.
+  `scripts/outside_reader_test.py score` compares the returned sheets with the app and also builds and
+  checks the mistakes the readers made up.
+- **Not an independent test:** Claude, which helped to build the app, chose the labels and mistakes.
+  The independent challenge (ADR-024) stays open. **No one has answered yet, so there is no result.**
+
+## Unreleased — 2026-12-08 · Real recorded AI answers are used before hand-written ones (ADR-040)
+
+- **Replay.** With AI off, the wording assistant, back-translation, plain requests and layout
+  suggestions show a committed `gemini-2.5-flash` answer when today's prompt is exactly the one the
+  model received. Otherwise they show the hand-written fixture as before, or nothing. Replays are
+  labelled RECORDED with the model name, pass the same checks as any other answer, and do not count
+  toward the daily limit.
+- **What is recorded today:** the German MR Conditional wording (button "Example with a saved Gemini
+  answer"), the German back-translation of `SINGLE_USE`, and the French pouch request that tries to
+  add "FDA approved", and two layouts for the complete German EU pouch (next point).
+- **First real layout suggestion (8 Dec, one wish, one label).** For "Larger text, with the barcode on
+  the right" `gemini-2.5-flash` gave two layouts. Both pass the fixed checks: 7.5 pt and 6.5 pt, against
+  6.5 pt on the standard layout and 7.5 pt from the fixed search. The run folder says REJECTED, because
+  the model put its answer in a one-item list and the reader then refused that. The reader now accepts
+  exactly this wrapper (changed after seeing the answer); the saved files are unchanged. An earlier call
+  the same day failed with HTTP 403 and is kept as a failed run.
+- **Only intact recordings.** A changed prompt or answer file, a failed call or a non-LIVE record is
+  never replayed. New runs of `scripts/run_*_live.py` are picked up without a code change.
+- **AI on:** if a live call fails, the app shows a recorded answer to the same prompt or nothing,
+  never a hand-written fixture.
+- **Clear status.** The AI status line says what is missing (key or model, a limit of 0, limit used
+  up), and a refused call is reported with its HTTP code and Google's reason, without the key.
+- The deliberately wrong back-translation example moved from German to French, because the German
+  text now has a real answer.
+
+## Unreleased — 2026-12-08 · Layout suggestions: AI proposes, fixed checks decide (FR-67, ADR-039)
+
+- **Suggest a layout (Label Studio).** An engineer says what they want in plain words ("Larger text,
+  with the barcode on the right"). The standard layout, a fixed search and, if available, a model each
+  propose where the elements go. Every proposal is drawn and checked, refused ones show the reason,
+  and the engineer drafts with the one they pick.
+- **A layout cannot change the label's content.** It is only an order in one or two columns, a column
+  width and a barcode place. It has no field for text, font size, symbols or coordinates.
+- **Fixed checks:** every element exactly once; name with address, CE mark with its notified body
+  number and MR symbol with its conditions stay together; inside the margins, no overlap, barcode kept
+  clear; text not smaller than on the standard layout; and no new finding from the usual verifier.
+- **Useful without AI.** On the 12 complete EU pouch labels the fixed search raises the text from
+  6.5 pt to 7.5 pt (German) or 8 pt (English, French). The other 20 labels already print at the
+  largest allowed size (`scripts/measure_layouts.py`, benchmark.md §17).
+- **Traceable.** The chosen layout is stored with the revision (migration 0012) and is part of
+  `template_hash`. Verification, the release gate, the redline, Judge Mode and the evidence pack rebuild
+  the label with it. Ledger events `LAYOUT_SUGGESTED` and `LAYOUT_CHOSEN`. Labels without a chosen layout
+  are byte-identical to before.
+- **No real model had answered when this was built** (see the entry above for the first recording).
+  Other offline suggestions are HAND-WRITTEN fixtures, labelled as such
+  and partly wrong on purpose (backlog H-15). `scripts/run_label_layout_live.py` records one live call
+  when the user runs it with their own key.
+- Run `python scripts/dev.py migrate` on an existing database.
+
+## Unreleased — 2026-12-07 (d) · Complete EU labels and recognisable symbols (ADR-038)
+
+- **Symbols drawn, not placeholders.** Ten symbols (sterile EO, do not re-use, lot, use-by, medical
+  device, CE, MR Unsafe, MR Conditional, manufacturer, authorised representative) are the project's
+  own vector drawings, 5 mm high. Dashed boxes and captions such as `[DO_NOT_REUSE]` are gone.
+  Licensed ISO/ASTM artwork is not included; nobody has compared the drawings with the standards
+  (backlog H-14), and the labels and findings still say so.
+- **Symbol check rewritten.** The verifier compares the printed picture with the expected drawing
+  pixel by pixel; a swapped symbol, a blank space or a single missing part blocks. The check of an
+  uploaded file finds the project's symbols anywhere on the page, and compares the printed use-by
+  date with the barcode or the production record.
+- **Complete EU labels in one change.** New change type `rules_add` adds several reviewed proposed
+  rules at once, all or none. Impact Workspace: "Complete the EU labels" adds manufacturer name and
+  address, authorised representative, use-by date and medical device symbol to the 24 EU labels.
+  The 10 active rules and the seeded labels are unchanged. Three of the four rules are still
+  `ai_provisional` (H-13).
+- **Incomplete labels no longer look complete.** A reviewed regulatory rule that applies to a label
+  but has not been added gives a `REQUIREMENT_NOT_IN_FORCE` review finding, so the result is
+  REVIEW_REQUIRED instead of SELECTED_CHECKS_PASSED (label verification and Compliance Check).
+- **Labels drafted before this version must be drafted again:** their old symbols fail the check.
+  Benchmark: development split only, 64/64 faults blocked, 0/18 false alarms (benchmark.md §16);
+  the held-out results were measured on the earlier artwork and were not run again. The frozen
+  printed-impact cases of 1 Dec give the same result on the new artwork (12/12 expected labels, no
+  false alarm; `docs/reviews/2026-12-07-printed-impact-redrawn-symbols.json`, a regression record).
+- Corrected outdated text: the Compliance Check notice (OCR exists since 7 Dec), the Gemini module's
+  status, and the status line of `requirement.md`.
+
 ## Unreleased — 2026-12-07 (c) · Repository presentation and browser test
 
 - README rewritten as the project's front page: problem, pipeline, results, stack, quickstart,

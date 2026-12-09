@@ -21,8 +21,8 @@ EXPECTED_COUNTS = {
     "product_snapshots": 4,
     "product_facts": 84,  # + 3 operator facts x 4 SKUs (7 Dec)
     "fact_observations": 16,
-    "symbol_refs": 8,  # + USE_BY, MEDICAL_DEVICE (7 Dec)
-    "phrases": 11,
+    "symbol_refs": 12,  # + STERILE_R, STERILE_STEAM (8 Dec)
+    "phrases": 11,  # one row per text: STERILE_R and STERILE_STEAM have none yet
     "rule_versions": 10,
     "rule_fixtures": 27,
     "label_templates": 2,
@@ -44,6 +44,11 @@ EXPECTED_COUNTS = {
     "phrase_drafts": 0,  # FR-64: adopted wording starts empty
     "back_translations": 0,  # FR-65
     "label_prompts": 0,  # FR-66
+    "change_prompts": 0,  # FR-69
+    "layout_suggestions": 0,  # FR-67
+    "agent_runs": 0,  # FR-76
+    "source_alerts": 0,  # FR-77
+    "watch_runs": 0,  # FR-77
     "idempotency_keys": 0,
 }
 

@@ -1,0 +1,12 @@
+{
+  "sku": "CVC-7020-20-3L",
+  "pack_level": "shelf",
+  "market": "EU",
+  "language": "de",
+  "change_id": null,
+  "ignored": [
+    "I would like you to prepare"
+  ],
+  "rationale": "The request specifies an outer box (shelf) for a 20 cm, 3 lumen catheter (CVC-7020-20-3L) in German, which maps to the EU market.",
+  "abstain": false
+}

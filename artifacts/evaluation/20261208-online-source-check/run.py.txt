@@ -1,0 +1,28 @@
+"""One real scheduled check: the timer function, the official sites, a copy of the data, the practice DB."""
+import dataclasses, json, shutil, sys
+from datetime import UTC, datetime
+from pathlib import Path
+S=Path("C:/Users/PRANJA~1/AppData/Local/Temp/claude/s/112857365332/scratchpad")
+from sqlalchemy import delete
+from sqlalchemy.orm import sessionmaker
+from labeltwin.rules.loader import DATA_DIR, load_dataset
+from labeltwin_api.config import Settings
+from labeltwin_api.db import models as m
+from labeltwin_api.db.session import make_engine
+from labeltwin_api.services import source_watch
+from labeltwin_api import source_fetch
+root=S/"online-data"
+if root.exists(): shutil.rmtree(root)
+shutil.copytree(DATA_DIR, root)
+ds=dataclasses.replace(load_dataset(), root=root)
+f=sessionmaker(bind=make_engine(f"sqlite:///{S.as_posix()}/day4/demo.db"), expire_on_commit=False)
+with f() as s: s.execute(delete(m.WatchRun)); s.commit()
+calls=[]
+def get(u,h):
+    calls.append(u); return source_fetch.http_get(u,h)
+cfg=Settings(regulation_watch_minutes=1440, regulation_fetch_enabled=True)
+print("ran:", source_watch.tick(f, lambda _: ds, cfg, datetime.now(UTC), get))
+print(*calls, sep="\n")
+with f() as s:
+    v=source_watch.view(s,cfg); print(json.dumps(v["last_check"],indent=1)); print([(a["source"],a["version"],a["provenance"],a["clauses"],len(a["labels"])) for a in v["alerts"]])
+print(sorted(str(p.relative_to(root)) for p in (root/"sources/versions").rglob("*.json")))

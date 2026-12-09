@@ -1,0 +1,12 @@
+{
+  "sku": "CVC-7020-20-1L",
+  "pack_level": "shelf",
+  "market": "US",
+  "language": "en",
+  "change_id": null,
+  "ignored": [
+    "Could you prepare the ... label"
+  ],
+  "rationale": "The request specifies the US English shelf box label for the 20 cm single lumen catheter, which corresponds to SKU CVC-7020-20-1L.",
+  "abstain": false
+}

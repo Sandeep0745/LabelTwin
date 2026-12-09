@@ -1,0 +1,12 @@
+{
+  "sku": "CVC-7020-15-3L",
+  "pack_level": "shelf",
+  "market": "EU",
+  "language": "de",
+  "change_id": null,
+  "ignored": [
+    "please"
+  ],
+  "rationale": "The request specifies a German shelf box label for the 15 cm triple lumen catheter, which corresponds to SKU CVC-7020-15-3L, shelf pack level, EU market, and German language.",
+  "abstain": false
+}

@@ -1,0 +1,69 @@
+{
+  "run_id": "20261208-074034-nogit-live-gemini-2.5-flash-prompt-lp-30af17a5f50f376a",
+  "kind": "LIVE",
+  "model": "gemini-2.5-flash",
+  "called_at": "2026-12-08T07:40:34.284469+00:00",
+  "prompt_version": "label-prompt-2",
+  "prompt_hash": "sha256:e2d1a0599be2811f2200e3bd947e2f2bb95ef750ef354da41a6f3d33af84b773",
+  "raw_sha256": "sha256:f0592daa176ae7104045bde4512460c00d8907210b75bd2e687d87b93a3e9e13",
+  "request": "Could you prepare a label for the 20 cm single lumen catheter in English?",
+  "catalogue": "data files: both demo families, no change requests",
+  "resolution": {
+    "decision": "AMBIGUOUS",
+    "variant_id": null,
+    "candidates": [
+      "CVC-7020-20-1L:shelf:EU-en",
+      "CVC-7020-20-1L:shelf:US-en",
+      "CVC-7020-20-1L:unit:EU-en",
+      "CVC-7020-20-1L:unit:US-en"
+    ],
+    "change_id": null,
+    "fields": {
+      "sku": {
+        "value": "CVC-7020-20-1L",
+        "fixed": "CVC-7020-20-1L",
+        "ai": "CVC-7020-20-1L",
+        "source": "AGREE"
+      },
+      "product": {
+        "value": "CVC-7020",
+        "fixed": "CVC-7020",
+        "ai": null,
+        "source": "FIXED_ONLY"
+      },
+      "pack_level": {
+        "value": null,
+        "fixed": null,
+        "ai": null,
+        "source": "NONE"
+      },
+      "market": {
+        "value": null,
+        "fixed": null,
+        "ai": null,
+        "source": "NONE"
+      },
+      "language": {
+        "value": "en",
+        "fixed": "en",
+        "ai": "en",
+        "source": "AGREE"
+      },
+      "change_id": {
+        "value": null,
+        "fixed": null,
+        "ai": null,
+        "source": "NONE"
+      }
+    },
+    "findings": [],
+    "ignored": [
+      "Could you prepare a label for the 20 cm single lumen catheter in English?"
+    ],
+    "ai": {
+      "decision": "OK",
+      "rationale": "The request specifies a 20 cm single lumen catheter in English, which uniquely maps to SKU CVC-7020-20-1L and language en, while pack level and market are not mentioned.",
+      "findings": []
+    }
+  }
+}

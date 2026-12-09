@@ -1,0 +1,67 @@
+{
+  "run_id": "20261208-073826-nogit-live-gemini-2.5-flash-prompt-lp-626848277c73d294",
+  "kind": "LIVE",
+  "model": "gemini-2.5-flash",
+  "called_at": "2026-12-08T07:38:26.151055+00:00",
+  "prompt_version": "label-prompt-2",
+  "prompt_hash": "sha256:e0a44fa891072822ea0d40bd875ee795e51d289c3cd23efeb2d517bebaf93f92",
+  "raw_sha256": "sha256:d7433c2543e7bbe30660f662e4093eef7cc95a555b36423fc129f961c478c317",
+  "request": "Just the US pouch label for the 20 cm single lumen catheter, many thanks.",
+  "catalogue": "data files: both demo families, no change requests",
+  "resolution": {
+    "decision": "RESOLVED",
+    "variant_id": "CVC-7020-20-1L:unit:US-en",
+    "candidates": [
+      "CVC-7020-20-1L:unit:US-en"
+    ],
+    "change_id": null,
+    "fields": {
+      "sku": {
+        "value": "CVC-7020-20-1L",
+        "fixed": "CVC-7020-20-1L",
+        "ai": "CVC-7020-20-1L",
+        "source": "AGREE"
+      },
+      "product": {
+        "value": "CVC-7020",
+        "fixed": "CVC-7020",
+        "ai": null,
+        "source": "FIXED_ONLY"
+      },
+      "pack_level": {
+        "value": "unit",
+        "fixed": "unit",
+        "ai": "unit",
+        "source": "AGREE"
+      },
+      "market": {
+        "value": "US",
+        "fixed": "US",
+        "ai": "US",
+        "source": "AGREE"
+      },
+      "language": {
+        "value": "en",
+        "fixed": null,
+        "ai": "en",
+        "source": "IMPLIED"
+      },
+      "change_id": {
+        "value": null,
+        "fixed": null,
+        "ai": null,
+        "source": "NONE"
+      }
+    },
+    "findings": [],
+    "ignored": [
+      "Just the US pouch label",
+      "many thanks"
+    ],
+    "ai": {
+      "decision": "OK",
+      "rationale": "The SKU was identified as CVC-7020-20-1L based on the 20 cm single lumen catheter description, the pack level as unit for pouch, and the market/language as US/en.",
+      "findings": []
+    }
+  }
+}

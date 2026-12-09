@@ -1,0 +1,30 @@
+{
+  "options": [
+    {
+      "name": "wish-optimized-2",
+      "reason": "Brings the lot number and use-by date closer and places the barcode in the bottom right corner, while adjusting the column distribution to fit the height limits.",
+      "columns": [
+        [
+          "MANUFACTURER_NAME",
+          "MANUFACTURER_ADDRESS",
+          "AUTHORISED_REP_NAME",
+          "AUTHORISED_REP_ADDRESS",
+          "SINGLE_USE_STATEMENT"
+        ],
+        [
+          "LOT_NUMBER",
+          "USE_BY_DATE",
+          "STERILE_INDICATION",
+          "DO_NOT_REUSE_SYMBOL",
+          "CE_MARK",
+          "CE_NOTIFIED_BODY_ID",
+          "MEDICAL_DEVICE_INDICATION"
+        ]
+      ],
+      "first_column_percent": 50,
+      "barcode": "bottom_right"
+    }
+  ],
+  "ignored": [],
+  "abstain": false
+}

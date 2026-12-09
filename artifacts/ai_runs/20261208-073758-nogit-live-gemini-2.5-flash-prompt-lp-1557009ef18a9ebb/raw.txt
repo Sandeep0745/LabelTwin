@@ -1,0 +1,10 @@
+{
+  "sku": "CVC-7020-20-1L",
+  "pack_level": "unit",
+  "market": "EU",
+  "language": "fr",
+  "change_id": null,
+  "ignored": [],
+  "rationale": "The request specifies a French individual pouch label for the 20 cm single lumen catheter, which corresponds to SKU CVC-7020-20-1L, unit pack level, French language, and EU market.",
+  "abstain": false
+}

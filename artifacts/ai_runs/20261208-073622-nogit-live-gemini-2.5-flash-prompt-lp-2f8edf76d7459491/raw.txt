@@ -1,0 +1,1 @@
+{"sku": "CVC-7020-15-1L", "pack_level": "unit", "market": "US", "language": "en", "change_id": null, "ignored": ["Hi, please create the US pouch label for 15 cm single lumen catheter."], "rationale": "The SKU CVC-7020-15-1L matches a 15 cm single lumen catheter, the pouch indicates a unit pack level, and the US market specifies English.", "abstain": false}

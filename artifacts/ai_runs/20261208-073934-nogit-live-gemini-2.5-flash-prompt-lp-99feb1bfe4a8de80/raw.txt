@@ -1,0 +1,1 @@
+{"sku": "WR-83-S", "pack_level": "unit", "market": "EU", "language": "de", "change_id": null, "ignored": ["label text"], "rationale": "The request specifies the short wound ruler for an individual pouch in German.", "abstain": false}

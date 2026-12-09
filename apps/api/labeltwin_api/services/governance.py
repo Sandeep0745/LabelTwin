@@ -42,7 +42,7 @@ from labeltwin_api.seed import SeedRefused, seed_demo
 from labeltwin_api.services import labels as lsvc
 from labeltwin_api.services import ledger
 from labeltwin_api.services.base_state import OPEN, aware, committed_changes
-from labeltwin_api.services.changes import check_in_sync, impact_now
+from labeltwin_api.services.changes import check_in_sync, impact_now, missing_wording
 from labeltwin_api.services.workflow import WorkflowError, move_change, move_revision
 from labeltwin_api.storage import ArtifactNotFound, LocalArtifactStore
 
@@ -122,6 +122,18 @@ def commit_change(session: Session, ds: Dataset, user: m.User, change_id: str) -
             "inputs changed since simulation: simulate again before committing",
             {"simulated": cr.impact_hash, "now": now_hash},
         )
+    # Wording approved after the commit would change the confirmed impact, so it comes first.
+    if cr.change_type != "pouch_design" and (
+        missing := missing_wording(impact_now(session, ds, cr), ds)
+    ):
+        names = ", ".join(f"{w['phrase_key']} ({w['language']})" for w in missing)
+        raise WorkflowError(
+            409,
+            "WORDING_MISSING",
+            f"no text in the phrase library yet: {names}. Draft it in the Wording Assistant, have "
+            "an RA approve it, then simulate again",
+            {"missing_wording": missing},
+        )
     move_change(session, cr, "IMPACT_CONFIRMED", user.id, "CHANGE_COMMITTED")
     eco = m.EcoRecord(
         id=f"eco-{change_id.removeprefix('chg-')}",
@@ -167,7 +179,8 @@ def current_hashes(
     session: Session, ds: Dataset, store: LocalArtifactStore, rev: m.LabelRevision
 ) -> tuple[lsvc.Authored, Hashes]:
     family, rules, on = lsvc._inputs(ds, session, rev.change_request_id)
-    a = lsvc.author(ds, family, rules, lsvc._context(session, rev.variant_id), on)
+    ctx = lsvc._context(session, rev.variant_id)
+    a = lsvc.author(ds, family, rules, ctx, on, lsvc.layout_of(rev))
     artifact = None
     if rev.artifact_hash:
         try:

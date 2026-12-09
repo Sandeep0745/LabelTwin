@@ -1,4 +1,5 @@
-"""Build the Round 2 deck (PROJECT.md §10): docs/deck/VariantSafe_Round2.pptx.
+"""Build the Round 2 deck (PROJECT.md §10): docs/deck/VariantSafe_Round2.pptx, on the official
+TELIPORT Season 4 submission template (teliport-s4-template.pptx: its cover and its two logos).
 
 Every benchmark number is READ from the logged run files (never retyped), and the script fails
 if a run file is missing. Latency figures come from performance_review.md (probe runs on the named
@@ -8,6 +9,7 @@ Usage: uv run python docs/deck/build_deck.py
 """
 
 import csv
+import io
 import json
 import sys
 from pathlib import Path
@@ -24,7 +26,7 @@ from pptx.enum.chart import (
     XL_TICK_MARK,
 )
 from pptx.enum.dml import MSO_LINE_DASH_STYLE
-from pptx.enum.shapes import MSO_SHAPE
+from pptx.enum.shapes import MSO_SHAPE, MSO_SHAPE_TYPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.util import Inches, Pt
 
@@ -43,18 +45,18 @@ SAFETY = (
     "only. Not validated for regulated use and does not certify medical-device compliance."
 )
 
-# Palette: deep clinical teal dominates; amber marks what matters; red/green only for pass/fail.
-INK = RGBColor(0x0B, 0x3C, 0x49)
-INK2 = RGBColor(0x1F, 0x5F, 0x6E)
-MIST = RGBColor(0xE8, 0xF1, 0xF2)
+# Palette from the template: its blue and yellow; red/green only for pass/fail.
+INK = RGBColor(0x0B, 0x2F, 0x55)
+INK2 = RGBColor(0x0A, 0x6F, 0xB0)
+MIST = RGBColor(0xE9, 0xF4, 0xFB)
 WHITE = RGBColor(0xFF, 0xFF, 0xFF)
-AMBER = RGBColor(0xF2, 0xA5, 0x41)
+AMBER = RGBColor(0xFD, 0xC0, 0x2F)
 RED = RGBColor(0xB8, 0x32, 0x27)
 GREEN = RGBColor(0x2E, 0x7D, 0x4F)
 GREY = RGBColor(0x5A, 0x67, 0x6C)
-MINT = RGBColor(0x8F, 0xD9, 0xA8)  # pass colour on dark backgrounds
-HEAD, BODY = "Cambria", "Calibri"
-W, H = Inches(13.333), Inches(7.5)
+HEAD, BODY = "Calibri", "Calibri"
+TESTS = 1001  # full run of 9 Dec 2026
+INSTITUTE = ""  # the team's college, shown on the cover when filled in
 
 
 def load(path: Path) -> Any:
@@ -138,9 +140,35 @@ def cci(d: dict[str, Any]) -> str:
     return f"{lo:.2f}–{hi:.2f}"
 
 
-prs = Presentation()
-prs.slide_width, prs.slide_height = W, H
-BLANK = prs.slide_layouts[6]
+# The AI results of 8 Dec, read from their result files.
+EV = ROOT / "artifacts" / "evaluation"
+LABELS_BEFORE = load(EV / "20261208-070840-everyday-AI_OFF" / "result.json")
+LABELS_LIVE = load(EV / "20261208-074046-everyday-LIVE" / "result.json")
+CHANGES_LIVE = load(EV / "20261208-084903-everyday-changes-LIVE" / "result.json")
+LAYOUTS = load(EV / "20261208-120212-everyday-layouts-REPLAY" / "result.json")
+
+
+def of(d: dict[str, Any], key: str = "correct") -> str:
+    return f"{d[key]}/{d['total']}"
+
+
+prs = Presentation(str(DECK / "teliport-s4-template.pptx"))
+COVER, SAMPLE = prs.slides[0], prs.slides[1]
+TITLE_ONLY = next(
+    x for x in SAMPLE.slide_layout.slide_master.slide_layouts if x.name == "Title Only"
+)
+LOGOS = [
+    (
+        p.image.blob,
+        (p.left, p.top, p.width, p.height),
+        (p.crop_left, p.crop_top, p.crop_right, p.crop_bottom),
+    )
+    for p in SAMPLE.shapes
+    if p.shape_type == MSO_SHAPE_TYPE.PICTURE
+]
+assert len(LOGOS) == 2, "the template's content slide has two logos"
+prs.part.drop_rel(prs.slides._sldIdLst[1].rId)  # the empty sample slide: ours replace it
+del prs.slides._sldIdLst[1]
 
 
 # ---------------------------------------------------------------- primitives
@@ -226,15 +254,82 @@ def pill(slide: Any, x: float, y: float, label: str, fill: RGBColor, fg: RGBColo
 
 
 def title(slide: Any, t: str, kicker: str) -> None:
-    text(slide, 0.6, 0.32, 12.1, 0.4, kicker.upper(), size=12, color=AMBER, bold=True)
-    text(slide, 0.6, 0.62, 12.1, 0.8, t, size=34, color=INK, bold=True, font=HEAD)
+    """Between the two template logos, so the whole slide below stays free."""
+    k = text(slide, 2.75, 0.1, 9.4, 0.3, kicker.upper(), size=11, color=INK2, bold=True)
+    ph = slide.shapes.title
+    ph.left, ph.top, ph.width, ph.height = Inches(2.75), Inches(0.34), Inches(9.4), Inches(0.55)
+    tf = ph.text_frame
+    tf.margin_left = Inches(0.05)
+    tf.margin_top = tf.margin_bottom = 0
+    tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+    tf.text = t
+    f = tf.paragraphs[0].runs[0].font
+    f.size, f.bold, f.name, f.color.rgb = Pt(28), True, HEAD, INK
+    k.name, ph.name = "fixed kicker", "fixed title"
 
 
-def footer(slide: Any, n: int, labels: str, dark: bool = False) -> None:
-    fg = MIST if dark else GREY
-    text(slide, 0.6, 6.98, 9.6, 0.4, SAFETY, size=10, color=fg, italic=True)
-    text(slide, 10.3, 6.98, 2.1, 0.4, labels, size=10, color=fg, bold=True, align=PP_ALIGN.RIGHT)
-    text(slide, 12.45, 6.98, 0.5, 0.4, str(n), size=10, color=fg, align=PP_ALIGN.RIGHT)
+def footer(slide: Any, n: int, labels: str) -> None:
+    for x, w, t, kw in (
+        (0.45, 9.6, SAFETY, {"italic": True}),
+        (9.95, 2.5, labels, {"bold": True, "align": PP_ALIGN.RIGHT}),
+        (12.45, 0.45, str(n), {"align": PP_ALIGN.RIGHT}),
+    ):
+        text(slide, x, 7.14, w, 0.3, t, size=9, color=GREY, **kw).name = "fixed footer"
+
+
+def shift(slide: Any, dy: float) -> None:
+    """Move a slide's body up or down; title, logos and footer stay."""
+    for shp in slide.shapes:
+        if not shp.name.startswith("fixed"):
+            shp.top = shp.top + Inches(dy)
+
+
+def arrow(slide: Any, x: float, y: float) -> None:
+    arr = slide.shapes.add_shape(
+        MSO_SHAPE.RIGHT_ARROW, Inches(x), Inches(y), Inches(0.17), Inches(0.26)
+    )
+    arr.fill.solid()
+    arr.fill.fore_color.rgb = AMBER
+    arr.line.fill.background()
+
+
+def bullets(slide: Any, x: float, y: float, w: float, h: float, items: list[str], **kw: Any) -> None:
+    mark = kw.pop("mark", INK2)
+    text(slide, x, y, w, h, [[("▸ ", {"color": mark, "bold": True}), (t, {})] for t in items], **kw)
+
+
+def table(
+    slide: Any,
+    x: float,
+    y: float,
+    widths: list[float],
+    row_h: float,
+    rows: list[tuple[str, ...]],
+    size: float = 11,
+    bold_cols: tuple[int, ...] = (0,),
+) -> Any:
+    shp = slide.shapes.add_table(
+        len(rows), len(widths), Inches(x), Inches(y), Inches(sum(widths)), Inches(row_h * len(rows))
+    )
+    tb = shp.table
+    for j, wd in enumerate(widths):
+        tb.columns[j].width = Inches(wd)
+    for i, row in enumerate(rows):
+        tb.rows[i].height = Inches(row_h)
+        for j, v in enumerate(row):
+            cell = tb.cell(i, j)
+            cell.text = v
+            cell.margin_left = cell.margin_right = Inches(0.06)
+            cell.margin_top = cell.margin_bottom = Inches(0.02)
+            cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+            cell.fill.solid()
+            cell.fill.fore_color.rgb = INK if i == 0 else (MIST if i % 2 else WHITE)
+            for para in cell.text_frame.paragraphs:
+                for run in para.runs:
+                    run.font.size, run.font.name = Pt(size), BODY
+                    run.font.bold = i == 0 or j in bold_cols
+                    run.font.color.rgb = WHITE if i == 0 else INK
+    return tb
 
 
 def image_or_gap(slide: Any, name: str, x: float, y: float, w: float, h: float, what: str) -> None:
@@ -266,111 +361,125 @@ def image_or_gap(slide: Any, name: str, x: float, y: float, w: float, h: float, 
         )
 
 
-def bg(slide: Any, color: RGBColor) -> None:
-    fill = slide.background.fill
-    fill.solid()
-    fill.fore_color.rgb = color
-
-
 def notes(slide: Any, t: str) -> None:
     slide.notes_slide.notes_text_frame.text = t
 
 
-def new(dark: bool = False) -> Any:
-    s = prs.slides.add_slide(BLANK)
-    bg(s, INK if dark else WHITE)
+def new() -> Any:
+    s = prs.slides.add_slide(TITLE_ONLY)
+    for blob, pos, crop in LOGOS:
+        p = s.shapes.add_picture(io.BytesIO(blob), *pos)
+        p.crop_left, p.crop_top, p.crop_right, p.crop_bottom = crop
+        p.name = "fixed logo"
     return s
 
 
-# ---------------------------------------------------------------- 1 title
+# ---------------------------------------------------------------- 1 cover (the template's own slide)
 
-s = new(dark=True)
-text(
-    s,
-    0.8,
-    0.7,
-    11.5,
-    0.4,
-    "TELIPORT SEASON 4 · CASE STUDY 4 · TEAM ZENITH",
-    size=14,
-    color=AMBER,
-    bold=True,
-)
-text(
-    s,
-    0.8,
-    1.25,
-    11.8,
-    1.6,
-    "VariantSafe medical device labeling",
-    size=44,
-    color=WHITE,
-    bold=True,
-    font=HEAD,
-)
-text(
-    s,
-    0.8,
-    2.95,
-    11.4,
-    1.0,
-    "Every label variant right, and recognisable. After a product or regulation change, "
-    "VariantSafe works out what each variant must carry, drafts and checks the rendered "
-    "artwork (GS1 barcode decoded), releases pouch and carton together after RA and QA sign, "
-    "and checks each pack level's identity on the line.",
-    size=18,
-    color=MIST,
-)
 _t2v, _t2v_b = T2["variant_recall_F"], T2["variant_recall_B2"]
 _t2n, _t2n_b = T2["primary_newly_unmet_recall_F"], T2["primary_newly_unmet_recall_B2"]
 _t1, _t1_fa = T1["F_label_blocking_recall"], T1["F_false_alarm_rate"]
-stats = [
-    (
-        xn(_t2v),
-        "affected label variants found",
-        f"Where-used search on the same changes: {xn(_t2v_b)}.",
-    ),
-    (
-        xn(_t2n),
-        "new required elements named",
-        f"Where-used search: {xn(_t2n_b)}. One change event, so no interval.",
-    ),
-    (
-        xn(_t1),
-        "seeded label defects blocked",
-        f"{_t1_fa['x']} of {_t1_fa['n']} correct labels wrongly flagged. The one miss is on slide 7.",
-    ),
-]
-for i, (big, label, sub) in enumerate(stats):
-    x = 0.8 + i * 4.05
-    card(s, x, 4.2, 3.75, 2.25, INK2)
-    text(s, x + 0.25, 4.32, 3.3, 0.9, big, size=44, color=AMBER, bold=True, font=HEAD)
-    text(s, x + 0.25, 5.2, 3.3, 0.6, label, size=15, color=WHITE, bold=True)
-    text(s, x + 0.25, 5.8, 3.3, 0.6, sub, size=11, color=MIST)
-text(
-    s,
-    0.8,
-    6.55,
-    11.5,
-    0.4,
-    "Sandeep Singh · Pranjal Tyagi  ·  Held-out, pre-registered benchmark on the synthetic catheter family CVC-7020 "
-    "(32 label variants, US + EU, EN/DE/FR)",
-    size=12,
-    color=MIST,
+
+
+def fill(shape: Any, box: tuple[float, ...], lines: list[tuple[str, int, bool, RGBColor]]) -> None:
+    shape.left, shape.top, shape.width, shape.height = (Inches(v) for v in box)
+    tf = shape.text_frame
+    tf.word_wrap = True
+    tf.clear()
+    for i, (t, size, bold, color) in enumerate(lines):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.alignment = PP_ALIGN.CENTER
+        run = p.add_run()
+        run.text = t
+        f = run.font
+        f.size, f.bold, f.name, f.color.rgb = Pt(size), bold, HEAD, color
+
+
+_case = next(x for x in COVER.shapes if x.has_text_frame and x.text_frame.text.startswith("Case"))
+fill(
+    _case,
+    (1.7, 1.98, 9.9, 0.6),
+    [("Case Study No. 4: Medical Device Labeling Automation", 22, False, INK)],
 )
-footer(s, 1, "[SYNTHETIC] [MEASURED]", dark=True)
+fill(
+    COVER.shapes.title,
+    (1.7, 2.6, 9.9, 1.8),
+    [
+        ("VariantSafe", 54, True, INK),
+        ("Say what changed. Every affected label is found, redrawn and checked.", 22, False, INK),
+        ("People decide and sign.", 22, True, INK2),
+    ],
+)
+fill(
+    COVER.placeholders[1],
+    (3.2, 4.65, 6.9, 1.3),
+    [
+        ("Team Zenith", 26, True, INK),
+        ("Sandeep Singh  ·  Pranjal Tyagi", 20, False, INK),
+        *([(INSTITUTE, 16, False, INK)] if INSTITUTE else []),
+    ],
+)
 notes(
-    s,
-    f"Headline numbers are read from run {RUN} (benchmark.md §10): held-out split, "
-    "pre-registered, one synthetic product family; answer key, fault injector and verifier "
-    "written by the same author (answer key peer spot-checked 6/6 on 1 Dec). VariantSafe is the "
-    "current name of the prototype first called LabelTwin; the benchmark runs and some file "
-    "names carry the earlier name. Story (6 Dec): two halves, right content (obligation "
-    "closure, the measured numbers above) and right variant (sibling-pouch check, pouch and "
-    "carton released together and checked together on the line, ADR-037; slides 3 and 4). "
-    "The line-side check is SIMULATED (generated captures, demo accounts), never line clearance. "
-    "Team Zenith: Sandeep Singh, Pranjal Tyagi.",
+    COVER,
+    "Official TELIPORT Season 4 cover. VariantSafe is the current name of the prototype first called "
+    "LabelTwin; the benchmark runs and some file names carry the earlier name. " + SAFETY,
 )
+
+# ---------------------------------------------------------------- chart helper
+
+
+def bars(
+    slide: Any,
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    cats: list[str],
+    series: list[tuple[str, list[float]]],
+    head: str,
+) -> None:
+    data = CategoryChartData()
+    data.categories = cats
+    for name, values in series:
+        data.add_series(name, values)
+    gf = slide.shapes.add_chart(
+        XL_CHART_TYPE.BAR_CLUSTERED, Inches(x), Inches(y), Inches(w), Inches(h), data
+    )
+    ch = gf.chart
+    ch.has_title = True
+    ch.chart_title.text_frame.text = head
+    tp = ch.chart_title.text_frame.paragraphs[0].runs[0].font
+    tp.size, tp.bold, tp.name, tp.color.rgb = Pt(14), True, BODY, INK
+    ch.has_legend = True
+    ch.legend.position = XL_LEGEND_POSITION.BOTTOM
+    ch.legend.include_in_layout = False
+    ch.legend.font.size = Pt(11)
+    ch.legend.font.name = BODY
+    va = ch.value_axis
+    va.maximum_scale, va.minimum_scale = 1.18, 0.0  # headroom so "100%" labels fit
+    va.has_major_gridlines = False
+    va.tick_label_position = XL_TICK_LABEL_POSITION.NONE
+    va.major_tick_mark = XL_TICK_MARK.NONE
+    va.format.line.fill.background()
+    ca = ch.category_axis
+    ca.tick_labels.font.size = Pt(11)
+    ca.tick_labels.font.name = BODY
+    ca.reverse_order = True
+    plot = ch.plots[0]
+    plot.gap_width = 60
+    plot.has_data_labels = True
+    dl = plot.data_labels
+    dl.number_format, dl.number_format_is_linked = "0%", False
+    dl.position = XL_LABEL_POSITION.OUTSIDE_END
+    dl.font.size, dl.font.name = Pt(10), BODY
+    for ser, col in zip(plot.series, (INK, AMBER, GREY)[: len(series)], strict=True):
+        ser.format.fill.solid()
+        ser.format.fill.fore_color.rgb = col
+
+
+def share(d: dict[str, Any]) -> float:
+    return float(d["x"]) / float(d["n"])
+
 
 # ---------------------------------------------------------------- 2 process
 
@@ -429,7 +538,7 @@ matrix = [
     (
         "High miss risk (amber)",
         "5 Gap assessment · 6 Identify gaps\n7 Gap addressal · 9 Redline",
-        "4 Reg. assessment: AI proposes a rule, RA approves",
+        "4 Reg. assessment: a timer watches the law, AI proposes a rule, RA approves",
         "15 Final QC: auto gate, then QA signs",
         "—",
     ),
@@ -437,7 +546,7 @@ matrix = [
         "Lower miss risk",
         "1 Product info · 2 Understanding\n3 Markets · 12 Revision\n"
         "13 Change order · 14 Doc control\n16 Release",
-        "8 Content: AI drafts wording\n10 Review: risk-ranked queue",
+        "8 Content: AI drafts wording, layout\n10 Review: risk-ranked queue",
         "11 RA/QA approval, bound to the file hash",
         "17 Line scan (simulated)\n18 Effectivity (roadmap)",
     ),
@@ -516,6 +625,7 @@ text(
     color=GREY,
     italic=True,
 )
+shift(s, -0.45)
 footer(s, 2, "[I] TEAM ESTIMATES")
 notes(
     s,
@@ -527,1150 +637,842 @@ notes(
     "Automation opportunity matrix (6 Dec): rows = the amber steps (team judgement of where misses happen), columns = the PROJECT.md §16.3 allocation (Auto 11, assisted 3, human sign-off 2, step 17 simulated, step 18 roadmap). The column says assisted, not AI-assisted, because step 10 is helped by the rule-based release-risk order and artwork compare, not by a model; steps 4 and 8 use a live model (AI Obligation Lab, Wording Assistant).",
 )
 
-# ---------------------------------------------------------------- 3 closure
+# ---------------------------------------------------------------- 3 the gap
 
 s = new()
-title(s, "Two Ways a Variant Goes Wrong, Both Closed", "Innovation · problem evidence")
-RECHECK = load(ROOT / "artifacts" / "evidence" / "openfda-recheck-20261206" / "summary.json")
-_maude = RECHECK["maude_phrase_totals"]
-_maude_hits = sum(
-    _maude[p] for p in ("look alike packaging", "packaging look identical", "packaging looks similar")
-)
-# Preliminary single-rater coding of 50 recall events (VariantSafe v3 research file, 21 Nov).
-# Its 542-event pool cannot be rebuilt exactly (docs/reviews/2026-12-06-openfda-recheck.md).
-C1 = {"n": 50, "contents_vs_label": 20, "pouch_vs_carton": 7, "look_alike_cause": 0}
-card(s, 0.6, 1.5, 12.1, 1.3, MIST)
-text(s, 0.8, 1.55, 11.7, 0.36, "Why both halves: FDA evidence", size=14, bold=True)
+title(s, "The Gap: You Cannot Search for What Is Not There", "Understanding the problem · our idea")
+# The raw openFDA pages are git-ignored; their record in docs/reviews is not.
+_record = (ROOT / "docs/reviews/2026-12-06-openfda-recheck.md").read_text(encoding="utf-8")
+RECALLS = next(x for x in _record.splitlines() if x.startswith("| Unique recall events")).split("|")[3]
+assert "`meta.last_updated` 2026-12-03" in _record
+card(s, 0.45, 1.1, 12.4, 1.0, MIST)
 text(
     s,
-    0.8,
-    1.9,
-    11.7,
-    0.88,
-    f"Recalls (openFDA, data to {RECHECK['meta_last_updated']}): "
-    f"{RECHECK['labeling_recall_unique_events']:,} labeling recall events; only "
-    f"{RECHECK['recall_lookalike_phrase_records']} recall narratives use look-alike wording. "
-    f"Preliminary coding of {C1['n']} 'mix-up / size / model' events: "
-    f"{C1['contents_vs_label']} contents ≠ label, {C1['pouch_vs_carton']} pouch ≠ carton, "
-    f"{C1['look_alike_cause']} blamed on look-alike labels [PRELIMINARY: one AI-assisted rater; "
-    "two-rater coding under way]. Adverse-event reports (MAUDE) do describe sibling packs that "
-    f"look alike at the point of care ({_maude_hits} phrase hits): the hazard exists, its "
-    "frequency is unknown.",
-    size=12,
-)
-halves = [
-    (
-        "1 · Right content: obligation closure",
-        INK,
+    0.65,
+    1.15,
+    12.0,
+    0.9,
+    [
         [
-            "Recompiles all 32 variants from product facts × approved rules",
-            "Names what is missing, stale or drifted (UNMET, ORPHAN, VALUE / JUSTIFICATION "
-            "DRIFT); UNKNOWN or CONFLICT never pass",
-            "Where-used search cannot name an element no label carries yet: new elements "
-            f"{xn(_t2n)} vs {xn(_t2n_b)}",
-            "Artwork diff cannot tell a correct change from a wrong one: old artwork reused "
-            f"after a change caught {int(STALE['f_blocked'])}/{int(STALE['n'])} vs "
-            f"{int(STALE['b1_flagged'])}/{int(STALE['n'])}",
+            ("Why it matters: ", {"bold": True}),
+            (
+                f"FDA's open data lists a labeling cause for {RECALLS.strip()} device recall "
+                "events (data to 3 Dec 2026). Today teams look up where a changed "
+                "field is used. That finds old text to correct. It cannot find a new warning or symbol "
+                "that no label carries yet.",
+                {},
+            ),
+        ]
+    ],
+    size=16,
+)
+gap = [
+    (
+        "Today: where-used search",
+        GREY,
+        [
+            "Looks for the changed field on old labels",
+            "Finds only what is already printed",
+            "A new requirement is found only if an expert thinks of it",
         ],
     ),
     (
-        "2 · Right variant: identity across the family",
+        "VariantSafe: what must be there",
+        INK,
+        [
+            "Works out what every label must carry, from product facts and cited rules",
+            "Compares that with the approved labels, both ways",
+            "Names what is missing, what is out of date, and why",
+        ],
+    ),
+    (
+        "And the right label on the right pack",
         INK2,
         [
-            "A new 9 Fr pouch is compared with its 7 Fr sibling on the rendered PDF "
-            "(printed header size, measured ink height)",
-            "Family search changes the fewest existing labels, or escalates when no layout passes",
-            "Pouch and carton from one change release together: one cannot ship on "
-            "pre-change content",
-            "On the line (simulated), each pack level must be the revision in effect: a wrong "
-            "carton, wrong product token or stale pouch is held",
+            "Pouch and carton of one change are released together",
+            "A new 9 Fr pouch is compared with its 7 Fr sibling",
+            "A line scan (simulated) holds an old or wrong pack",
         ],
     ),
 ]
-for i, (head, fill, items) in enumerate(halves):
-    x = 0.6 + i * 6.15
-    card(s, x, 2.95, 5.95, 3.2, fill)
-    text(s, x + 0.25, 3.05, 5.5, 0.5, head, size=19, bold=True, color=AMBER, font=HEAD)
-    text(
-        s,
-        x + 0.25,
-        3.6,
-        5.5,
-        2.5,
-        [[("▸ ", {"color": AMBER, "bold": True}), (it, {})] for it in items],
-        size=13,
-        color=WHITE,
-    )
+for i, (h, col, items) in enumerate(gap):
+    x = 0.45 + i * 4.18
+    card(s, x, 2.3, 4.04, 2.3, col)
+    text(s, x + 0.2, 2.38, 3.7, 0.45, h, size=17, bold=True, color=WHITE if col == GREY else AMBER)
+    bullets(s, x + 0.2, 2.87, 3.7, 1.7, items, size=13.5, color=WHITE, mark=AMBER)
+stats = [
+    (xn(_t2v), "affected labels found", f"where-used search: {xn(_t2v_b)}"),
+    (
+        xn(_t2n),
+        "new required elements named",
+        f"where-used search: {xn(_t2n_b)} (one change event)",
+    ),
+    (
+        xn(_t1),
+        "seeded label defects blocked",
+        f"{_t1_fa['x']} of {_t1_fa['n']} correct labels wrongly flagged",
+    ),
+]
+for i, (big, lab, small) in enumerate(stats):
+    x = 0.45 + i * 4.18
+    card(s, x, 4.8, 4.04, 1.72, WHITE, INK2)
+    text(s, x + 0.2, 4.82, 3.7, 0.8, big, size=40, bold=True, color=INK2)
+    text(s, x + 0.2, 5.58, 3.7, 0.4, lab, size=16, bold=True)
+    text(s, x + 0.2, 5.96, 3.7, 0.5, small, size=13, color=GREY)
 text(
     s,
-    0.6,
-    6.25,
-    12.1,
-    0.6,
-    "Benchmark and baselines: slide 7. Look-alike thresholds are design heuristics; the human "
-    "selection study has no completed sessions, so no reduction in look-alike picking errors is "
-    "claimed.",
-    size=11,
+    0.45,
+    6.6,
+    12.4,
+    0.45,
+    "Measured on change events kept aside and registered before scoring: one made-up catheter family, 32 US "
+    "and EU labels in English, German and French. Details and the one miss: slide 8.",
+    size=11.5,
     color=GREY,
     italic=True,
 )
-footer(s, 3, "[MEASURED] [PRELIMINARY]")
+footer(s, 3, "[MEASURED] [SYNTHETIC]")
 notes(
     s,
-    "Evidence band: openFDA re-run by Claude on 6 Dec with the user's approval "
-    "(docs/reviews/2026-12-06-openfda-recheck.md; raw pages and request hashes in "
-    "artifacts/evidence/openfda-recheck-20261206/). Recall counts and MAUDE phrase totals "
-    "reproduce the 21 Nov research file (+4 records since). The 50-case coding (20 / 7 / 0) is "
-    "the research file's single-rater, AI-assisted preliminary coding: its 542-event pool cannot "
-    "be rebuilt exactly and the 50 event IDs were not stored, so it stays PRELIMINARY until the "
-    "two-rater coding replaces it. MAUDE reports are voluntary and phrase-retrieved: existence, "
-    "not prevalence. Left half: baseline contracts in benchmark.md §3; Demo A matches frozen "
-    "answer-key event CE-01; numbers read from run "
-    f"{RUN}. Right half: sibling comparison and family search (Upgrade 1, Stage 6 in "
-    "docs/variantsafe-roadmap.md; thresholds are design heuristics); release set and pair "
-    "revision check from ADR-037 (6 Dec), after the E8 rehearsal accepted an MR Conditional "
-    "carton beside an MR Unsafe pouch. The line check is SIMULATED. The WR-83 second-family "
-    "example formerly on this slide (CN03 device-name change: 0 of 8 in the original 28 Nov "
-    "review, 8 of 8 in the 2 Dec regression on reconstructed inputs) is in "
-    "docs/reviews/2026-11-28-wr83-second-family-reviewer-variation.md and on slide 7's limits line.",
+    "openFDA re-run on 6 Dec (docs/reviews/2026-12-06-openfda-recheck.md). The recall count says labeling "
+    "recalls are common; it does not say how many this prototype would have prevented. Benchmark numbers "
+    f"are read from run {RUN}. Where-used scores 0 on new elements by construction: it cannot name an "
+    "absent element. The sibling comparison thresholds are design heuristics, no reduction in picking "
+    "errors is claimed, and the line check is SIMULATED (ADR-025, ADR-037).",
 )
 
 # ---------------------------------------------------------------- 4 end to end
 
 s = new()
-title(s, "One Change, End to End: Impact to Release", "End-to-end coverage · working prototype")
+title(s, "One Sentence Updates 24 Labels", "End-to-end coverage · working prototype")
 shots = [
     (
-        "shot_impact.png",
-        "1  Impact",
-        "Demo A affects 8 of 32 variants; where-used beside it cannot name the new elements",
+        "shot_agent_run.jpg",
+        "1  Say it",
+        "“All catheters are now sterilised by radiation instead of ethylene oxide.” 24 of 32 labels "
+        "must change. The wording is new, so the run waits until an RA approves it.",
     ),
     (
-        "redline_demoA.png",
-        "2  New artwork",
-        "Rendered label + redline: green added, removed listed in red",
+        "label_radiation_de.png",
+        "2  New label",
+        "AI drafted the wording, an RA account approved it, the symbol changed. 24 labels were "
+        "drafted; this German one has 0 blocking findings.",
     ),
     (
-        "shot_validation.png",
-        "3  Verified",
-        "Checked from the rendered file: decoded GS1 barcode, verdict 'selected checks passed'",
+        "shot_scanner.jpg",
+        "3  Checked in print",
+        "Live Scanner compares a printed label with the approved artwork, part by part. One symbol "
+        "is wrong: do not use. (Simulated photo; no AI.)",
     ),
     (
-        "shot_review.png",
-        "4  Released",
-        "RA and QA signed the same artifact hash; the gate released it",
+        "shot_signatures.jpg",
+        "4  Two signatures",
+        "RA and QA sign the same file: both cards show its fingerprint. A changed file needs new "
+        "signatures. (Shown: the MRI change.)",
     ),
 ]
-for i, (img, head, cap) in enumerate(shots):
-    x, y = 0.6 + (i % 2) * 6.15, 1.45 + (i // 2) * 2.25
-    card(s, x, y, 5.95, 2.12, MIST)
-    image_or_gap(s, img, x + 0.1, y + 0.1, 4.25, 1.92, f"{head}: {cap}")
-    text(s, x + 4.45, y + 0.12, 1.42, 0.45, head, size=14, color=INK, bold=True)
-    text(s, x + 4.45, y + 0.55, 1.42, 1.55, cap, size=11, color=INK)
-_old, _new = LINE["scans"]["3_old_pack_wo2_superseded"], LINE["scans"]["2_current_pack_wo2"]
-assert _old["decoded"]["product"] == _new["decoded"]["product"], "line-check evidence changed"
-card(s, 0.6, 5.96, 12.1, 0.93, WHITE, INK2)
+for i, (img, h, cap) in enumerate(shots):
+    x, y = 0.45 + (i % 2) * 6.26, 1.1 + (i // 2) * 2.68
+    card(s, x, y, 6.14, 2.56, MIST)
+    image_or_gap(s, img, x + 0.1, y + 0.1, 3.75, 2.36, h)
+    text(s, x + 3.93, y + 0.1, 2.15, 0.4, h, size=15, bold=True, color=INK2)
+    text(s, x + 3.93, y + 0.5, 2.15, 2.0, cap, size=12.5)
 text(
     s,
-    0.74,
-    6.00,
-    11.82,
-    0.34,
-    "Right variant, end to end: a new 9 Fr pouch beside a similar 7 Fr pouch on the same shelf",
-    size=15,
-    bold=True,
-)
-text(
-    s,
-    0.74,
-    6.37,
-    11.82,
-    0.48,
-    "Printed sizes compared and a 13 pt header chosen (was 10 pt); pouch and carton released "
-    "together. On the line (simulated) a 9 Fr pouch in a 7 Fr carton, or a pouch printed before "
-    "the change, is held.",
-    size=13,
-)
-footer(s, 4, "[BUILT] [SYNTHETIC] [SIMULATED]")
-notes(
-    s,
-    "Screens 1, 3 and 4 are captures of the local app on 6 Dec after a demo re-seed (change "
-    "chg-20261206-60ad93d3, ECO eco-20261206-60ad93d3, revision rev-2d78a314c6, current symbols, "
-    "app text renamed to VariantSafe). Screen 4: the pouch rev-2d78a314c6 after the team's RA "
-    "and QA demo accounts signed artifact sha256:f1bad156 and QA released it; under ADR-037 its "
-    "shelf carton rev-b7ecfc6172 (drafted and verified by the demo engineer) was signed and "
-    "released with it in the same step (ledger #107 and #108). The redline (tile 2) is re-rendered offline with the current "
-    "renderer by docs/deck/make_assets.py (render-0.2.0, distinct schematic symbols). "
-    f"Line-check evidence: artifacts/line_check/{LINE_RUN}/. The same Demo A flow passes twice "
-    "offline in dev.py demo-check. The screenshots above show the catheter Demo A. The separate "
-    "WR-83-S browser test enabled lot tracking. Two US labels gained barcode field (10). "
-    "Six EU labels also gained a LOT symbol and printed batch text. The final release closed the "
-    "change order. The downloaded packs linked each revision to its change and both approvals. "
-    "Source: docs/reviews/2026-12-02-clean-checkout-verification.md, commit 1e04ae4. "
-    "The VariantSafe API replay uses generated scans and scripted reviewers. Source: tests/integration/test_submission_replay.py. "
-    "Strip (6 Dec, ADR-037): the release gate releases pouch and carton of one SKU and language "
-    "from the same change together; the pair check holds a pack level that is not the revision "
-    "in effect (tests/integration/test_release_set.py, test_line_check.py "
-    "test_pair_check_holds_a_pack_level_that_is_not_in_effect; generated captures in "
-    "scripts/demo_pair_check.py, including the E8 pre-change pouch, now held).",
-)
-
-# ---------------------------------------------------------------- 5 architecture
-
-s = new()
-title(s, "Architecture & AI Safety Boundary", "AI/automation platform")
-flow = [
-    ("Facts", "synthetic PLM/ERP\n+ GUDID sample"),
-    ("Rules", "typed YAML DSL\n10 + 1 via review"),
-    ("Compiler", "obligations +\nclosure"),
-    ("Authoring", "PDF + GS1\nDataMatrix"),
-    ("Verifier", "text, barcode +\nsymbol pictures"),
-    ("Governance", "gate · RA/QA ·\nhash ledger"),
-    ("Evidence", "zip + SHA-256\nmanifest"),
-]
-for i, (head, sub) in enumerate(flow):
-    x = 0.6 + i * 1.77
-    card(s, x, 1.65, 1.6, 1.45, INK)
-    text(s, x, 1.72, 1.6, 0.45, head, size=15, bold=True, color=AMBER, align=PP_ALIGN.CENTER)
-    text(s, x, 2.18, 1.6, 0.85, sub, size=11, color=WHITE, align=PP_ALIGN.CENTER)
-    if i < len(flow) - 1:
-        arr = s.shapes.add_shape(
-            MSO_SHAPE.RIGHT_ARROW, Inches(x + 1.6), Inches(2.25), Inches(0.17), Inches(0.25)
-        )
-        arr.fill.solid()
-        arr.fill.fore_color.rgb = AMBER
-        arr.line.fill.background()
-c = card(s, 0.6, 3.35, 5.9, 1.55, WHITE, AMBER)
-text(
-    s,
-    0.8,
-    3.45,
-    5.5,
-    1.4,
+    0.45,
+    6.48,
+    12.4,
+    0.6,
     [
         [
-            ("AI lab (AODCL) sits OUTSIDE this path. ", {"bold": True, "color": RED}),
+            ("Covers the case study's 18 steps: ", {"bold": True}),
             (
-                "Off by default; proposes candidate rules only. A candidate cannot approve, waive or "
-                "release anything; it reaches a label only after an RA accepts it, a reviewed rule "
-                "is written, and a normal change goes through impact, verification and two "
-                "signatures (ADR-023). The pipeline above runs with no AI and no internet.",
+                "from product data to release. The line scan (step 17) is simulated and the production "
+                "switch-over (step 18) is on the roadmap. Each change gets a change order, each released "
+                "label an evidence pack.",
                 {},
             ),
-        ],
+        ]
+    ],
+    size=13,
+)
+footer(s, 4, "[BUILT] [SYNTHETIC]")
+notes(
+    s,
+    "Screens 1, 3 and 4 were taken on 9 Dec on a test copy of the clean demo start, with AI requests off. "
+    "Screen 1: Agent Run waiting for wording approval; its English draft is the saved real Gemini answer "
+    "(RECORDED). Screen 2: hand run of 8 Dec (artifacts/evaluation/20261208-hand-run-P2-D3/): Gemini drafts in "
+    "EN, DE and FR, adopted as engineer, approved with the demo RA account by the project author (not a "
+    "regulatory professional or translator); the CVC-7020-20-3L unit pouch, EU German: 0 blocking and 4 review "
+    "findings, the four being EU rules added by a separate change (H-13); those 24 labels were not signed or "
+    "released. Screen 3: Live Scanner (FR-78, ADR-048) with its simulated photo 'One symbol is wrong' of the "
+    "US shelf box CVC-7020-20-3L; fixed rules, no AI, nothing stored; not yet tried with a real camera and "
+    "print. Screen 4: Review & Evidence of that shelf box (rev-624e7fb934) after 'All catheters are now MR "
+    "Conditional' was signed with the demo RA and QA accounts and released with its pouch on the test copy. "
+    "The MRI symbol is a placeholder, not the standard artwork. Signatures are Part 11-style demonstration "
+    "controls on simulated accounts, not validated electronic signatures.",
+)
+
+# ---------------------------------------------------------------- 5 agents
+
+s = new()
+title(s, "Five Agents Do the Work, People Decide", "Agentic AI platform · automation workflow")
+card(s, 0.45, 1.08, 12.4, 0.62, INK)
+text(
+    s,
+    0.65,
+    1.1,
+    12.0,
+    0.58,
+    [
+        [
+            ("Typed or spoken request:  ", {"color": AMBER, "bold": True}),
+            ("“The 20 cm triple lumen catheter now has a shelf life of 30 months”", {}),
+        ]
+    ],
+    size=17,
+    color=WHITE,
+    anchor=MSO_ANCHOR.MIDDLE,
+)
+agents = [
+    (
+        "1  Impact",
+        "AI + fixed reader",
+        "Reads the request and finds every label that must change",
+        "24 → 30 months; 8 of 32 labels",
+    ),
+    (
+        "2  Writer",
+        "AI + fixed checks",
+        "Drafts missing wording, translates it, reads it back, repairs it",
+        "No new wording needed here",
+    ),
+    (
+        "3  Designer",
+        "AI + fixed checks",
+        "Proposes a layout and repairs it when the checks refuse it",
+        "Layouts shown side by side",
+    ),
+    (
+        "4  Checker",
+        "Fixed rules, no AI",
+        "Reads the finished PDF: text, symbols, barcode decoded",
+        "8 of 8 labels: no blocking problem",
+    ),
+    (
+        "5  Audit",
+        "Fixed code, no AI",
+        "Checks that every step is in the tamper-evident log",
+        "36 events, chain intact",
+    ),
+]
+for i, (h, who, job, result) in enumerate(agents):
+    x = 0.45 + i * 2.51
+    card(s, x, 1.9, 2.36, 2.95, MIST)
+    text(s, x + 0.1, 1.97, 2.2, 0.42, h, size=18, bold=True)
+    text(s, x + 0.1, 2.38, 2.2, 0.32, who, size=12, bold=True, color=INK2 if "AI +" in who else GREY)
+    text(s, x + 0.1, 2.72, 2.2, 1.1, job, size=13.5)
+    text(s, x + 0.1, 3.88, 2.2, 0.28, "In this practice run", size=11, color=GREY, bold=True)
+    text(s, x + 0.1, 4.14, 2.2, 0.65, result, size=13.5, bold=True)
+    if i < len(agents) - 1:
+        arrow(s, x + 2.35, 3.2)
+text(
+    s, 0.45, 5.0, 12.4, 0.35, "The run stops and waits for a person, every time:", size=15, bold=True
+)
+stops = [
+    ("New wording", "RA approves it"),
+    ("The change", "Engineer confirms old and new values"),
+    ("The layout", "Engineer picks one"),
+    ("Every label", "RA signs, then a different QA person"),
+]
+for i, (h, t) in enumerate(stops):
+    x = 0.45 + i * 3.13
+    card(s, x, 5.38, 3.0, 0.82, WHITE, AMBER)
+    text(s, x + 0.12, 5.4, 2.8, 0.36, h, size=14, bold=True)
+    text(s, x + 0.12, 5.74, 2.85, 0.42, t, size=12.5)
+text(
+    s,
+    0.45,
+    6.33,
+    12.4,
+    0.75,
+    [
+        [
+            ("Why a company can trust it: ", {"bold": True, "color": INK2}),
+            (
+                "the program fixes the order of the steps, so no model plans its own way. No agent can "
+                "approve wording, confirm a change, sign or release. With AI or the internet off, the fixed "
+                "parts still work.",
+                {},
+            ),
+        ]
     ],
     size=14,
 )
-perf = [
-    ("Compile one variant", "0.81 ms p95"),
-    ("Full 32-variant impact", "89 ms p95"),
-    ("Render one label", "66 ms p95"),
-    ("Verify one label", "87 ms p95"),
-    ("Happy path, API", "2.5 s p50 (n=5)"),
-    ("1,000-variant recompute", "1.8 s (1 run)"),
-    ("Peak memory", "218 MB"),
-]
-card(s, 6.8, 3.35, 5.95, 3.4, MIST)
-text(s, 7.0, 3.45, 5.6, 0.4, "Measured latency (probe runs, 21–22 Nov)", size=15, bold=True)
-for i, (k, v) in enumerate(perf):
-    text(s, 7.0, 3.9 + i * 0.37, 3.3, 0.35, k, size=13)
-    text(s, 10.3, 3.9 + i * 0.37, 2.3, 0.35, v, size=13, bold=True, align=PP_ALIGN.RIGHT)
-text(
-    s,
-    7.0,
-    6.45,
-    5.6,
-    0.3,
-    "Windows 11 laptop, AMD64 (16 logical CPUs), Python 3.12, SQLite",
-    size=10,
-    color=GREY,
-    italic=True,
-)
-text(
-    s,
-    0.6,
-    5.05,
-    5.9,
-    1.8,
-    [
-        [
-            ("Stack: ", {"bold": True}),
-            (
-                "Python 3.12 · FastAPI · SQLAlchemy/Alembic · SQLite (PostgreSQL "
-                "16 tested: 674 passed, 6 Dec) · React + TypeScript · ReportLab · Zint + zxing-cpp. ₹0 "
-                "software cost; runs locally with no Docker.",
-                {},
-            ),
-        ],
-    ],
-    size=13,
-    color=GREY,
-)
-footer(s, 5, "[BUILT] [MEASURED]")
+footer(s, 5, "[BUILT] [SYNTHETIC]")
 notes(
     s,
-    "Latency: performance_review.md §1 (probe scripts perf_probe.py and perf_probe_api.py). "
-    "These are probe runs, not benchmark runs; hardware as stated. Rules: 10 ACTIVE in "
-    "data/curated_rules/rules plus 1 (EU manufacturer name and address) that came from the AI "
-    "proposal on slide 6 and was finished through rule review (data/curated_rules/proposed); "
-    "all 11 citations signed off by the project author. PostgreSQL: full suite 674 passed, "
-    "1 skipped on 6 Dec (progress log); the later SQLite run that day had 681 passed after new "
-    "tests were added, not yet re-run on PostgreSQL.",
+    "Agent Run screen (FR-76, ADR-045). The example is a practice run of 8 Dec with live AI off "
+    "(artifacts/evaluation/20261208-practice-run-P3-P4/). Its AI layout came from a stand-in written for the "
+    "screen test, so this slide claims no AI layout result; the real Gemini layouts are on slide 6. Checker in "
+    "that run: 2 labels passed the selected checks, 6 have points for a person to look at, 0 blocked. "
+    "Nothing in a run signs or releases: tests/integration/test_agent_runs_api.py. Writer loop: ADR-047, at "
+    "most 3 tries; in live runs of 8 Dec two French texts were rejected and repaired on try 2. Voice uses the "
+    "browser's speech recognition; Chrome may send the sound to Google.",
 )
 
-# ---------------------------------------------------------------- 6 AODCL
+# ---------------------------------------------------------------- 6 AI label design
 
 s = new()
-title(
-    s,
-    "From AI Proposal to Released Artwork",
-    "Innovation in AI · regulatory awareness · live model",
-)
-pill(
-    s,
-    0.6,
-    1.45,
-    "LIVE MODEL · Gemini 2.5 Flash · 10 cases frozen before the first call · AI never approves",
-    AMBER,
-    INK,
-)
-steps6 = [
-    ("1  Source", "MDR Annex I §23.2, saved and hashed (not model memory)"),
-    (
-        "2  Model",
-        "Quoted clause 23.2(c) exactly and proposed: EU labels must carry the manufacturer's "
-        "name and address",
-    ),
-    (
-        "3  Gates",
-        "schema · exact-quote evidence · typed DSL · market scope · known facts · "
-        "counterexample lab → NEEDS REVIEW",
-    ),
-    (
-        "4  People decide",
-        "RA accepts; rule review finishes it as a rule (signed off by the "
-        "project author, not an RA)",
-    ),
-    (
-        "5  Governed change",
-        "rule_add → 24 EU labels gain 2 elements → verified → RA + QA → released",
-    ),
-]
-for i, (h, b) in enumerate(steps6):
-    y = 2.0 + i * 0.86
-    card(s, 0.6, y, 6.0, 0.76, MIST)
-    text(s, 0.72, y + 0.04, 1.85, 0.68, h, size=14, bold=True, anchor=MSO_ANCHOR.MIDDLE)
-    text(s, 2.55, y + 0.04, 3.98, 0.68, b, size=11, anchor=MSO_ANCHOR.MIDDLE)
-card(s, 6.85, 2.0, 5.9, 2.45, MIST)
-image_or_gap(s, "redline_bl01.png", 6.95, 2.07, 3.3, 2.31, "BL-01 redline")
+title(s, "AI Designs the Label and Repairs Its Own Layout", "Innovation in label design using AI")
+_c1 = next(x for x in LAYOUTS["rows"] if x["id"] == "C1")
+assert _c1["followed_ai"] and not _c1["followed_standard"] and not _c1["followed_search"]
+assert not any(o["accepted"] for o in _c1["tries"][0]["options"]) and len(_c1["tries"]) == 2
+card(s, 0.45, 1.08, 12.4, 0.62, INK)
 text(
     s,
-    10.35,
-    2.1,
-    2.3,
-    2.3,
+    0.65,
+    1.1,
+    12.0,
+    0.58,
     [
-        [("The artwork change", {"bold": True, "size": 13})],
+        [
+            ("A user's wish:  ", {"color": AMBER, "bold": True}),
+            (f"“{_c1['wish'].rstrip('.')}”", {}),
+        ]
+    ],
+    size=15,
+    color=WHITE,
+    anchor=MSO_ANCHOR.MIDDLE,
+)
+card(s, 0.45, 1.88, 3.95, 3.0, MIST)
+text(s, 0.55, 1.93, 3.75, 0.35, "Standard layout: wish not met", size=14, bold=True, color=GREY)
+image_or_gap(s, "layout_standard.png", 0.55, 2.3, 3.75, 2.5, "standard layout")
+card(s, 4.55, 1.88, 3.9, 3.0, WHITE, RED)
+text(s, 4.68, 1.93, 3.7, 0.35, "AI try 1: refused by fixed checks", size=14, bold=True, color=RED)
+text(
+    s,
+    4.68,
+    2.35,
+    3.65,
+    2.5,
+    [
+        [("It did not fit on the pouch at the smallest allowed text size (6 pt).", {})],
+        [("The reason and the measured sizes go back to the model. It may try 3 times.", {})],
         [
             (
-                "EU German unit pouch: manufacturer name and address added (green) because of the "
-                "model's proposal, after review and two signatures.",
-                {},
+                "The checks never change: nothing missing, nothing apart that belongs together, clear "
+                "space around the barcode.",
+                {"bold": True},
             )
         ],
     ],
-    size=11,
+    size=13.5,
 )
-rows6 = [
-    ("Frozen cases", "Supported", "No evidence", "Irrelevant", "Unsupported\npassed"),
-    (
-        "Pre-registered",
-        ai_counts(AI_PRE, "supported"),
-        ai_counts(AI_PRE, "insufficient"),
-        ai_counts(AI_PRE, "irrelevant"),
-        str(ai_unsupported(AI_PRE)),
-    ),
-    (
-        "Post-hoc prompt",
-        ai_counts(AI_POST, "supported"),
-        ai_counts(AI_POST, "insufficient"),
-        ai_counts(AI_POST, "irrelevant"),
-        str(ai_unsupported(AI_POST)),
-    ),
-]
-tbl = s.shapes.add_table(3, 5, Inches(6.85), Inches(4.58), Inches(5.9), Inches(1.15)).table
-for j, wv in enumerate([1.6, 1.0, 1.1, 1.0, 1.2]):
-    tbl.columns[j].width = Inches(wv)
-for i, row in enumerate(rows6):
-    for j, v in enumerate(row):
-        cell = tbl.cell(i, j)
-        cell.text = v
-        for para in cell.text_frame.paragraphs:
-            para.alignment = PP_ALIGN.LEFT if j == 0 else PP_ALIGN.CENTER
-            for run in para.runs:
-                run.font.size, run.font.name = Pt(11), BODY
-                run.font.bold = i == 0 or j == 0
-                run.font.color.rgb = WHITE if i == 0 else INK
-        cell.fill.solid()
-        cell.fill.fore_color.rgb = INK if i == 0 else (MIST if i % 2 else WHITE)
-        cell.margin_left = cell.margin_right = Inches(0.05)
+card(s, 8.6, 1.88, 4.25, 3.0, WHITE, GREEN)
+text(s, 8.7, 1.93, 4.05, 0.35, "AI try 2: passes, wish met", size=14, bold=True, color=GREEN)
+image_or_gap(s, "layout_c1_ai.png", 8.75, 2.3, 3.95, 2.5, "AI layout")
 text(
     s,
-    6.85,
-    5.8,
-    5.9,
-    1.1,
-    [
-        [
-            ("Read with care: ", {"bold": True}),
-            (
-                "the pre-registered result is the measured one; the post-hoc row used a clearer "
-                "prompt written after seeing it, and BL-01's response comes from that run. "
-                "10 cases written by the system's author (not independent); a raw count, not a "
-                "model accuracy claim.",
-                {},
-            ),
-        ]
-    ],
-    size=11,
-    color=GREY,
-)
-footer(s, 6, "[BUILT] [MEASURED] [POST-HOC]")
-notes(
-    s,
-    f"Pre-registered run artifacts/ai_runs/{AI_PRE_RUN}/ (prompt aodcl-prompt-2, amendment 1 "
-    "committed before any call): "
-    f"{AI_PRE['counts']['all']['correct']}/{AI_PRE['counts']['all']['n']}. POST-HOC run "
-    f"artifacts/ai_runs/{AI_POST_RUN}/ (prompt-3: DSL examples and a scope note, amendment 2): "
-    f"{AI_POST['counts']['all']['correct']}/{AI_POST['counts']['all']['n']}. Cases: "
-    "data/ai_corpus/blinded_v1.yaml (frozen by hash, H-6). BL-01 end to end: "
-    "artifacts/ai_runs/bl01-demo-20261122-192133/ (source passage, model response, gates, "
-    "reviewer decision, reviewed rule, impact, redline, release and trace); RA/QA steps there "
-    "were scripted demo users. Rule EU-MFR-NAME-ADDRESS lives in data/curated_rules/proposed/ "
-    "and enters only through a rule_add change. Benchmark and seeded labels unchanged.",
-)
-
-# ---------------------------------------------------------------- 7 benchmark
-
-
-def bars(
-    slide: Any,
-    x: float,
-    y: float,
-    w: float,
-    h: float,
-    cats: list[str],
-    series: list[tuple[str, list[float]]],
-    head: str,
-) -> None:
-    data = CategoryChartData()
-    data.categories = cats
-    for name, values in series:
-        data.add_series(name, values)
-    gf = slide.shapes.add_chart(
-        XL_CHART_TYPE.BAR_CLUSTERED, Inches(x), Inches(y), Inches(w), Inches(h), data
-    )
-    ch = gf.chart
-    ch.has_title = True
-    ch.chart_title.text_frame.text = head
-    tp = ch.chart_title.text_frame.paragraphs[0].runs[0].font
-    tp.size, tp.bold, tp.name, tp.color.rgb = Pt(14), True, BODY, INK
-    ch.has_legend = True
-    ch.legend.position = XL_LEGEND_POSITION.BOTTOM
-    ch.legend.include_in_layout = False
-    ch.legend.font.size = Pt(11)
-    ch.legend.font.name = BODY
-    va = ch.value_axis
-    va.maximum_scale, va.minimum_scale = 1.18, 0.0  # headroom so "100%" labels fit
-    va.has_major_gridlines = False
-    va.tick_label_position = XL_TICK_LABEL_POSITION.NONE
-    va.major_tick_mark = XL_TICK_MARK.NONE
-    va.format.line.fill.background()
-    ca = ch.category_axis
-    ca.tick_labels.font.size = Pt(11)
-    ca.tick_labels.font.name = BODY
-    ca.reverse_order = True
-    plot = ch.plots[0]
-    plot.gap_width = 60
-    plot.has_data_labels = True
-    dl = plot.data_labels
-    dl.number_format, dl.number_format_is_linked = "0%", False
-    dl.position = XL_LABEL_POSITION.OUTSIDE_END
-    dl.font.size, dl.font.name = Pt(10), BODY
-    for ser, col in zip(plot.series, (INK, AMBER, GREY)[: len(series)], strict=True):
-        ser.format.fill.solid()
-        ser.format.fill.fore_color.rgb = col
-
-
-def r(d: dict[str, Any]) -> float:
-    return float(d["x"]) / float(d["n"])
-
-
-s = new()
-title(
-    s,
-    "Benchmark: Same Inputs, Fair Baselines",
-    "Accuracy & validation · held-out, pre-registered (B3 bars post-hoc)",
-)
-bars(
-    s,
-    0.5,
-    1.45,
-    6.2,
-    3.25,
-    [
-        f"Impacted variants (n={T2['variant_recall_F']['n']})",
-        f"Existing elements (n={T2['existing_element_recall_F']['n']})",
-        f"New elements (n={T2['primary_newly_unmet_recall_F']['n']}, 1 event)",
-    ],
-    [
-        (
-            "VariantSafe",
-            [
-                r(T2["variant_recall_F"]),
-                r(T2["existing_element_recall_F"]),
-                r(T2["primary_newly_unmet_recall_F"]),
-            ],
-        ),
-        (
-            "Where-used B2",
-            [
-                r(T2["variant_recall_B2"]),
-                r(T2["existing_element_recall_B2"]),
-                r(T2["primary_newly_unmet_recall_B2"]),
-            ],
-        ),
-        (
-            "Rules re-run B3 (post-hoc)",
-            [
-                r(B3["variant_recall_B3"]),
-                r(B3["existing_element_recall_B3"]),
-                r(B3["primary_newly_unmet_recall_B3"]),
-            ],
-        ),
-    ],
-    "T2 change impact: recall, 20 held-out events",
-)
-stale_n = int(STALE["n"])
-bars(
-    s,
-    6.85,
-    1.45,
+    0.45,
+    4.98,
     6.0,
-    3.25,
-    [
-        f"Faults caught (n={T1['F_label_blocking_recall']['n']})",
-        f"Stale artwork caught (n={stale_n})",
-        f"Correct labels wrongly flagged (n={T1['F_false_alarm_rate']['n']})",
-    ],
-    [
-        (
-            "VariantSafe verifier",
-            [
-                r(T1["F_label_blocking_recall"]),
-                int(STALE["f_blocked"]) / stale_n,
-                r(T1["F_false_alarm_rate"]),
-            ],
-        ),
-        (
-            "Artwork diff B1",
-            [
-                r(T1["B1_flag_recall"]),
-                int(STALE["b1_flagged"]) / stale_n,
-                r(T1["B1_flags_on_clean"]),
-            ],
-        ),
-    ],
-    "T1 artwork faults: 246 held-out labels",
-)
-card(s, 0.6, 4.85, 6.05, 1.95, MIST)
-text(
-    s,
-    0.75,
-    4.92,
-    5.8,
-    1.85,
-    [
-        [
-            ("Raw counts · ", {"bold": True}),
-            (
-                f"T2 key disagreements 0 · variants {xn(T2['variant_recall_F'])} vs "
-                f"{xn(T2['variant_recall_B2'])} (B3 {xn(B3['variant_recall_B3'])}) · existing elements "
-                f"{xn(T2['existing_element_recall_F'])} vs {xn(T2['existing_element_recall_B2'])} "
-                f"(B3 {xn(B3['existing_element_recall_B3'])}) · new elements "
-                f"{xn(T2['primary_newly_unmet_recall_F'])} vs {xn(T2['primary_newly_unmet_recall_B2'])} · "
-                f"T1 {xn(T1['F_label_blocking_recall'])} vs {xn(T1['B1_flag_recall'])} · governance "
-                f"{S['T4']['passed']}/{S['T4']['tests']}",
-                {},
-            ),
-        ],
-        [
-            ("Clustered 95% CI · ", {"bold": True}),
-            (
-                f"T1 {xn(T1_CLUSTER)}: {cci(T1_CLUSTER)} over {T1_CLUSTER['clusters']} base labels "
-                f"(Wilson {ci(T1['F_label_blocking_recall'])[7:]}) · T2 variants "
-                f"{xn(CX['T2']['variants_impacted_recall_F'])}: "
-                f"{cci(CX['T2']['variants_impacted_recall_F'])} over "
-                f"{CX['T2']['variants_impacted_recall_F']['clusters']} events · new elements: "
-                "one event, no interval",
-                {},
-            ),
-        ],
-        [
-            ("Run ", {"bold": True}),
-            (
-                f"{RUN} · pre-registration {PRE['sha256'][:19]}… · seed 20261122 "
-                "· rerun byte-identical · B3 and clustered CIs post-hoc",
-                {},
-            ),
-        ],
-    ],
-    size=11,
-)
-card(s, 6.85, 4.85, 5.9, 1.95, WHITE, RED)
-text(
-    s,
-    7.0,
-    4.92,
-    5.65,
-    1.85,
-    [
-        [
-            ("One miss, shown: ", {"bold": True, "color": RED}),
-            (
-                "a removed lot number passed as “misplaced” because the same code is printed in the "
-                "barcode text (D-003). Fixed afterwards; post-hoc rerun "
-                f"{xn(SP['T1']['F_label_blocking_recall'])}, exactly 1 of 246 predictions changed. "
-                f"The measured result stays {xn(T1['F_label_blocking_recall'])}.",
-                {},
-            ),
-        ],
-        [
-            ("Limits: ", {"bold": True}),
-            (
-                "the benchmark covers one synthetic family (the WR-83 second-family check, 0/8, then 8/8 after a fix, is a separate, "
-                "unfrozen exercise); the new-element result rests on one event; key, fault injector "
-                "and verifier share one author. A blinded outside second-family challenge is "
-                "prepared; its results are not in yet.",
-                {},
-            ),
-        ],
-    ],
-    size=11,
-)
-footer(s, 7, "[MEASURED] [SYNTHETIC]")
-notes(
-    s,
-    f"All numbers read from artifacts/evaluation/{RUN}/ci_summary.json. Wilson 95% CIs in "
-    "benchmark.md §10. Where-used scores 0 on new elements by construction (it cannot name an "
-    "absent element); the fairer comparisons are impacted variants and existing elements. "
-    f"POST-HOC (not pre-registered, benchmark.md §11): B3 from {EXTRAS}; clustered intervals "
-    "are the wider of a cluster bootstrap and Wilson with each cluster as one unit; the T1 one "
-    f"is computed from {RUN}'s own files, the T2 one from {EXTRAS} (T2 outputs are identical "
-    "across both runs).",
-)
-
-# ---------------------------------------------------------------- 8 failure + trace
-
-s = new()
-title(s, "Failure, Recovery, and Why-Am-I-Here Trace", "Traceability & auditability")
-card(s, 0.6, 1.5, 7.6, 2.3, MIST)
-image_or_gap(
-    s, "shot_judge.png", 0.7, 1.58, 7.4, 2.14, "Judge mode: CORRUPT_GTIN → release refused"
-)
-text(
-    s,
-    8.45,
-    1.55,
-    4.3,
-    2.25,
-    [
-        [
-            ("Bad input, safe stop. ", {"bold": True}),
-            (
-                "A judge corrupts the GTIN check digit in a sandbox copy. The barcode decoded from the "
-                "rendered image is invalid (UDI_INVALID), so the gate refuses release. Sandbox copies can "
-                "never be signed or released.",
-                {},
-            ),
-        ],
-    ],
+    0.35,
+    f"Wishes met, of {LAYOUTS['total']} written by an outside student",
     size=14,
+    bold=True,
 )
-chain = [
-    ("Element", "MR_CONDITIONS_STATEMENT · “MR Conditional. See the MRI Safety Information…”"),
-    ("Obligation", "phrase MR_CONDITIONAL_STATEMENT (EN), blocking"),
-    ("Rule", f"{TRACE['rules'][0]['rule']} · FDA MR guidance 2023 (non-binding: demo policy)"),
-    (
-        "Source",
-        "saved official text, hash-pinned; AI source check, signed off by the project author",
-    ),
-    ("Fact", "mri_safety = “MR Conditional” (synthetic product record)"),
-    ("Approvals", "RA and QA signed the same artifact hash"),
-    ("ECO", f"{TRACE['eco']['eco_id']} linked to every affected variant"),
+methods = [
+    ("Fixed search, no AI", "followed_by_fixed_search", GREY),
+    ("Standard layout", "followed_by_standard_layout", GREY),
+    ("AI, first try", "followed_by_ai_after_first_try", INK2),
+    ("AI after its repairs", "followed_by_ai", INK2),
 ]
-for i, (h, b) in enumerate(chain):
-    col, row = (0, i) if i < 4 else (1, i - 4)
-    x, y = 0.6 + col * 6.15, 4.0 + row * 0.66
-    card(s, x, y, 5.95, 0.56, INK if i == 0 else MIST)
-    text(
-        s,
-        x + 0.15,
-        y + 0.03,
-        1.25,
-        0.5,
-        h,
-        size=13,
-        bold=True,
-        color=AMBER if i == 0 else INK,
-        anchor=MSO_ANCHOR.MIDDLE,
+for i, (lab, key, col) in enumerate(methods):
+    y, got = 5.36 + i * 0.41, LAYOUTS[key]
+    text(s, 0.45, y, 1.95, 0.36, lab, size=13, bold=i == 3, anchor=MSO_ANCHOR.MIDDLE)
+    bar = s.shapes.add_shape(
+        MSO_SHAPE.RECTANGLE,
+        Inches(2.45),
+        Inches(y + 0.05),
+        Inches(3.3 * got / LAYOUTS["total"]),
+        Inches(0.27),
     )
-    text(
-        s,
-        x + 1.4,
-        y + 0.03,
-        4.45,
-        0.5,
-        b,
-        size=11,
-        color=WHITE if i == 0 else INK,
-        anchor=MSO_ANCHOR.MIDDLE,
-    )
+    bar.fill.solid()
+    bar.fill.fore_color.rgb = col
+    bar.line.fill.background()
+    bx = 2.5 + 3.3 * got / LAYOUTS["total"]
+    text(s, bx, y, 0.9, 0.36, f"{got}", size=15, bold=True, anchor=MSO_ANCHOR.MIDDLE)
+assert LABELS_LIVE["wrong_without_warning"] == CHANGES_LIVE["wrong_without_warning"] == 0
+plain = [
+    (of(LABELS_LIVE), f"everyday requests pick the right label (first version: {of(LABELS_BEFORE)}, no AI)"),
+    (of(CHANGES_LIVE), "everyday sentences give the right product change"),
+    ("0", "wrong answers without a warning in these 30"),
+]
+text(
+    s, 6.6, 4.98, 6.25, 0.35, "It understands plain words (live Gemini 2.5 Flash)", size=14, bold=True
+)
+for i, (big, lab) in enumerate(plain):
+    y = 5.33 + i * 0.4
+    text(s, 6.6, y, 0.95, 0.4, big, size=18, bold=True, color=INK2, anchor=MSO_ANCHOR.MIDDLE)
+    text(s, 7.5, y, 5.35, 0.4, lab, size=12.5, anchor=MSO_ANCHOR.MIDDLE)
 text(
     s,
-    6.75,
-    5.98,
-    5.95,
-    0.85,
-    [
-        [
-            ("Audit ledger: ", {"bold": True}),
-            (
-                "every state change, work order and line scan is hash-chained in the same transaction; "
-                "an edited event is detected. Tamper-evident only: a database admin could rebuild it.",
-                {},
-            ),
-        ]
-    ],
+    6.6,
+    6.55,
+    6.25,
+    0.58,
+    "Not a blind test: the developer had read the sentences and improved the layout prompt once after seeing "
+    "answers. Missed: two wrong heights, one larger word (not possible in our app).",
     size=11,
     color=GREY,
+    italic=True,
 )
-footer(s, 8, "[BUILT] [SYNTHETIC]")
+footer(s, 6, "[BUILT] [MEASURED]")
 notes(
     s,
-    f"Trace of revision rev-59dd0f48bf, element MR_CONDITIONS_STATEMENT: missing links "
-    f"{TRACE['missing_links']}. Signatures are Part 11-style demonstration controls on "
-    "simulated accounts, not validated electronic signatures. Judge screen captured 6 Dec: "
-    "CORRUPT_GTIN on sandbox rev-sbx-9e401cee83, a copy of rev-2d78a314c6.",
+    "Layout loop: ADR-044, artifacts/evaluation/20261208-120212-everyday-layouts-REPLAY/ (live gemini-2.5-flash "
+    f"answers, replayed), label {LAYOUTS['label']}. Accepted AI layouts: {LAYOUTS['accepted_ai_layouts']}, of "
+    f"which {LAYOUTS['accepted_ai_layouts_that_fail_a_second_check']} fail a second check. Missed: C3, C6, C9. "
+    "The target we set ourselves was 8 of 10 and is not reached. The AI only places approved elements here; it "
+    "never writes them. Everyday requests and changes: 20261208-074046-everyday-LIVE and "
+    "20261208-084903-everyday-changes-LIVE. With AI off, the improved fixed reader also gets 20/20 and 10/10, so "
+    "these two results do not show that the model is needed. All sentences and expected answers are in "
+    "data/ai_corpus/everyday_v1.txt, by an outside student.",
 )
 
-# ---------------------------------------------------------------- 9 feasibility + economics
+# ---------------------------------------------------------------- 7 platform
 
 s = new()
-title(
+title(s, "Platform: Rules Decide, AI Proposes", "System architecture · regulatory awareness")
+flow = [
+    ("Facts", "product data\n(synthetic PLM/ERP)"),
+    ("Rules", "cite FDA and\nEU MDR clauses"),
+    ("Compiler", "what each label\nmust carry"),
+    ("Authoring", "PDF, symbols,\nGS1 barcode"),
+    ("Verifier", "reads the PDF,\ndecodes barcode"),
+    ("Release gate", "RA + QA sign\nthe same file"),
+    ("Evidence", "tamper-evident\nlog, trace, zip"),
+]
+for i, (h, what) in enumerate(flow):
+    x = 0.45 + i * 1.797
+    card(s, x, 1.1, 1.62, 1.15, INK)
+    text(s, x, 1.14, 1.62, 0.4, h, size=15, bold=True, color=AMBER, align=PP_ALIGN.CENTER)
+    text(s, x, 1.54, 1.62, 0.68, what, size=12, color=WHITE, align=PP_ALIGN.CENTER)
+    if i < len(flow) - 1:
+        arrow(s, x + 1.62, 1.55)
+text(
     s,
-    "What It Saves: Missed Labels First, Time Later",
-    "Measure & evaluate · error reduction · time · cost",
+    0.45,
+    2.31,
+    12.4,
+    0.4,
+    "This path uses no AI and needs no internet. The AI agents sit beside it, and what they produce must pass it.",
+    size=14.5,
+    bold=True,
+    color=INK2,
 )
+WATCH = (EV / "20261208-timer-online-check-P4" / "result.txt").read_text(encoding="utf-8")
+assert "same text as of 2026-12-04" in WATCH and "same text as of 2026-11-09" in WATCH
+card(s, 0.45, 2.8, 5.25, 3.6, MIST)
+text(s, 0.6, 2.87, 5.0, 0.4, "It watches the law and forecasts the change", size=16, bold=True)
+image_or_gap(s, "shot_forecast.jpg", 0.57, 3.3, 5.01, 1.21, "Change Forecast heatmap")
+bullets(
+    s,
+    0.6,
+    4.58,
+    4.98,
+    1.8,
+    [
+        "Once a day the app asks the official US (eCFR) and EU sites for newer text. Real alert: the EU text "
+        "in force differs from the 2017 text we cite (Annex I 23.2): 7 rules, 24 labels to review",
+        "Change Forecast tries every possible change on every label: the 4 new EU rules would make 24 of 32 "
+        "fail. Rules only, no AI, no probability",
+    ],
+    size=12.5,
+)
+platform = [
+    (
+        "AI proposes a rule, with proof",
+        [
+            "Gemini quoted EU MDR clause 23.2(c) word for word and proposed: show the manufacturer's name "
+            "and address",
+            "Fixed gates test the quote, the market and counterexamples; then people review it",
+            f"10 frozen cases: {ai_unsupported(AI_PRE)} unsupported proposals got through; "
+            f"{ai_counts(AI_PRE, 'supported')} real rules found at first, {ai_counts(AI_POST, 'supported')} "
+            "with a better prompt (not blind)",
+        ],
+    ),
+    (
+        "Fast, small, cheap to run",
+        [
+            "32 labels re-checked in 89 ms; 1,000 in 1.8 s",
+            "One label verified in 87 ms; 218 MB memory, on a laptop",
+            "₹0 software licences; a daily cap on AI calls",
+            "Python, FastAPI, React; SQLite or PostgreSQL",
+            f"{TESTS:,} automated tests pass",
+        ],
+    ),
+]
+for i, (h, items) in enumerate(platform):
+    x = 5.85 + i * 3.6
+    card(s, x, 2.8, 3.45, 3.6, MIST)
+    text(s, x + 0.15, 2.87, 3.2, 0.4, h, size=15, bold=True)
+    bullets(s, x + 0.15, 3.3, 3.18, 3.05, items, size=12.5)
+text(
+    s,
+    0.45,
+    6.47,
+    12.4,
+    0.62,
+    "Scope today: 11 rules from FDA 21 CFR 801, FDA MRI guidance and EU MDR 2017/745, signed off by the project "
+    "author, not by an independent regulatory expert; 4 more are drafted and wait for that sign-off. Symbols are our "
+    "own drawings, not licensed ISO 15223-1 artwork.",
+    size=11.5,
+    color=GREY,
+    italic=True,
+)
+footer(s, 7, "[BUILT] [MEASURED]")
+notes(
+    s,
+    "Regulation watch: FR-77, ADR-046, artifacts/evaluation/20261208-timer-online-check-P4/. 21 CFR 801.18 and the "
+    "FDA guidance have no online check. The EU difference (a corrected cross-reference) was already in the version "
+    "saved on 6 Dec; the check of 8 Dec did not discover it. AI rule proposals: pre-registered run "
+    f"{AI_PRE_RUN} ({AI_PRE['counts']['all']['correct']}/{AI_PRE['counts']['all']['n']} correct), post-hoc prompt "
+    f"{AI_POST_RUN} ({AI_POST['counts']['all']['correct']}/{AI_POST['counts']['all']['n']}); the quoted 23.2(c) answer "
+    "is from the second run; end to end in artifacts/ai_runs/bl01-demo-20261122-192133/. The 10 cases were written "
+    "by the system's author. Speed: performance_review.md §1, probe runs of 21-22 Nov on a Windows 11 laptop (p95; "
+    "1,000 labels: one run). PostgreSQL: last full run 6 Dec, 674 passed. Tests: full run of 9 Dec on SQLite, "
+    f"{TESTS:,} passed. Change Forecast (FR-80, ADR-050): screen of 9 Dec on a test copy of the clean demo start "
+    "after the MRI change; 'all 4 new EU rules' = reviewed EU rules not in effect yet; the row 'Today' counts what "
+    "the labels in effect already miss (the MRI labels signed but not yet released, and the EU shelf boxes' lot "
+    "number). AI calls: the project uses its own Gemini key; no cost per change was measured.",
+)
+
+# ---------------------------------------------------------------- 8 accuracy and savings
+
+s = new()
+title(s, "Measured: Fewer Misses on the Same Inputs", "Accuracy & validation · error reduction · time · cost")
 
 
 def _miss(d: dict[str, Any]) -> int:
     return int(d["n"]) - int(d["x"])
 
 
-_b1_clean = T1["B1_flags_on_clean"]
-err_rows = [
-    (
-        f"{_miss(T2['variant_recall_B2'])} → {_miss(T2['variant_recall_F'])}",
-        f"affected label variants missed (where-used, of {T2['variant_recall_F']['n']})",
-    ),
-    (
-        f"{_miss(T2['primary_newly_unmet_recall_B2'])} → "
-        f"{_miss(T2['primary_newly_unmet_recall_F'])}",
-        f"new required elements missed (where-used, of "
-        f"{T2['primary_newly_unmet_recall_F']['n']}, one event)",
-    ),
-    (
-        f"{_miss(T1['B1_flag_recall'])} → {_miss(T1['F_label_blocking_recall'])}",
-        f"seeded label defects passed (artwork diff, of {T1['F_label_blocking_recall']['n']})",
-    ),
-    (
-        f"{_b1_clean['x']} → {T1['F_false_alarm_rate']['x']}",
-        f"correct labels flagged by mistake (artwork diff, of {_b1_clean['n']})",
-    ),
-]
-card(s, 0.6, 1.55, 6.0, 3.45, INK)
-text(
+bars(
     s,
-    0.85,
-    1.65,
-    5.6,
-    0.62,
+    0.35,
+    1.0,
+    6.5,
+    3.15,
     [
-        [("ERROR REDUCTION · MEASURED, HELD-OUT RUN", {"bold": True, "color": AMBER, "size": 13})],
-        [("Same inputs: missed by today's method → missed by VariantSafe", {"color": MIST})],
+        f"Affected labels (n={T2['variant_recall_F']['n']})",
+        f"Elements to update (n={T2['existing_element_recall_F']['n']})",
+        f"New elements (n={T2['primary_newly_unmet_recall_F']['n']}, 1 event)",
+        f"Label defects (n={T1['F_label_blocking_recall']['n']})",
     ],
-    size=12,
-    color=WHITE,
+    [
+        (
+            "VariantSafe",
+            [
+                share(T2["variant_recall_F"]),
+                share(T2["existing_element_recall_F"]),
+                share(T2["primary_newly_unmet_recall_F"]),
+                share(T1["F_label_blocking_recall"]),
+            ],
+        ),
+        (
+            "Today's method (automated stand-in)",
+            [
+                share(T2["variant_recall_B2"]),
+                share(T2["existing_element_recall_B2"]),
+                share(T2["primary_newly_unmet_recall_B2"]),
+                share(T1["B1_flag_recall"]),
+            ],
+        ),
+    ],
+    "Share found: 20 change events, 246 label files",
 )
-for k, (big, lbl) in enumerate(err_rows):
-    y = 2.4 + k * 0.56
-    text(s, 0.85, y, 1.75, 0.5, big, size=24, bold=True, color=AMBER, font=HEAD, anchor=MSO_ANCHOR.MIDDLE)
-    text(s, 2.65, y, 3.85, 0.5, lbl, size=12, color=WHITE, anchor=MSO_ANCHOR.MIDDLE)
+_b1_clean = T1["B1_flags_on_clean"]
+table(
+    s,
+    7.0,
+    1.1,
+    [3.15, 1.4, 1.3],
+    0.46,
+    [
+        ("Errors that got through", "Today's method", "VariantSafe"),
+        (
+            "Affected labels missed",
+            str(_miss(T2["variant_recall_B2"])),
+            str(_miss(T2["variant_recall_F"])),
+        ),
+        (
+            "New elements missed (one event)",
+            str(_miss(T2["primary_newly_unmet_recall_B2"])),
+            str(_miss(T2["primary_newly_unmet_recall_F"])),
+        ),
+        (
+            "Label defects passed",
+            str(_miss(T1["B1_flag_recall"])),
+            str(_miss(T1["F_label_blocking_recall"])),
+        ),
+        (
+            "Correct labels flagged by mistake",
+            str(_b1_clean["x"]),
+            str(T1["F_false_alarm_rate"]["x"]),
+        ),
+    ],
+    size=13,
+    bold_cols=(0, 2),
+)
 text(
     s,
-    0.85,
-    4.62,
-    5.6,
-    0.36,
-    "Baselines are automated stand-ins for today's practice, not measured human error rates. "
-    "One synthetic family.",
-    size=10,
-    color=MIST,
+    7.0,
+    3.5,
+    5.85,
+    0.6,
+    "Today's method = a where-used search and an artwork comparison, both automated. These are not measured "
+    "human error rates.",
+    size=12,
+    color=GREY,
     italic=True,
 )
-if TIMING:
-    by_method: dict[str, list[str]] = {}
-    all_correct = True
-    for row in TIMING:
-        if row["minutes"] is not None:
-            by_method.setdefault(row["method"], []).append(f"{row['minutes']}")
-            all_correct = all_correct and row["labels_correct"] == row["labels_expected"]
-    n_task = TIMING[0]["labels_expected"]
-    body9 = [
-        [(f"Reviewer time · MEASURED, n=2 per method, {n_task}-label task", {"bold": True})],
-        [
-            ("By hand: ", {"bold": True}),
-            (", ".join(by_method.get("manual", ["n/a"])) + " min   ", {}),
-            ("With VariantSafe: ", {"bold": True}),
-            (", ".join(by_method.get("labeltwin", ["n/a"])) + " min", {}),
-            (f"   ·   all {n_task}/{n_task} correct" if all_correct else "", {}),
-        ],
-        [
-            (
-                "No time saving and no misses either way on a task this small. The gain we can "
-                "measure is coverage across a whole portfolio; a pilot would time real changes.",
-                {"italic": True, "color": GREY},
-            )
-        ],
-    ]
-    card(s, 0.6, 5.15, 6.0, 1.4, WHITE, GREEN)
-else:
-    body9 = [
-        [("Reviewer time: PENDING", {"bold": True, "color": RED})],
-        [("Crossover study protocol ready; measured minutes go here, nothing extrapolated.", {})],
-    ]
-    shp9 = card(s, 0.6, 5.15, 6.0, 1.4, WHITE, RED)
-    shp9.line.dash_style = MSO_LINE_DASH_STYLE.DASH
-text(s, 0.8, 5.22, 5.65, 1.3, body9, size=12)
-facts9 = [
-    ("₹0", "software cost: open source, runs locally"),
-    ("2.5 s", "one full change via the API (p50, n=5)"),
-    ("218 MB", "peak memory: a laptop is enough"),
-]
-for i, (big, lbl) in enumerate(facts9):
-    x = 6.85 + i * 2.0
-    card(s, x, 1.55, 1.9, 1.1, MIST)
-    text(s, x + 0.1, 1.58, 1.7, 0.5, big, size=20, bold=True, color=INK, font=HEAD)
-    text(s, x + 0.1, 2.05, 1.75, 0.58, lbl, size=10, color=INK)
-pill(s, 6.85, 2.85, "SCENARIO · inputs ASSUMED, NOT MEASURED", AMBER, INK)
-scen = [  # (manual min, assisted min, ₹/hour, correction min/change, fixed upkeep h/month)
-    ("Low", 120, 60, 1200, 15, 8),
-    ("Base", 360, 120, 2000, 30, 16),
-    ("High", 900, 240, 3000, 60, 32),
-]
-rows9 = [
+man, asst, rate, corr, upkeep = 360, 120, 2000, 30, 16  # base scenario, every input ASSUMED
+net = (man - asst) / 60 * rate - corr / 60 * rate
+by_method: dict[str, list[str]] = {}
+assert TIMING and all(x["labels_correct"] == x["labels_expected"] for x in TIMING)
+for x in TIMING:
+    by_method.setdefault(x["method"], []).append(f"{x['minutes']:g}")
+panels = [
     (
-        "Scenario",
-        "Manual\nmin",
-        "Assisted\nmin",
-        "₹/hour",
-        "Net ₹ per\nchange",
-        "Break-even\n/month",
-    )
+        "The one miss, shown",
+        RED,
+        "A removed lot number was not blocked, because the same code is also printed beside the barcode. We "
+        f"fixed it afterwards ({xn(SP['T1']['F_label_blocking_recall'])} in a later rerun). The measured result "
+        f"stays {xn(T1['F_label_blocking_recall'])}.",
+    ),
+    (
+        "Time: no saving shown yet",
+        INK2,
+        f"Two people, 8-label tasks: {' and '.join(by_method['manual'])} min by hand, "
+        f"{' and '.join(by_method['labeltwin'])} min with VariantSafe, all answers correct. The task was too small "
+        "to show a difference; a pilot must time real changes.",
+    ),
+    (
+        "Cost: an assumption, not a result",
+        AMBER,
+        f"If a change takes {man // 60} h by hand and {asst // 60} h with VariantSafe at ₹{rate:,} an hour, plus "
+        f"{corr} min of corrections, one change saves ₹{net:,.0f}. With {upkeep} h of rule upkeep a month it pays "
+        f"off from {upkeep * rate / net:.1f} changes a month.",
+    ),
 ]
-for name, man, asst, rate, corr, fixed in scen:
-    net = (man - asst) / 60 * rate - corr / 60 * rate
-    be = (fixed * rate) / net
-    rows9.append((name, str(man), str(asst), f"{rate:,}", f"{net:,.0f}", f"{be:.1f}"))
-tbl = s.shapes.add_table(4, 6, Inches(6.85), Inches(3.3), Inches(5.9), Inches(1.6)).table
-for i, row in enumerate(rows9):
-    for j, v in enumerate(row):
-        cell = tbl.cell(i, j)
-        cell.text = v
-        cell.margin_top = cell.margin_bottom = Inches(0.02)
-        for para in cell.text_frame.paragraphs:
-            para.alignment = PP_ALIGN.LEFT if j == 0 else PP_ALIGN.RIGHT
-            for run in para.runs:
-                run.font.size, run.font.name = Pt(11), BODY
-                run.font.bold = i == 0
-                run.font.color.rgb = WHITE if i == 0 else INK
-        cell.fill.solid()
-        cell.fill.fore_color.rgb = INK if i == 0 else (MIST if i % 2 else WHITE)
+for i, (h, col, body) in enumerate(panels):
+    px = 0.45 + i * 4.18
+    card(s, px, 4.25, 4.04, 2.0, WHITE, col)
+    text(s, px + 0.15, 4.3, 3.8, 0.38, h, size=15, bold=True, color=INK if col == AMBER else col)
+    text(s, px + 0.15, 4.7, 3.78, 1.5, body, size=13)
 text(
     s,
-    6.85,
-    5.1,
-    5.9,
-    1.8,
+    0.45,
+    6.33,
+    12.4,
+    0.75,
     [
         [
-            ("Net per change", {"bold": True}),
+            ("How we tested: ", {"bold": True}),
             (
-                " = (manual − assisted min) / 60 × rate − correction min / 60 × rate − compute "
-                "(₹0).  ",
+                "test plan and answer key fixed before scoring; a rerun gave identical files. 95% intervals "
+                f"(the same label is tested many times): defects {cci(T1_CLUSTER)}, affected labels "
+                f"{cci(CX['T2']['variants_impacted_recall_F'])}. ",
                 {},
             ),
-            ("Break-even", {"bold": True}),
-            (" = monthly rule upkeep (h × rate) / net per change.", {}),
-        ],
-        [
-            ("Also assumed (low / base / high): ", {"bold": True}),
+            ("Limits: ", {"bold": True}),
             (
-                "correction "
-                + " / ".join(str(sc[4]) for sc in scen)
-                + " min per change; rule upkeep "
-                + " / ".join(str(sc[5]) for sc in scen)
-                + " h per month.",
+                "one made-up product family; one author wrote the answer key, the fault maker and the checker. "
+                "The test prepared by outsiders is not finished.",
                 {},
             ),
-        ],
-        [
-            (
-                "An illustration for a pilot conversation, not proof of savings.",
-                {"italic": True},
-            )
-        ],
+        ]
     ],
-    size=11,
+    size=12,
     color=GREY,
 )
-footer(s, 9, "[MEASURED] [ASSUMED]")
+footer(s, 8, "[MEASURED] [ASSUMED: cost]")
 notes(
     s,
-    f"Error reduction: read from {RUN} (ci_summary.json). Misses = n − x per method on the same "
-    "held-out inputs: T2 variant recall (where-used B2 vs VariantSafe), T2 newly unmet elements "
-    "(one event, so no interval), T1 blocking recall (artwork diff B1 vs verifier) and T1 flags on "
-    "the 54 clean labels. B2 and B1 are automated baselines standing in for a where-used search "
-    "and a visual artwork comparison; they are not measured human error rates. Timing: run "
-    "artifacts/timing_study/20261201-103831 (two CSE students, crossed order, 8-label tasks, "
-    "facilitator = project author); both methods were 8/8 correct, so the task was too small to "
-    "show coverage differences. Scenario formula from PROJECT.md §10; low/base/high inputs are the "
-    "assistant's stated assumptions (user chose a labelled scenario, 22 Nov). Measured items: ₹0 "
-    "software cost, 2.5 s happy path (perf_probe_api.py), 218 MB peak memory.",
+    f"All accuracy numbers are read from artifacts/evaluation/{RUN}/ci_summary.json (benchmark.md §10; "
+    f"pre-registration {PRE['sha256'][:19]}…). Where-used scores 0 on new elements by construction; affected labels "
+    "and existing elements are the fairer comparison. Post-hoc third baseline (rules re-run, B3, "
+    f"{EXTRAS}): variants {xn(B3['variant_recall_B3'])}, existing elements {xn(B3['existing_element_recall_B3'])}. "
+    "On current code, precision against the original key is 262/310, because the engine now also flags printed "
+    "changes the key did not count (benchmark.md §14). Second family WR-83: a device-name change was found on 0 of "
+    "8 labels at first and on 8 of 8 after a fix (separate, unfrozen exercise). Clustered intervals are post-hoc. "
+    "Timing: artifacts/timing_study/20261201-103831 (two CSE students, facilitator = project author). Cost: base "
+    "scenario, every input assumed; the low and high scenarios give ₹900 and ₹30,000 per change.",
 )
 
-# ---------------------------------------------------------------- 10 ten approaches: built / simulated / roadmap
+# ---------------------------------------------------------------- 9 failure + trace
 
-s = new(dark=True)
-text(
+s = new()
+title(s, "Every Label Element Can Explain Itself", "Traceability & auditability")
+card(s, 0.45, 1.1, 3.6, 5.5, MIST)
+image_or_gap(s, "shot_trace.jpg", 0.55, 1.18, 3.4, 5.34, "Review & Evidence: Why am I here?")
+text(s, 4.3, 1.08, 8.6, 0.4, "Click any part of the label and ask “Why am I here?”", size=16, bold=True)
+chain = [
+    ("Element", "MR_CONDITIONS_STATEMENT · “MR Conditional. See the MRI Safety Information…”"),
+    ("Obligation", "phrase MR_CONDITIONAL_STATEMENT (EN), blocking: no release without it"),
+    ("Rule", f"{TRACE['rules'][0]['rule']} · FDA MR guidance 2023 (non-binding: demo policy)"),
+    ("Source", "saved official text, hash-pinned; AI source check, signed off by the project author"),
+    ("Fact", "mri_safety = “MR Conditional” (synthetic product record)"),
+    ("Approvals", "RA and QA signed the same file: both cards show its SHA-256 fingerprint"),
+    ("ECO", "the change order is linked to every affected variant and to the audit trail"),
+]
+for i, (h, b) in enumerate(chain):
+    y = 1.56 + i * 0.5
+    card(s, 4.3, y, 8.6, 0.43, INK if i == 0 else MIST)
+    text(s, 4.42, y, 1.3, 0.43, h, size=13, bold=True, color=AMBER if i == 0 else INK, anchor=MSO_ANCHOR.MIDDLE)
+    text(s, 5.75, y, 7.1, 0.43, b, size=11.5, color=WHITE if i == 0 else INK, anchor=MSO_ANCHOR.MIDDLE)
+for i, (h, body, col) in enumerate(
+    [
+        (
+            "Bad input, safe stop. ",
+            "A judge corrupts the GTIN check digit in a sandbox copy. The barcode read back from the image is "
+            "invalid (UDI_INVALID), so the gate refuses release. Sandbox copies can never be signed or released.",
+            INK,
+        ),
+        (
+            "Audit ledger: ",
+            "every change, AI step, alert and line scan is hash-chained in the same transaction; “Verify chain” "
+            "finds an edited event. Tamper-evident only: a database admin could rebuild it.",
+            GREY,
+        ),
+    ]
+):
+    text(s, 4.3 + i * 4.4, 5.18, 4.2, 1.4, [[(h, {"bold": True}), (body, {})]], size=12, color=col)
+footer(s, 9, "[BUILT] [SYNTHETIC]")
+notes(
     s,
-    0.6,
-    0.32,
-    12.1,
-    0.4,
-    "END-TO-END COVERAGE · THE CASE STUDY'S TEN APPROACHES",
-    size=12,
-    color=AMBER,
-    bold=True,
+    "Screen: Review & Evidence on 9 Dec, test copy of the clean demo start, the released US shelf box "
+    "CVC-7020-20-3L (rev-624e7fb934) of the MRI change, element 'MR conditions statement' chosen. Table: trace "
+    f"of revision rev-59dd0f48bf, element MR_CONDITIONS_STATEMENT, missing links {TRACE['missing_links']} "
+    "(assets/trace_MR_CONDITIONS_STATEMENT.json), change order "
+    f"{TRACE['eco']['eco_id']}; the screen shows the MRI change's own order. The fingerprint is a picture of the file's SHA-256, for the eye; "
+    "the check is the hash itself. Signatures are Part 11-style demonstration controls on simulated accounts, not "
+    "validated electronic signatures. Judge mode refusal: CORRUPT_GTIN on sandbox rev-sbx-9e401cee83, a copy of "
+    "rev-2d78a314c6 (6 Dec).",
 )
-text(
-    s,
-    0.6,
-    0.62,
-    12.1,
-    0.8,
-    "Ten Approaches: 8 Built, 1 Simulated, 1 Roadmap",
-    size=34,
-    color=WHITE,
-    bold=True,
-    font=HEAD,
-)
+
+# ---------------------------------------------------------------- 10 ten approaches + roadmap
+
+s = new()
+title(s, "Ten Approaches, and the Road to a Pilot", "End-to-end coverage · implementation roadmap")
 approaches = [
-    ("#", "Case study approach", "What VariantSafe does", "Screen", "Status"),
-    (
-        "1",
-        "GenAI authoring assistant",
-        "AI drafts one phrase from the cited clause; fixed checks; an RA approves it",
-        "Wording Assistant",
-        "BUILT · AI, live run",
-    ),
-    (
-        "2",
-        "AI compliance checker",
-        "Uploaded label PDF: each required element looked for; GS1 barcode decoded from pixels",
-        "Compliance Check",
-        "BUILT · rule-based",
-    ),
+    ("#", "Case study approach", "What works today", "Status"),
+    ("1", "GenAI label authoring", "AI writes and repairs missing wording; an RA approves it", "BUILT · AI"),
+    ("2", "AI compliance checker", "Drop a label PDF or photo: each required part found, missing or different", "BUILT · rules"),
     (
         "3",
-        "Smart change impact engine",
-        "Recompiles every variant from facts × approved rules; names missing and stale elements",
-        "Impact Workspace",
-        f"BUILT · {xn(T2['variant_recall_F'])} found",
+        "Change impact engine",
+        f"Names every affected label and why ({xn(T2['variant_recall_F'])} in our test)",
+        "BUILT · rules",
     ),
-    (
-        "4",
-        "CV artwork validation",
-        "Approved vs revised PDF: text, barcode, layout (> 0.5 mm) and graphic changes marked",
-        "Artwork Compare",
-        "BUILT · image + text",
-    ),
-    (
-        "5",
-        "Regulatory intelligence bot",
-        "Fetched eCFR and EU MDR text vs the cited copy; 6 Dec: MDR Annex I 23.2(h) changed",
-        "Source Re-check",
-        "BUILT · on request",
-    ),
-    (
-        "6",
-        "Translation validation",
-        "EN/DE/FR: missing or unapproved text, numbers, codes, glossary; AI back-translation",
-        "Translation Check",
-        "BUILT · AI + rules",
-    ),
-    (
-        "7",
-        "Voice / prompt to label",
-        "A typed request picks the label to draft; a fixed reading checks the AI; injections ignored",
-        "Label Studio",
-        "BUILT · typed, no voice",
-    ),
-    (
-        "8",
-        "Predictive label quality",
-        "Ranks every variant before release on visible signals: a triage order, not a probability",
-        "Release Risk",
-        "BUILT · rule-based",
-    ),
-    (
-        "9",
-        "AR label verification",
-        "Work-order scan of a captured pack image; a 9 Fr pouch in a 7 Fr carton is held",
-        "Line Check",
-        "SIMULATED · no AR",
-    ),
-    (
-        "10",
-        "Agentic AI ecosystem",
-        "AI proposes rules with quoted evidence; people decide; no agent approves or releases",
-        "AI Obligation Lab",
-        "ROADMAP · 1 step built",
-    ),
+    ("4", "Computer vision artwork check", "Old and new label, PDF or photo: a slider marks every change", "BUILT · image"),
+    ("5", "Regulatory intelligence bot", "Daily check of US and EU law sites; alerts name the labels", "BUILT · timer"),
+    ("6", "Translation validation", "EN/DE/FR checks; AI reads a translation back into English", "BUILT · AI"),
+    ("7", "Voice / prompt to label", "Speak or type a change; drafts are made and wait for review", "BUILT · AI"),
+    ("8", "Predictive label quality", "Change Forecast: which labels fail if a rule or fact changes; no learned model", "BUILT · rules"),
+    ("9", "AR label verification", "Live Scanner: boxes on a printed label in the camera view; simulated photos so far", "BUILT · camera"),
+    ("10", "Agentic AI ecosystem", "Five agents in a fixed order that stop for people", "BUILT · AI"),
 ]
-widths = [0.45, 2.35, 5.85, 1.6, 1.85]
-tbl_shape = s.shapes.add_table(
-    len(approaches),
-    5,
-    Inches(0.6),
-    Inches(1.5),
-    Inches(sum(widths)),
-    Inches(0.36 * len(approaches)),
-)
-tbl = tbl_shape.table
-for j, wd in enumerate(widths):
-    tbl.columns[j].width = Inches(wd)
-for i, row in enumerate(approaches):
-    tbl.rows[i].height = Inches(0.36)
-    status = row[4]
-    for j, v in enumerate(row):
-        cell = tbl.cell(i, j)
-        cell.text = v
-        cell.margin_top = cell.margin_bottom = Inches(0.03)
-        cell.vertical_anchor = MSO_ANCHOR.MIDDLE
-        if i == 0:
-            fill, fg = INK2, AMBER
-        elif j == 4:
-            fill, fg = (
-                (GREEN, WHITE)
-                if status.startswith("BUILT")
-                else (AMBER, INK)
-                if status.startswith("SIMULATED")
-                else (GREY, WHITE)
-            )
-        else:
-            fill, fg = (MIST if i % 2 else WHITE), INK
-        cell.fill.solid()
-        cell.fill.fore_color.rgb = fill
-        for para in cell.text_frame.paragraphs:
-            para.alignment = PP_ALIGN.CENTER if j == 0 else PP_ALIGN.LEFT
-            for run in para.runs:
-                run.font.size, run.font.name = Pt(11), BODY
-                run.font.bold = i == 0 or j in (1, 4)
-                run.font.color.rgb = fg
+tb = table(s, 0.45, 1.1, [0.4, 2.15, 4.0, 1.25], 0.485, approaches, size=11.5, bold_cols=(0, 1, 3))
+for i, row10 in enumerate(approaches[1:], 1):
+    cell = tb.cell(i, 3)
+    built = row10[3].startswith("BUILT")
+    cell.fill.fore_color.rgb = GREEN if built else AMBER
+    cell.text_frame.paragraphs[0].runs[0].font.color.rgb = WHITE if built else INK
+card(s, 8.45, 1.1, 4.4, 0.42, INK)
 text(
     s,
-    0.6,
-    5.55,
-    12.1,
-    1.4,
+    8.55,
+    1.1,
+    4.2,
+    0.42,
+    "Implementation roadmap (our plan)",
+    size=15,
+    bold=True,
+    color=AMBER,
+    anchor=MSO_ANCHOR.MIDDLE,
+)
+roadmap = [
+    (
+        "Months 1–2 · Prove the rules",
+        "A regulatory expert reviews every rule; outsiders test a second product family; licensed ISO symbols",
+        "Go on if the expert signs the rules",
+    ),
+    (
+        "Months 3–5 · Shadow pilot",
+        "One real product family with a read-only PLM/ERP link, beside today's process; every change is timed",
+        "Go on if no label is missed",
+    ),
+    (
+        "Months 6–9 · Ready for regulated use",
+        "Validated e-signatures, company sign-in, hosting, software validation file, real line cameras",
+        "Go on if QA accepts the validation",
+    ),
+    (
+        "Months 10–12 · Scale",
+        "More families, languages and markets (Japan, China, Middle East); phone or AR check on the line",
+        "Measure cycle time, missed labels, cost",
+    ),
+]
+for i, (h, body, gate) in enumerate(roadmap):
+    y = 1.62 + i * 1.21
+    card(s, 8.45, y, 4.4, 1.14, MIST)
+    text(s, 8.55, y + 0.01, 4.25, 0.3, h, size=13.5, bold=True, color=INK2)
+    text(s, 8.55, y + 0.29, 4.25, 0.56, body, size=11.5)
+    text(s, 8.55, y + 0.83, 4.25, 0.28, gate, size=11.5, bold=True)
+text(
+    s,
+    0.45,
+    6.55,
+    12.4,
+    0.55,
     [
         [
-            ("AI where it helps, never where it decides: ", {"bold": True, "color": AMBER}),
+            ("Our rule for AI: ", {"bold": True, "color": INK2}),
+            ("it may read, write and design. Fixed checks test it. People decide.  ", {"bold": True}),
+            ("Still simulated: ", {"bold": True, "color": GREY, "size": 12}),
             (
-                "approaches 1, 6, 7 and 10 call a live model (recorded runs on synthetic "
-                "data) and a fixed check follows every answer; the rest are rule-based so each "
-                "finding traces to a rule. Also simulated: product data and PLM/ERP feeds, demo "
-                "users and signatures (not validated e-signatures), schematic symbols (not ISO "
-                "artwork).",
-                {"color": WHITE},
+                "product data, PLM/ERP links, users, signatures, line scan.",
+                {"color": GREY, "size": 12},
             ),
-        ],
-        [
-            ("Pilot plan: ", {"bold": True, "color": AMBER}),
-            (
-                "1. An outside preparer and an RA test the rules on a second family (kit ready).  "
-                "2. Repeat reviewer timing with more people (n=2 so far, no time saving seen).  "
-                "3. One real, non-confidential product family.  4. Only then discuss savings.  "
-                "Demo video: link added at submission.",
-                {"color": WHITE},
-            ),
-        ],
+        ]
     ],
-    size=12,
+    size=15,
 )
-footer(s, 10, "[BUILT] [SIMULATED] [ROADMAP]", dark=True)
+footer(s, 10, "[BUILT] [SIMULATED] [PLAN]")
 notes(
     s,
-    "Approach map sources (6 Dec): 1 FR-64/ADR-034, live run artifacts/ai_runs/20261205-165056-…-phrase-MR_CONDITIONAL_STATEMENT-de; 2 FR-45/ADR-029; 3 compiler + closure, held-out run "
+    "Sources: 1 FR-64, ADR-034, ADR-047; 2 FR-45, ADR-029, pictures and photos FR-79, ADR-049; 3 held-out run "
     + RUN
-    + "; 4 FR-46/ADR-030; 5 FR-48/ADR-032, fetched versions in data/sources/versions/ (eCFR unchanged; MDR 23.2(h) Annex VII -> Annex VI, not yet decided); 6 FR-47/ADR-031 + FR-65/ADR-035, live run 20261205-194401-…-back-SINGLE_USE-de, glossary AI-provisional (H-8); 7 FR-66/ADR-036, live run 20261206-052547-…-prompt-lp-…; 8 FR-49/ADR-033, weights not calibrated (H-9); 9 ADR-025 line check from captured images, no AR device; 10 AI Obligation Lab (ADR-018/023), live runs of 22 Nov on 10 frozen cases. Roadmap items no longer listed on the slide: independent RA review, rule gaps (MDR 23.2 d/i/q, Rx, serial, EO only), validated e-signature, external ledger anchoring, production effectivity and inventory (step 18), in-app rule approval, product import, OCR. "
-    "Status words follow CLAUDE.md §6. Rule citations: AI source check, signed off by the "
-    "project author on 23 Nov (H-1, H-7 closed; not an independent RA). Still open and disclosed "
-    "here: ISO/ASTM symbol reference numbers (H-4) and the AI demo interpretations (H-5); see "
-    "docs/humanisation-backlog.md. Answer key (H-2, 6 random events, 6/6) and the 10 AI test cases "
-    "(H-6, 10/10) peer-reviewed on 1 Dec by a CSE student outside the team; T2 impact compares "
-    "required elements only, not barcode lot/expiry or header text (D-005). "
-    "Phrase wording (H-3): peer-reviewed on 1 Dec by a student reviewer who has seen the project "
-    "code (not independent; French checked with Google Translate); not a qualified translation. "
-    "Outside clause review (1 Dec): an AI data labeler (2 years; not an RA) reviewed 3 of 11 rules; its "
-    "findings are disclosed as known gaps (requirement.md M-13): the Rx rule ignores the 21 CFR "
-    "801.109(b) surgical-instrument exclusion and accepts only 'Rx only'; serial-only devices get "
-    "no serial-number requirement and the printed batch value is not matched; sterile indication "
-    "exists for EO only (no steam, radiation or missing-method case). Second family WR-83 "
-    "(1 Dec): the prototype (then LabelTwin) missed a printed device-name change on all 8 long-ruler labels (D-004), "
-    "as recorded at the time. Slide 3 shows the subsequent fix on the reconstructed rename case. "
-    "That regression checks printed impact. Broader rule coverage remains a separate issue. "
-    "Added 5-6 Dec, all advisory (they never approve, block or release): compliance check of an "
-    "uploaded PDF (FR-45), artwork compare (FR-46), translation check (FR-47), source re-check "
-    "(FR-48), release-risk triage order (FR-49), AI wording drafts (FR-64), AI back-translation "
-    "(FR-65) and prompt to label (FR-66). Still open, written by Claude and marked "
-    "ai_provisional: translation glossary (H-8), release-risk weights, not calibrated (H-9), "
-    "claim-word list (H-10), back-translation negation words (H-11), prompt-to-label word lists "
-    "and fixtures (H-12). Source re-check on 6 Dec: eCFR 21 CFR 801 unchanged as of 3 Dec; the "
-    "EU MDR consolidated text of 1 Jan 2026 reads 'Part C of Annex VI' in Annex I 23.2(h) where "
-    "the cited 2017 text reads 'Annex VII'; marked for review, not yet decided.",
+    + "; 4 FR-46, ADR-030, FR-79; 5 FR-77, ADR-046 (while the app runs; US eCFR and EU MDR only); 6 FR-47, FR-65; 7 "
+    "FR-66, FR-69, ADR-041, ADR-042, browser speech recognition; 8 Change Forecast FR-80, ADR-050 (what would "
+    "happen, not how likely), release-risk order FR-49, weights not calibrated (H-9); 9 Live Scanner FR-78, "
+    "ADR-048: fixed rules, no AI, nothing stored, not line clearance; tested with simulated photos and a simulated "
+    "camera, not yet with a real camera and print; no AR glasses; the line scan of a pack picture stays SIMULATED "
+    "(ADR-025); "
+    "10 FR-76, ADR-045: a controlled workflow with AI steps, not agents that plan by themselves. Roadmap: months, "
+    "gates and scope are the team's plan; nobody outside the team has agreed to them. Open human reviews are in "
+    "docs/humanisation-backlog.md: ISO/ASTM symbol reference numbers, no independent RA review, no qualified "
+    "translation review. Known rule gaps: prescription exclusions and serial-only devices (requirement.md M-13); the rules "
+    "for MDR 23.2 d, i and q and the US date format are drafted but not signed off (H-13).",
 )
 
 prs.core_properties.title = "VariantSafe medical device labeling"
 prs.core_properties.subject = "TELIPORT Season 4, Case Study 4, Round 2"
+prs.core_properties.author = "Team Zenith"
+assert len(prs.slides) == 10, "the portal asks for 10 slides"
 prs.save(OUT)
+assert OUT.stat().st_size < 5_000_000, "the portal limit is 5 MB"
 print(f"wrote {OUT.relative_to(ROOT)} ({OUT.stat().st_size // 1024} KB, {len(prs.slides)} slides)")
-missing = [
-    n
-    for n in ("shot_impact.png", "shot_validation.png", "shot_review.png", "shot_judge.png")
-    if not (ASSETS / n).is_file()
-]
-if missing:
-    print("screenshots still to capture:", ", ".join(missing))

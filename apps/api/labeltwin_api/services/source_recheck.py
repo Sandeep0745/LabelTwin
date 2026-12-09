@@ -118,9 +118,10 @@ def _affected(session: Session, ds: Dataset, rule_keys: set[str]) -> list[dict[s
     return out
 
 
-def run(
-    session: Session, ds: Dataset, user: m.User, source: str, version: str | None
-) -> dict[str, Any]:
+def compare(
+    session: Session, ds: Dataset, source: str, version: str | None
+) -> tuple[RecheckReport, dict[str, Any]]:
+    """The comparison alone, nothing written: the report, and its rules and labels for the API."""
     cited = _cited(ds, source)
     versions = _versions(ds, source)
     if not versions:
@@ -138,8 +139,29 @@ def run(
         compared = match[0]
     citing, proposed = _citing(ds, f"{source}.json")
     report: RecheckReport = recheck(cited, compared, citing)
-    to_review = report.rules_to_review
-    affected = _affected(session, ds, set(to_review))
+    affected = _affected(session, ds, set(report.rules_to_review))
+    return report, {
+        **report.as_dict(),
+        "source": source,
+        "rules_to_review": [
+            {
+                "rule": key,
+                "status": "PROPOSED" if key in proposed else "ACTIVE",
+                "clauses": list(clauses),
+            }
+            for key, clauses in report.rules_to_review.items()
+        ],
+        "affected_labels": affected,
+        "labels_affected": len(affected),
+        "notice": NOTICE,
+    }
+
+
+def run(
+    session: Session, ds: Dataset, user: m.User, source: str, version: str | None
+) -> dict[str, Any]:
+    report, out = compare(session, ds, source, version)
+    cited, compared = report.cited, report.compared
     changed = [c.clause for c in report.changes if c.status not in ("UNCHANGED", "FORMAT_ONLY")]
     ledger.append(
         session,
@@ -157,23 +179,9 @@ def run(
             "checker_version": report.checker_version,
             "finding_codes": sorted({f.code for f in report.findings}),
             "changed_clauses": changed,
-            "rules_to_review": sorted(to_review),
-            "labels_affected": len(affected),
+            "rules_to_review": sorted(report.rules_to_review),
+            "labels_affected": out["labels_affected"],
         },
     )
     session.commit()
-    return {
-        **report.as_dict(),
-        "source": source,
-        "rules_to_review": [
-            {
-                "rule": key,
-                "status": "PROPOSED" if key in proposed else "ACTIVE",
-                "clauses": list(clauses),
-            }
-            for key, clauses in to_review.items()
-        ],
-        "affected_labels": affected,
-        "labels_affected": len(affected),
-        "notice": NOTICE,
-    }
+    return out

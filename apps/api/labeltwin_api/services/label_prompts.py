@@ -33,12 +33,16 @@ from labeltwin.ai.label_prompt import (
 )
 from labeltwin.ai.phrase_draft import prompt_hash
 from labeltwin.ai.provider import AIProvider, NullProvider
+from labeltwin.ai.sku_words import SkuDescription, describe
 from labeltwin.domain.hashing import sha256_hex
+from labeltwin.rules.loader import Dataset
 from labeltwin_api.ai_gemini import GeminiUnavailable
 from labeltwin_api.config import Settings
 from labeltwin_api.db import models as m
+from labeltwin_api.deps import product_dataset
 from labeltwin_api.services import ledger
-from labeltwin_api.services.aodcl import choose_provider, live_calls_today
+from labeltwin_api.services.aodcl import ai_mode, choose_provider, live_calls_today
+from labeltwin_api.services.base_state import starting_state
 from labeltwin_api.services.phrase_drafts import PROVIDER_LABEL
 from labeltwin_api.services.workflow import WorkflowError
 
@@ -61,8 +65,9 @@ def _name(session: Session, uid: str | None) -> str | None:
     return user.display_name if user else uid
 
 
-def catalogue(session: Session) -> Catalogue:
-    """Every label variant in the database (both families) and every change request."""
+def catalogue(session: Session, ds: Dataset) -> Catalogue:
+    """Every label variant in the database (both families), every change request, and each SKU's
+    description from the facts in effect today (so a committed length change is described)."""
     rows = session.execute(
         select(m.LabelVariant, m.PackLevelConfig, m.Sku)
         .join(m.PackLevelConfig, m.PackLevelConfig.id == m.LabelVariant.pack_level_id)
@@ -70,6 +75,12 @@ def catalogue(session: Session) -> Catalogue:
         .order_by(m.LabelVariant.id)
     ).all()
     changes = session.scalars(select(m.ChangeRequest).order_by(m.ChangeRequest.id)).all()
+    today = datetime.now(UTC).date()
+    descriptions: list[SkuDescription] = []
+    for product_id in sorted({s.product_id for _, _, s in rows}):
+        pds = product_dataset(ds, product_id)
+        family = starting_state(session, pds, product_id, today).point.family
+        descriptions += describe(family, pds.baseline.revision)
     return Catalogue(
         entries=tuple(
             CatalogEntry(
@@ -78,6 +89,7 @@ def catalogue(session: Session) -> Catalogue:
             for v, p, s in rows
         ),
         changes=tuple(ChangeEntry(c.id, c.product_id, c.status) for c in changes),
+        descriptions=tuple(descriptions),
     )
 
 
@@ -100,18 +112,17 @@ def view(session: Session, row: m.LabelPrompt) -> dict[str, Any]:
     }
 
 
-def listing(session: Session, settings: Settings) -> dict[str, Any]:
+def listing(session: Session, ds: Dataset, settings: Settings) -> dict[str, Any]:
     rows = session.scalars(
         select(m.LabelPrompt).order_by(m.LabelPrompt.created_at.desc(), m.LabelPrompt.id).limit(50)
     ).all()
-    live = settings.ai_requests_enabled and bool(settings.gemini_api_key)
     return {
         "prompts": [view(session, r) for r in rows],
-        "catalogue": catalogue(session).as_dict(),
+        "catalogue": catalogue(session, ds).as_dict(),
         "ai": {
-            "mode": "LIVE" if live else "OFFLINE (hand-written fixtures, else fixed reading only)",
+            "mode": ai_mode(session, settings),
             "live_calls_today": live_calls_today(session),
-            "daily_cap": settings.ai_daily_call_cap if live else 0,
+            "daily_cap": settings.ai_daily_call_cap if settings.ai_requests_enabled else 0,
             "prompt_version": PROMPT_VERSION,
         },
         "notice": NOTICE,
@@ -120,13 +131,14 @@ def listing(session: Session, settings: Settings) -> dict[str, Any]:
 
 def read(
     session: Session,
+    ds: Dataset,
     settings: Settings,
     user: m.User,
     text: str,
     provider: AIProvider | None = None,
 ) -> dict[str, Any]:
     text = text.strip()
-    cat = catalogue(session)
+    cat = catalogue(session, ds)
     prompt = build_prompt(text, cat)
     chosen = provider or choose_provider(session, settings, PromptFixtureProvider())
     try:
@@ -144,7 +156,7 @@ def read(
                     "NO_PROPOSAL",
                     "info",
                     "AI requests are off or the model was unavailable, and there is no "
-                    "hand-written fixture for this request",
+                    "recorded answer or hand-written fixture for this request",
                 ),
             ),
         )

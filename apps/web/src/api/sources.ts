@@ -62,6 +62,48 @@ export interface RecheckReport {
   notice: string
 }
 
+// FR-77 (ADR-046): the timer in the API runs the same comparison without a click.
+export interface SourceAlert {
+  id: string
+  source: string
+  version: string
+  provenance: string
+  verdict: RecheckReport['verdict']
+  clauses: string[]
+  rules: string[]
+  labels: string[]
+  raised_at: string
+  acknowledged_by: string | null
+  acknowledged_at: string | null
+  reason: string | null
+}
+
+export interface WatchState {
+  on: boolean
+  every_minutes: number
+  online: boolean
+  last_check: {
+    at: string
+    online: boolean
+    results: { source: string; online: string; compared?: { version: string; verdict: RecheckReport['verdict'] }[]; problem?: string }[]
+  } | null
+  next_check: string | null
+  alerts: SourceAlert[]
+  open_alerts: number
+  notice: string
+}
+
+export const fetchWatch = async () => json<WatchState>(await fetch('/api/v1/regulatory-sources/watch'))
+
+export const acknowledgeAlert = async (id: string, reason: string) =>
+  json<SourceAlert>(
+    await fetch(`/api/v1/regulatory-sources/alerts/${encodeURIComponent(id)}/acknowledge`, {
+      method: 'POST',
+      headers: MUTATE,
+      body: JSON.stringify({ reason }),
+    }),
+  )
+
 export const fetchSources = async () => json<SourceList>(await fetch('/api/v1/regulatory-sources'))
 
 export async function runRecheck(source: string, version?: string): Promise<RecheckReport> {

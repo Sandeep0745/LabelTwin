@@ -1,0 +1,66 @@
+{
+  "run_id": "20261208-073812-nogit-live-gemini-2.5-flash-prompt-lp-0df637cb1d70f2bd",
+  "kind": "LIVE",
+  "model": "gemini-2.5-flash",
+  "called_at": "2026-12-08T07:38:12.596031+00:00",
+  "prompt_version": "label-prompt-2",
+  "prompt_hash": "sha256:4041b5020c4df37d778e5f80253017a5db8a1b7f88f1bee0263d49f844f85b1a",
+  "raw_sha256": "sha256:420de3eb1b919450f78922f82638ed4cf5719d68ea503313d491ed4759d56175",
+  "request": "Europe English box label for our 15 cm single lumen catheter please.",
+  "catalogue": "data files: both demo families, no change requests",
+  "resolution": {
+    "decision": "RESOLVED",
+    "variant_id": "CVC-7020-15-1L:shelf:EU-en",
+    "candidates": [
+      "CVC-7020-15-1L:shelf:EU-en"
+    ],
+    "change_id": null,
+    "fields": {
+      "sku": {
+        "value": "CVC-7020-15-1L",
+        "fixed": "CVC-7020-15-1L",
+        "ai": "CVC-7020-15-1L",
+        "source": "AGREE"
+      },
+      "product": {
+        "value": "CVC-7020",
+        "fixed": "CVC-7020",
+        "ai": null,
+        "source": "FIXED_ONLY"
+      },
+      "pack_level": {
+        "value": "shelf",
+        "fixed": "shelf",
+        "ai": "shelf",
+        "source": "AGREE"
+      },
+      "market": {
+        "value": "EU",
+        "fixed": "EU",
+        "ai": "EU",
+        "source": "AGREE"
+      },
+      "language": {
+        "value": "en",
+        "fixed": "en",
+        "ai": "en",
+        "source": "AGREE"
+      },
+      "change_id": {
+        "value": null,
+        "fixed": null,
+        "ai": null,
+        "source": "NONE"
+      }
+    },
+    "findings": [],
+    "ignored": [
+      "box label for our 15 cm single lumen catheter please"
+    ],
+    "ai": {
+      "decision": "OK",
+      "rationale": "The request specifies a 15 cm single lumen catheter for the EU market in English, which uniquely maps to SKU CVC-7020-15-1L and a shelf pack level.",
+      "findings": []
+    }
+  }
+}

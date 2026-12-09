@@ -1,0 +1,29 @@
+{
+  "run_id": "20261208-085257-nogit-live-gemini-2.5-flash-phrase-STERILE_STEAM-fr",
+  "kind": "LIVE",
+  "provider": "gemini",
+  "model": "gemini-2.5-flash",
+  "called_at": "2026-12-08T08:52:57.459404+00:00",
+  "prompt_version": "phrase-draft-1",
+  "prompt_hash": "sha256:d7cb61a60377f71fae0937cc06b705ab9aebc7e8b7cf6e966a5ca2ea458d4359",
+  "raw_sha256": "sha256:a9824228af7a3c2d7ed2be2fe1ef4041f306e780698c783447c8eb8f24a9f12b",
+  "phrase_key": "STERILE_STEAM",
+  "language": "fr",
+  "grounding": [
+    "data/sources/eu-mdr-2017-745.json#Annex I 23.2"
+  ],
+  "current": null,
+  "check": {
+    "decision": "NEEDS_REVIEW",
+    "text": "Stérile. Stérilisé à la vapeur.",
+    "rationale": "Translated the English text following the approved sister pattern using the glossary term 'Stérile' and standard medical French terminology for steam sterilization.",
+    "source_quote": "",
+    "findings": [
+      {
+        "code": "NO_QUOTE",
+        "severity": "info",
+        "detail": "no source sentence quoted"
+      }
+    ]
+  }
+}

@@ -15,22 +15,17 @@ import pymupdf
 
 from labeltwin.authoring.render import Layout, pdf_to_png
 from labeltwin.authoring.slots import ProductionData, SlotPlan
-from labeltwin.authoring.symbols import Cell, all_cells, cell_rect, grid_rect, identify
-from labeltwin.authoring.symbols import symbol_pattern as expected_pattern
 from labeltwin.compiler.model import CompiledSet
 from labeltwin.domain.gs1 import GS1Error, parse_hri
 from labeltwin.domain.hashing import bytes_hash
 from labeltwin.verification.barcode import BarcodeNotFound, decode_gs1_datamatrix
+from labeltwin.verification.symbol_image import read_symbol
 
-VERIFIER_VERSION = (
-    "verify-0.3.0"  # 0.1.1 D-003; 0.2.0 symbol images (ADR-022); 0.3.0 header (ADR-026)
-)
+# 0.1.1 D-003; 0.2.0 symbol images (ADR-022); 0.3.0 header (ADR-026); 0.4.0 drawn symbols (ADR-038)
+VERIFIER_VERSION = "verify-0.4.0"
 Severity = Literal["blocking", "review", "info"]
 APPROVED = "APPROVED_FOR_DEMO"
 TOLERANCE = 2.0  # pt
-SYMBOL_DPI = 600  # symbol boxes are read at this resolution
-_SAMPLE_MARGIN = 0.7  # pt: read only the middle of each cell, away from its edges
-_DARK = 128  # mean grey below this = filled cell
 
 
 @dataclass(frozen=True)
@@ -186,7 +181,8 @@ def verify_label(
                     "SCHEMATIC_SYMBOL",
                     slot.element_key,
                     "info",
-                    f"symbol {slot.symbol_key} is a schematic placeholder, not licensed artwork",
+                    f"symbol {slot.symbol_key} is this project's own drawing; it has not been "
+                    "compared with the licensed standard",
                 )
             )
     for w in words:
@@ -252,22 +248,6 @@ def _check_header(
         )
 
 
-def read_symbol_pattern(page: pymupdf.Page, x0: float, top: float) -> frozenset[Cell]:
-    """Which cells of the symbol box at (x0, top) are filled, judged from rendered pixels."""
-    clip = pymupdf.Rect(*grid_rect(x0, top))
-    pix = page.get_pixmap(dpi=SYMBOL_DPI, clip=clip, colorspace=pymupdf.csGRAY, alpha=False)
-    scale = SYMBOL_DPI / 72
-    filled = set()
-    for cell in all_cells():
-        cx0, ctop, cx1, cbot = cell_rect(x0, top, cell, margin=_SAMPLE_MARGIN)
-        xs = range(max(0, int((cx0 - clip.x0) * scale)), min(pix.w, int((cx1 - clip.x0) * scale)))
-        ys = range(max(0, int((ctop - clip.y0) * scale)), min(pix.h, int((cbot - clip.y0) * scale)))
-        values = [pix.samples[y * pix.stride + x] for y in ys for x in xs]
-        if values and sum(values) / len(values) < _DARK:
-            filled.add(cell)
-    return frozenset(filled)
-
-
 def _check_symbols(
     pdf: bytes,
     plan: SlotPlan,
@@ -283,12 +263,12 @@ def _check_symbols(
         page = doc[0]
         for slot in symbols:
             placed = by_key.get(slot.element_key)
-            if placed is None or slot.symbol_key is None:
+            if placed is None or placed.symbol_bbox is None or slot.symbol_key is None:
                 continue  # already reported as a layout/text finding
-            seen = read_symbol_pattern(page, placed.bbox[0], placed.bbox[1])
-            if seen == expected_pattern(slot.symbol_key):
+            seen = read_symbol(page, slot.symbol_key, placed.symbol_bbox, known)
+            if seen.matches:
                 continue
-            looks_like = identify(seen, known)
+            looks_like = seen.looks_like
             findings.append(
                 Finding(
                     "SYMBOL_IMAGE_MISMATCH",
@@ -296,7 +276,7 @@ def _check_symbols(
                     "blocking",
                     f"the symbol picture is not {slot.symbol_key}"
                     + (f"; it looks like {looks_like}" if looks_like else "; not a known symbol")
-                    + " (caption checked separately)",
+                    + " (any text beside it is checked separately)",
                     slot.symbol_key,
                     looks_like,
                 )

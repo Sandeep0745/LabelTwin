@@ -1,0 +1,56 @@
+{
+  "options": [
+    {
+      "name": "Balanced Two-Column",
+      "reason": "Groups manufacturer, rep, and sterile info in the first column, and places regulatory, lot, and use-by details in the second column with the barcode in the bottom right.",
+      "columns": [
+        [
+          "MANUFACTURER_NAME",
+          "MANUFACTURER_ADDRESS",
+          "AUTHORISED_REP_NAME",
+          "AUTHORISED_REP_ADDRESS",
+          "STERILE_INDICATION",
+          "SINGLE_USE_STATEMENT",
+          "DO_NOT_REUSE_SYMBOL"
+        ],
+        [
+          "LOT_NUMBER",
+          "USE_BY_DATE",
+          "CE_MARK",
+          "CE_NOTIFIED_BODY_ID",
+          "MEDICAL_DEVICE_INDICATION"
+        ]
+      ],
+      "first_column_percent": 50,
+      "barcode": "bottom_right"
+    },
+    {
+      "name": "Compact Two-Column",
+      "reason": "Balances text density evenly across two columns and satisfies the bottom right barcode placement.",
+      "columns": [
+        [
+          "MANUFACTURER_NAME",
+          "MANUFACTURER_ADDRESS",
+          "STERILE_INDICATION",
+          "SINGLE_USE_STATEMENT",
+          "DO_NOT_REUSE_SYMBOL",
+          "LOT_NUMBER",
+          "USE_BY_DATE"
+        ],
+        [
+          "AUTHORISED_REP_NAME",
+          "AUTHORISED_REP_ADDRESS",
+          "CE_MARK",
+          "CE_NOTIFIED_BODY_ID",
+          "MEDICAL_DEVICE_INDICATION"
+        ]
+      ],
+      "first_column_percent": 55,
+      "barcode": "bottom_right"
+    }
+  ],
+  "ignored": [
+    "bring the lot number and use-by date closer"
+  ],
+  "abstain": false
+}

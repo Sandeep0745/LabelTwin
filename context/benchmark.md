@@ -417,3 +417,42 @@ output. Script: `scripts/measure_upload_ocr.py`.
 Limits: synthetic clean rasters, not real scans (skew, noise, glare); English model only, so DE
 and FR confirmation is low; symbols on scans stay UNKNOWN. OCR reduces manual review; it never
 replaces it.
+
+## 16. Development split on the redrawn artwork (run `20261207-nogit-20261122-dev-symbols`, 7 Dec)
+
+**Kind: DEV_SELF_TEST**, one SKU (`CVC-7020-15-1L`). ADR-038 redrew every symbol and packed them in
+rows (`render-0.3.0`, `verify-0.4.0`), so the held-out numbers in §10 and §14 describe earlier
+artwork. **The held-out split was NOT run again**, and those folders are untouched. "nogit": the
+run came from a copy without git history, so it names no commit.
+
+The T1 generator changed: WRONG_SYMBOL now swaps the picture (symbols that stand alone have no text
+left to swap), and a missing or stale symbol may be caught by `SYMBOL_IMAGE_MISMATCH` instead of
+`TEXT_MISSING_OR_ALTERED`. These faults are therefore not the same sample as in earlier runs.
+
+| Metric | Result |
+|---|---|
+| T1 faults blocked, for the expected reason | 64/64 |
+| of these, WRONG_SYMBOL (picture swapped) | 5/5 |
+| T1 correct labels wrongly blocked | 0/18 |
+| T2 new required elements found (one event) | 4/4 |
+
+Limits: one SKU, synthetic faults made by the project's own injector, and clean files. Symbols are
+compared with the project's own drawing, not with licensed artwork.
+
+## 17. Text size with the fixed layout search (8 Dec)
+
+**Kind: DEV_SELF_TEST**, no AI. All 32 labels of the synthetic family, planned with the four reviewed
+EU rules added (the complete EU label), each on the standard layout and on the layout found by the
+fixed search (ADR-039). All 32 search layouts passed the fixed checks and the verifier. Script:
+`scripts/measure_layouts.py`.
+
+| Labels | Standard layout | Fixed search |
+|---|---|---|
+| EU pouch, German (4) | 6.5 pt | 7.5 pt |
+| EU pouch, English (4) | 6.5 pt | 8 pt |
+| EU pouch, French (4) | 6.5 pt | 8 pt |
+| US pouch (4) | 10 pt (largest allowed) | 10 pt |
+| Shelf box, all markets (16) | 12 pt (largest allowed) | 12 pt |
+
+Limits: the pack sizes and the 6 pt minimum are illustrative project values; larger text is not proof
+that a person reads the label better; no model took part in this table (the one recorded model answer is in the CHANGELOG, not a benchmark).

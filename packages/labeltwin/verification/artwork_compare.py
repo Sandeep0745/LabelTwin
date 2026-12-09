@@ -105,6 +105,10 @@ class ComparisonReport:
     approved_overlay_png: bytes
     revised_overlay_png: bytes
     comparer_version: str = COMPARER_VERSION
+    # The pages without marks, for a before/after view; they travel separately like the overlays.
+    approved_page_png: bytes = b""
+    revised_page_png: bytes = b""
+    move_tolerance_mm: float = MOVE_TOLERANCE_MM
 
     @property
     def verdict(self) -> str:
@@ -123,7 +127,7 @@ class ComparisonReport:
             "revised_page_mm": list(self.revised_page_mm),
             "text_compared": self.text_compared,
             "layout_compared": self.layout_compared,
-            "move_tolerance_mm": MOVE_TOLERANCE_MM,
+            "move_tolerance_mm": self.move_tolerance_mm,
             "counts": {c: sum(x.category == c for x in self.changes) for c in _ORDER},
             "changes": [c.as_dict() for c in self.changes],
             "notes": [n.as_dict() for n in self.notes],
@@ -281,6 +285,9 @@ def compare_artwork(
         tuple(notes),
         _overlay(a, changes, "approved"),
         _overlay(b, changes, "revised"),
+        approved_page_png=_png(a.rgb),
+        revised_page_png=_png(b.rgb),
+        move_tolerance_mm=move_tolerance_mm,
     )
 
 
@@ -634,7 +641,10 @@ def _overlay(p: _Page, changes: Sequence[ArtworkChange], side: str) -> bytes:
         left, top, right, bottom = draw.textbbox((tx, ty), tag, font=font)
         draw.rectangle((left - 2, top - 1, right + 2, bottom + 1), fill=(255, 255, 255, 230))
         draw.text((tx, ty), tag, fill=(r, g, b, 255), font=font)
-    out = Image.alpha_composite(img, layer).convert("RGB")
+    return _png(Image.alpha_composite(img, layer).convert("RGB"))
+
+
+def _png(image: Image.Image) -> bytes:
     buf = io.BytesIO()
-    out.save(buf, format="PNG", optimize=False)
+    image.save(buf, format="PNG", optimize=False)
     return buf.getvalue()

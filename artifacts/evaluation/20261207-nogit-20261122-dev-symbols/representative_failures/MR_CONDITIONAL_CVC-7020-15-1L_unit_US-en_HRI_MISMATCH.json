@@ -1,0 +1,56 @@
+{
+  "B1": {
+    "flagged": true,
+    "reason": "text differs"
+  },
+  "F": {
+    "blocking_checks": [
+      "HRI_BARCODE_MISMATCH",
+      "TEXT_MISSING_OR_ALTERED"
+    ],
+    "findings": [
+      {
+        "actual": null,
+        "check_id": "SCHEMATIC_SYMBOL",
+        "element_key": "MR_CONDITIONAL_SYMBOL",
+        "expected": null,
+        "message": "symbol MR_CONDITIONAL is this project's own drawing; it has not been compared with the licensed standard",
+        "severity": "info"
+      },
+      {
+        "actual": "(01)00614141702015 (17)281130 (10)DEMO-LOT-999",
+        "check_id": "TEXT_MISSING_OR_ALTERED",
+        "element_key": "UDI_DI",
+        "expected": "(01)00614141702015(17)281130(10)DEMO-LOT-001",
+        "message": "label text does not match the required content in its position",
+        "severity": "blocking"
+      },
+      {
+        "actual": {
+          "01": "00614141702015",
+          "10": "DEMO-LOT-999",
+          "17": "281130"
+        },
+        "check_id": "HRI_BARCODE_MISMATCH",
+        "element_key": "UDI_DI",
+        "expected": {
+          "01": "00614141702015",
+          "10": "DEMO-LOT-001",
+          "17": "281130"
+        },
+        "message": "printed human-readable text differs from the barcode data",
+        "severity": "blocking"
+      }
+    ],
+    "verdict": "BLOCKED"
+  },
+  "case": "MR_CONDITIONAL:CVC-7020-15-1L:unit:US-en#HRI_MISMATCH",
+  "detail": "printed lot altered",
+  "expected_block": true,
+  "expected_checks": [
+    "HRI_BARCODE_MISMATCH"
+  ],
+  "fault_class": "HRI_MISMATCH",
+  "screenshot": "../screenshots/MR_CONDITIONAL_CVC-7020-15-1L_unit_US-en_HRI_MISMATCH.png",
+  "why_selected": "F detected (example for this fault class)"
+}

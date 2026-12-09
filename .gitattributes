@@ -14,3 +14,7 @@ artifacts/line_check/** -text
 docs/reviews/*-ORIGINAL.* -text
 # Independent challenge intakes: stored verbatim so their recorded SHA-256 keeps verifying (6 Dec).
 data/independent_challenge/piv-4200/** -text
+# Everyday requests by an outside writer: locked by SHA-256 (8 Dec).
+data/ai_corpus/everyday_v1.txt -text
+# Outside reader check: locked files and returned sheets keep their recorded SHA-256 (8 Dec).
+docs/independent-test/** -text

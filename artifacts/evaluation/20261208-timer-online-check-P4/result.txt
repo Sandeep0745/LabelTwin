@@ -1,0 +1,40 @@
+('watch-b20c037eb464', '2026-12-08 12:37:08.854437', 1) 2
+[
+ {
+  "source": "ecfr-21-801-18",
+  "online": "not asked",
+  "compared": []
+ },
+ {
+  "source": "ecfr-21-801",
+  "online": "asked: same text as of 2026-12-04",
+  "compared": [
+   {
+    "version": "2026-12-03-FETCHED.json",
+    "verdict": "NO_CITED_CHANGE"
+   },
+   {
+    "version": "2026-12-05-SIMULATED.json",
+    "verdict": "REVIEW_REQUIRED"
+   }
+  ]
+ },
+ {
+  "source": "eu-mdr-2017-745",
+  "online": "asked: same text as of 2026-11-09",
+  "compared": [
+   {
+    "version": "2026-01-01-FETCHED.json",
+    "verdict": "REVIEW_REQUIRED"
+   }
+  ]
+ },
+ {
+  "source": "fda-mr-guidance-2023",
+  "online": "not asked",
+  "compared": []
+ }
+]
+('alert-2830273a0590', 'ecfr-21-801', '2026-12-05-SIMULATED.json', 'SIMULATED', 'REVIEW_REQUIRED', '["801.109"]', '["US-RX-ONLY@1.0"]', 8, '2026-12-08 12:37:08.854437')
+('alert-96243e3e818b', 'eu-mdr-2017-745', '2026-01-01-FETCHED.json', 'PUBLIC_FETCHED', 'REVIEW_REQUIRED', '["Annex I 23.2"]', '["EU-AUTHORISED-REP@1.0", "EU-LOT-NUMBER@1.0", "EU-MD-INDICATION@1.0", "EU-MFR-NAME-ADDRESS@1.0", "EU-SINGLE-USE@1.0", "EU-STERILE-INDICATION@1.0", "EU-USE-BY-DATE@1.0"]', 24, '2026-12-08 12:37:08.854437')
+[(47, 'source-watch', 'SOURCES_CHECKED', None), (48, 'source-alert:alert-2830273a0590', 'SOURCE_ALERT_RAISED', None), (49, 'source-alert:alert-96243e3e818b', 'SOURCE_ALERT_RAISED', None)]

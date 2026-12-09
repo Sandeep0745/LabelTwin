@@ -1,0 +1,53 @@
+{
+  "run_id": "20261208-084819-nogit-live-gemini-2.5-flash-change-cp-8029b713c503afc4",
+  "kind": "LIVE",
+  "model": "gemini-2.5-flash",
+  "called_at": "2026-12-08T08:48:19.701640+00:00",
+  "prompt_version": "change-prompt-1",
+  "prompt_hash": "sha256:e1d0619ec38655aeaf3dc849c199c5a1ef827fd733d183aaf3714189534cfca2",
+  "raw_sha256": "sha256:bf61219da00efcd80ed743d4ad3dc3cc41f466502e7e304dda220bfec04ff40a",
+  "request": "A new manufacturer name needs to be used on all catheter labels. Please substitute the existing company name with NovaCare Medical Technologies Pvt. Ltd.",
+  "proposal": {
+    "decision": "PROPOSED",
+    "product_id": "CVC-7020",
+    "skus": [
+      "CVC-7020-15-1L",
+      "CVC-7020-15-3L",
+      "CVC-7020-20-1L",
+      "CVC-7020-20-3L"
+    ],
+    "skus_source": "AGREE",
+    "rows": [
+      {
+        "fact": "manufacturer_name",
+        "after": "NovaCare Medical Technologies Pvt. Ltd.",
+        "fixed": "NovaCare Medical Technologies Pvt. Ltd.",
+        "ai": "NovaCare Medical Technologies Pvt. Ltd.",
+        "source": "AGREE",
+        "before": {
+          "CVC-7020-15-1L": "Zenith Demo Medical Pvt. Ltd. (FICTIONAL)",
+          "CVC-7020-15-3L": "Zenith Demo Medical Pvt. Ltd. (FICTIONAL)",
+          "CVC-7020-20-1L": "Zenith Demo Medical Pvt. Ltd. (FICTIONAL)",
+          "CVC-7020-20-3L": "Zenith Demo Medical Pvt. Ltd. (FICTIONAL)"
+        }
+      }
+    ],
+    "change": {
+      "type": "facts",
+      "skus": "all",
+      "set": {
+        "manufacturer_name": "NovaCare Medical Technologies Pvt. Ltd."
+      }
+    },
+    "findings": [],
+    "ignored": [
+      "A new manufacturer name needs to be used on all catheter labels.",
+      "Please substitute the existing company name"
+    ],
+    "ai": {
+      "decision": "OK",
+      "rationale": "The sentence instructs to change the manufacturer name to NovaCare Medical Technologies Pvt. Ltd. for all catheter SKUs.",
+      "findings": []
+    }
+  }
+}

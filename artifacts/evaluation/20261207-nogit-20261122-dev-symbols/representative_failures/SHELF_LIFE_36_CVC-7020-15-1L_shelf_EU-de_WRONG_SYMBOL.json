@@ -1,0 +1,63 @@
+{
+  "B1": {
+    "flagged": true,
+    "reason": "text differs"
+  },
+  "F": {
+    "blocking_checks": [
+      "SYMBOL_IMAGE_MISMATCH"
+    ],
+    "findings": [
+      {
+        "actual": null,
+        "check_id": "SCHEMATIC_SYMBOL",
+        "element_key": "STERILE_INDICATION",
+        "expected": null,
+        "message": "symbol STERILE_EO is this project's own drawing; it has not been compared with the licensed standard",
+        "severity": "info"
+      },
+      {
+        "actual": null,
+        "check_id": "SCHEMATIC_SYMBOL",
+        "element_key": "DO_NOT_REUSE_SYMBOL",
+        "expected": null,
+        "message": "symbol DO_NOT_REUSE is this project's own drawing; it has not been compared with the licensed standard",
+        "severity": "info"
+      },
+      {
+        "actual": null,
+        "check_id": "SCHEMATIC_SYMBOL",
+        "element_key": "LOT_NUMBER",
+        "expected": null,
+        "message": "symbol LOT is this project's own drawing; it has not been compared with the licensed standard",
+        "severity": "info"
+      },
+      {
+        "actual": null,
+        "check_id": "SCHEMATIC_SYMBOL",
+        "element_key": "CE_MARK",
+        "expected": null,
+        "message": "symbol CE_MARK is this project's own drawing; it has not been compared with the licensed standard",
+        "severity": "info"
+      },
+      {
+        "actual": "DO_NOT_REUSE",
+        "check_id": "SYMBOL_IMAGE_MISMATCH",
+        "element_key": "CE_MARK",
+        "expected": "CE_MARK",
+        "message": "the symbol picture is not CE_MARK; it looks like DO_NOT_REUSE (any text beside it is checked separately)",
+        "severity": "blocking"
+      }
+    ],
+    "verdict": "BLOCKED"
+  },
+  "case": "SHELF_LIFE_36:CVC-7020-15-1L:shelf:EU-de#WRONG_SYMBOL",
+  "detail": "CE_MARK: CE_MARK -> DO_NOT_REUSE",
+  "expected_block": true,
+  "expected_checks": [
+    "SYMBOL_IMAGE_MISMATCH"
+  ],
+  "fault_class": "WRONG_SYMBOL",
+  "screenshot": "../screenshots/SHELF_LIFE_36_CVC-7020-15-1L_shelf_EU-de_WRONG_SYMBOL.png",
+  "why_selected": "F detected (example for this fault class)"
+}

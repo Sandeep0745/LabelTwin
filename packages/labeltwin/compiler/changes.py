@@ -6,7 +6,7 @@ invalid GTIN or a disallowed value is rejected, not simulated) and/or a new rule
 
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Discriminator, Field
+from pydantic import BaseModel, ConfigDict, Discriminator, Field, field_validator
 
 from labeltwin.domain.catalog import ProductFamily
 from labeltwin.domain.enums import PackLevel, SourceSystem
@@ -46,17 +46,43 @@ class RuleVersionChange(_Strict):
     remove_obligations: list[Annotated[str, Field(pattern=UPPER_KEY)]] = []
 
 
-class RuleAddChange(_Strict):
-    """ADR-023: add a reviewed rule from curated_rules/proposed/ (e.g. an accepted AI proposal).
-    `content_hash` pins the exact rule meaning the reviewer approved."""
+class ProposedRuleRef(_Strict):
+    """A rule file in curated_rules/proposed/. `content_hash` pins the exact rule meaning the
+    reviewer approved."""
 
-    type: Literal["rule_add"]
     rule_file: Annotated[str, Field(pattern=r"^[a-z0-9][a-z0-9-]{0,60}\.yaml$")]
     content_hash: Annotated[str, Field(pattern=r"^sha256:[0-9a-f]{64}$")]
 
 
+class RuleAddChange(ProposedRuleRef):
+    """ADR-023: add one reviewed rule (e.g. an accepted AI proposal)."""
+
+    type: Literal["rule_add"]
+
+
+class RulesAddChange(_Strict):
+    """ADR-038: add several reviewed rules in one change, so each label is redrawn, checked and
+    signed once. All of them apply or none does."""
+
+    type: Literal["rules_add"]
+    rules: Annotated[list[ProposedRuleRef], Field(min_length=2, max_length=20)]
+
+    @field_validator("rules")
+    @classmethod
+    def _no_repeats(cls, v: list[ProposedRuleRef]) -> list[ProposedRuleRef]:
+        files = [r.rule_file for r in v]
+        if len(files) != len(set(files)):
+            raise ValueError("the same rule file is listed twice")
+        return v
+
+
 ChangeSpec = Annotated[
-    FactsChange | PackGtinChange | ObservationsChange | RuleVersionChange | RuleAddChange,
+    FactsChange
+    | PackGtinChange
+    | ObservationsChange
+    | RuleVersionChange
+    | RuleAddChange
+    | RulesAddChange,
     Discriminator("type"),
 ]
 
@@ -140,24 +166,11 @@ def apply_change(
         return _revalidate(raw), rules
 
     if isinstance(change, RuleAddChange):
-        try:
-            rule = load_proposed_rule(change.rule_file)
-        except DatasetError as exc:
-            raise ChangeError(str(exc)) from exc
-        if rule.content_hash != change.content_hash:
-            raise ChangeError(
-                f"{change.rule_file} changed since it was reviewed: content hash "
-                f"{rule.content_hash} is not {change.content_hash}"
-            )
-        same = next((r for r in rules if r.id == rule.id), None)
-        if same is not None:
-            if same.content_hash == rule.content_hash:
-                return family, rules  # already in effect (e.g. released earlier): no change
-            raise ChangeError(f"rule {rule.id} already exists; use a rule_version change")
-        unknown = sorted(rule.facts_used() - set(family.all_vocabulary))
-        if unknown:
-            raise ChangeError(f"{rule.id} uses facts the product does not model: {unknown}")
-        return family, [*rules, rule]
+        return family, _add_proposed(family, rules, change)
+    if isinstance(change, RulesAddChange):
+        for ref in change.rules:
+            rules = _add_proposed(family, rules, ref)
+        return family, rules
 
     # Rule version change: replace the active version of the rule with a new version.
     old = next((r for r in rules if r.id == change.rule_id), None)
@@ -178,6 +191,27 @@ def apply_change(
     except ValueError as exc:
         raise ChangeError(f"the new rule version is invalid: {exc}") from exc
     return family, [new_rule if r is old else r for r in rules]
+
+
+def _add_proposed(family: ProductFamily, rules: list[Rule], ref: ProposedRuleRef) -> list[Rule]:
+    try:
+        rule = load_proposed_rule(ref.rule_file)
+    except DatasetError as exc:
+        raise ChangeError(str(exc)) from exc
+    if rule.content_hash != ref.content_hash:
+        raise ChangeError(
+            f"{ref.rule_file} changed since it was reviewed: content hash "
+            f"{rule.content_hash} is not {ref.content_hash}"
+        )
+    same = next((r for r in rules if r.id == rule.id), None)
+    if same is not None:
+        if same.content_hash == rule.content_hash:
+            return rules  # already in effect (e.g. released earlier): no change
+        raise ChangeError(f"rule {rule.id} already exists; use a rule_version change")
+    unknown = sorted(rule.facts_used() - set(family.all_vocabulary))
+    if unknown:
+        raise ChangeError(f"{rule.id} uses facts the product does not model: {unknown}")
+    return [*rules, rule]
 
 
 def _sku(raw: dict[str, Any], sku_id: str) -> dict[str, Any]:

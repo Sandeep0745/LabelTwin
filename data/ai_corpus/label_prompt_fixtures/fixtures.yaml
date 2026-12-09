@@ -57,7 +57,7 @@ fixtures:
       abstain: false
 
   - request: "French label for the 20 cm triple-lumen catheter, unit pack"
-    purpose: the model maps a description to a SKU the fixed reading cannot see (flagged AI only)
+    purpose: a description instead of a code; both readings find the SKU (ADR-041)
     answer:
       sku: CVC-7020-20-3L
       pack_level: unit

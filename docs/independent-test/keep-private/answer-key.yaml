@@ -1,0 +1,19 @@
+# ANSWER KEY: never send this folder to a tester.
+# Written by Claude (AI), 8 Dec 2026, at the project owner's request, before any of these labels was
+# put through the app's check. The mistakes are ones a person can see; they were not chosen by
+# whether the app finds them. Claude also helped to build the app, so this is NOT independent.
+# mistake: item = what is wrong; text = printed instead; symbol = picture printed instead;
+# gtin = product number printed and encoded instead; remove = not printed at all.
+labels:
+  - {id: L01, variant: "CVC-7020-20-1L:unit:EU-en", mistake: {item: LOT_NUMBER, text: DEMO-LOT-010}, why: "Wrong lot beside the LOT symbol"}
+  - {id: L02, variant: "CVC-7020-15-3L:shelf:US-en", mistake: null, why: "Correct label"}
+  - {id: L03, variant: "CVC-7020-20-3L:unit:EU-fr", mistake: {item: SINGLE_USE_STATEMENT, text: "À usage unique. Réutiliser."}, why: "Says 'Re-use' instead of 'Do not re-use'"}
+  - {id: L04, variant: "CVC-7020-15-1L:unit:US-en", mistake: {item: MR_UNSAFE_SYMBOL, symbol: MR_CONDITIONAL}, why: "MR Conditional picture on an MR Unsafe device"}
+  - {id: L05, variant: "CVC-7020-15-1L:shelf:EU-de", mistake: null, why: "Correct label"}
+  - {id: L06, variant: "CVC-7020-20-1L:shelf:EU-de", mistake: {item: USE_BY_DATE, text: "2029-11-30"}, why: "Use-by date one year too late"}
+  - {id: L07, variant: "CVC-7020-15-3L:unit:US-en", mistake: {item: DEVICE_IDENTIFICATION, text: "CentraLine Demo CVC · 7 Fr · 20 cm · 3-lumen · REF CVC7020-15-3L"}, why: "Wrong catheter length in the header"}
+  - {id: L08, variant: "CVC-7020-20-3L:unit:EU-en", mistake: null, why: "Correct label"}
+  - {id: L09, variant: "CVC-7020-20-3L:shelf:US-en", mistake: {item: UDI_DI, gtin: "10614141702036"}, why: "Product number of the 1-lumen box"}
+  - {id: L10, variant: "CVC-7020-15-3L:shelf:EU-fr", mistake: {item: STERILE_INDICATION, text: "Steril. Sterilisiert mit Ethylenoxid."}, why: "German text on a French label"}
+  - {id: L11, variant: "CVC-7020-15-1L:unit:EU-fr", mistake: null, why: "Correct label"}
+  - {id: L12, variant: "CVC-7020-20-1L:unit:US-en", mistake: {item: RX_STATEMENT, remove: true}, why: "Prescription statement missing"}

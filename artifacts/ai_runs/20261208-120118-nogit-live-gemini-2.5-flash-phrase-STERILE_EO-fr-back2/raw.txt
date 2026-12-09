@@ -1,0 +1,1 @@
+{"back_translation": "Sterile. Sterilized by means of ethylene oxide.", "notes": "", "abstain": false}

@@ -267,13 +267,26 @@ def test_supplied_lot_and_expiry_must_match_the_barcode(ds: Dataset) -> None:
 
 @pytest.mark.parametrize("other", ["DO_NOT_REUSE", None])
 def test_wrong_or_missing_symbol_picture_blocks(ds: Dataset, other: str | None) -> None:
-    """ADR-022 carried over: the caption is right, the picture is not."""
+    """ADR-022, ADR-038: the CE mark stands alone, so a wrong picture means it is not there."""
     lab = make(ds, "EU", "de")
     pdf = M.wrong_symbol_image(lab.pdf, lab.rendered.layout, "CE_MARK", other)
     report = run(ds, lab, pdf, **supplied(lab))
     assert report.verdict == "BLOCKED"
-    assert "SYMBOL_IMAGE_MISMATCH" in codes(report, "CE_MARK")
-    assert status(report, "CE_MARK") == "MISMATCH"
+    assert "SYMBOL_MISSING" in codes(report, "CE_MARK")
+    assert status(report, "CE_MARK") == "MISSING"
+
+
+def test_wrong_picture_before_the_right_lot_blocks(ds: Dataset) -> None:
+    """The lot itself is printed correctly; only the symbol before it is another one."""
+    lab = make(ds, "EU", "de")
+    pdf = M.wrong_symbol_image(lab.pdf, lab.rendered.layout, "LOT_NUMBER", "MEDICAL_DEVICE")
+    report = run(ds, lab, pdf, **supplied(lab))
+    assert report.verdict == "BLOCKED"
+    found = [f for f in report.findings if f.check_id == "SYMBOL_IMAGE_MISMATCH"]
+    assert [(f.element_key, f.expected, f.actual) for f in found] == [
+        ("LOT_NUMBER", "LOT", "MEDICAL_DEVICE")
+    ]
+    assert status(report, "LOT_NUMBER") == "MISMATCH"
 
 
 def test_removed_lot_caption_is_missing_although_the_lot_is_in_the_hri(ds: Dataset) -> None:

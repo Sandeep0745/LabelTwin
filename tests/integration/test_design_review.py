@@ -97,8 +97,8 @@ def test_unrenderable_alternative_keeps_original_available(env, monkeypatch):
     url = f"{PATH}/{proposal['proposal_id']}/designs"
     author = labels.author
 
-    def limited_space(ds, family, rules, ctx, on):
-        result = author(ds, family, rules, ctx, on)
+    def limited_space(ds, family, rules, ctx, on, layout=None):
+        result = author(ds, family, rules, ctx, on, layout)
         if family.sku(ctx.sku).prominent_headers:
             return replace(result, rendered=None, blocked_reason="Insufficient space")
         return result

@@ -1,0 +1,1 @@
+{"text": "Usage unique. Ne pas réutiliser.", "rationale": "Translated using the glossary terms 'usage unique' and 'réutiliser', altering the punctuation slightly from the previous version to ensure a compliant and distinct formulation.", "source_quote": "", "abstain": false}

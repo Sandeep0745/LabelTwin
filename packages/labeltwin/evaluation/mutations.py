@@ -15,9 +15,9 @@ from PIL import Image
 
 from labeltwin.authoring.barcode import render_gs1_datamatrix
 from labeltwin.authoring.render import Layout
-from labeltwin.authoring.symbols import cell_rect, grid_rect, symbol_pattern
 from labeltwin.compiler.changes import ChangeSpec, parse_change
 from labeltwin.domain.gs1 import parse_hri
+from labeltwin.verification.symbol_image import paint
 
 
 class Fault(StrEnum):
@@ -152,15 +152,14 @@ def damage_barcode(pdf: bytes, layout: Layout, fraction: float = 0.6) -> bytes:
 def wrong_symbol_image(
     pdf: bytes, layout: Layout, element_key: str, other_symbol: str | None
 ) -> bytes:
-    """Draw another symbol's pattern (or nothing, if None) in the element's symbol box. The
-    caption and every other text stays exactly as approved: only the picture is wrong."""
+    """Draw another symbol (or nothing, if None) where the element's symbol belongs. Every text
+    on the label stays exactly as approved: only the picture is wrong."""
     placed = next(p for p in layout.placed if p.element_key == element_key)
-    if placed.kind != "symbol":
+    if placed.symbol_bbox is None:
         raise ValueError(f"{element_key} is not a symbol element")
-    x0, top = placed.bbox[0], placed.bbox[1]
     with pymupdf.open(stream=pdf, filetype="pdf") as doc:
         page = doc[0]
-        page.draw_rect(pymupdf.Rect(*grid_rect(x0, top)), color=None, fill=(1, 1, 1))
-        for cell in sorted(symbol_pattern(other_symbol)) if other_symbol else []:
-            page.draw_rect(pymupdf.Rect(*cell_rect(x0, top, cell)), color=None, fill=(0, 0, 0))
+        page.draw_rect(pymupdf.Rect(*placed.symbol_bbox), color=None, fill=(1, 1, 1))
+        if other_symbol:
+            paint(page, other_symbol, placed.symbol_bbox)
         return _save(doc)

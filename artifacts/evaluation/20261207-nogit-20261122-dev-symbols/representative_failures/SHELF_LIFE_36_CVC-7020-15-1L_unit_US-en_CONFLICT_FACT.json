@@ -1,0 +1,39 @@
+{
+  "B1": {
+    "flagged": true,
+    "reason": "text differs"
+  },
+  "F": {
+    "blocking_checks": [
+      "UNRESOLVED_CONFLICT"
+    ],
+    "findings": [
+      {
+        "actual": null,
+        "check_id": "UNRESOLVED_CONFLICT",
+        "element_key": "length_cm",
+        "expected": null,
+        "message": "source systems disagree",
+        "severity": "blocking"
+      },
+      {
+        "actual": null,
+        "check_id": "SCHEMATIC_SYMBOL",
+        "element_key": "MR_UNSAFE_SYMBOL",
+        "expected": null,
+        "message": "symbol MR_UNSAFE is this project's own drawing; it has not been compared with the licensed standard",
+        "severity": "info"
+      }
+    ],
+    "verdict": "BLOCKED"
+  },
+  "case": "SHELF_LIFE_36:CVC-7020-15-1L:unit:US-en#CONFLICT_FACT",
+  "detail": "length_cm PLM 20 vs ERP 25",
+  "expected_block": true,
+  "expected_checks": [
+    "UNRESOLVED_CONFLICT"
+  ],
+  "fault_class": "CONFLICT_FACT",
+  "screenshot": "../screenshots/SHELF_LIFE_36_CVC-7020-15-1L_unit_US-en_CONFLICT_FACT.png",
+  "why_selected": "F detected (example for this fault class)"
+}

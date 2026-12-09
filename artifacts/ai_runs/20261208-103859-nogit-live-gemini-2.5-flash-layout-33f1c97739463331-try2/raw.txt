@@ -1,0 +1,32 @@
+{
+  "options": [
+    {
+      "name": "balanced-two-column-v2",
+      "reason": "Balances the elements between two columns to ensure text fits at the minimum font size and places the barcode at the bottom right.",
+      "columns": [
+        [
+          "MANUFACTURER_NAME",
+          "MANUFACTURER_ADDRESS",
+          "AUTHORISED_REP_NAME",
+          "AUTHORISED_REP_ADDRESS",
+          "STERILE_INDICATION",
+          "SINGLE_USE_STATEMENT"
+        ],
+        [
+          "DO_NOT_REUSE_SYMBOL",
+          "LOT_NUMBER",
+          "USE_BY_DATE",
+          "CE_MARK",
+          "CE_NOTIFIED_BODY_ID",
+          "MEDICAL_DEVICE_INDICATION"
+        ]
+      ],
+      "first_column_percent": 55,
+      "barcode": "bottom_right"
+    }
+  ],
+  "ignored": [
+    "moving the manufacturer info to the very bottom, and leave the CE mark near the top"
+  ],
+  "abstain": false
+}

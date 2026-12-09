@@ -1,0 +1,53 @@
+{
+  "run_id": "20261208-084736-nogit-live-gemini-2.5-flash-change-cp-e9e44990713a12cc",
+  "kind": "LIVE",
+  "model": "gemini-2.5-flash",
+  "called_at": "2026-12-08T08:47:36.815077+00:00",
+  "prompt_version": "change-prompt-1",
+  "prompt_hash": "sha256:7286517cd348132b42b1b1f885a80fc487fa6e6cdd5ac21c05910d03a869881b",
+  "raw_sha256": "sha256:594e1d83e02f30c04fd2b45acec2a0cea156cd711c55cc3df44f040b8fc51e1c",
+  "request": "Hey, just a heads-up, all our catheters are now MR Safe instead of MR Unsafe. Please update that across the range.",
+  "proposal": {
+    "decision": "PROPOSED",
+    "product_id": "CVC-7020",
+    "skus": [
+      "CVC-7020-15-1L",
+      "CVC-7020-15-3L",
+      "CVC-7020-20-1L",
+      "CVC-7020-20-3L"
+    ],
+    "skus_source": "AGREE",
+    "rows": [
+      {
+        "fact": "mri_safety",
+        "after": "MR Safe",
+        "fixed": "MR Safe",
+        "ai": "MR Safe",
+        "source": "AGREE",
+        "before": {
+          "CVC-7020-15-1L": "MR Unsafe",
+          "CVC-7020-15-3L": "MR Unsafe",
+          "CVC-7020-20-1L": "MR Unsafe",
+          "CVC-7020-20-3L": "MR Unsafe"
+        }
+      }
+    ],
+    "change": {
+      "type": "facts",
+      "skus": "all",
+      "set": {
+        "mri_safety": "MR Safe"
+      }
+    },
+    "findings": [],
+    "ignored": [
+      "Hey, just a heads-up",
+      "Please update that across the range"
+    ],
+    "ai": {
+      "decision": "OK",
+      "rationale": "The sentence updates the MRI safety status for all catheter SKUs of product CVC-7020 to MR Safe.",
+      "findings": []
+    }
+  }
+}

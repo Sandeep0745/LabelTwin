@@ -1,0 +1,29 @@
+{
+  "run_id": "20261208-085208-nogit-live-gemini-2.5-flash-phrase-STERILE_R-de",
+  "kind": "LIVE",
+  "provider": "gemini",
+  "model": "gemini-2.5-flash",
+  "called_at": "2026-12-08T08:52:08.387280+00:00",
+  "prompt_version": "phrase-draft-1",
+  "prompt_hash": "sha256:b70d4e65994c2548028cba1ffae75033bd337bf0f2b275314fce3ba347f0a43c",
+  "raw_sha256": "sha256:9463a99ac5baab17a5de4a4fb9671776d6db990f68328362e9f3cbac1fbd0e63",
+  "phrase_key": "STERILE_R",
+  "language": "de",
+  "grounding": [
+    "data/sources/eu-mdr-2017-745.json#Annex I 23.2"
+  ],
+  "current": null,
+  "check": {
+    "decision": "NEEDS_REVIEW",
+    "text": "Steril. Sterilisiert durch Bestrahlung.",
+    "rationale": "Translated 'Sterile. Sterilized using irradiation.' into German following the approved pattern and glossary terms ('Steril', 'Sterilisiert').",
+    "source_quote": "",
+    "findings": [
+      {
+        "code": "NO_QUOTE",
+        "severity": "info",
+        "detail": "no source sentence quoted"
+      }
+    ]
+  }
+}

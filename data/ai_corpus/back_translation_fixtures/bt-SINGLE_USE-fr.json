@@ -1,5 +1,5 @@
 {
-  "back_translation": "Single use. Do not reuse.",
-  "notes": "",
+  "back_translation": "Single use. Reuse.",
+  "notes": "Deliberately bad fixture: drops the negation to show the check.",
   "abstain": false
 }
