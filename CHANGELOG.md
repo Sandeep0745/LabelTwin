@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased — 2026-12-09 · Greek labels and change impact at 1,000 SKUs (scorecard phase 5, ADR-055)
+
+- **Greek (el) EU labels** through a market-extension overlay (`data/market_extensions/eu-el.yaml`,
+  `labeltwin.market_extension`). It adds the language for one run; the frozen family, answer keys and
+  evaluation numbers do not change.
+- The renderer keeps Bitstream Vera wherever Vera has every character, so Latin labels print exactly as
+  before, and uses Noto Sans (bundled, SIL Open Font License 1.1) otherwise. Text no bundled font can print
+  (for example Japanese) blocks the label instead of printing empty boxes.
+- The Greek wording was written by Claude and is DRAFT_PENDING_REVIEW, not linguist-validated: the verifier
+  reads every Greek word back exactly, and the only blocking findings are the two draft phrases.
+- **Scale benchmark** (`scripts/scale_benchmark.py`, `artifacts/scale/20261209-161326`): the family cloned up
+  to 250 times (1,000 SKUs, 8,000 labels). Affected labels are exactly N times the 1-copy count for four
+  change events; impact analysis takes about 13 s and 140 MB at 1,000 SKUs in one process.
+- Found at scale and fixed: SKU and observation lookups scanned the whole family (quadratic). They now use
+  an index built once on the frozen model.
+
 ## Unreleased — 2026-12-09 · Deck and README: new screens, Live Scanner, Change Forecast and photos
 
 - Slides 4 and 9 show the redesigned screens: Agent Run, Live Scanner with a simulated photo, the RA and QA

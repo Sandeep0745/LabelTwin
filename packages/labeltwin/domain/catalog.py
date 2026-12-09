@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, field_validator, model_validator
 
 from labeltwin.domain.enums import (
     FactResolution,
@@ -213,11 +213,28 @@ class ProductFamily(_Strict):
                     vocab[key].check(key, value)
         return self
 
+    # Built on first use (phase 5, ADR-055): a scan per lookup made a family of N SKUs cost N^2.
+    # The model is frozen, so an index can never go stale.
+    _sku_index: dict[str, SkuSpec] | None = PrivateAttr(default=None)
+    _obs_index: dict[tuple[str, str], list[Observation]] | None = PrivateAttr(default=None)
+
     def _observations(self, sku_id: str, revision: str) -> list[Observation]:
-        return [o for o in self.observations if o.sku == sku_id and o.revision == revision]
+        if self._obs_index is None:
+            index: dict[tuple[str, str], list[Observation]] = {}
+            for o in self.observations:
+                index.setdefault((o.sku, o.revision), []).append(o)
+            self._obs_index = index
+        return list(self._obs_index.get((sku_id, revision), []))
 
     def sku(self, sku_id: str) -> SkuSpec:
-        return next(s for s in self.skus if s.id == sku_id)
+        if self._sku_index is None:
+            self._sku_index = {}
+            for s in self.skus:
+                self._sku_index.setdefault(s.id, s)  # the first one, as the scan returned
+        try:
+            return self._sku_index[sku_id]
+        except KeyError:
+            raise StopIteration(sku_id) from None  # what next() raised before
 
     def snapshot(self, sku_id: str, revision: str) -> SnapshotSpec:
         return next(s for s in self.sku(sku_id).snapshots if s.revision == revision)

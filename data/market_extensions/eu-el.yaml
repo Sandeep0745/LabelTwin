@@ -1,0 +1,18 @@
+# Market extension: Greek (el) labels for the EU market (scorecard phase 5, ADR-055).
+#
+# An OVERLAY, applied by labeltwin.market_extension.with_extension: it adds the language to the EU
+# market, to the EU baseline label sets and to the phrase library for one run. The frozen family,
+# answer keys and evaluation results do not include it, so their numbers do not change.
+#
+# Greek wording written by Claude (AI) on 9 Dec 2026. NOT a qualified medical-device translation and
+# not linguist-validated: every text is DRAFT_PENDING_REVIEW until an RA approves it in the app,
+# and the release gate blocks draft wording. Greek is an official EU language; which member states
+# require it is a national matter and is not modelled.
+language: el
+market: EU
+script: Greek
+font: NotoSans  # packages/labeltwin/authoring/fonts, SIL Open Font License 1.1
+phrases:
+  SINGLE_USE: "Μόνο για μία χρήση. Μην επαναχρησιμοποιείτε."
+  STERILE_EO: "Αποστειρωμένο. Αποστειρώθηκε με οξείδιο του αιθυλενίου."
+  LOT_LABEL: "LOT"

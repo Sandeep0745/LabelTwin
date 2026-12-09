@@ -31,6 +31,9 @@ from labeltwin.domain.hashing import bytes_hash, content_hash
 RENDERER_VERSION = "render-0.4.0"
 MM = 72 / 25.4
 FONT, FONT_BOLD = "Vera", "VeraBd"  # Bitstream Vera, bundled with ReportLab (proposed ADR-016)
+# Phase 5 (ADR-055): for text Vera cannot draw (Greek, Cyrillic). SIL Open Font License 1.1.
+WIDE, WIDE_BOLD = "NotoSans", "NotoSansBd"
+FONT_DIR = Path(__file__).parent / "fonts"
 BARCODE_MM = {"unit": 18.0, "shelf": 24.0}
 BARCODE_CLEAR_MM = 2.0  # below the barcode in a column; its own quiet zone is in the image
 FOOTER_H = 6.0  # pt above the bottom margin, kept free for the footer line
@@ -49,7 +52,29 @@ def _register_fonts() -> None:
     base = Path(reportlab.__file__).parent / "fonts"
     pdfmetrics.registerFont(TTFont(FONT, str(base / "Vera.ttf")))
     pdfmetrics.registerFont(TTFont(FONT_BOLD, str(base / "VeraBd.ttf")))
+    pdfmetrics.registerFont(TTFont(WIDE, str(FONT_DIR / "NotoSans-Regular.ttf")))
+    pdfmetrics.registerFont(TTFont(WIDE_BOLD, str(FONT_DIR / "NotoSans-Bold.ttf")))
     _fonts_ready = True
+
+
+def _glyphs(name: str) -> dict[int, int]:
+    font: TTFont = pdfmetrics.getFont(name)  # type: ignore[assignment]
+    glyphs: dict[int, int] = font.face.charToGlyph
+    return glyphs
+
+
+def _face(text: str, bold: bool) -> str:
+    """Vera wherever it has every character, so Latin labels print exactly as before; otherwise
+    Noto Sans. A character neither font has blocks the label rather than printing an empty box."""
+    _register_fonts()
+    vera = _glyphs(FONT_BOLD if bold else FONT)
+    if all(ord(ch) in vera for ch in text if not ch.isspace()):
+        return FONT_BOLD if bold else FONT
+    noto = _glyphs(WIDE_BOLD if bold else WIDE)
+    missing = sorted({ch for ch in text if not ch.isspace() and ord(ch) not in noto})
+    if missing:
+        raise LayoutBlocked(f"no bundled font can print {''.join(missing)!r}")
+    return WIDE_BOLD if bold else WIDE
 
 
 class LayoutBlocked(Exception):
@@ -138,6 +163,9 @@ def layout_label(
     m = template.margin_mm * MM
     content_w = w - 2 * m
     text_slots = [s for s in plan.slots if s.kind != "barcode"]
+    for s in text_slots:  # before the shrink loop, which treats LayoutBlocked as "try smaller"
+        _face(s.text, False)
+        _face(s.text, True)
     barcode = next((s for s in plan.slots if s.kind == "barcode"), None)
     bc = BARCODE_MM.get(template.pack_level.value, 18.0) * MM if barcode else 0.0
     size = template.max_font_pt
@@ -176,8 +204,8 @@ ROW_FOLLOWERS = {"CE_NOTIFIED_BODY_ID": "CE_MARK"}
 def _look(s: Slot, size: float, emphasis: frozenset[str]) -> tuple[str, float]:
     """Font and size of one element: emphasised ones bold and larger, never smaller."""
     if s.element_key in emphasis:
-        return FONT_BOLD, size + EMPHASIS_PT
-    return FONT, size
+        return _face(s.text, True), size + EMPHASIS_PT
+    return _face(s.text, False), size
 
 
 def _indent(s: Slot) -> float:
@@ -294,7 +322,7 @@ def _stack(
             continue
         s = row[0]
         header = s.element_key == HEADER_KEY
-        font, text_size = (FONT_BOLD, size) if header else _look(s, size, emphasis)
+        font, text_size = (_face(s.text, True), size) if header else _look(s, size, emphasis)
         text_size = size + header_extra_pt if prominent and header else text_size
         lines = _wrap(s.text, font, text_size, width) or [""]
         block_h = len(lines) * text_size * 1.25
