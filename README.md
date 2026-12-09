@@ -45,6 +45,9 @@
 <sub>Pre-registered, held-out benchmark on one synthetic catheter family: 20 change events, 246 label files. Details and
 the one miss in <a href="#-measured-not-claimed">Measured, not claimed</a>.</sub>
 
+**For reviewers:** [docs/EVIDENCE.md](docs/EVIDENCE.md) lists every number with its file, who wrote the answer it is
+scored against, and the one weakness to know first. `uv run python scripts/verify_claims.py` re-checks them all offline.
+
 ## 🎯 The problem: you cannot search for what is not there
 
 One device family is printed as dozens of label variants: SKU × pack level × market × language. When a product fact

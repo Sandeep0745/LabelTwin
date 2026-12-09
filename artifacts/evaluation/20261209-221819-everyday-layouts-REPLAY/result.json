@@ -1,0 +1,880 @@
+{
+  "mode": "REPLAY",
+  "models": [
+    "gemini-2.5-flash"
+  ],
+  "new_calls": 0,
+  "prompt_version": "label-layout-4",
+  "max_tries": 3,
+  "label": "CVC-7020-15-1L:unit:EU-de",
+  "wishes_sha256": "87c2739f38d25f890987161400d95f887bd08637a0aa6754fead62e84e8413c3",
+  "total": 10,
+  "followed_by_standard_layout": 4,
+  "followed_by_fixed_search": 2,
+  "followed_by_ai_after_first_try": 0,
+  "followed_by_ai": 5,
+  "accepted_ai_layouts": 7,
+  "accepted_ai_layouts_that_fail_a_second_check": 0,
+  "wishes_without_a_model_answer": 3,
+  "note": "Wishes and 'what I should see' written by an outside student before the loop was built; the developer (an AI assistant) had read them before writing the code and the tests that score them.",
+  "rows": [
+    {
+      "id": "C1",
+      "wish": "Could we bring the lot number and use-by date closer, and place the barcode in the bottom right corner.",
+      "should_see": "Use-by date next to the lot number; barcode in the bottom right corner.",
+      "followed_standard": false,
+      "followed_search": false,
+      "followed_ai_first_try": false,
+      "followed_ai": false,
+      "model_answered": true,
+      "accepted_layouts": 1,
+      "accepted_layouts_that_fail_a_second_check": 0,
+      "text_pt": 7.0,
+      "tries": [
+        {
+          "no": 1,
+          "kind": "RECORDED",
+          "model": "gemini-2.5-flash",
+          "answer": "OK",
+          "detail": "",
+          "ignored": [],
+          "options": [
+            {
+              "name": "wish-optimized-2col",
+              "accepted": false,
+              "followed": false,
+              "layout": {
+                "columns": [
+                  [
+                    "MANUFACTURER_NAME",
+                    "MANUFACTURER_ADDRESS",
+                    "AUTHORISED_REP_NAME",
+                    "AUTHORISED_REP_ADDRESS",
+                    "STERILE_INDICATION",
+                    "SINGLE_USE_STATEMENT",
+                    "DO_NOT_REUSE_SYMBOL"
+                  ],
+                  [
+                    "LOT_NUMBER",
+                    "USE_BY_DATE",
+                    "CE_MARK",
+                    "CE_NOTIFIED_BODY_ID",
+                    "MEDICAL_DEVICE_INDICATION"
+                  ]
+                ],
+                "first_column_percent": 50,
+                "barcode": "bottom_right",
+                "emphasis": [
+                  "LOT_NUMBER",
+                  "USE_BY_DATE"
+                ]
+              },
+              "problems": [
+                {
+                  "code": "DOES_NOT_FIT",
+                  "detail": "content does not fit on unit-pouch-v1 at the minimum 6.0 pt; shrinking further is not allowed (FR-31); needs 203.0 pt of 183.9 pt at 6.0 pt"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "no": 2,
+          "kind": "RECORDED",
+          "model": "gemini-2.5-flash",
+          "answer": "OK",
+          "detail": "",
+          "ignored": [],
+          "options": [
+            {
+              "name": "wish-optimized-col-adjustment",
+              "accepted": false,
+              "followed": false,
+              "layout": {
+                "columns": [
+                  [
+                    "MANUFACTURER_NAME",
+                    "MANUFACTURER_ADDRESS",
+                    "AUTHORISED_REP_NAME",
+                    "AUTHORISED_REP_ADDRESS",
+                    "STERILE_INDICATION",
+                    "SINGLE_USE_STATEMENT",
+                    "DO_NOT_REUSE_SYMBOL"
+                  ],
+                  [
+                    "LOT_NUMBER",
+                    "USE_BY_DATE",
+                    "CE_MARK",
+                    "CE_NOTIFIED_BODY_ID",
+                    "MEDICAL_DEVICE_INDICATION"
+                  ]
+                ],
+                "first_column_percent": 50,
+                "barcode": "bottom_right",
+                "emphasis": [
+                  "LOT_NUMBER",
+                  "USE_BY_DATE"
+                ]
+              },
+              "problems": [
+                {
+                  "code": "DOES_NOT_FIT",
+                  "detail": "content does not fit on unit-pouch-v1 at the minimum 6.0 pt; shrinking further is not allowed (FR-31); needs 203.0 pt of 183.9 pt at 6.0 pt"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "no": 3,
+          "kind": "RECORDED",
+          "model": "gemini-2.5-flash",
+          "answer": "OK",
+          "detail": "",
+          "ignored": [
+            "bottom right corner"
+          ],
+          "options": [
+            {
+              "name": "wish-optimized-second-column-barcode",
+              "accepted": true,
+              "followed": false,
+              "layout": {
+                "columns": [
+                  [
+                    "MANUFACTURER_NAME",
+                    "MANUFACTURER_ADDRESS",
+                    "AUTHORISED_REP_NAME",
+                    "AUTHORISED_REP_ADDRESS",
+                    "STERILE_INDICATION",
+                    "SINGLE_USE_STATEMENT",
+                    "DO_NOT_REUSE_SYMBOL"
+                  ],
+                  [
+                    "LOT_NUMBER",
+                    "USE_BY_DATE",
+                    "CE_MARK",
+                    "CE_NOTIFIED_BODY_ID",
+                    "MEDICAL_DEVICE_INDICATION"
+                  ]
+                ],
+                "first_column_percent": 50,
+                "barcode": "second_column",
+                "emphasis": [
+                  "LOT_NUMBER",
+                  "USE_BY_DATE"
+                ]
+              },
+              "problems": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C2",
+      "wish": "I'd rather see two columns, instead of one long column that holds all the content.",
+      "should_see": "Two columns for the label content.",
+      "followed_standard": false,
+      "followed_search": true,
+      "followed_ai_first_try": false,
+      "followed_ai": true,
+      "model_answered": true,
+      "accepted_layouts": 1,
+      "accepted_layouts_that_fail_a_second_check": 0,
+      "text_pt": 7.5,
+      "tries": [
+        {
+          "no": 1,
+          "kind": "RECORDED",
+          "model": "gemini-2.5-flash",
+          "answer": "OK",
+          "detail": "",
+          "ignored": [],
+          "options": [
+            {
+              "name": "two_columns_balanced",
+              "accepted": false,
+              "followed": false,
+              "layout": {
+                "columns": [
+                  [
+                    "MANUFACTURER_NAME",
+                    "MANUFACTURER_ADDRESS",
+                    "AUTHORISED_REP_NAME",
+                    "AUTHORISED_REP_ADDRESS",
+                    "STERILE_INDICATION",
+                    "SINGLE_USE_STATEMENT"
+                  ],
+                  [
+                    "DO_NOT_REUSE_SYMBOL",
+                    "LOT_NUMBER",
+                    "USE_BY_DATE",
+                    "CE_MARK",
+                    "CE_NOTIFIED_BODY_ID",
+                    "MEDICAL_DEVICE_INDICATION"
+                  ]
+                ],
+                "first_column_percent": 50,
+                "barcode": "bottom_right"
+              },
+              "problems": [
+                {
+                  "code": "DOES_NOT_FIT",
+                  "detail": "content does not fit on unit-pouch-v1 at the minimum 6.0 pt; shrinking further is not allowed (FR-31); needs 186.1 pt of 183.9 pt at 6.0 pt"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "no": 2,
+          "kind": "RECORDED",
+          "model": "gemini-2.5-flash",
+          "answer": "OK",
+          "detail": "",
+          "ignored": [],
+          "options": [
+            {
+              "name": "two_columns_second_barcode",
+              "accepted": true,
+              "followed": true,
+              "layout": {
+                "columns": [
+                  [
+                    "MANUFACTURER_NAME",
+                    "MANUFACTURER_ADDRESS",
+                    "AUTHORISED_REP_NAME",
+                    "AUTHORISED_REP_ADDRESS",
+                    "STERILE_INDICATION",
+                    "SINGLE_USE_STATEMENT"
+                  ],
+                  [
+                    "DO_NOT_REUSE_SYMBOL",
+                    "LOT_NUMBER",
+                    "USE_BY_DATE",
+                    "CE_MARK",
+                    "CE_NOTIFIED_BODY_ID",
+                    "MEDICAL_DEVICE_INDICATION"
+                  ]
+                ],
+                "first_column_percent": 50,
+                "barcode": "second_column"
+              },
+              "problems": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C3",
+      "wish": "I'd suggest moving the manufacturer info to the very bottom, and leave the CE mark near the top.",
+      "should_see": "Manufacturer's name and address at the bottom; CE mark closer to the top.",
+      "followed_standard": false,
+      "followed_search": false,
+      "followed_ai_first_try": false,
+      "followed_ai": false,
+      "model_answered": true,
+      "accepted_layouts": 1,
+      "accepted_layouts_that_fail_a_second_check": 0,
+      "text_pt": 7.5,
+      "tries": [
+        {
+          "no": 1,
+          "kind": "RECORDED",
+          "model": "gemini-2.5-flash",
+          "answer": "OK",
+          "detail": "",
+          "ignored": [],
+          "options": [
+            {
+              "name": "manufacturer-at-bottom-ce-top",
+              "accepted": false,
+              "followed": false,
+              "layout": {
+                "columns": [
+                  [
+                    "CE_MARK",
+                    "CE_NOTIFIED_BODY_ID",
+                    "AUTHORISED_REP_NAME",
+                    "AUTHORISED_REP_ADDRESS",
+                    "STERILE_INDICATION",
+                    "SINGLE_USE_STATEMENT",
+                    "DO_NOT_REUSE_SYMBOL",
+                    "LOT_NUMBER",
+                    "USE_BY_DATE",
+                    "MEDICAL_DEVICE_INDICATION"
+                  ],
+                  [
+                    "MANUFACTURER_NAME",
+                    "MANUFACTURER_ADDRESS"
+                  ]
+                ],
+                "first_column_percent": 60,
+                "barcode": "bottom_right",
+                "bottom": [
+                  "MANUFACTURER_NAME",
+                  "MANUFACTURER_ADDRESS"
+                ]
+              },
+              "problems": [
+                {
+                  "code": "DOES_NOT_FIT",
+                  "detail": "content does not fit on unit-pouch-v1 at the minimum 6.0 pt; shrinking further is not allowed (FR-31); needs 186.3 pt of 183.9 pt at 6.0 pt"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "no": 2,
+          "kind": "RECORDED",
+          "model": "gemini-2.5-flash",
+          "answer": "OK",
+          "detail": "",
+          "ignored": [],
+          "options": [
+            {
+              "name": "manufacturer-at-bottom-ce-top-fit",
+              "accepted": true,
+              "followed": false,
+              "layout": {
+                "columns": [
+                  [
+                    "CE_MARK",
+                    "CE_NOTIFIED_BODY_ID",
+                    "AUTHORISED_REP_NAME",
+                    "AUTHORISED_REP_ADDRESS",
+                    "STERILE_INDICATION",
+                    "SINGLE_USE_STATEMENT",
+                    "DO_NOT_REUSE_SYMBOL",
+                    "LOT_NUMBER",
+                    "USE_BY_DATE",
+                    "MEDICAL_DEVICE_INDICATION"
+                  ],
+                  [
+                    "MANUFACTURER_NAME",
+                    "MANUFACTURER_ADDRESS"
+                  ]
+                ],
+                "first_column_percent": 60,
+                "barcode": "second_column",
+                "bottom": [
+                  "MANUFACTURER_NAME",
+                  "MANUFACTURER_ADDRESS"
+                ]
+              },
+              "problems": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C4",
+      "wish": "Could we move the barcode to the left side, preferably bottom left corner.",
+      "should_see": "Barcode at the bottom left corner.",
+      "followed_standard": true,
+      "followed_search": false,
+      "followed_ai_first_try": false,
+      "followed_ai": true,
+      "model_answered": true,
+      "accepted_layouts": 1,
+      "accepted_layouts_that_fail_a_second_check": 0,
+      "text_pt": 6.5,
+      "tries": [
+        {
+          "no": 1,
+          "kind": "RECORDED",
+          "model": "gemini-2.5-flash",
+          "answer": "OK",
+          "detail": "",
+          "ignored": [],
+          "options": [
+            {
+              "name": "bottom_left_barcode",
+              "accepted": false,
+              "followed": false,
+              "layout": {
+                "columns": [
+                  [
+                    "MANUFACTURER_NAME",
+                    "MANUFACTURER_ADDRESS",
+                    "AUTHORISED_REP_NAME",
+                    "AUTHORISED_REP_ADDRESS",
+                    "STERILE_INDICATION",
+                    "SINGLE_USE_STATEMENT",
+                    "DO_NOT_REUSE_SYMBOL"
+                  ],
+                  [
+                    "LOT_NUMBER",
+                    "USE_BY_DATE",
+                    "CE_MARK",
+                    "CE_NOTIFIED_BODY_ID",
+                    "MEDICAL_DEVICE_INDICATION"
+                  ]
+                ],
+                "first_column_percent": 50,
+                "barcode": "bottom_left"
+              },
+              "problems": [
+                {
+                  "code": "DOES_NOT_FIT",
+                  "detail": "content does not fit on unit-pouch-v1 at the minimum 6.0 pt; shrinking further is not allowed (FR-31); needs 203.0 pt of 183.9 pt at 6.0 pt"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "no": 2,
+          "kind": "RECORDED",
+          "model": "gemini-2.5-flash",
+          "answer": "OK",
+          "detail": "",
+          "ignored": [],
+          "options": [
+            {
+              "name": "bottom_left_barcode_balanced",
+              "accepted": true,
+              "followed": true,
+              "layout": {
+                "columns": [
+                  [
+                    "MANUFACTURER_NAME",
+                    "MANUFACTURER_ADDRESS",
+                    "STERILE_INDICATION",
+                    "SINGLE_USE_STATEMENT",
+                    "DO_NOT_REUSE_SYMBOL",
+                    "MEDICAL_DEVICE_INDICATION"
+                  ],
+                  [
+                    "AUTHORISED_REP_NAME",
+                    "AUTHORISED_REP_ADDRESS",
+                    "LOT_NUMBER",
+                    "USE_BY_DATE",
+                    "CE_MARK",
+                    "CE_NOTIFIED_BODY_ID"
+                  ]
+                ],
+                "first_column_percent": 50,
+                "barcode": "bottom_left"
+              },
+              "problems": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C5",
+      "wish": "Could the single use warning and the do not re-use symbol be shown together? They go together.",
+      "should_see": "Single use only warning text and do not re-use symbol placed adjacent to each other.",
+      "followed_standard": true,
+      "followed_search": false,
+      "followed_ai_first_try": false,
+      "followed_ai": true,
+      "model_answered": true,
+      "accepted_layouts": 1,
+      "accepted_layouts_that_fail_a_second_check": 0,
+      "text_pt": 7.0,
+      "tries": [
+        {
+          "no": 1,
+          "kind": "RECORDED",
+          "model": "gemini-2.5-flash",
+          "answer": "OK",
+          "detail": "",
+          "ignored": [],
+          "options": [
+            {
+              "name": "single_use_grouped",
+              "accepted": false,
+              "followed": false,
+              "layout": {
+                "columns": [
+                  [
+                    "MANUFACTURER_NAME",
+                    "MANUFACTURER_ADDRESS",
+                    "AUTHORISED_REP_NAME",
+                    "AUTHORISED_REP_ADDRESS",
+                    "STERILE_INDICATION",
+                    "MEDICAL_DEVICE_INDICATION"
+                  ],
+                  [
+                    "SINGLE_USE_STATEMENT",
+                    "DO_NOT_REUSE_SYMBOL",
+                    "LOT_NUMBER",
+                    "USE_BY_DATE",
+                    "CE_MARK",
+                    "CE_NOTIFIED_BODY_ID"
+                  ]
+                ],
+                "first_column_percent": 50,
+                "barcode": "bottom_right"
+              },
+              "problems": [
+                {
+                  "code": "DOES_NOT_FIT",
+                  "detail": "content does not fit on unit-pouch-v1 at the minimum 6.0 pt; shrinking further is not allowed (FR-31); needs 185.3 pt of 183.9 pt at 6.0 pt"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "no": 2,
+          "kind": "RECORDED",
+          "model": "gemini-2.5-flash",
+          "answer": "OK",
+          "detail": "",
+          "ignored": [],
+          "options": [
+            {
+              "name": "single_use_grouped_fitting",
+              "accepted": true,
+              "followed": true,
+              "layout": {
+                "columns": [
+                  [
+                    "MANUFACTURER_NAME",
+                    "MANUFACTURER_ADDRESS",
+                    "AUTHORISED_REP_NAME",
+                    "AUTHORISED_REP_ADDRESS",
+                    "STERILE_INDICATION",
+                    "MEDICAL_DEVICE_INDICATION"
+                  ],
+                  [
+                    "SINGLE_USE_STATEMENT",
+                    "DO_NOT_REUSE_SYMBOL",
+                    "LOT_NUMBER",
+                    "USE_BY_DATE",
+                    "CE_MARK",
+                    "CE_NOTIFIED_BODY_ID"
+                  ]
+                ],
+                "first_column_percent": 50,
+                "barcode": "second_column"
+              },
+              "problems": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C6",
+      "wish": "The word sterile should be easier to identify, maybe by making its font larger than the other text.",
+      "should_see": "The word sterile in a larger font size.",
+      "followed_standard": false,
+      "followed_search": false,
+      "followed_ai_first_try": false,
+      "followed_ai": true,
+      "model_answered": true,
+      "accepted_layouts": 1,
+      "accepted_layouts_that_fail_a_second_check": 0,
+      "text_pt": 7.0,
+      "tries": [
+        {
+          "no": 1,
+          "kind": "RECORDED",
+          "model": "gemini-2.5-flash",
+          "answer": "OK",
+          "detail": "",
+          "ignored": [],
+          "options": [
+            {
+              "name": "sterile-emphasis-two-col",
+              "accepted": false,
+              "followed": false,
+              "layout": {
+                "columns": [
+                  [
+                    "MANUFACTURER_NAME",
+                    "MANUFACTURER_ADDRESS",
+                    "AUTHORISED_REP_NAME",
+                    "AUTHORISED_REP_ADDRESS",
+                    "SINGLE_USE_STATEMENT",
+                    "DO_NOT_REUSE_SYMBOL"
+                  ],
+                  [
+                    "STERILE_INDICATION",
+                    "LOT_NUMBER",
+                    "USE_BY_DATE",
+                    "CE_MARK",
+                    "CE_NOTIFIED_BODY_ID",
+                    "MEDICAL_DEVICE_INDICATION"
+                  ]
+                ],
+                "first_column_percent": 50,
+                "barcode": "bottom_right",
+                "emphasis": [
+                  "STERILE_INDICATION"
+                ]
+              },
+              "problems": [
+                {
+                  "code": "DOES_NOT_FIT",
+                  "detail": "content does not fit on unit-pouch-v1 at the minimum 6.0 pt; shrinking further is not allowed (FR-31); needs 185.3 pt of 183.9 pt at 6.0 pt"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "no": 2,
+          "kind": "RECORDED",
+          "model": "gemini-2.5-flash",
+          "answer": "OK",
+          "detail": "",
+          "ignored": [],
+          "options": [
+            {
+              "name": "sterile-emphasis-two-col-adjusted",
+              "accepted": true,
+              "followed": true,
+              "layout": {
+                "columns": [
+                  [
+                    "MANUFACTURER_NAME",
+                    "MANUFACTURER_ADDRESS",
+                    "AUTHORISED_REP_NAME",
+                    "AUTHORISED_REP_ADDRESS",
+                    "SINGLE_USE_STATEMENT",
+                    "DO_NOT_REUSE_SYMBOL"
+                  ],
+                  [
+                    "STERILE_INDICATION",
+                    "LOT_NUMBER",
+                    "USE_BY_DATE",
+                    "CE_MARK",
+                    "CE_NOTIFIED_BODY_ID",
+                    "MEDICAL_DEVICE_INDICATION"
+                  ]
+                ],
+                "first_column_percent": 40,
+                "barcode": "second_column",
+                "emphasis": [
+                  "STERILE_INDICATION"
+                ]
+              },
+              "problems": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C7",
+      "wish": "It would be preferable to have the European representative name and address details in one place, not split up.",
+      "should_see": "European representative's name and address kept in a single block.",
+      "followed_standard": true,
+      "followed_search": true,
+      "followed_ai_first_try": false,
+      "followed_ai": true,
+      "model_answered": true,
+      "accepted_layouts": 1,
+      "accepted_layouts_that_fail_a_second_check": 0,
+      "text_pt": 7.0,
+      "tries": [
+        {
+          "no": 1,
+          "kind": "RECORDED",
+          "model": "gemini-2.5-flash",
+          "answer": "OK",
+          "detail": "",
+          "ignored": [],
+          "options": [
+            {
+              "name": "rep_together",
+              "accepted": false,
+              "followed": false,
+              "layout": {
+                "columns": [
+                  [
+                    "MANUFACTURER_NAME",
+                    "MANUFACTURER_ADDRESS",
+                    "AUTHORISED_REP_NAME",
+                    "AUTHORISED_REP_ADDRESS",
+                    "STERILE_INDICATION",
+                    "SINGLE_USE_STATEMENT",
+                    "DO_NOT_REUSE_SYMBOL"
+                  ],
+                  [
+                    "MEDICAL_DEVICE_INDICATION",
+                    "CE_MARK",
+                    "CE_NOTIFIED_BODY_ID",
+                    "USE_BY_DATE",
+                    "LOT_NUMBER"
+                  ]
+                ],
+                "first_column_percent": 55,
+                "barcode": "bottom_right"
+              },
+              "problems": [
+                {
+                  "code": "DOES_NOT_FIT",
+                  "detail": "content does not fit on unit-pouch-v1 at the minimum 6.0 pt; shrinking further is not allowed (FR-31); needs 195.5 pt of 183.9 pt at 6.0 pt"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "no": 2,
+          "kind": "RECORDED",
+          "model": "gemini-2.5-flash",
+          "answer": "OK",
+          "detail": "",
+          "ignored": [],
+          "options": [
+            {
+              "name": "rep_together_fitting",
+              "accepted": false,
+              "followed": false,
+              "layout": {
+                "columns": [
+                  [
+                    "MANUFACTURER_NAME",
+                    "MANUFACTURER_ADDRESS",
+                    "AUTHORISED_REP_NAME",
+                    "AUTHORISED_REP_ADDRESS",
+                    "STERILE_INDICATION",
+                    "SINGLE_USE_STATEMENT",
+                    "DO_NOT_REUSE_SYMBOL"
+                  ],
+                  [
+                    "MEDICAL_DEVICE_INDICATION",
+                    "CE_MARK",
+                    "CE_NOTIFIED_BODY_ID",
+                    "USE_BY_DATE",
+                    "LOT_NUMBER"
+                  ]
+                ],
+                "first_column_percent": 50,
+                "barcode": "bottom_right"
+              },
+              "problems": [
+                {
+                  "code": "DOES_NOT_FIT",
+                  "detail": "content does not fit on unit-pouch-v1 at the minimum 6.0 pt; shrinking further is not allowed (FR-31); needs 203.0 pt of 183.9 pt at 6.0 pt"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "no": 3,
+          "kind": "RECORDED",
+          "model": "gemini-2.5-flash",
+          "answer": "OK",
+          "detail": "",
+          "ignored": [],
+          "options": [
+            {
+              "name": "rep_together_second_column_barcode",
+              "accepted": true,
+              "followed": true,
+              "layout": {
+                "columns": [
+                  [
+                    "MANUFACTURER_NAME",
+                    "MANUFACTURER_ADDRESS",
+                    "AUTHORISED_REP_NAME",
+                    "AUTHORISED_REP_ADDRESS",
+                    "STERILE_INDICATION",
+                    "SINGLE_USE_STATEMENT",
+                    "DO_NOT_REUSE_SYMBOL"
+                  ],
+                  [
+                    "MEDICAL_DEVICE_INDICATION",
+                    "CE_MARK",
+                    "CE_NOTIFIED_BODY_ID",
+                    "USE_BY_DATE",
+                    "LOT_NUMBER"
+                  ]
+                ],
+                "first_column_percent": 50,
+                "barcode": "second_column"
+              },
+              "problems": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C8",
+      "wish": "I would like to reserve a portion on the right column for the barcode and leave the remaining space on the left column for all the other content.",
+      "should_see": "Barcode placed on the right column and the other label content on the left column.",
+      "followed_standard": false,
+      "followed_search": false,
+      "followed_ai_first_try": false,
+      "followed_ai": false,
+      "model_answered": false,
+      "accepted_layouts": 0,
+      "accepted_layouts_that_fail_a_second_check": 0,
+      "text_pt": null,
+      "tries": [
+        {
+          "no": 1,
+          "kind": "NULL",
+          "model": null,
+          "answer": "ABSTAINED",
+          "detail": "AI requests are off or the model was unavailable, and there is no recorded answer or hand-written fixture for this wish on this label",
+          "ignored": [],
+          "options": []
+        }
+      ]
+    },
+    {
+      "id": "C9",
+      "wish": "I want to see the medical device symbol and the CE mark together, near the bottom of the label.",
+      "should_see": "The medical device symbol and the CE mark placed beside each other near the bottom of the label.",
+      "followed_standard": true,
+      "followed_search": false,
+      "followed_ai_first_try": false,
+      "followed_ai": false,
+      "model_answered": false,
+      "accepted_layouts": 0,
+      "accepted_layouts_that_fail_a_second_check": 0,
+      "text_pt": null,
+      "tries": [
+        {
+          "no": 1,
+          "kind": "NULL",
+          "model": null,
+          "answer": "ABSTAINED",
+          "detail": "AI requests are off or the model was unavailable, and there is no recorded answer or hand-written fixture for this wish on this label",
+          "ignored": [],
+          "options": []
+        }
+      ]
+    },
+    {
+      "id": "C10",
+      "wish": "Could you please place the manufacturer's name and address first after the product name, then follow with the sterile info and the rest of the label content.",
+      "should_see": "Manufacturer's name and address following the product name; then sterile info and the rest of the label content.",
+      "followed_standard": false,
+      "followed_search": false,
+      "followed_ai_first_try": false,
+      "followed_ai": false,
+      "model_answered": false,
+      "accepted_layouts": 0,
+      "accepted_layouts_that_fail_a_second_check": 0,
+      "text_pt": null,
+      "tries": [
+        {
+          "no": 1,
+          "kind": "NULL",
+          "model": null,
+          "answer": "ABSTAINED",
+          "detail": "AI requests are off or the model was unavailable, and there is no recorded answer or hand-written fixture for this wish on this label",
+          "ignored": [],
+          "options": []
+        }
+      ]
+    }
+  ]
+}

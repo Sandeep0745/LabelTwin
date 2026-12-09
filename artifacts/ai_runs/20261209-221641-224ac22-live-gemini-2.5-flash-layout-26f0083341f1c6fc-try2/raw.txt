@@ -1,0 +1,32 @@
+{
+  "options": [
+    {
+      "name": "single_use_grouped_fitting",
+      "reason": "Groups the single use statement and do not re-use symbol together as requested, using a fitting column percentage and barcode placement that passed the space checks.",
+      "columns": [
+        [
+          "MANUFACTURER_NAME",
+          "MANUFACTURER_ADDRESS",
+          "AUTHORISED_REP_NAME",
+          "AUTHORISED_REP_ADDRESS",
+          "STERILE_INDICATION",
+          "MEDICAL_DEVICE_INDICATION"
+        ],
+        [
+          "SINGLE_USE_STATEMENT",
+          "DO_NOT_REUSE_SYMBOL",
+          "LOT_NUMBER",
+          "USE_BY_DATE",
+          "CE_MARK",
+          "CE_NOTIFIED_BODY_ID"
+        ]
+      ],
+      "first_column_percent": 50,
+      "barcode": "second_column",
+      "emphasis": [],
+      "bottom": []
+    }
+  ],
+  "ignored": [],
+  "abstain": false
+}

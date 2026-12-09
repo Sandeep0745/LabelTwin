@@ -29,10 +29,18 @@ This is a self-estimate. The case study gives no weights and the judges may scor
 | 7 | Traceability and auditability | 9.5 | 9.5 |
 | | **Total** | **54.5 / 70 = 78%** | **58.5 / 70 = 84%** |
 
-**Current self-estimate (10 Dec 2026): about 89 / 100.** It covers the eight improvement phases, the
-outside regulatory-affairs review and the completed Timing Study v2 (see `CHANGELOG.md`). It is an
-estimate on the 100-point judging scale made with the AI assistant, not a judge's score, and it replaces
-the 8 Dec figure on this sheet. On 8 Dec all checks except D2 had passed: criterion 3 = 7.5, criterion 4 = 8.5.
+**Now (10 Dec; by this sheet's rules): 57.5 / 70 = 82%.** Unchanged since 8 Dec, because the one open check (D2)
+has not passed yet and the rules let only pre-registered checks add points.
+
+**Correction (10 Dec):** for a few hours this line read "about 89 / 100". That was an informal estimate of how a
+generous judge might score the project, made with the AI assistant; it was not produced by this sheet and is
+withdrawn here. An outside strict review put the project at 75; the same review called 85-89 defensible only on a
+generous reading. The team's own figure is the one this sheet computes.
+
+**D2 re-run (10 Dec, prompt label-layout-4):** 7 of the 10 wishes answered by live gemini-2.5-flash before the
+approved call budget ran out: 5 followed (C2, C4, C5, C6, C7), 2 not (C1, C3); C8, C9, C10 not yet answered. D2 needs
+8 of 10, so it can pass only if all three remaining wishes are followed
+(`artifacts/evaluation/20261209-221819-everyday-layouts-REPLAY`).
 
 Criteria 1, 4, 5, 6 and 7 keep their earlier scores, because nothing in them got worse. Criteria 2
 and 3 rose by 0.5 each for the EU label and layout work of 7-8 Dec.
@@ -61,3 +69,14 @@ and 3 rose by 0.5 each for the EU label and layout work of 7-8 Dec.
 - Fixed 8 Dec: the README's two test counts disagreed; both now say 933.
 - Fixed 8 Dec: the Impact Workspace said "Human review: not required" for the radiation change, although
   an RA must approve the wording and the labels.
+
+## Checks registered on 10 Dec 2026 (points fixed now, before the work)
+
+These come from the outside regulatory review and the outside strict judging of 9-10 Dec. Each is PASS or NOT YET,
+as above. They can add at most 2.0 points (to 59.5 / 70 = 85%) on top of D2.
+
+| ID | Check (all of it must be true) | Criterion | Points | Status |
+|---|---|---|---|---|
+| V1 | An outside person who did not build the rules, did not review the code and did not run the app first writes the expected impact of at least 10 change events by hand; the frozen key and that person agree on at least 90% of affected labels, and every disagreement is published | 6 | +1.0 | NOT YET (the second-family challenge's preparer had reviewed the project before, so it does not qualify) |
+| V2 | The outside RA reviewer reads `docs/reviews/2026-12-10-raghav-sharma-ra-review-response.md` and confirms or corrects each change in writing, with a date | 2 | +0.5 | NOT YET |
+| V3 | Timing Study v2 evidence completed: facilitator named with role, and the original session sheets (paper or typed originals) added | 6 | +0.5 | NOT YET |

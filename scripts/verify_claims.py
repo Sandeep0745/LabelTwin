@@ -1,0 +1,209 @@
+# ruff: noqa: E501  (report strings)
+"""Re-check every headline number from the committed result files. No network, no AI, no database.
+
+Usage:  uv run python scripts/verify_claims.py      # prints one line per claim; exit 1 if any differs
+
+Each claim states its value as published (README, deck, docs/EVIDENCE.md), the file it comes from, and how
+independent it is. The script reads the file and recomputes the value; it does not re-run the experiments
+(their commands are listed in docs/EVIDENCE.md). A judge can run this in a fresh checkout in seconds.
+"""
+
+import csv
+import hashlib
+import json
+import sys
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+HELDOUT = ROOT / "artifacts/evaluation/20261122-ccbe61b-20261122-heldout"
+
+
+def load(rel: str | Path) -> Any:
+    return json.loads((ROOT / rel).read_text(encoding="utf-8"))
+
+
+def frac(node: dict[str, Any]) -> str:
+    return f"{node['x']}/{node['n']}"
+
+
+def manifest_ok(folder: Path) -> str:
+    """Every file listed in manifest.sha256 still has its recorded hash."""
+    bad = []
+    for line in (folder / "manifest.sha256").read_text(encoding="utf-8").splitlines():
+        digest, name = line.split(maxsplit=1)
+        actual = "sha256:" + hashlib.sha256((folder / name.strip()).read_bytes()).hexdigest()
+        if actual != digest:
+            bad.append(name.strip())
+    return "intact" if not bad else f"CHANGED: {', '.join(bad)}"
+
+
+def heldout(metric: str, table: str = "T2") -> Callable[[], str]:
+    return lambda: frac(load(HELDOUT / "ci_summary.json")[table][metric])
+
+
+def readers() -> str:
+    r = load("docs/independent-test/results/20261209-081912/results.json")
+    found = sum(int(t["counts"]["found"]) for t in r["testers"])
+    total = sum(int(t["counts"]["mistakes"]) for t in r["testers"])
+    return f"{found}/{total}"
+
+
+def app_on_reader_set() -> str:
+    a = load("docs/independent-test/results/20261209-081912/results.json")["app_counts"]
+    return f"{a['found']}+{a['sent_to_review']}/{a['mistakes']}"
+
+
+def latest(pattern: str) -> Path:
+    return sorted(ROOT.glob(pattern))[-1]
+
+
+def timing_v2() -> str:
+    md = (ROOT / "docs/timing-study-v2/RESULTS-REPORT.md").read_text(encoding="utf-8")
+    line = next(x for x in md.splitlines() if x.startswith("- **Time.**"))
+    by_hand = line.split("Median ", 1)[1].split(" minutes per label by hand")[0]
+    with_app = line.split("by hand and ", 1)[1].split(" with LabelTwin")[0]
+    return f"{by_hand} vs {with_app} min/label"
+
+
+def ra_review() -> str:
+    text = (ROOT / "docs/reviews/2026-12-10-raghav-sharma-ra-review.md").read_text(encoding="utf-8")
+    rows = [
+        r
+        for r in text.splitlines()
+        if r.startswith("| ") and r.rstrip().endswith((" A |", " C |", " R |"))
+    ]
+    decisions = [r.rstrip(" |").split("|")[-1].strip() for r in rows]
+    return f"{decisions.count('A')} accept / {decisions.count('C')} change / {decisions.count('R')} reject"
+
+
+def udi() -> str:
+    d = load(latest("artifacts/udi_di_impact/*/results.json"))
+    return f"{d['matching']}/{d['events']}"
+
+
+def ifu() -> str:
+    d = load(latest("artifacts/ifu_impact/*/results.json"))
+    return f"{d['meta']['correct']}/{d['meta']['events']}"
+
+
+def symbols() -> str:
+    d = load(latest("artifacts/symbol_detection/*/results.json"))
+    rows = {r["damage"]: r for r in d["rows"]}
+    return f"clean {rows['clean']['found']}/{rows['clean']['truth']}, turned 3 degrees {rows['turned 3 degrees']['found']}/{rows['turned 3 degrees']['truth']}"
+
+
+def scale() -> str:
+    d = load(latest("artifacts/scale/*/results.json"))
+    big = max(d["rows"], key=lambda r: r["skus"])
+    exact = all(r["exact"] for r in d["rows"])
+    return f"{big['skus']} SKUs, max {max(r['impact_s'] for r in d['rows'] if r['skus'] == big['skus'])} s, {'all exact' if exact else 'NOT exact'}"
+
+
+def d2() -> str:
+    d = load(ROOT / "artifacts/evaluation/20261209-221819-everyday-layouts-REPLAY/result.json")
+    answered = d["total"] - d["wishes_without_a_model_answer"]
+    return f"{d['followed_by_ai']} of {answered} answered ({d['wishes_without_a_model_answer']} unanswered)"
+
+
+def where_used() -> str:
+    with (HELDOUT / "predictions_where_used.csv").open(encoding="utf-8") as fh:
+        return f"{sum(1 for _ in csv.DictReader(fh))} rows"
+
+
+# (claim, published value, how independent, reader)
+CLAIMS: list[tuple[str, str, str, Callable[[], str]]] = [
+    (
+        "Held-out run files unchanged since 22 Nov",
+        "intact",
+        "file hashes",
+        lambda: manifest_ok(HELDOUT),
+    ),
+    (
+        "Affected labels found (held-out, 20 events)",
+        "262/262",
+        "same-author key",
+        heldout("variant_recall_F"),
+    ),
+    (
+        "Where-used search on the same events",
+        "226/262",
+        "same-author key",
+        heldout("variant_recall_B2"),
+    ),
+    (
+        "New required elements named",
+        "4/4",
+        "same-author key",
+        heldout("primary_newly_unmet_recall_F"),
+    ),
+    ("Existing elements found", "352/352", "same-author key", heldout("existing_element_recall_F")),
+    (
+        "Seeded label defects blocked",
+        "191/192",
+        "same-author fault injector",
+        heldout("F_label_blocking_recall", "T1"),
+    ),
+    (
+        "Correct labels wrongly blocked",
+        "0/54",
+        "same-author fault injector",
+        heldout("F_false_alarm_rate", "T1"),
+    ),
+    ("Faults found by 4 outside readers", "23/32", "outside people, our faults", readers),
+    (
+        "App on the readers' set (found + to review)",
+        "7+1/8",
+        "outside set, our faults",
+        app_on_reader_set,
+    ),
+    (
+        "Timing Study v2 (median, 4 sessions per method)",
+        "1.6 vs 0.6 min/label",
+        "outside testers, compiled by the author",
+        timing_v2,
+    ),
+    (
+        "Outside RA review of 18 rules",
+        "5 accept / 13 change / 0 reject",
+        "outside reviewer (independence not stated)",
+        ra_review,
+    ),
+    ("New UDI-DI check vs hand key", "22/22", "same-author key", udi),
+    ("IFU twin vs hand key", "22/22", "same-author key", ifu),
+    (
+        "Symbol finder on damaged pictures",
+        "clean 26/26, turned 3 degrees 17/26",
+        "simulated damage",
+        symbols,
+    ),
+    ("Change impact at scale", "1000 SKUs, max 13.294 s, all exact", "synthetic clones", scale),
+    (
+        "D2 AI layout wishes (prompt v4, live Gemini)",
+        "5 of 7 answered (3 unanswered)",
+        "wishes by an outside student",
+        d2,
+    ),
+]
+
+
+def main() -> int:
+    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+    failed = 0
+    for claim, published, independence, read in CLAIMS:
+        try:
+            got = read()
+        except (OSError, KeyError, StopIteration, ValueError) as exc:
+            got = f"ERROR {type(exc).__name__}: {exc}"
+        ok = got == published
+        failed += not ok
+        print(
+            f"[{'OK ' if ok else 'DIFF'}] {claim}: published {published}; file says {got}  ({independence})"
+        )
+    print(f"\n{len(CLAIMS) - failed} of {len(CLAIMS)} claims match their files.")
+    return 0 if not failed else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

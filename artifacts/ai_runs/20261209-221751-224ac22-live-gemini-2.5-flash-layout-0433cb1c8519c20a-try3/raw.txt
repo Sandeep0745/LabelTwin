@@ -1,0 +1,32 @@
+{
+  "options": [
+    {
+      "name": "rep_together_second_column_barcode",
+      "reason": "Keeps manufacturer and authorised rep details together while using second_column for the barcode to ensure it fits the height requirements.",
+      "columns": [
+        [
+          "MANUFACTURER_NAME",
+          "MANUFACTURER_ADDRESS",
+          "AUTHORISED_REP_NAME",
+          "AUTHORISED_REP_ADDRESS",
+          "STERILE_INDICATION",
+          "SINGLE_USE_STATEMENT",
+          "DO_NOT_REUSE_SYMBOL"
+        ],
+        [
+          "MEDICAL_DEVICE_INDICATION",
+          "CE_MARK",
+          "CE_NOTIFIED_BODY_ID",
+          "USE_BY_DATE",
+          "LOT_NUMBER"
+        ]
+      ],
+      "first_column_percent": 50,
+      "barcode": "second_column",
+      "emphasis": [],
+      "bottom": []
+    }
+  ],
+  "ignored": [],
+  "abstain": false
+}

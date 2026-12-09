@@ -1,0 +1,32 @@
+{
+  "options": [
+    {
+      "name": "single_use_grouped",
+      "reason": "Places the single use statement and do not reuse symbol together in the same column as requested.",
+      "columns": [
+        [
+          "MANUFACTURER_NAME",
+          "MANUFACTURER_ADDRESS",
+          "AUTHORISED_REP_NAME",
+          "AUTHORISED_REP_ADDRESS",
+          "STERILE_INDICATION",
+          "MEDICAL_DEVICE_INDICATION"
+        ],
+        [
+          "SINGLE_USE_STATEMENT",
+          "DO_NOT_REUSE_SYMBOL",
+          "LOT_NUMBER",
+          "USE_BY_DATE",
+          "CE_MARK",
+          "CE_NOTIFIED_BODY_ID"
+        ]
+      ],
+      "first_column_percent": 50,
+      "barcode": "bottom_right",
+      "emphasis": [],
+      "bottom": []
+    }
+  ],
+  "ignored": [],
+  "abstain": false
+}

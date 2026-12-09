@@ -1,0 +1,34 @@
+{
+  "options": [
+    {
+      "name": "sterile-emphasis-two-col-adjusted",
+      "reason": "Emphasises STERILE_INDICATION as requested, and uses first_column_percent 40 with second_column barcode as suggested by the validator to fit within the height limits.",
+      "columns": [
+        [
+          "MANUFACTURER_NAME",
+          "MANUFACTURER_ADDRESS",
+          "AUTHORISED_REP_NAME",
+          "AUTHORISED_REP_ADDRESS",
+          "SINGLE_USE_STATEMENT",
+          "DO_NOT_REUSE_SYMBOL"
+        ],
+        [
+          "STERILE_INDICATION",
+          "LOT_NUMBER",
+          "USE_BY_DATE",
+          "CE_MARK",
+          "CE_NOTIFIED_BODY_ID",
+          "MEDICAL_DEVICE_INDICATION"
+        ]
+      ],
+      "first_column_percent": 40,
+      "barcode": "second_column",
+      "emphasis": [
+        "STERILE_INDICATION"
+      ],
+      "bottom": []
+    }
+  ],
+  "ignored": [],
+  "abstain": false
+}
