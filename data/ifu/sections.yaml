@@ -1,0 +1,132 @@
+# IFU sections of the CVC-7020 family (scorecard phase 7, FR-82, ADR-054).
+#
+# What each section of the instructions for use (IFU) is, when it is required, and which product
+# facts its approved text is written from. A section whose facts change must be rewritten and
+# re-approved (VALUE_DRIFT), exactly as a label element.
+#
+# Authorship: written by Claude (AI) on 9 Dec 2026 for this synthetic family. NOT a complete list of
+# what the law asks of an IFU, and not reviewed by a regulatory professional. Citations are given
+# only as precisely as the author was sure of them; every one is `checked: false` until a person
+# reads the source (docs/citation-review.md). "Not required" means "not required under this list".
+#
+# when: always, or {fact: <name>, eq: <value>}; true if it holds for ANY SKU the IFU covers.
+# markets: the markets whose IFU has the section.
+version: 1
+sections:
+  - id: INTENDED_PURPOSE
+    title: Intended purpose, indications and contraindications
+    markets: [US, EU]
+    when: always
+    written_from: [device_name]
+    cite:
+      US: "21 CFR 801.109(c): indications, effects, routes, methods ... hazards, contraindications"
+      EU: "MDR (EU) 2017/745 Annex I 23.4(b): intended purpose, indications, contra-indications"
+    checked: false
+
+  - id: DEVICE_DESCRIPTION
+    title: Device description and available sizes
+    markets: [US, EU]
+    when: always
+    written_from: [french_size, length_cm, lumen_count]
+    cite:
+      US: "21 CFR 801.109(c): adequate information for use"
+      EU: "MDR (EU) 2017/745 Annex I 23.4 (information needed to select and use the device)"
+    checked: false
+
+  - id: WARNINGS_PRECAUTIONS
+    title: Warnings, precautions, residual risks and side effects
+    markets: [US, EU]
+    when: always
+    written_from: []
+    cite:
+      US: "21 CFR 801.109(c): hazards, side effects and precautions"
+      EU: "MDR (EU) 2017/745 Annex I 23.4(g): residual risks, contra-indications, undesirable side-effects"
+    checked: false
+
+  - id: MR_UNSAFE_WARNING
+    title: MR Unsafe warning
+    markets: [US, EU]
+    when: {fact: mri_safety, eq: MR Unsafe}
+    written_from: [mri_safety]
+    cite:
+      US: "FDA guidance 'Testing and Labeling Medical Devices for Safety in the Magnetic Resonance (MR) Environment' (2023)"
+      EU: "MDR (EU) 2017/745 Annex I 23.4 (external influences such as magnetic fields)"
+    checked: false
+
+  - id: MR_CONDITIONS
+    title: MR Conditional scan conditions
+    markets: [US, EU]
+    when: {fact: mri_safety, eq: MR Conditional}
+    written_from: [mri_safety]
+    cite:
+      US: "FDA guidance 'Testing and Labeling Medical Devices for Safety in the Magnetic Resonance (MR) Environment' (2023)"
+      EU: "MDR (EU) 2017/745 Annex I 23.4 (external influences such as magnetic fields)"
+    checked: false
+
+  - id: STERILE_BARRIER_DAMAGED
+    title: Sterility, sterilisation method and what to do if the sterile pack is damaged
+    markets: [US, EU]
+    when: {fact: sterile, eq: true}
+    written_from: [sterilization_method]
+    cite:
+      US: "21 CFR 801.109(c): adequate information for use"
+      EU: "MDR (EU) 2017/745 Annex I 23.4(l): instructions if the sterile packaging is damaged or opened"
+    checked: false
+
+  - id: SINGLE_USE_REUSE_RISKS
+    title: Single use only, and the risks if re-used
+    markets: [EU]
+    when: {fact: single_use, eq: true}
+    written_from: [single_use]
+    cite:
+      EU: "MDR (EU) 2017/745 Annex I 23.4(p): characteristics that could pose a risk if re-used"
+    checked: false
+
+  - id: STORAGE_SHELF_LIFE
+    title: Storage conditions and shelf life
+    markets: [US, EU]
+    when: {fact: has_expiration_date, eq: true}
+    written_from: [shelf_life_months]
+    cite:
+      US: "21 CFR 801.109(c): adequate information for use"
+      EU: "MDR (EU) 2017/745 Annex I 23.4 (storage and handling conditions)"
+    checked: false
+
+  - id: MANUFACTURER_DETAILS
+    title: Manufacturer name and address
+    markets: [US, EU]
+    when: always
+    written_from: [manufacturer_name, manufacturer_address]
+    cite:
+      US: "21 CFR 801.1: name and place of business"
+      EU: "MDR (EU) 2017/745 Annex I 23.4(a) with 23.2(c)"
+    checked: false
+
+  - id: AUTHORISED_REP_DETAILS
+    title: EU authorised representative
+    markets: [EU]
+    when: {fact: manufacturer_outside_eu, eq: true}
+    written_from: [authorised_rep_name, authorised_rep_address]
+    cite:
+      EU: "MDR (EU) 2017/745 Annex I 23.4(a) with 23.2(d)"
+    checked: false
+
+  - id: INCIDENT_REPORTING
+    title: Report serious incidents to the manufacturer and the competent authority
+    markets: [EU]
+    when: always
+    written_from: []
+    cite:
+      EU: "MDR (EU) 2017/745 Annex I 23.4 (notice on reporting serious incidents)"
+    checked: false
+
+  - id: IFU_REVISION
+    title: Date of issue or of the latest revision of the IFU
+    markets: [US, EU]
+    when: always
+    written_from: []
+    revised_with_any_section: true  # a change to any other section changes this one
+    cite:
+      US: "21 CFR 801.109(c) (adequate information for use; revision control by the manufacturer)"
+      EU: "MDR (EU) 2017/745 Annex I 23.4 (date of issue or latest revision of the IFU)"
+    checked: false

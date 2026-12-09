@@ -14,6 +14,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from labeltwin import ifu
 from labeltwin.compiler.changes import ChangeSpec, parse_change
 from labeltwin.compiler.model import UNMET, VALUE_DRIFT
 from labeltwin.compiler.simulate import ImpactReport, simulate_change
@@ -123,6 +124,8 @@ def simulate_and_record(
     change_id = f"chg-{datetime.now(UTC):%Y%m%d}-{secrets.token_hex(4)}"
     response = build_response(change_id, report, baseline, elapsed_ms, dry_run, start)
     response["missing_wording"] = missing_wording(report, ds)
+    # FR-82 (ADR-054): the same change applied to the approved IFU set; labels are not affected.
+    response["ifu_impact"] = [d.as_dict() for d in ifu.impact(ds, change)]
     _record(
         session, change_id, product_id, change, effective_at, report, baseline, response, author_id
     )

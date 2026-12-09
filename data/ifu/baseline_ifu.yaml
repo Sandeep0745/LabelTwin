@@ -1,0 +1,153 @@
+# APPROVED IFU set of the CVC-7020 family, revision C (scorecard phase 7, ADR-054).
+#
+# Which sections each instructions-for-use document has, and the product fact values each section's
+# approved text was written from. Generated ONCE on 9 Dec 2026 by labeltwin.ifu.baseline_from from
+# the revision C facts (C) and data/ifu/sections.yaml v1, then frozen: like the
+# baseline labels, it is never re-resolved from changed facts. Synthetic; no IFU text is modelled.
+documents:
+  EU-de:
+    AUTHORISED_REP_DETAILS:
+      authorised_rep_address:
+      - 1 Voorbeeldstraat, 1000 AA Amsterdam, Netherlands (FICTIONAL)
+      authorised_rep_name:
+      - Zenith Demo EU Representative B.V. (FICTIONAL)
+    DEVICE_DESCRIPTION:
+      french_size:
+      - 7
+      length_cm:
+      - 15
+      - 20
+      lumen_count:
+      - 1
+      - 3
+    IFU_REVISION: {}
+    INCIDENT_REPORTING: {}
+    INTENDED_PURPOSE:
+      device_name:
+      - CentraLine Demo CVC
+    MANUFACTURER_DETAILS:
+      manufacturer_address:
+      - 1 Example Road, Kottayam, Kerala, India (FICTIONAL)
+      manufacturer_name:
+      - Zenith Demo Medical Pvt. Ltd. (FICTIONAL)
+    MR_UNSAFE_WARNING:
+      mri_safety:
+      - MR Unsafe
+    SINGLE_USE_REUSE_RISKS:
+      single_use:
+      - true
+    STERILE_BARRIER_DAMAGED:
+      sterilization_method:
+      - EO
+    STORAGE_SHELF_LIFE:
+      shelf_life_months:
+      - 24
+    WARNINGS_PRECAUTIONS: {}
+  EU-en:
+    AUTHORISED_REP_DETAILS:
+      authorised_rep_address:
+      - 1 Voorbeeldstraat, 1000 AA Amsterdam, Netherlands (FICTIONAL)
+      authorised_rep_name:
+      - Zenith Demo EU Representative B.V. (FICTIONAL)
+    DEVICE_DESCRIPTION:
+      french_size:
+      - 7
+      length_cm:
+      - 15
+      - 20
+      lumen_count:
+      - 1
+      - 3
+    IFU_REVISION: {}
+    INCIDENT_REPORTING: {}
+    INTENDED_PURPOSE:
+      device_name:
+      - CentraLine Demo CVC
+    MANUFACTURER_DETAILS:
+      manufacturer_address:
+      - 1 Example Road, Kottayam, Kerala, India (FICTIONAL)
+      manufacturer_name:
+      - Zenith Demo Medical Pvt. Ltd. (FICTIONAL)
+    MR_UNSAFE_WARNING:
+      mri_safety:
+      - MR Unsafe
+    SINGLE_USE_REUSE_RISKS:
+      single_use:
+      - true
+    STERILE_BARRIER_DAMAGED:
+      sterilization_method:
+      - EO
+    STORAGE_SHELF_LIFE:
+      shelf_life_months:
+      - 24
+    WARNINGS_PRECAUTIONS: {}
+  EU-fr:
+    AUTHORISED_REP_DETAILS:
+      authorised_rep_address:
+      - 1 Voorbeeldstraat, 1000 AA Amsterdam, Netherlands (FICTIONAL)
+      authorised_rep_name:
+      - Zenith Demo EU Representative B.V. (FICTIONAL)
+    DEVICE_DESCRIPTION:
+      french_size:
+      - 7
+      length_cm:
+      - 15
+      - 20
+      lumen_count:
+      - 1
+      - 3
+    IFU_REVISION: {}
+    INCIDENT_REPORTING: {}
+    INTENDED_PURPOSE:
+      device_name:
+      - CentraLine Demo CVC
+    MANUFACTURER_DETAILS:
+      manufacturer_address:
+      - 1 Example Road, Kottayam, Kerala, India (FICTIONAL)
+      manufacturer_name:
+      - Zenith Demo Medical Pvt. Ltd. (FICTIONAL)
+    MR_UNSAFE_WARNING:
+      mri_safety:
+      - MR Unsafe
+    SINGLE_USE_REUSE_RISKS:
+      single_use:
+      - true
+    STERILE_BARRIER_DAMAGED:
+      sterilization_method:
+      - EO
+    STORAGE_SHELF_LIFE:
+      shelf_life_months:
+      - 24
+    WARNINGS_PRECAUTIONS: {}
+  US-en:
+    DEVICE_DESCRIPTION:
+      french_size:
+      - 7
+      length_cm:
+      - 15
+      - 20
+      lumen_count:
+      - 1
+      - 3
+    IFU_REVISION: {}
+    INTENDED_PURPOSE:
+      device_name:
+      - CentraLine Demo CVC
+    MANUFACTURER_DETAILS:
+      manufacturer_address:
+      - 1 Example Road, Kottayam, Kerala, India (FICTIONAL)
+      manufacturer_name:
+      - Zenith Demo Medical Pvt. Ltd. (FICTIONAL)
+    MR_UNSAFE_WARNING:
+      mri_safety:
+      - MR Unsafe
+    STERILE_BARRIER_DAMAGED:
+      sterilization_method:
+      - EO
+    STORAGE_SHELF_LIFE:
+      shelf_life_months:
+      - 24
+    WARNINGS_PRECAUTIONS: {}
+facts_revision: C
+revision: IFU rev C
+version: 1

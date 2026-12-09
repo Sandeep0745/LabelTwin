@@ -24,6 +24,7 @@ artifacts/*
 !artifacts/line_check/
 !artifacts/cycle_time/
 !artifacts/cost_model/
+!artifacts/ifu_impact/
 
 # Node
 node_modules/

@@ -1,0 +1,50 @@
+# ANSWER KEY for IFU impact of the 22 frozen change events (scorecard phase 7, ADR-054).
+#
+# Written by Claude (AI) on 9 Dec 2026 by hand from data/ifu/sections.yaml v1 and the revision C
+# facts, AFTER the engine (packages/labeltwin/ifu.py) was written but BEFORE it was run on any
+# event. Same author as the sections, so this tests that the engine applies the ENCODED sections,
+# not that the sections are what the law asks. Every event not listed affects no IFU.
+#
+# all_documents: the same result for US-en, EU-en, EU-de and EU-fr. eu_only: the three EU ones.
+# REV = IFU_REVISION, which drifts whenever another section is UNMET, ORPHAN_REVIEW or VALUE_DRIFT.
+version: 1
+events:
+  CE-01:  # whole family MR Unsafe -> MR Conditional
+    all_documents: {created: [MR_CONDITIONS], retired: [MR_UNSAFE_WARNING], value_changed: [],
+      closure_after: {UNMET: [MR_CONDITIONS], ORPHAN_REVIEW: [MR_UNSAFE_WARNING], VALUE_DRIFT: [IFU_REVISION]}}
+  CE-02:  # one SKU MR Conditional: the IFU covers both kinds now, so the warning text changes
+    all_documents: {created: [MR_CONDITIONS], retired: [], value_changed: [MR_UNSAFE_WARNING],
+      closure_after: {UNMET: [MR_CONDITIONS], VALUE_DRIFT: [IFU_REVISION, MR_UNSAFE_WARNING]}}
+  CE-03:  # no MRI safety information any more
+    all_documents: {created: [], retired: [MR_UNSAFE_WARNING], value_changed: [],
+      closure_after: {ORPHAN_REVIEW: [MR_UNSAFE_WARNING], VALUE_DRIFT: [IFU_REVISION]}}
+  CE-08:  # EO -> RADIATION
+    all_documents: {created: [], retired: [], value_changed: [STERILE_BARRIER_DAMAGED],
+      closure_after: {VALUE_DRIFT: [IFU_REVISION, STERILE_BARRIER_DAMAGED]}}
+  CE-09:  # no longer sterile
+    all_documents: {created: [], retired: [STERILE_BARRIER_DAMAGED], value_changed: [],
+      closure_after: {ORPHAN_REVIEW: [STERILE_BARRIER_DAMAGED], VALUE_DRIFT: [IFU_REVISION]}}
+  CE-10:  # reusable: the EU re-use risk section goes; the US list has no such section
+    eu_only: {created: [], retired: [SINGLE_USE_REUSE_RISKS], value_changed: [],
+      closure_after: {ORPHAN_REVIEW: [SINGLE_USE_REUSE_RISKS], VALUE_DRIFT: [IFU_REVISION]}}
+  CE-12:  # manufacturer address
+    all_documents: {created: [], retired: [], value_changed: [MANUFACTURER_DETAILS],
+      closure_after: {VALUE_DRIFT: [IFU_REVISION, MANUFACTURER_DETAILS]}}
+  CE-16:  # one SKU MR Conditional and OTC: OTC reaches no section (gap), MR as CE-02
+    all_documents: {created: [MR_CONDITIONS], retired: [], value_changed: [MR_UNSAFE_WARNING],
+      closure_after: {UNMET: [MR_CONDITIONS], VALUE_DRIFT: [IFU_REVISION, MR_UNSAFE_WARNING]}}
+  CE-17:  # one SKU 20 -> 25 cm: no label rule reads length, the IFU's size list does
+    all_documents: {created: [], retired: [], value_changed: [DEVICE_DESCRIPTION],
+      closure_after: {VALUE_DRIFT: [DEVICE_DESCRIPTION, IFU_REVISION]}}
+  CE-18:  # PLM and ERP disagree on one SKU's length: the size list cannot be written
+    all_documents: {created: [], retired: [DEVICE_DESCRIPTION], value_changed: [],
+      closure_after: {UNKNOWN: [DEVICE_DESCRIPTION]}}
+  CE-19:  # sterility unknown
+    all_documents: {created: [], retired: [STERILE_BARRIER_DAMAGED], value_changed: [],
+      closure_after: {UNKNOWN: [STERILE_BARRIER_DAMAGED]}}
+  CE-22:  # no use-by date: no label rule reads it (gap M-1), the IFU storage section does
+    all_documents: {created: [], retired: [STORAGE_SHELF_LIFE], value_changed: [],
+      closure_after: {ORPHAN_REVIEW: [STORAGE_SHELF_LIFE], VALUE_DRIFT: [IFU_REVISION]}}
+# Not affected under this list: CE-04, CE-05 (rx_device: no section reads it; an OTC IFU would
+# need lay-user directions, a known gap), CE-06, CE-07, CE-11, CE-13 (the notified body number is
+# not an IFU section here), CE-14, CE-15, CE-20 and CE-21 (rule changes alter no fact).

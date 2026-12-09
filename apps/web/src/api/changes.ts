@@ -61,6 +61,7 @@ export interface ImpactResponse {
   elapsed_ms: number
   simulation_only: boolean
   missing_wording: MissingWording[]
+  ifu_impact?: IfuImpact[] // FR-82: the approved instructions for use the change reaches
   where_used_baseline: {
     flagged: Record<string, string[]>
     variants_missed: string[]
@@ -142,4 +143,15 @@ export async function fetchFactKeys(productId: string): Promise<Record<string, F
   if (!res.ok) throw new Error(`Snapshot catalog returned HTTP ${res.status}`)
   const snaps = await res.json() as { sku_id: string; revision: string; facts: FactOut[] }[]
   return Object.fromEntries(snaps.filter(s => s.revision === 'C').map(s => [s.sku_id, s.facts]))
+}
+
+export interface IfuImpact {
+  document: string // MARKET-language
+  skus: string[]
+  created: string[]
+  retired: string[]
+  value_changed: string[]
+  closure_before: Record<string, string[]>
+  closure_after: Record<string, string[]>
+  new_issues: [string, string][]
 }

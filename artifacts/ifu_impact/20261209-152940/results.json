@@ -1,0 +1,1894 @@
+{
+  "meta": {
+    "run_at_utc": "2026-12-09T15:29:40+00:00",
+    "sections": "data\\ifu\\sections.yaml",
+    "baseline": "data\\ifu\\baseline_ifu.yaml",
+    "key": "data\\ifu\\expected_impact_v1.yaml",
+    "events": 22,
+    "correct": 22,
+    "events_affecting_an_ifu": 12
+  },
+  "events": [
+    {
+      "event": "CE-01",
+      "split": "demo",
+      "title": "Demo A: mri_safety MR Unsafe -> MR Conditional, whole family",
+      "documents_affected": [
+        "EU-de",
+        "EU-en",
+        "EU-fr",
+        "US-en"
+      ],
+      "sections": [
+        "MR_CONDITIONS",
+        "MR_UNSAFE_WARNING"
+      ],
+      "correct": true,
+      "mismatches": [],
+      "impact": {
+        "EU-de": {
+          "document": "EU-de",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [
+            "MR_CONDITIONS"
+          ],
+          "retired": [
+            "MR_UNSAFE_WARNING"
+          ],
+          "value_changed": [],
+          "closure_before": {},
+          "closure_after": {
+            "UNMET": [
+              "MR_CONDITIONS"
+            ],
+            "ORPHAN_REVIEW": [
+              "MR_UNSAFE_WARNING"
+            ],
+            "VALUE_DRIFT": [
+              "IFU_REVISION"
+            ]
+          },
+          "new_issues": [
+            [
+              "ORPHAN_REVIEW",
+              "MR_UNSAFE_WARNING"
+            ],
+            [
+              "UNMET",
+              "MR_CONDITIONS"
+            ],
+            [
+              "VALUE_DRIFT",
+              "IFU_REVISION"
+            ]
+          ]
+        },
+        "EU-en": {
+          "document": "EU-en",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [
+            "MR_CONDITIONS"
+          ],
+          "retired": [
+            "MR_UNSAFE_WARNING"
+          ],
+          "value_changed": [],
+          "closure_before": {},
+          "closure_after": {
+            "UNMET": [
+              "MR_CONDITIONS"
+            ],
+            "ORPHAN_REVIEW": [
+              "MR_UNSAFE_WARNING"
+            ],
+            "VALUE_DRIFT": [
+              "IFU_REVISION"
+            ]
+          },
+          "new_issues": [
+            [
+              "ORPHAN_REVIEW",
+              "MR_UNSAFE_WARNING"
+            ],
+            [
+              "UNMET",
+              "MR_CONDITIONS"
+            ],
+            [
+              "VALUE_DRIFT",
+              "IFU_REVISION"
+            ]
+          ]
+        },
+        "EU-fr": {
+          "document": "EU-fr",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [
+            "MR_CONDITIONS"
+          ],
+          "retired": [
+            "MR_UNSAFE_WARNING"
+          ],
+          "value_changed": [],
+          "closure_before": {},
+          "closure_after": {
+            "UNMET": [
+              "MR_CONDITIONS"
+            ],
+            "ORPHAN_REVIEW": [
+              "MR_UNSAFE_WARNING"
+            ],
+            "VALUE_DRIFT": [
+              "IFU_REVISION"
+            ]
+          },
+          "new_issues": [
+            [
+              "ORPHAN_REVIEW",
+              "MR_UNSAFE_WARNING"
+            ],
+            [
+              "UNMET",
+              "MR_CONDITIONS"
+            ],
+            [
+              "VALUE_DRIFT",
+              "IFU_REVISION"
+            ]
+          ]
+        },
+        "US-en": {
+          "document": "US-en",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [
+            "MR_CONDITIONS"
+          ],
+          "retired": [
+            "MR_UNSAFE_WARNING"
+          ],
+          "value_changed": [],
+          "closure_before": {},
+          "closure_after": {
+            "UNMET": [
+              "MR_CONDITIONS"
+            ],
+            "ORPHAN_REVIEW": [
+              "MR_UNSAFE_WARNING"
+            ],
+            "VALUE_DRIFT": [
+              "IFU_REVISION"
+            ]
+          },
+          "new_issues": [
+            [
+              "ORPHAN_REVIEW",
+              "MR_UNSAFE_WARNING"
+            ],
+            [
+              "UNMET",
+              "MR_CONDITIONS"
+            ],
+            [
+              "VALUE_DRIFT",
+              "IFU_REVISION"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "event": "CE-02",
+      "split": "dev",
+      "title": "mri_safety -> MR Conditional for one SKU only",
+      "documents_affected": [
+        "EU-de",
+        "EU-en",
+        "EU-fr",
+        "US-en"
+      ],
+      "sections": [
+        "MR_CONDITIONS",
+        "MR_UNSAFE_WARNING"
+      ],
+      "correct": true,
+      "mismatches": [],
+      "impact": {
+        "EU-de": {
+          "document": "EU-de",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [
+            "MR_CONDITIONS"
+          ],
+          "retired": [],
+          "value_changed": [
+            "MR_UNSAFE_WARNING"
+          ],
+          "closure_before": {},
+          "closure_after": {
+            "UNMET": [
+              "MR_CONDITIONS"
+            ],
+            "VALUE_DRIFT": [
+              "IFU_REVISION",
+              "MR_UNSAFE_WARNING"
+            ]
+          },
+          "new_issues": [
+            [
+              "UNMET",
+              "MR_CONDITIONS"
+            ],
+            [
+              "VALUE_DRIFT",
+              "IFU_REVISION"
+            ],
+            [
+              "VALUE_DRIFT",
+              "MR_UNSAFE_WARNING"
+            ]
+          ]
+        },
+        "EU-en": {
+          "document": "EU-en",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [
+            "MR_CONDITIONS"
+          ],
+          "retired": [],
+          "value_changed": [
+            "MR_UNSAFE_WARNING"
+          ],
+          "closure_before": {},
+          "closure_after": {
+            "UNMET": [
+              "MR_CONDITIONS"
+            ],
+            "VALUE_DRIFT": [
+              "IFU_REVISION",
+              "MR_UNSAFE_WARNING"
+            ]
+          },
+          "new_issues": [
+            [
+              "UNMET",
+              "MR_CONDITIONS"
+            ],
+            [
+              "VALUE_DRIFT",
+              "IFU_REVISION"
+            ],
+            [
+              "VALUE_DRIFT",
+              "MR_UNSAFE_WARNING"
+            ]
+          ]
+        },
+        "EU-fr": {
+          "document": "EU-fr",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [
+            "MR_CONDITIONS"
+          ],
+          "retired": [],
+          "value_changed": [
+            "MR_UNSAFE_WARNING"
+          ],
+          "closure_before": {},
+          "closure_after": {
+            "UNMET": [
+              "MR_CONDITIONS"
+            ],
+            "VALUE_DRIFT": [
+              "IFU_REVISION",
+              "MR_UNSAFE_WARNING"
+            ]
+          },
+          "new_issues": [
+            [
+              "UNMET",
+              "MR_CONDITIONS"
+            ],
+            [
+              "VALUE_DRIFT",
+              "IFU_REVISION"
+            ],
+            [
+              "VALUE_DRIFT",
+              "MR_UNSAFE_WARNING"
+            ]
+          ]
+        },
+        "US-en": {
+          "document": "US-en",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [
+            "MR_CONDITIONS"
+          ],
+          "retired": [],
+          "value_changed": [
+            "MR_UNSAFE_WARNING"
+          ],
+          "closure_before": {},
+          "closure_after": {
+            "UNMET": [
+              "MR_CONDITIONS"
+            ],
+            "VALUE_DRIFT": [
+              "IFU_REVISION",
+              "MR_UNSAFE_WARNING"
+            ]
+          },
+          "new_issues": [
+            [
+              "UNMET",
+              "MR_CONDITIONS"
+            ],
+            [
+              "VALUE_DRIFT",
+              "IFU_REVISION"
+            ],
+            [
+              "VALUE_DRIFT",
+              "MR_UNSAFE_WARNING"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "event": "CE-03",
+      "split": "heldout",
+      "title": "mri_safety -> 'Labeling does not contain MRI Safety Information'",
+      "documents_affected": [
+        "EU-de",
+        "EU-en",
+        "EU-fr",
+        "US-en"
+      ],
+      "sections": [
+        "MR_UNSAFE_WARNING"
+      ],
+      "correct": true,
+      "mismatches": [],
+      "impact": {
+        "EU-de": {
+          "document": "EU-de",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [],
+          "retired": [
+            "MR_UNSAFE_WARNING"
+          ],
+          "value_changed": [],
+          "closure_before": {},
+          "closure_after": {
+            "ORPHAN_REVIEW": [
+              "MR_UNSAFE_WARNING"
+            ],
+            "VALUE_DRIFT": [
+              "IFU_REVISION"
+            ]
+          },
+          "new_issues": [
+            [
+              "ORPHAN_REVIEW",
+              "MR_UNSAFE_WARNING"
+            ],
+            [
+              "VALUE_DRIFT",
+              "IFU_REVISION"
+            ]
+          ]
+        },
+        "EU-en": {
+          "document": "EU-en",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [],
+          "retired": [
+            "MR_UNSAFE_WARNING"
+          ],
+          "value_changed": [],
+          "closure_before": {},
+          "closure_after": {
+            "ORPHAN_REVIEW": [
+              "MR_UNSAFE_WARNING"
+            ],
+            "VALUE_DRIFT": [
+              "IFU_REVISION"
+            ]
+          },
+          "new_issues": [
+            [
+              "ORPHAN_REVIEW",
+              "MR_UNSAFE_WARNING"
+            ],
+            [
+              "VALUE_DRIFT",
+              "IFU_REVISION"
+            ]
+          ]
+        },
+        "EU-fr": {
+          "document": "EU-fr",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [],
+          "retired": [
+            "MR_UNSAFE_WARNING"
+          ],
+          "value_changed": [],
+          "closure_before": {},
+          "closure_after": {
+            "ORPHAN_REVIEW": [
+              "MR_UNSAFE_WARNING"
+            ],
+            "VALUE_DRIFT": [
+              "IFU_REVISION"
+            ]
+          },
+          "new_issues": [
+            [
+              "ORPHAN_REVIEW",
+              "MR_UNSAFE_WARNING"
+            ],
+            [
+              "VALUE_DRIFT",
+              "IFU_REVISION"
+            ]
+          ]
+        },
+        "US-en": {
+          "document": "US-en",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [],
+          "retired": [
+            "MR_UNSAFE_WARNING"
+          ],
+          "value_changed": [],
+          "closure_before": {},
+          "closure_after": {
+            "ORPHAN_REVIEW": [
+              "MR_UNSAFE_WARNING"
+            ],
+            "VALUE_DRIFT": [
+              "IFU_REVISION"
+            ]
+          },
+          "new_issues": [
+            [
+              "ORPHAN_REVIEW",
+              "MR_UNSAFE_WARNING"
+            ],
+            [
+              "VALUE_DRIFT",
+              "IFU_REVISION"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "event": "CE-04",
+      "split": "heldout",
+      "title": "rx_device true -> false",
+      "documents_affected": [],
+      "sections": [],
+      "correct": true,
+      "mismatches": [],
+      "impact": {}
+    },
+    {
+      "event": "CE-05",
+      "split": "heldout",
+      "title": "rx_device becomes unknown (null)",
+      "documents_affected": [],
+      "sections": [],
+      "correct": true,
+      "mismatches": [],
+      "impact": {}
+    },
+    {
+      "event": "CE-06",
+      "split": "heldout",
+      "title": "A UDI labeling exception is claimed (exemption -> RA judgment)",
+      "documents_affected": [],
+      "sections": [],
+      "correct": true,
+      "mismatches": [],
+      "impact": {}
+    },
+    {
+      "event": "CE-07",
+      "split": "heldout",
+      "title": "Device becomes custom-made",
+      "documents_affected": [],
+      "sections": [],
+      "correct": true,
+      "mismatches": [],
+      "impact": {}
+    },
+    {
+      "event": "CE-08",
+      "split": "heldout",
+      "title": "Sterilisation method EO -> RADIATION",
+      "documents_affected": [
+        "EU-de",
+        "EU-en",
+        "EU-fr",
+        "US-en"
+      ],
+      "sections": [
+        "STERILE_BARRIER_DAMAGED"
+      ],
+      "correct": true,
+      "mismatches": [],
+      "impact": {
+        "EU-de": {
+          "document": "EU-de",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [],
+          "retired": [],
+          "value_changed": [
+            "STERILE_BARRIER_DAMAGED"
+          ],
+          "closure_before": {},
+          "closure_after": {
+            "VALUE_DRIFT": [
+              "IFU_REVISION",
+              "STERILE_BARRIER_DAMAGED"
+            ]
+          },
+          "new_issues": [
+            [
+              "VALUE_DRIFT",
+              "IFU_REVISION"
+            ],
+            [
+              "VALUE_DRIFT",
+              "STERILE_BARRIER_DAMAGED"
+            ]
+          ]
+        },
+        "EU-en": {
+          "document": "EU-en",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [],
+          "retired": [],
+          "value_changed": [
+            "STERILE_BARRIER_DAMAGED"
+          ],
+          "closure_before": {},
+          "closure_after": {
+            "VALUE_DRIFT": [
+              "IFU_REVISION",
+              "STERILE_BARRIER_DAMAGED"
+            ]
+          },
+          "new_issues": [
+            [
+              "VALUE_DRIFT",
+              "IFU_REVISION"
+            ],
+            [
+              "VALUE_DRIFT",
+              "STERILE_BARRIER_DAMAGED"
+            ]
+          ]
+        },
+        "EU-fr": {
+          "document": "EU-fr",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [],
+          "retired": [],
+          "value_changed": [
+            "STERILE_BARRIER_DAMAGED"
+          ],
+          "closure_before": {},
+          "closure_after": {
+            "VALUE_DRIFT": [
+              "IFU_REVISION",
+              "STERILE_BARRIER_DAMAGED"
+            ]
+          },
+          "new_issues": [
+            [
+              "VALUE_DRIFT",
+              "IFU_REVISION"
+            ],
+            [
+              "VALUE_DRIFT",
+              "STERILE_BARRIER_DAMAGED"
+            ]
+          ]
+        },
+        "US-en": {
+          "document": "US-en",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [],
+          "retired": [],
+          "value_changed": [
+            "STERILE_BARRIER_DAMAGED"
+          ],
+          "closure_before": {},
+          "closure_after": {
+            "VALUE_DRIFT": [
+              "IFU_REVISION",
+              "STERILE_BARRIER_DAMAGED"
+            ]
+          },
+          "new_issues": [
+            [
+              "VALUE_DRIFT",
+              "IFU_REVISION"
+            ],
+            [
+              "VALUE_DRIFT",
+              "STERILE_BARRIER_DAMAGED"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "event": "CE-09",
+      "split": "heldout",
+      "title": "Device no longer supplied sterile",
+      "documents_affected": [
+        "EU-de",
+        "EU-en",
+        "EU-fr",
+        "US-en"
+      ],
+      "sections": [
+        "STERILE_BARRIER_DAMAGED"
+      ],
+      "correct": true,
+      "mismatches": [],
+      "impact": {
+        "EU-de": {
+          "document": "EU-de",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [],
+          "retired": [
+            "STERILE_BARRIER_DAMAGED"
+          ],
+          "value_changed": [],
+          "closure_before": {},
+          "closure_after": {
+            "ORPHAN_REVIEW": [
+              "STERILE_BARRIER_DAMAGED"
+            ],
+            "VALUE_DRIFT": [
+              "IFU_REVISION"
+            ]
+          },
+          "new_issues": [
+            [
+              "ORPHAN_REVIEW",
+              "STERILE_BARRIER_DAMAGED"
+            ],
+            [
+              "VALUE_DRIFT",
+              "IFU_REVISION"
+            ]
+          ]
+        },
+        "EU-en": {
+          "document": "EU-en",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [],
+          "retired": [
+            "STERILE_BARRIER_DAMAGED"
+          ],
+          "value_changed": [],
+          "closure_before": {},
+          "closure_after": {
+            "ORPHAN_REVIEW": [
+              "STERILE_BARRIER_DAMAGED"
+            ],
+            "VALUE_DRIFT": [
+              "IFU_REVISION"
+            ]
+          },
+          "new_issues": [
+            [
+              "ORPHAN_REVIEW",
+              "STERILE_BARRIER_DAMAGED"
+            ],
+            [
+              "VALUE_DRIFT",
+              "IFU_REVISION"
+            ]
+          ]
+        },
+        "EU-fr": {
+          "document": "EU-fr",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [],
+          "retired": [
+            "STERILE_BARRIER_DAMAGED"
+          ],
+          "value_changed": [],
+          "closure_before": {},
+          "closure_after": {
+            "ORPHAN_REVIEW": [
+              "STERILE_BARRIER_DAMAGED"
+            ],
+            "VALUE_DRIFT": [
+              "IFU_REVISION"
+            ]
+          },
+          "new_issues": [
+            [
+              "ORPHAN_REVIEW",
+              "STERILE_BARRIER_DAMAGED"
+            ],
+            [
+              "VALUE_DRIFT",
+              "IFU_REVISION"
+            ]
+          ]
+        },
+        "US-en": {
+          "document": "US-en",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [],
+          "retired": [
+            "STERILE_BARRIER_DAMAGED"
+          ],
+          "value_changed": [],
+          "closure_before": {},
+          "closure_after": {
+            "ORPHAN_REVIEW": [
+              "STERILE_BARRIER_DAMAGED"
+            ],
+            "VALUE_DRIFT": [
+              "IFU_REVISION"
+            ]
+          },
+          "new_issues": [
+            [
+              "ORPHAN_REVIEW",
+              "STERILE_BARRIER_DAMAGED"
+            ],
+            [
+              "VALUE_DRIFT",
+              "IFU_REVISION"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "event": "CE-10",
+      "split": "heldout",
+      "title": "Device becomes reusable",
+      "documents_affected": [
+        "EU-de",
+        "EU-en",
+        "EU-fr"
+      ],
+      "sections": [
+        "SINGLE_USE_REUSE_RISKS"
+      ],
+      "correct": true,
+      "mismatches": [],
+      "impact": {
+        "EU-de": {
+          "document": "EU-de",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [],
+          "retired": [
+            "SINGLE_USE_REUSE_RISKS"
+          ],
+          "value_changed": [],
+          "closure_before": {},
+          "closure_after": {
+            "ORPHAN_REVIEW": [
+              "SINGLE_USE_REUSE_RISKS"
+            ],
+            "VALUE_DRIFT": [
+              "IFU_REVISION"
+            ]
+          },
+          "new_issues": [
+            [
+              "ORPHAN_REVIEW",
+              "SINGLE_USE_REUSE_RISKS"
+            ],
+            [
+              "VALUE_DRIFT",
+              "IFU_REVISION"
+            ]
+          ]
+        },
+        "EU-en": {
+          "document": "EU-en",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [],
+          "retired": [
+            "SINGLE_USE_REUSE_RISKS"
+          ],
+          "value_changed": [],
+          "closure_before": {},
+          "closure_after": {
+            "ORPHAN_REVIEW": [
+              "SINGLE_USE_REUSE_RISKS"
+            ],
+            "VALUE_DRIFT": [
+              "IFU_REVISION"
+            ]
+          },
+          "new_issues": [
+            [
+              "ORPHAN_REVIEW",
+              "SINGLE_USE_REUSE_RISKS"
+            ],
+            [
+              "VALUE_DRIFT",
+              "IFU_REVISION"
+            ]
+          ]
+        },
+        "EU-fr": {
+          "document": "EU-fr",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [],
+          "retired": [
+            "SINGLE_USE_REUSE_RISKS"
+          ],
+          "value_changed": [],
+          "closure_before": {},
+          "closure_after": {
+            "ORPHAN_REVIEW": [
+              "SINGLE_USE_REUSE_RISKS"
+            ],
+            "VALUE_DRIFT": [
+              "IFU_REVISION"
+            ]
+          },
+          "new_issues": [
+            [
+              "ORPHAN_REVIEW",
+              "SINGLE_USE_REUSE_RISKS"
+            ],
+            [
+              "VALUE_DRIFT",
+              "IFU_REVISION"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "event": "CE-11",
+      "split": "heldout",
+      "title": "Device no longer lot-controlled (pre-existing EU shelf gap disappears)",
+      "documents_affected": [],
+      "sections": [],
+      "correct": true,
+      "mismatches": [],
+      "impact": {}
+    },
+    {
+      "event": "CE-12",
+      "split": "heldout",
+      "title": "Manufacturer address changes (no EU rule encodes the address: coverage gap M-11)",
+      "documents_affected": [
+        "EU-de",
+        "EU-en",
+        "EU-fr",
+        "US-en"
+      ],
+      "sections": [
+        "MANUFACTURER_DETAILS"
+      ],
+      "correct": true,
+      "mismatches": [],
+      "impact": {
+        "EU-de": {
+          "document": "EU-de",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [],
+          "retired": [],
+          "value_changed": [
+            "MANUFACTURER_DETAILS"
+          ],
+          "closure_before": {},
+          "closure_after": {
+            "VALUE_DRIFT": [
+              "IFU_REVISION",
+              "MANUFACTURER_DETAILS"
+            ]
+          },
+          "new_issues": [
+            [
+              "VALUE_DRIFT",
+              "IFU_REVISION"
+            ],
+            [
+              "VALUE_DRIFT",
+              "MANUFACTURER_DETAILS"
+            ]
+          ]
+        },
+        "EU-en": {
+          "document": "EU-en",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [],
+          "retired": [],
+          "value_changed": [
+            "MANUFACTURER_DETAILS"
+          ],
+          "closure_before": {},
+          "closure_after": {
+            "VALUE_DRIFT": [
+              "IFU_REVISION",
+              "MANUFACTURER_DETAILS"
+            ]
+          },
+          "new_issues": [
+            [
+              "VALUE_DRIFT",
+              "IFU_REVISION"
+            ],
+            [
+              "VALUE_DRIFT",
+              "MANUFACTURER_DETAILS"
+            ]
+          ]
+        },
+        "EU-fr": {
+          "document": "EU-fr",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [],
+          "retired": [],
+          "value_changed": [
+            "MANUFACTURER_DETAILS"
+          ],
+          "closure_before": {},
+          "closure_after": {
+            "VALUE_DRIFT": [
+              "IFU_REVISION",
+              "MANUFACTURER_DETAILS"
+            ]
+          },
+          "new_issues": [
+            [
+              "VALUE_DRIFT",
+              "IFU_REVISION"
+            ],
+            [
+              "VALUE_DRIFT",
+              "MANUFACTURER_DETAILS"
+            ]
+          ]
+        },
+        "US-en": {
+          "document": "US-en",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [],
+          "retired": [],
+          "value_changed": [
+            "MANUFACTURER_DETAILS"
+          ],
+          "closure_before": {},
+          "closure_after": {
+            "VALUE_DRIFT": [
+              "IFU_REVISION",
+              "MANUFACTURER_DETAILS"
+            ]
+          },
+          "new_issues": [
+            [
+              "VALUE_DRIFT",
+              "IFU_REVISION"
+            ],
+            [
+              "VALUE_DRIFT",
+              "MANUFACTURER_DETAILS"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "event": "CE-13",
+      "split": "heldout",
+      "title": "Notified body changes",
+      "documents_affected": [],
+      "sections": [],
+      "correct": true,
+      "mismatches": [],
+      "impact": {}
+    },
+    {
+      "event": "CE-14",
+      "split": "heldout",
+      "title": "Device no longer in package form",
+      "documents_affected": [],
+      "sections": [],
+      "correct": true,
+      "mismatches": [],
+      "impact": {}
+    },
+    {
+      "event": "CE-15",
+      "split": "heldout",
+      "title": "New GTIN for the CVC-7020-15-1L unit pouch only",
+      "documents_affected": [],
+      "sections": [],
+      "correct": true,
+      "mismatches": [],
+      "impact": {}
+    },
+    {
+      "event": "CE-16",
+      "split": "heldout",
+      "title": "One SKU: MR Conditional AND becomes OTC (two facts at once)",
+      "documents_affected": [
+        "EU-de",
+        "EU-en",
+        "EU-fr",
+        "US-en"
+      ],
+      "sections": [
+        "MR_CONDITIONS",
+        "MR_UNSAFE_WARNING"
+      ],
+      "correct": true,
+      "mismatches": [],
+      "impact": {
+        "EU-de": {
+          "document": "EU-de",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [
+            "MR_CONDITIONS"
+          ],
+          "retired": [],
+          "value_changed": [
+            "MR_UNSAFE_WARNING"
+          ],
+          "closure_before": {},
+          "closure_after": {
+            "UNMET": [
+              "MR_CONDITIONS"
+            ],
+            "VALUE_DRIFT": [
+              "IFU_REVISION",
+              "MR_UNSAFE_WARNING"
+            ]
+          },
+          "new_issues": [
+            [
+              "UNMET",
+              "MR_CONDITIONS"
+            ],
+            [
+              "VALUE_DRIFT",
+              "IFU_REVISION"
+            ],
+            [
+              "VALUE_DRIFT",
+              "MR_UNSAFE_WARNING"
+            ]
+          ]
+        },
+        "EU-en": {
+          "document": "EU-en",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [
+            "MR_CONDITIONS"
+          ],
+          "retired": [],
+          "value_changed": [
+            "MR_UNSAFE_WARNING"
+          ],
+          "closure_before": {},
+          "closure_after": {
+            "UNMET": [
+              "MR_CONDITIONS"
+            ],
+            "VALUE_DRIFT": [
+              "IFU_REVISION",
+              "MR_UNSAFE_WARNING"
+            ]
+          },
+          "new_issues": [
+            [
+              "UNMET",
+              "MR_CONDITIONS"
+            ],
+            [
+              "VALUE_DRIFT",
+              "IFU_REVISION"
+            ],
+            [
+              "VALUE_DRIFT",
+              "MR_UNSAFE_WARNING"
+            ]
+          ]
+        },
+        "EU-fr": {
+          "document": "EU-fr",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [
+            "MR_CONDITIONS"
+          ],
+          "retired": [],
+          "value_changed": [
+            "MR_UNSAFE_WARNING"
+          ],
+          "closure_before": {},
+          "closure_after": {
+            "UNMET": [
+              "MR_CONDITIONS"
+            ],
+            "VALUE_DRIFT": [
+              "IFU_REVISION",
+              "MR_UNSAFE_WARNING"
+            ]
+          },
+          "new_issues": [
+            [
+              "UNMET",
+              "MR_CONDITIONS"
+            ],
+            [
+              "VALUE_DRIFT",
+              "IFU_REVISION"
+            ],
+            [
+              "VALUE_DRIFT",
+              "MR_UNSAFE_WARNING"
+            ]
+          ]
+        },
+        "US-en": {
+          "document": "US-en",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [
+            "MR_CONDITIONS"
+          ],
+          "retired": [],
+          "value_changed": [
+            "MR_UNSAFE_WARNING"
+          ],
+          "closure_before": {},
+          "closure_after": {
+            "UNMET": [
+              "MR_CONDITIONS"
+            ],
+            "VALUE_DRIFT": [
+              "IFU_REVISION",
+              "MR_UNSAFE_WARNING"
+            ]
+          },
+          "new_issues": [
+            [
+              "UNMET",
+              "MR_CONDITIONS"
+            ],
+            [
+              "VALUE_DRIFT",
+              "IFU_REVISION"
+            ],
+            [
+              "VALUE_DRIFT",
+              "MR_UNSAFE_WARNING"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "event": "CE-17",
+      "split": "heldout",
+      "title": "Length changes in both PLM and ERP (no rule uses length): false-positive probe",
+      "documents_affected": [
+        "EU-de",
+        "EU-en",
+        "EU-fr",
+        "US-en"
+      ],
+      "sections": [
+        "DEVICE_DESCRIPTION"
+      ],
+      "correct": true,
+      "mismatches": [],
+      "impact": {
+        "EU-de": {
+          "document": "EU-de",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [],
+          "retired": [],
+          "value_changed": [
+            "DEVICE_DESCRIPTION"
+          ],
+          "closure_before": {},
+          "closure_after": {
+            "VALUE_DRIFT": [
+              "DEVICE_DESCRIPTION",
+              "IFU_REVISION"
+            ]
+          },
+          "new_issues": [
+            [
+              "VALUE_DRIFT",
+              "DEVICE_DESCRIPTION"
+            ],
+            [
+              "VALUE_DRIFT",
+              "IFU_REVISION"
+            ]
+          ]
+        },
+        "EU-en": {
+          "document": "EU-en",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [],
+          "retired": [],
+          "value_changed": [
+            "DEVICE_DESCRIPTION"
+          ],
+          "closure_before": {},
+          "closure_after": {
+            "VALUE_DRIFT": [
+              "DEVICE_DESCRIPTION",
+              "IFU_REVISION"
+            ]
+          },
+          "new_issues": [
+            [
+              "VALUE_DRIFT",
+              "DEVICE_DESCRIPTION"
+            ],
+            [
+              "VALUE_DRIFT",
+              "IFU_REVISION"
+            ]
+          ]
+        },
+        "EU-fr": {
+          "document": "EU-fr",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [],
+          "retired": [],
+          "value_changed": [
+            "DEVICE_DESCRIPTION"
+          ],
+          "closure_before": {},
+          "closure_after": {
+            "VALUE_DRIFT": [
+              "DEVICE_DESCRIPTION",
+              "IFU_REVISION"
+            ]
+          },
+          "new_issues": [
+            [
+              "VALUE_DRIFT",
+              "DEVICE_DESCRIPTION"
+            ],
+            [
+              "VALUE_DRIFT",
+              "IFU_REVISION"
+            ]
+          ]
+        },
+        "US-en": {
+          "document": "US-en",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [],
+          "retired": [],
+          "value_changed": [
+            "DEVICE_DESCRIPTION"
+          ],
+          "closure_before": {},
+          "closure_after": {
+            "VALUE_DRIFT": [
+              "DEVICE_DESCRIPTION",
+              "IFU_REVISION"
+            ]
+          },
+          "new_issues": [
+            [
+              "VALUE_DRIFT",
+              "DEVICE_DESCRIPTION"
+            ],
+            [
+              "VALUE_DRIFT",
+              "IFU_REVISION"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "event": "CE-18",
+      "split": "heldout",
+      "title": "PLM and ERP disagree on length for one SKU (CONFLICT blocks all its variants)",
+      "documents_affected": [
+        "EU-de",
+        "EU-en",
+        "EU-fr",
+        "US-en"
+      ],
+      "sections": [
+        "DEVICE_DESCRIPTION"
+      ],
+      "correct": true,
+      "mismatches": [],
+      "impact": {
+        "EU-de": {
+          "document": "EU-de",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [],
+          "retired": [
+            "DEVICE_DESCRIPTION"
+          ],
+          "value_changed": [],
+          "closure_before": {},
+          "closure_after": {
+            "UNKNOWN": [
+              "DEVICE_DESCRIPTION"
+            ]
+          },
+          "new_issues": [
+            [
+              "UNKNOWN",
+              "DEVICE_DESCRIPTION"
+            ]
+          ]
+        },
+        "EU-en": {
+          "document": "EU-en",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [],
+          "retired": [
+            "DEVICE_DESCRIPTION"
+          ],
+          "value_changed": [],
+          "closure_before": {},
+          "closure_after": {
+            "UNKNOWN": [
+              "DEVICE_DESCRIPTION"
+            ]
+          },
+          "new_issues": [
+            [
+              "UNKNOWN",
+              "DEVICE_DESCRIPTION"
+            ]
+          ]
+        },
+        "EU-fr": {
+          "document": "EU-fr",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [],
+          "retired": [
+            "DEVICE_DESCRIPTION"
+          ],
+          "value_changed": [],
+          "closure_before": {},
+          "closure_after": {
+            "UNKNOWN": [
+              "DEVICE_DESCRIPTION"
+            ]
+          },
+          "new_issues": [
+            [
+              "UNKNOWN",
+              "DEVICE_DESCRIPTION"
+            ]
+          ]
+        },
+        "US-en": {
+          "document": "US-en",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [],
+          "retired": [
+            "DEVICE_DESCRIPTION"
+          ],
+          "value_changed": [],
+          "closure_before": {},
+          "closure_after": {
+            "UNKNOWN": [
+              "DEVICE_DESCRIPTION"
+            ]
+          },
+          "new_issues": [
+            [
+              "UNKNOWN",
+              "DEVICE_DESCRIPTION"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "event": "CE-19",
+      "split": "heldout",
+      "title": "Sterility becomes unknown (null)",
+      "documents_affected": [
+        "EU-de",
+        "EU-en",
+        "EU-fr",
+        "US-en"
+      ],
+      "sections": [
+        "STERILE_BARRIER_DAMAGED"
+      ],
+      "correct": true,
+      "mismatches": [],
+      "impact": {
+        "EU-de": {
+          "document": "EU-de",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [],
+          "retired": [
+            "STERILE_BARRIER_DAMAGED"
+          ],
+          "value_changed": [],
+          "closure_before": {},
+          "closure_after": {
+            "UNKNOWN": [
+              "STERILE_BARRIER_DAMAGED"
+            ]
+          },
+          "new_issues": [
+            [
+              "UNKNOWN",
+              "STERILE_BARRIER_DAMAGED"
+            ]
+          ]
+        },
+        "EU-en": {
+          "document": "EU-en",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [],
+          "retired": [
+            "STERILE_BARRIER_DAMAGED"
+          ],
+          "value_changed": [],
+          "closure_before": {},
+          "closure_after": {
+            "UNKNOWN": [
+              "STERILE_BARRIER_DAMAGED"
+            ]
+          },
+          "new_issues": [
+            [
+              "UNKNOWN",
+              "STERILE_BARRIER_DAMAGED"
+            ]
+          ]
+        },
+        "EU-fr": {
+          "document": "EU-fr",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [],
+          "retired": [
+            "STERILE_BARRIER_DAMAGED"
+          ],
+          "value_changed": [],
+          "closure_before": {},
+          "closure_after": {
+            "UNKNOWN": [
+              "STERILE_BARRIER_DAMAGED"
+            ]
+          },
+          "new_issues": [
+            [
+              "UNKNOWN",
+              "STERILE_BARRIER_DAMAGED"
+            ]
+          ]
+        },
+        "US-en": {
+          "document": "US-en",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [],
+          "retired": [
+            "STERILE_BARRIER_DAMAGED"
+          ],
+          "value_changed": [],
+          "closure_before": {},
+          "closure_after": {
+            "UNKNOWN": [
+              "STERILE_BARRIER_DAMAGED"
+            ]
+          },
+          "new_issues": [
+            [
+              "UNKNOWN",
+              "STERILE_BARRIER_DAMAGED"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "event": "CE-20",
+      "split": "heldout",
+      "title": "Rule version change with no change in meaning: US-RX-ONLY 1.0 -> 1.1 (justification drift, artwork unchanged)",
+      "documents_affected": [],
+      "sections": [],
+      "correct": true,
+      "mismatches": [],
+      "impact": {}
+    },
+    {
+      "event": "CE-21",
+      "split": "heldout",
+      "title": "EU-SINGLE-USE 1.0 -> 1.1 drops the policy-only DO_NOT_REUSE symbol",
+      "documents_affected": [],
+      "sections": [],
+      "correct": true,
+      "mismatches": [],
+      "impact": {}
+    },
+    {
+      "event": "CE-22",
+      "split": "heldout",
+      "title": "No longer has a use-by date (no encoded rule uses it: coverage gap M-11)",
+      "documents_affected": [
+        "EU-de",
+        "EU-en",
+        "EU-fr",
+        "US-en"
+      ],
+      "sections": [
+        "STORAGE_SHELF_LIFE"
+      ],
+      "correct": true,
+      "mismatches": [],
+      "impact": {
+        "EU-de": {
+          "document": "EU-de",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [],
+          "retired": [
+            "STORAGE_SHELF_LIFE"
+          ],
+          "value_changed": [],
+          "closure_before": {},
+          "closure_after": {
+            "ORPHAN_REVIEW": [
+              "STORAGE_SHELF_LIFE"
+            ],
+            "VALUE_DRIFT": [
+              "IFU_REVISION"
+            ]
+          },
+          "new_issues": [
+            [
+              "ORPHAN_REVIEW",
+              "STORAGE_SHELF_LIFE"
+            ],
+            [
+              "VALUE_DRIFT",
+              "IFU_REVISION"
+            ]
+          ]
+        },
+        "EU-en": {
+          "document": "EU-en",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [],
+          "retired": [
+            "STORAGE_SHELF_LIFE"
+          ],
+          "value_changed": [],
+          "closure_before": {},
+          "closure_after": {
+            "ORPHAN_REVIEW": [
+              "STORAGE_SHELF_LIFE"
+            ],
+            "VALUE_DRIFT": [
+              "IFU_REVISION"
+            ]
+          },
+          "new_issues": [
+            [
+              "ORPHAN_REVIEW",
+              "STORAGE_SHELF_LIFE"
+            ],
+            [
+              "VALUE_DRIFT",
+              "IFU_REVISION"
+            ]
+          ]
+        },
+        "EU-fr": {
+          "document": "EU-fr",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [],
+          "retired": [
+            "STORAGE_SHELF_LIFE"
+          ],
+          "value_changed": [],
+          "closure_before": {},
+          "closure_after": {
+            "ORPHAN_REVIEW": [
+              "STORAGE_SHELF_LIFE"
+            ],
+            "VALUE_DRIFT": [
+              "IFU_REVISION"
+            ]
+          },
+          "new_issues": [
+            [
+              "ORPHAN_REVIEW",
+              "STORAGE_SHELF_LIFE"
+            ],
+            [
+              "VALUE_DRIFT",
+              "IFU_REVISION"
+            ]
+          ]
+        },
+        "US-en": {
+          "document": "US-en",
+          "skus": [
+            "CVC-7020-15-1L",
+            "CVC-7020-15-3L",
+            "CVC-7020-20-1L",
+            "CVC-7020-20-3L"
+          ],
+          "created": [],
+          "retired": [
+            "STORAGE_SHELF_LIFE"
+          ],
+          "value_changed": [],
+          "closure_before": {},
+          "closure_after": {
+            "ORPHAN_REVIEW": [
+              "STORAGE_SHELF_LIFE"
+            ],
+            "VALUE_DRIFT": [
+              "IFU_REVISION"
+            ]
+          },
+          "new_issues": [
+            [
+              "ORPHAN_REVIEW",
+              "STORAGE_SHELF_LIFE"
+            ],
+            [
+              "VALUE_DRIFT",
+              "IFU_REVISION"
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

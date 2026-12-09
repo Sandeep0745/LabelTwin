@@ -407,6 +407,21 @@ export function ImpactWorkspace() {
               </ul>
             </div>
           )}
+          {(result.ifu_impact ?? []).length > 0 && (
+            <div className="space-y-1 rounded-md border border-sky-200 bg-sky-50 p-3 text-sm text-sky-900">
+              <p className="font-medium">
+                Instructions for use: {result.ifu_impact!.length} approved IFU document(s) must be revised too.
+              </p>
+              <ul className="list-disc pl-5 text-xs">
+                {result.ifu_impact!.map((d) => (
+                  <li key={d.document}>
+                    <span className="font-mono">IFU {d.document}</span>
+                    {Object.entries(d.closure_after).map(([kind, keys]) => ` · ${kind}: ${keys.join(', ')}`).join('')}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {blocked.length > 0 && (
             <div className="rounded-md border border-red-200 bg-red-50 p-3 text-xs text-red-800">
               {blocked.length} label(s) could not be drafted:
