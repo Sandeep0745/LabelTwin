@@ -35,7 +35,8 @@ def test_the_two_claims_proved_by_tests_name_their_test_file() -> None:
 def test_the_missing_requirements_table_matches_the_rules_that_exist() -> None:
     section = RESPONSE.split("## The 12 missing requirements", 1)[1]
     added = re.findall(r"^\| .*? \| .*? \| \*\*ADDED", section, re.M)
-    assert len(added) == 3 and section.count("ADDED in part") == 1  # (k), (m) added; (q) in part
+    # (k), (m) and the UDI-DI check are ADDED; (q) is ADDED in part
+    assert len(added) == 4 and section.count("ADDED in part") == 1
     for rule in ("EU-STORAGE-CONDITIONS", "EU-IMMEDIATE-WARNING", "EU-INVESTIGATIONAL-WORDING"):
         assert (
             REPO_ROOT / "data" / "curated_rules" / "proposed" / (rule.lower() + ".yaml")

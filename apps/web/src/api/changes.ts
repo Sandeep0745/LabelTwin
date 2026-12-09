@@ -62,6 +62,7 @@ export interface ImpactResponse {
   simulation_only: boolean
   missing_wording: MissingWording[]
   ifu_impact?: IfuImpact[] // FR-82: the approved instructions for use the change reaches
+  udi_di_impact?: UdiDiImpact[] // MDR Annex VI Part C 3.9: packs that need a new UDI-DI
   where_used_baseline: {
     flagged: Record<string, string[]>
     variants_missed: string[]
@@ -143,6 +144,15 @@ export async function fetchFactKeys(productId: string): Promise<Record<string, F
   if (!res.ok) throw new Error(`Snapshot catalog returned HTTP ${res.status}`)
   const snaps = await res.json() as { sku_id: string; revision: string; facts: FactOut[] }[]
   return Object.fromEntries(snaps.filter(s => s.revision === 'C').map(s => [s.sku_id, s.facts]))
+}
+
+export interface UdiDiImpact {
+  sku: string
+  pack_level: string
+  status: 'NEW_UDI_DI_REQUIRED' | 'NEW_UDI_DI_ASSIGNED' | 'UNKNOWN'
+  elements: string[] // the 3.9 elements involved, e.g. "(d) packaged sterile"
+  gtin_before: string | null
+  gtin_after: string | null
 }
 
 export interface IfuImpact {

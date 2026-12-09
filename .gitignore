@@ -28,6 +28,7 @@ artifacts/*
 !artifacts/scale/
 !artifacts/symbol_detection/
 !artifacts/model_comparison/
+!artifacts/udi_di_impact/
 
 # Node
 node_modules/

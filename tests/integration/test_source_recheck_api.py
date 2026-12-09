@@ -44,6 +44,7 @@ def test_list_shows_cited_clauses_and_saved_versions(env: Env) -> None:
         "ecfr-21-801",
         "ecfr-21-801-18",  # 7 Dec: cited by the proposed US-DATE-FORMAT rule
         "eu-impl-2025-1234",  # 9 Dec: the eIFU amending act (phase 3)
+        "eu-mdr-annex-vi-part-c",  # 10 Dec: UDI-DI reassignment, 3.9 (RA review)
         "eu-mdr-2017-745",
         "fda-mr-guidance-2023",
     }

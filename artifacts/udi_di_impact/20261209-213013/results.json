@@ -1,0 +1,190 @@
+{
+  "run_at_utc": "2026-12-09T21:30:13+00:00",
+  "events": 22,
+  "matching": 22,
+  "disagreements": [],
+  "rows": [
+    {
+      "event": "CE-01",
+      "title": "Demo A: mri_safety MR Unsafe -> MR Conditional, whole family",
+      "pairs": 0,
+      "statuses": [],
+      "expected": "none",
+      "matches": true
+    },
+    {
+      "event": "CE-02",
+      "title": "mri_safety -> MR Conditional for one SKU only",
+      "pairs": 0,
+      "statuses": [],
+      "expected": "none",
+      "matches": true
+    },
+    {
+      "event": "CE-03",
+      "title": "mri_safety -> 'Labeling does not contain MRI Safety Information'",
+      "pairs": 0,
+      "statuses": [],
+      "expected": "none",
+      "matches": true
+    },
+    {
+      "event": "CE-04",
+      "title": "rx_device true -> false",
+      "pairs": 0,
+      "statuses": [],
+      "expected": "none",
+      "matches": true
+    },
+    {
+      "event": "CE-05",
+      "title": "rx_device becomes unknown (null)",
+      "pairs": 0,
+      "statuses": [],
+      "expected": "none",
+      "matches": true
+    },
+    {
+      "event": "CE-06",
+      "title": "A UDI labeling exception is claimed (exemption -> RA judgment)",
+      "pairs": 0,
+      "statuses": [],
+      "expected": "none",
+      "matches": true
+    },
+    {
+      "event": "CE-07",
+      "title": "Device becomes custom-made",
+      "pairs": 0,
+      "statuses": [],
+      "expected": "none",
+      "matches": true
+    },
+    {
+      "event": "CE-08",
+      "title": "Sterilisation method EO -> RADIATION",
+      "pairs": 0,
+      "statuses": [],
+      "expected": "none",
+      "matches": true
+    },
+    {
+      "event": "CE-09",
+      "title": "Device no longer supplied sterile",
+      "pairs": 8,
+      "statuses": [
+        "NEW_UDI_DI_REQUIRED"
+      ],
+      "expected": "NEW_UDI_DI_REQUIRED",
+      "matches": true
+    },
+    {
+      "event": "CE-10",
+      "title": "Device becomes reusable",
+      "pairs": 8,
+      "statuses": [
+        "NEW_UDI_DI_REQUIRED"
+      ],
+      "expected": "NEW_UDI_DI_REQUIRED",
+      "matches": true
+    },
+    {
+      "event": "CE-11",
+      "title": "Device no longer lot-controlled (pre-existing EU shelf gap disappears)",
+      "pairs": 0,
+      "statuses": [],
+      "expected": "none",
+      "matches": true
+    },
+    {
+      "event": "CE-12",
+      "title": "Manufacturer address changes (no EU rule encodes the address: coverage gap M-11)",
+      "pairs": 0,
+      "statuses": [],
+      "expected": "none",
+      "matches": true
+    },
+    {
+      "event": "CE-13",
+      "title": "Notified body changes",
+      "pairs": 0,
+      "statuses": [],
+      "expected": "none",
+      "matches": true
+    },
+    {
+      "event": "CE-14",
+      "title": "Device no longer in package form",
+      "pairs": 0,
+      "statuses": [],
+      "expected": "none",
+      "matches": true
+    },
+    {
+      "event": "CE-15",
+      "title": "New GTIN for the CVC-7020-15-1L unit pouch only",
+      "pairs": 0,
+      "statuses": [],
+      "expected": "none",
+      "matches": true
+    },
+    {
+      "event": "CE-16",
+      "title": "One SKU: MR Conditional AND becomes OTC (two facts at once)",
+      "pairs": 0,
+      "statuses": [],
+      "expected": "none",
+      "matches": true
+    },
+    {
+      "event": "CE-17",
+      "title": "Length changes in both PLM and ERP (no rule uses length): false-positive probe",
+      "pairs": 0,
+      "statuses": [],
+      "expected": "none",
+      "matches": true
+    },
+    {
+      "event": "CE-18",
+      "title": "PLM and ERP disagree on length for one SKU (CONFLICT blocks all its variants)",
+      "pairs": 0,
+      "statuses": [],
+      "expected": "none",
+      "matches": true
+    },
+    {
+      "event": "CE-19",
+      "title": "Sterility becomes unknown (null)",
+      "pairs": 8,
+      "statuses": [
+        "UNKNOWN"
+      ],
+      "expected": "UNKNOWN",
+      "matches": true
+    },
+    {
+      "event": "CE-20",
+      "title": "Rule version change with no change in meaning: US-RX-ONLY 1.0 -> 1.1 (justification drift, artwork unchanged)",
+      "pairs": 0,
+      "statuses": [],
+      "expected": "none",
+      "matches": true
+    },
+    {
+      "event": "CE-21",
+      "title": "EU-SINGLE-USE 1.0 -> 1.1 drops the policy-only DO_NOT_REUSE symbol",
+      "pairs": 0,
+      "statuses": [],
+      "expected": "none",
+      "matches": true
+    },
+    {
+      "event": "CE-22",
+      "title": "No longer has a use-by date (no encoded rule uses it: coverage gap M-11)",
+      "pairs": 0,
+      "statuses": [],
+      "expected": "none",
+      "matches": true
+    }
+  ]
+}

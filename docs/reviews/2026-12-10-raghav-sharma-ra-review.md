@@ -99,7 +99,8 @@ for the corrected workflow instead.
 **What the repository shows (checked 10 Dec 2026):** there is no rule or trigger for UDI-DI reassignment (`grep` of the packages, data and docs
 finds only the citation "Annex VI Part C" on EU-UDI-CARRIER). The frozen answer key and the 8 completed Task C/D sessions were scored against
 the key as it was; **the key was not altered.** The repository does not hold the text of Annex VI, so the section number the reviewer gives
-(3.9) is recorded as stated and has not been checked against the regulation here.
+(3.9) was first recorded as stated; on 10 Dec it was checked against the consolidated EUR-Lex text and **is correct**
+(`data/sources/eu-mdr-annex-vi-part-c.json`).
 
 ## Part 5: translation review
 

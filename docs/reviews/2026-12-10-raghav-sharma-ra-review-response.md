@@ -41,8 +41,8 @@ benchmark number was changed.
 
 | Item | Status |
 |---|---|
-| New UDI-DI when the packaged sterile status changes (Timing Study Task C) | **OPEN.** Not modelled. It needs the Annex VI text (not saved here), a comparison of the old and new product facts, and a separately versioned study; the Task C key was not altered |
-| The 12 missing requirements | **3 added as proposed rules (10 Dec), 9 open**: see the next table |
+| New UDI-DI when the packaged sterile status changes (Timing Study Task C) | **DONE IN PART (10 Dec).** Annex VI Part C 3.9 was read on EUR-Lex and saved (`data/sources/eu-mdr-annex-vi-part-c.json`); **the reviewer's section number is correct.** `labeltwin.udi_di` compares the product facts before and after a change and flags each SKU and pack that needs a new UDI-DI (`NEW_UDI_DI_REQUIRED`), or cannot be decided (`UNKNOWN`); it shows in the simulate result and in the Impact Workspace. On the 22 frozen events it flags CE-09, CE-10 and CE-19 and nothing else, as a hand-written expectation (written first, by the same author) says. **Limits:** 4 of the 7 elements in 3.9 are modelled (name, single use, packaged sterile, quantity; and quantity is reachable by no current change type); it never invents a GTIN; it is not a label rule and does not block a release. **Still open:** a separately versioned Task C study; the Task C key was not altered |
+| The 12 missing requirements | **3 added as proposed rules and 1 as a change check (10 Dec), 8 open**: see the next table |
 | eIFU: the further conditions of the amended regulation | **OPEN.** `labeltwin.eifu` encodes three provisions only, and says so |
 
 ## Why so little changed in code today
@@ -63,7 +63,7 @@ frozen product data or the engine, and they were not started on 10 Dec. Those ar
 | Serial-number validation, 23.2(g) | High | OPEN |
 | Damaged sterile packaging instructions, 23.3(j) | High | OPEN: the text of 23.3 is not saved in the repository |
 | Device identification and intended purpose, 23.2(b) | High | OPEN (23.2(b) contents part is `EU-PACKAGE-CONTENTS`) |
-| UDI-DI reassignment after qualifying changes, Annex VI Part C | High | OPEN: Annex VI text not saved |
+| UDI-DI reassignment after qualifying changes, Annex VI Part C 3.9 | High | **ADDED as a check on the change** (`labeltwin.udi_di`), not as a label rule: see the table above. Four of the seven elements are modelled |
 | US method of application or use, 21 CFR 801.109(b)(2) | High | OPEN |
 | Importer information, Article 13(3) | Medium | OPEN |
 | Market-specific language requirements, Article 10(11) | Medium | OPEN |

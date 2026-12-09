@@ -422,6 +422,23 @@ export function ImpactWorkspace() {
               </ul>
             </div>
           )}
+          {(result.udi_di_impact ?? []).length > 0 && (
+            <div className="space-y-1 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+              <p className="font-medium">
+                New UDI-DI: {result.udi_di_impact!.filter((u) => u.status === 'NEW_UDI_DI_REQUIRED').length} pack(s) need a new device identifier,{' '}
+                {result.udi_di_impact!.filter((u) => u.status === 'UNKNOWN').length} cannot be decided (MDR Annex VI Part C 3.9).
+              </p>
+              <ul className="list-disc pl-5 text-xs">
+                {result.udi_di_impact!.map((u) => (
+                  <li key={`${u.sku}:${u.pack_level}`}>
+                    <span className="font-mono">{u.sku} {u.pack_level}</span>: {u.status.replaceAll('_', ' ').toLowerCase()} · {u.elements.join(', ')}
+                    {u.gtin_after && u.gtin_after !== u.gtin_before ? ` · new GTIN ${u.gtin_after}` : ''}
+                  </li>
+                ))}
+              </ul>
+              <p className="text-xs">A new UDI-DI is a number the manufacturer assigns; LabelTwin does not invent one. The labels keep the old GTIN until you assign it.</p>
+            </div>
+          )}
           {blocked.length > 0 && (
             <div className="rounded-md border border-red-200 bg-red-50 p-3 text-xs text-red-800">
               {blocked.length} label(s) could not be drafted:

@@ -91,5 +91,6 @@ hands back a label with a seeded fault still present scores it as an error remai
   counted, but a fault someone else introduced is not.
 - **10 Dec 2026, after the sessions (not a change to the key):** an outside regulatory-affairs review
   (`docs/reviews/2026-12-10-raghav-sharma-ra-review.md`) states that for Task C (CE-09, sterile to non-sterile) a new UDI-DI may
-  also be required under MDR Annex VI Part C, which the frozen key does not cover. The key was **not** altered and the sessions were
+  also be required under MDR Annex VI Part C, which the frozen key does not cover (section 3.9, read on EUR-Lex on 10 Dec 2026,
+  lists "packaged sterile" among the elements whose change requires a new UDI-DI). The key was **not** altered and the sessions were
   scored against it as it was. A corrected workflow needs a separately versioned study.

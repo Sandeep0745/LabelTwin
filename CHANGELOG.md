@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased — 2026-12-10 · New UDI-DI check after a change (the RA review's major finding)
+
+- **Annex VI Part C read and saved** from EUR-Lex (consolidated text of 9 July 2024): `data/sources/eu-mdr-annex-vi-part-c.json`. **The reviewer's
+  citation, section 3.9, is correct:** a new UDI-DI is required when a listed UDI database element changes, including "packaged sterile".
+- **`labeltwin.udi_di`**: compares each SKU's and pack's facts before and after a change and flags `NEW_UDI_DI_REQUIRED` (a listed element changed, GTIN
+  did not), `NEW_UDI_DI_ASSIGNED` or `UNKNOWN` (an element became unknown). It never invents a GTIN. In the simulate result as `udi_di_impact` and in
+  the Impact Workspace. Elements modelled: name, labelled as single use, packaged sterile, quantity per package (the last is reachable by no current
+  change type). Not modelled: version/model, need for sterilization before use, critical warnings (named in `data/udi_di/triggers.yaml`).
+- **22 frozen events:** flags CE-09 (not sterile), CE-10 (reusable) and CE-19 (sterility unknown) and nothing else, matching an expectation written by hand
+  first (`data/udi_di/expected_v1.yaml`). Same author wrote key and check, so this shows the code does what the key says, not that the key is right.
+- It is a change check, not a label rule: it does not block a release. The Task C answer key was not altered; a separately versioned study is still open.
+
 ## Unreleased — 2026-12-10 · Three missing requirements from the RA review added as proposed rules
 
 - **EU-STORAGE-CONDITIONS** (MDR Annex I 23.2(k)), **EU-IMMEDIATE-WARNING** (23.2(m)) and **EU-INVESTIGATIONAL-WORDING** (23.2(q), second

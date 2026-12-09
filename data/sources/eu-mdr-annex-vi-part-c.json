@@ -1,0 +1,16 @@
+{
+  "source_id": "EU-MDR-ANNEX-VI-C",
+  "provenance": "PUBLIC_VERIFIED_SOURCE",
+  "title": "Regulation (EU) 2017/745 Annex VI Part C (The UDI system), selected provisions. Consolidated text of 9 July 2024 (CELEX 02017R0745-20240709)",
+  "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02017R0745-20240709",
+  "note": "Read from the EUR-Lex consolidated text, which EUR-Lex says is a documentation tool with no legal effect; the authentic text is the Official Journal. Only the quoted sections are saved. Section 3.9 is the one a changed UDI database data element (such as packaged sterile) triggers.",
+  "retrieved_at": "2026-12-10T00:00:00+00:00",
+  "license": "EUR-Lex reuse policy (Commission Decision 2011/833/EU)",
+  "excerpts": {
+    "Annex VI Part C, 3.1": "A UDI shall be assigned to the device itself or its packaging. Higher levels of packaging shall have their own UDI.",
+    "Annex VI Part C, 3.9": "A new UDI-DI shall be required whenever there is a change that could lead to misidentification of the device and/or ambiguity in its traceability; in particular, any change of one of the following UDI database data elements shall require a new UDI-DI: (a) name or trade name, (b) device version or model, (c) labelled as single use, (d) packaged sterile, (e) need for sterilization before use, (f) quantity of devices provided in a package, (g) critical warnings or contra-indications: e.g. containing latex or DEHP.",
+    "Annex VI Part C, 3.10": "Manufacturers that repackage and/or relabel devices, with their own label shall retain a record of the original device manufacturer's UDI.",
+    "Annex VI Part C, 4.1": "The UDI carrier (AIDC and HRI representation of the UDI) shall be placed on the label or on the device itself and on all higher levels of device packaging. Higher levels do not include shipping containers."
+  },
+  "excerpts_sha256": "sha256:945ccf542a3214b07828c7bbec47003648b3ffe299207d95ce153754e98504e2"
+}

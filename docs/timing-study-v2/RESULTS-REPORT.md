@@ -82,7 +82,7 @@ Step columns are minutes between the facilitator's clock marks (start, impact do
 - RA and QA approval time was not measured.
 - The timing sheets record that the four testers took part in the earlier outside-reader check, so they had seen these labels before.
 - The facilitator's name and role are not recorded on the sheets (the protocol asks for them).
-- An outside regulatory-affairs review (10 Dec 2026, `docs/reviews/2026-12-10-raghav-sharma-ra-review.md`) states that Task C may also require a new UDI-DI, which the frozen answer key does not cover. The key was not altered; the sessions were scored against it as it was.
+- An outside regulatory-affairs review (10 Dec 2026, `docs/reviews/2026-12-10-raghav-sharma-ra-review.md`) states that Task C may also require a new UDI-DI, which the frozen answer key does not cover; MDR Annex VI Part C 3.9, read on EUR-Lex on 10 Dec, lists "packaged sterile" among the elements whose change requires one. The key was not altered; the sessions were scored against it as it was.
 - The planted-fault part of the protocol was not run (see `PROTOCOL.md`, Deviations); errors are counted against the frozen answer key.
 - Provenance details: `data/timing_study_v2/completed/PROVENANCE.md`.
 

@@ -1,0 +1,22 @@
+# Changes that require a NEW UDI-DI (scorecard follow-up to the outside RA review, 10 Dec 2026).
+#
+# MDR Annex VI Part C, 3.9 (data/sources/eu-mdr-annex-vi-part-c.json): "A new UDI-DI shall be required whenever there is a change that could lead to
+# misidentification of the device and/or ambiguity in its traceability; in particular, any change of one of the following UDI database data
+# elements shall require a new UDI-DI: (a) name or trade name, (b) device version or model, (c) labelled as single use, (d) packaged sterile,
+# (e) need for sterilization before use, (f) quantity of devices provided in a package, (g) critical warnings or contra-indications".
+#
+# Written by Claude (AI), not reviewed by a regulatory professional. The list says "in particular", so it is NOT exhaustive in the regulation;
+# this file lists only the elements the product data can express. Not modelled, and why:
+#   (b) device version or model: SKU size and length are what distinguish a model here; a change would be a new SKU, not a changed fact
+#   (e) need for sterilization before use: no fact for it (sterilization_method is the method, not whether the user must sterilize)
+#   (g) critical warnings or contra-indications: no fact for it
+#   (f) quantity per package IS listed below, but units_per_pack belongs to the pack level and no current change type edits it, so
+#       nothing reaches it today (tests/unit/test_udi_di.py); it waits for a change type that does
+# A new UDI-DI is a number the manufacturer assigns (GS1); this check never invents one.
+source: EU-MDR-ANNEX-VI-C
+clause: "Regulation (EU) 2017/745 Annex VI Part C, 3.9"
+triggers:
+  device_name: "(a) name or trade name"
+  single_use: "(c) labelled as single use"
+  sterile: "(d) packaged sterile"
+  units_per_pack: "(f) quantity of devices provided in a package"

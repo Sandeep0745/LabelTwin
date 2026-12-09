@@ -73,3 +73,12 @@ sources:
     provenance: PUBLIC_VERIFIED_SOURCE
     local_snapshot: data/sources/eu-impl-2025-1234.json
     note: The amending act only; 2021/2226 itself is not saved, so its unchanged articles are not encoded.
+
+  - id: EU-MDR-ANNEX-VI-C
+    source_type: regulation
+    title: "Regulation (EU) 2017/745 Annex VI Part C, the UDI system (consolidated text of 9 July 2024, selected provisions)"
+    public_url: https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02017R0745-20240709
+    license: "EUR-Lex reuse policy (Commission Decision 2011/833/EU)"
+    provenance: PUBLIC_VERIFIED_SOURCE
+    local_snapshot: data/sources/eu-mdr-annex-vi-part-c.json
+    note: Consolidated text (a documentation tool); the Official Journal is authentic. Read 10 Dec 2026 to check the outside reviewer's UDI-DI citation, which is correct (section 3.9).

@@ -13,7 +13,7 @@ from labeltwin_api.db import models as m
 from labeltwin_api.seed import SeedRefused, seed_demo
 
 EXPECTED_COUNTS = {
-    "source_documents": 9,  # + ECFR-21-801-18 (7 Dec), EU-IMPL-2025-1234 (9 Dec)
+    "source_documents": 10,  # + ECFR-21-801-18, EU-IMPL-2025-1234, EU-MDR-ANNEX-VI-C (10 Dec)
     "market_configs": 4,
     "products": 1,
     "skus": 4,

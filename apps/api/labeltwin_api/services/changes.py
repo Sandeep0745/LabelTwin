@@ -14,7 +14,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from labeltwin import ifu
+from labeltwin import ifu, udi_di
 from labeltwin.compiler.changes import ChangeSpec, parse_change
 from labeltwin.compiler.model import UNMET, VALUE_DRIFT
 from labeltwin.compiler.simulate import ImpactReport, simulate_change
@@ -126,6 +126,8 @@ def simulate_and_record(
     response["missing_wording"] = missing_wording(report, ds)
     # FR-82 (ADR-054): the same change applied to the approved IFU set; labels are not affected.
     response["ifu_impact"] = [d.as_dict() for d in ifu.impact(ds, change)]
+    # MDR Annex VI Part C 3.9: which packs need a new UDI-DI because of the change (ADR-058).
+    response["udi_di_impact"] = [f.as_dict() for f in udi_di.impact(ds, change)]
     _record(
         session, change_id, product_id, change, effective_at, report, baseline, response, author_id
     )
