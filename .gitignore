@@ -22,6 +22,8 @@ artifacts/*
 !artifacts/independent/
 !artifacts/timing_study/
 !artifacts/line_check/
+!artifacts/cycle_time/
+!artifacts/cost_model/
 
 # Node
 node_modules/

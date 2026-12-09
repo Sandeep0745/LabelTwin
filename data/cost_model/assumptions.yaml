@@ -1,0 +1,57 @@
+# Cost model inputs (scorecard phase 1). Read by scripts/cost_model.py.
+#
+# Every number is one of:
+#   MEASURED   - computed live by the script from the named study files; the value here is not used
+#   ASSUMPTION - a team estimate, NOT a measurement; the v2 timing study
+#                (docs/timing-study-v2/PROTOCOL.md) is designed to replace each one.
+# low / high are the values least / most favourable to VariantSafe, so the "low" scenario is the
+# pessimistic case. Edit the ASSUMPTION values here; never edit the MEASURED sources.
+
+currency: INR
+
+labels_per_change:
+  basis: MEASURED
+  source: artifacts/cycle_time/<latest>/results.json   # mean labels affected over the 22 events
+  note: change events of the frozen v1 answer key, one synthetic family (32 labels)
+
+steps:
+  impact:            # find the affected labels and what changes on each
+    manual_min_per_label:
+      basis: MEASURED
+      source: data/timing_study/timing_sheet.csv (method=manual; 8 labels per task)
+    tool_min_per_label:
+      basis: MEASURED
+      source: data/timing_study/timing_sheet.csv (method=labeltwin; 8 labels per task)
+
+  artwork:           # redline and redraw each affected label (text, symbols, barcode)
+    manual_min_per_label: {basis: ASSUMPTION, low: 10, base: 20, high: 40}
+    # With the tool the label is drawn by the machine (machine time is MEASURED) and a person
+    # looks at the drawn label or picks a layout:
+    tool_person_min_per_label: {basis: ASSUMPTION, low: 4, base: 2, high: 1}
+
+  proofread:         # check every printed element of each label before review
+    manual_min_per_label:
+      basis: MEASURED
+      source: docs/independent-test/results/20261209-081912/results.json (4 outside readers, 12 labels each)
+    # With the tool every label is read back by the machine (MEASURED); a person reads the
+    # findings list and looks at anything sent to review:
+    tool_person_min_per_label: {basis: ASSUMPTION, low: 1.5, base: 0.5, high: 0.25}
+
+  approval:          # RA and QA review and sign; the same in both arms (no saving claimed)
+    manual_min_per_label: {basis: ASSUMPTION, low: 6, base: 6, high: 6}
+    tool_person_min_per_label: {basis: ASSUMPTION, low: 6, base: 6, high: 6}
+
+quality:
+  manual_fault_catch_rate:
+    basis: MEASURED
+    source: docs/independent-test/results/20261209-081912/results.json (found / mistakes, 4 readers)
+  tool_fault_catch_rate:
+    basis: MEASURED
+    source: "same file, app_counts (found + sent_to_review; nothing passed silently)"
+  faults_per_change: {basis: ASSUMPTION, low: 0.5, base: 1, high: 2}
+  cost_per_escaped_fault: {basis: ASSUMPTION, low: 50000, base: 200000, high: 1000000}
+  note: an escaped fault = a wrong label that reaches print (reprint, scrap, hold or recall)
+
+economics:
+  changes_per_year: {basis: ASSUMPTION, low: 20, base: 50, high: 100}
+  cost_per_person_hour: {basis: ASSUMPTION, low: 600, base: 1000, high: 1500}
