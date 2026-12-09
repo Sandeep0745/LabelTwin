@@ -104,6 +104,8 @@ def write(shape: Any, lines: list[Any], size: float, color: RGBColor = NAVY, bol
             f.bold = o.get("bold", bold)
             f.italic = o.get("italic", False)
             f.color.rgb = o.get("color", color)
+            if o.get("link"):
+                r.hyperlink.address = o["link"]
     return shape
 
 
@@ -218,8 +220,12 @@ text(cover, 0.6, 3.67, 4.2, 1.15,
      "Say what changed. Every affected label is found, redrawn and checked from product facts and cited rules. "
      "People decide and sign.", 14)  # fmt: skip
 text(cover, 0.6, 4.95, 4.2, 0.3, [[("Team Zenith", {"bold": True}), (" · IIIT Kottayam", {})]], 13)
-text(cover, 0.6, 5.28, 4.2, 0.3, "Sandeep Singh (Team Leader) · Pranjal Tyagi", 12)
-write(box(cover, 0.6, 5.75, 4.2, 0.85, MIST, NAVY),
+GH = rgb("0B5CAD")
+text(cover, 0.6, 5.24, 4.25, 0.26, [[("Sandeep Singh", {"bold": True}), (" (Team Leader) · ", {}),
+     ("github.com/Sandeep0745", {"color": GH, "link": "https://github.com/Sandeep0745"})]], 11.5)  # fmt: skip
+text(cover, 0.6, 5.48, 4.25, 0.26, [[("Pranjal Tyagi", {"bold": True}), (" · ", {}),
+     ("github.com/Pranjaltyagi76", {"color": GH, "link": "https://github.com/Pranjaltyagi76"})]], 11.5)  # fmt: skip
+write(box(cover, 0.6, 5.83, 4.2, 0.79, MIST, NAVY),
       [[("github.com/Sandeep0745/LabelTwin", {"bold": True, "size": 13})],
        "Source, evidence index and one-command claim check: docs/EVIDENCE.md"], 10, margin=0.12, anchor=MSO_ANCHOR.MIDDLE)  # fmt: skip
 CARDS = [

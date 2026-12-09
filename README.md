@@ -6,7 +6,7 @@
 
 **A compliance twin for medical-device labels** · Tata Elxsi TELIPORT Season 4 · Case Study 4: End-to-End Medical Device Labeling Automation
 
-**Team Zenith** · Sandeep Singh · Pranjal Tyagi
+**Team Zenith** · Sandeep Singh ([@Sandeep0745](https://github.com/Sandeep0745)) · Pranjal Tyagi ([@Pranjaltyagi76](https://github.com/Pranjaltyagi76))
 
 [![CI](https://github.com/Sandeep0745/LabelTwin/actions/workflows/ci.yml/badge.svg)](https://github.com/Sandeep0745/LabelTwin/actions/workflows/ci.yml)
 ![Tests](https://img.shields.io/badge/tests-1%2C001%20passing-2EA44F)
