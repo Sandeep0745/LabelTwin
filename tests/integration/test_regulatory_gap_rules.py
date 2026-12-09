@@ -44,6 +44,8 @@ CASES = [
     # Phase 3 (ADR-056): 23.2(a) on every EU label, 23.2(b) contents on the 12 shelf packs.
     ("eu-device-name.yaml", "EU-DEVICE-NAME@1.0", ":EU-", 24, {"DEVICE_IDENTIFICATION"}),
     ("eu-package-contents.yaml", "EU-PACKAGE-CONTENTS@1.0", "shelf:EU-", 12, {"PACKAGE_CONTENTS"}),
+    # 10 Dec: the date-presence policy, split from the 801.18 format rule (RA review, Q5).
+    ("us-expiry-presence-policy.yaml", "US-EXPIRY-PRESENCE-POLICY@1.0", ":US-", 8, {"USE_BY_DATE"}),
     # No SKU is custom-made: no label changes until that fact is set (test_eu_label_contents).
     ("eu-custom-made.yaml", "EU-CUSTOM-MADE@1.0", ":EU-", 0, {"CUSTOM_MADE_STATEMENT"}),
 ]

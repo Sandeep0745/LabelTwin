@@ -1,0 +1,53 @@
+# PROPOSED rule (ADR-023): NOT loaded as an active rule. It enters only through a `rule_add`
+# change request, so the frozen Phase 7 benchmark is unchanged.
+# Written by Claude on 10 Dec 2026 after an outside regulatory-affairs review (docs/reviews/2026-12-10-raghav-sharma-ra-review.md,
+# Q5: "separate mandatory date-format validation from date-presence policy"). Provisional per ADR-015.
+#
+# THIS IS COMPANY / DEMO POLICY, NOT LAW. 21 CFR 801.18 does not require a device label to show an expiration date; it fixes the
+# FORMAT of a date when one is printed (see US-DATE-FORMAT). This project's demo requires the use-by date to be printed on US labels
+# of products that have one, so a missing date is caught. The two rules agree on one element (USE_BY_DATE): the label shows both
+# justifications, US-EXPIRY-PRESENCE-POLICY (presence) and US-DATE-FORMAT (the 801.18 format).
+id: US-EXPIRY-PRESENCE-POLICY
+version: "1.0"
+title: Use-by date is printed on US labels of products that have an expiration date (demo policy, not a legal requirement)
+jurisdiction: US
+effective_from: 2026-01-01
+source:
+  document_id: ECFR-21-801-18
+  authority: FDA
+  citation: "Company/demo policy. Not required by 21 CFR 801.18, which only sets the format of a printed date (see US-DATE-FORMAT)"
+  url: https://www.ecfr.gov/current/title-21/chapter-I/subchapter-H/part-801/subpart-A/section-801.18
+  basis: demo
+  exact_clause: "21 CFR 801.18(a) (context only: format of a printed date; it does not require the date)"
+  verified_at: 2026-12-10
+  verified_by: "Claude (AI source check; provisional per ADR-015)"
+  evidence_ref: "data/sources/ecfr-21-801-18.json#801.18"
+  verification_notes: "801.18(a) governs how a date is written when it is printed; it does not say a date must be printed. This rule exists only because the demo policy wants the date shown. A reviewer who disagrees with the policy can remove this rule without touching the legal format rule."
+applicability:
+  all:
+    - {fact: has_expiration_date, eq: true}
+    - {fact: in_package_form, eq: true}
+obligations:
+  - element_key: USE_BY_DATE
+    element_type: symbol
+    required_symbol: USE_BY
+    severity: blocking
+fixtures:
+  - name: device with an expiration date
+    facts: {has_expiration_date: true, in_package_form: true}
+    context: {market: US, pack_level: unit}
+    expected: REQUIRED
+  - name: device without an expiration date
+    facts: {has_expiration_date: false, in_package_form: true}
+    context: {market: US, pack_level: shelf}
+    expected: NOT_APPLICABLE
+  - name: expiration date not stated
+    facts: {in_package_form: true}
+    context: {market: US, pack_level: unit}
+    expected: UNKNOWN
+review:
+  approved_by: "Claude (provisional, ADR-015)"
+  approved_at: 2026-12-10
+  activated: true
+  reviewer_kind: ai_provisional
+  notes: "Provisional AI review. A human must confirm that keeping this as demo policy (not law) is acceptable; the outside RA review asked for the separation."

@@ -3,18 +3,26 @@
 # Written by Claude at the user's request, 7 Dec 2026; provisional per ADR-015 (backlog H-13).
 #
 # READ WITH CARE: 21 CFR 801.18 does NOT require a date on the label. It fixes the FORMAT of any
-# printed expiration date, date of manufacture or other user-facing date. Printing the use-by date
-# on US labels is this project's DEMO POLICY (basis: demo); the rule's value is that the printed
-# date must be YYYY-MM-DD, which the verifier and the upload check enforce from the rendered text.
+# printed expiration date, date of manufacture or other user-facing date. This rule is the FORMAT
+# rule: the printed date must be YYYY-MM-DD, which the verifier and the upload check enforce from the
+# rendered text. Since 10 Dec 2026 (outside RA review, Q5) the demo policy that the date must be
+# printed at all lives in its own rule, US-EXPIRY-PRESENCE-POLICY, so each can be judged and removed
+# on its own.
+#
+# KNOWN LIMIT (open): the rule engine can only say "this element is required", not "if a date is
+# printed, it must look like this". So while the product has an expiration date this rule also keeps
+# the element on the label, and its basis stays `demo`: marking it `regulation` would make the
+# coverage check report a missing date on US labels as a missing LEGAL requirement, which 801.18 does
+# not impose. A conditional "format only" obligation is the proper fix (not built).
 id: US-DATE-FORMAT
 version: "1.0"
-title: Printed use-by date in YYYY-MM-DD format (demo policy; format from 21 CFR 801.18)
+title: Printed use-by date in YYYY-MM-DD format (21 CFR 801.18 format; presence is a separate demo policy)
 jurisdiction: US
 effective_from: 2026-01-01
 source:
   document_id: ECFR-21-801-18
   authority: FDA
-  citation: "21 CFR 801.18(a) (format of dates on a device label); presence of the date is demo policy"
+  citation: "21 CFR 801.18(a) (format of dates on a device label). Whether a date is printed at all is not decided here: see US-EXPIRY-PRESENCE-POLICY"
   url: https://www.ecfr.gov/current/title-21/chapter-I/subchapter-H/part-801/subpart-A/section-801.18
   basis: demo
   exact_clause: "21 CFR 801.18(a); exceptions 801.18(b)(1) NDC combination products, (b)(2) subchapter J electronic products"

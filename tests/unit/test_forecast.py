@@ -54,7 +54,11 @@ def test_all_new_rules_of_a_market_are_the_sum_of_the_single_ones(result: Foreca
     assert len(single) == 7 and len(together.rules) == 7  # 4 + phase 3's three
     for vid, cell in together.cells.items():
         assert set(cell.missing) == {k for r in single for k in r.cells[vid].missing}
-    assert all(r.id != "new-rule:US" for r in result.rows)  # only one is waiting: no "all" row
+    # Two US rules wait since 10 Dec: the date format and the date-presence policy.
+    us = row(result, "new-rule:US")
+    ids = {r.id for r in result.rows if r.market == "US" and r.kind == "NEW_RULE"}
+    assert len(us.rules) == 2
+    assert {"new-rule:US-DATE-FORMAT", "new-rule:US-EXPIRY-PRESENCE-POLICY"} <= ids
 
 
 def test_other_rule_text_touches_the_parts_this_rule_asks_for(result: Forecast) -> None:

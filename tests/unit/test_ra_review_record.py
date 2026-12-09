@@ -35,7 +35,9 @@ def test_every_reviewed_rule_exists_in_the_repository() -> None:
         load_proposed_rule(p.name).key.split("@")[0]
         for p in (ds.root / PROPOSED_DIR).glob("*.yaml")
     }
-    assert names == have
+    assert names <= have  # every reviewed rule still exists
+    # The only rule the reviewer has not seen was added after the review (the Q5 split, 10 Dec).
+    assert have - names == {"US-EXPIRY-PRESENCE-POLICY"}
 
 
 def test_the_record_states_what_the_report_does_not_say() -> None:

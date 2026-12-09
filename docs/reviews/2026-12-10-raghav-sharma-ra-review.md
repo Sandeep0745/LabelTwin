@@ -114,10 +114,10 @@ checks, not professional medical translation approvals. Keep the unreviewed tran
 
 | Finding | What the repository does now | Status |
 |---|---|---|
-| 5 rules accepted in limited scope, 13 to be changed | Recorded here; rule files unchanged | OPEN: the 13 changes are not made |
+| 5 rules accepted in limited scope, 13 to be changed | Recorded here; rule files unchanged; item-by-item status in the response record | 1 done in part, 3 partly satisfied already, 9 open |
 | UDI-DI reassignment on sterile-status change | Not implemented; Task C key not altered | OPEN: needs a rule, and a separately versioned study |
 | Missing requirements (12 listed) | Recorded here | OPEN |
 | EU-CE-MARK, EU-MD-INDICATION, EU-UDI-CARRIER need investigational-device logic | Not modelled | OPEN |
-| US-DATE-FORMAT to be split into format and presence rules | Not done | OPEN |
+| US-DATE-FORMAT to be split into format and presence rules | Split into two proposed rules on 10 Dec (`docs/reviews/2026-12-10-raghav-sharma-ra-review-response.md`); the format rule stays classed `demo` because of an engine limit | DONE IN PART |
 | Translation check | The reviewer calls the DE/FR/EL wording appropriate but not a translation approval | Wording stays DRAFT_PENDING_REVIEW where it is a draft; the reviewer's note says keep unreviewed translations pending |
 | eIFU: further conditions | `labeltwin.eifu` encodes three provisions only (stated in its docstring) | OPEN |

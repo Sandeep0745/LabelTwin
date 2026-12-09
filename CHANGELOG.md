@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased — 2026-12-10 · First response to the RA review: US date rule split, two reviewer points proved by tests
+
+- **US-DATE-FORMAT split** (review Q5): new proposed rule `US-EXPIRY-PRESENCE-POLICY` (the use-by date is printed: demo policy, not law) next to
+  `US-DATE-FORMAT` (the 21 CFR 801.18 format). Both justify the one element USE_BY_DATE and either can be removed alone. **Limit:** the engine can say
+  "this element is required" but not "if printed, it must look like this", so the format rule still keeps the element on the label and stays classed
+  `demo`; marking it `regulation` would make the coverage check report a missing date as a missing legal requirement.
+- **Proved by tests, not changed:** a printed device name or authorised-representative name that differs from the approved master is blocked
+  (`tests/unit/test_master_data_checks.py`).
+- **Item-by-item response:** `docs/reviews/2026-12-10-raghav-sharma-ra-review-response.md`. Of the 13 recommended changes: 1 done in part, 3 partly or
+  already satisfied, 9 open. Most open items need a new product attribute (device class, investigational status) or a new kind of obligation
+  (conditional format, alternatives, change-triggered requirements): engine and data work, not quick edits.
+- The earlier estimate of "about 2 hours" for the first stage was too optimistic: most of its items were already true or need engine changes.
+
 ## Unreleased — 2026-12-10 · Outside regulatory-affairs review of the 18 rules recorded
 
 - **Recorded** the review by Raghav Sharma, Regulatory Affairs Associate (8 years, as stated in the report): `docs/reviews/2026-12-10-raghav-sharma-ra-review.md`

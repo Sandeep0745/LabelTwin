@@ -49,6 +49,7 @@ If they don't match, tell Claude; the rule is fixed and its `version` bumped.
 | 16 | EU-PACKAGE-CONTENTS@1.0 | regulation | PROPOSED (not active) | Regulation (EU) 2017/745 Annex I 23.2(b) | **AI-provisional** |
 | 17 | EU-USE-BY-DATE@1.0 | regulation | PROPOSED (not active) | Regulation (EU) 2017/745 Annex I 23.2(i) | **AI-provisional** |
 | 18 | US-DATE-FORMAT@1.0 | demo | PROPOSED (not active) | 21 CFR 801.18(a); exceptions 801.18(b)(1) NDC combination products, (b)(2) subchapter J electronic products | **AI-provisional** |
+| 19 | US-EXPIRY-PRESENCE-POLICY@1.0 | demo | PROPOSED (not active) | 21 CFR 801.18(a) (context only: format of a printed date; it does not require the date) | **AI-provisional** |
 
 ## 1. US-MFR-NAME-PLACE@1.0: Name and place of business of the manufacturer
 
@@ -469,7 +470,7 @@ Human sign-off: [ ] scope  [ ] requirement  [ ] exceptions  [ ] recorded
 
 Human sign-off: [ ] scope  [ ] requirement  [ ] exceptions  [ ] recorded
 
-## 18. US-DATE-FORMAT@1.0: Printed use-by date in YYYY-MM-DD format (demo policy; format from 21 CFR 801.18)
+## 18. US-DATE-FORMAT@1.0: Printed use-by date in YYYY-MM-DD format (21 CFR 801.18 format; presence is a separate demo policy)
 
 - **File:** `data/curated_rules/proposed/us-date-format.yaml`
 - **Basis:** demo  ·  **Authority:** FDA
@@ -484,6 +485,29 @@ Human sign-off: [ ] scope  [ ] requirement  [ ] exceptions  [ ] recorded
 - **Official text (saved excerpt):**
   > **801.18, cited clause:** (a) In general. Whenever the label of a medical device includes a printed expiration date, date of manufacture, or any other date intended to be brought to the attention of the user of the device, the date must be presented in the following format: The year, using four digits; followed by the month, using two digits; followed by the day, using two digits; each separated by hyphens. For example, January 2, 2014, must be presented as 2014-01-02.
   > **801.18, cited clause:** (b) Exceptions. (1) A combination product that properly bears a National Drug Code (NDC) number is not subject to the requirements of paragraph (a) of this section. (2) If the device is an electronic product to which a standard is applicable under subchapter J of this chapter, Radiological Health, the date of manufacture shall be presented as required by § 1010.3(a)(2)(ii) of this chapter. [78 FR 58818, Sept. 24, 2013]
+
+<details><summary>Full saved excerpt: 801.18</summary>
+
+§ 801.18 Format of dates provided on a medical device label. (a) In general. Whenever the label of a medical device includes a printed expiration date, date of manufacture, or any other date intended to be brought to the attention of the user of the device, the date must be presented in the following format: The year, using four digits; followed by the month, using two digits; followed by the day, using two digits; each separated by hyphens. For example, January 2, 2014, must be presented as 2014-01-02. (b) Exceptions. (1) A combination product that properly bears a National Drug Code (NDC) number is not subject to the requirements of paragraph (a) of this section. (2) If the device is an electronic product to which a standard is applicable under subchapter J of this chapter, Radiological Health, the date of manufacture shall be presented as required by § 1010.3(a)(2)(ii) of this chapter. [78 FR 58818, Sept. 24, 2013]
+
+</details>
+
+Human sign-off: [ ] scope  [ ] requirement  [ ] exceptions  [ ] recorded
+
+## 19. US-EXPIRY-PRESENCE-POLICY@1.0: Use-by date is printed on US labels of products that have an expiration date (demo policy, not a legal requirement)
+
+- **File:** `data/curated_rules/proposed/us-expiry-presence-policy.yaml`
+- **Basis:** demo  ·  **Authority:** FDA
+- **Exact clause:** 21 CFR 801.18(a) (context only: format of a printed date; it does not require the date)
+- **Verified:** 2026-12-10 by Claude (AI source check; provisional per ADR-015)
+- **Evidence:** `data/sources/ecfr-21-801-18.json#801.18`
+- **Applies when:** `{"all": [{"fact": "has_expiration_date", "eq": true}, {"fact": "in_package_form", "eq": true}]}`
+- **Requires:**
+  - `USE_BY_DATE` (symbol): symbol `USE_BY`, blocking
+- **Fixtures:** REQUIRED: device with an expiration date; NOT_APPLICABLE: device without an expiration date; UNKNOWN: expiration date not stated
+- **Verification notes:** 801.18(a) governs how a date is written when it is printed; it does not say a date must be printed. This rule exists only because the demo policy wants the date shown. A reviewer who disagrees with the policy can remove this rule without touching the legal format rule.
+- **Official text (saved excerpt):**
+  > **801.18, cited clause:** (a) In general. Whenever the label of a medical device includes a printed expiration date, date of manufacture, or any other date intended to be brought to the attention of the user of the device, the date must be presented in the following format: The year, using four digits; followed by the month, using two digits; followed by the day, using two digits; each separated by hyphens. For example, January 2, 2014, must be presented as 2014-01-02.
 
 <details><summary>Full saved excerpt: 801.18</summary>
 

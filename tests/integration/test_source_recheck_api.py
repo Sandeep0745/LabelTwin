@@ -48,7 +48,8 @@ def test_list_shows_cited_clauses_and_saved_versions(env: Env) -> None:
         "fda-mr-guidance-2023",
     }
     assert by_name["ecfr-21-801-18"]["cited_clauses"]["801.18"]["proposed_rules"] == [
-        "US-DATE-FORMAT@1.0"
+        "US-DATE-FORMAT@1.0",
+        "US-EXPIRY-PRESENCE-POLICY@1.0",  # 10 Dec: the presence policy split from the format rule
     ]
     ecfr = by_name["ecfr-21-801"]
     assert ecfr["integrity_ok"] and ecfr["provenance"] == "PUBLIC_VERIFIED_SOURCE"
