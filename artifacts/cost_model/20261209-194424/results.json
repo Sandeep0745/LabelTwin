@@ -1,0 +1,152 @@
+{
+  "run_id": "20261209-194424",
+  "measured": {
+    "labels_per_change": 14.55,
+    "events_with_labels": 22,
+    "events_completed": 21,
+    "machine_s_per_label": 0.72,
+    "cycle_run": "20261209-142311",
+    "impact_manual": 1.5,
+    "impact_tool": 1.5,
+    "proofread_manual": 2.229,
+    "n_readers": 4,
+    "reader_minutes": "26, 35, 24, 22",
+    "manual_catch": 0.719,
+    "manual_found": "23/32",
+    "tool_catch": 1.0,
+    "tool_found": "7 found + 1 sent to review / 8",
+    "app_changed": true,
+    "v2": {
+      "manual": {
+        "impact": 0.479,
+        "artwork": 0.75,
+        "proofread": 0.375
+      },
+      "labeltwin": {
+        "impact": 0.125,
+        "artwork": 0.302,
+        "proofread": 0.177
+      },
+      "sessions": {
+        "manual": 4,
+        "labeltwin": 4
+      }
+    }
+  },
+  "scenarios": [
+    {
+      "scenario": "low",
+      "per_label_min": {
+        "manual": {
+          "impact": 0.479,
+          "artwork": 10.75,
+          "proofread": 0.375,
+          "approval": 6.0
+        },
+        "tool": {
+          "impact": 0.125,
+          "artwork": 0.302,
+          "proofread": 0.177,
+          "approval": 6.0
+        }
+      },
+      "hours_per_change": {
+        "manual": 4.27,
+        "tool": 1.6
+      },
+      "time_saved_pct": 62.5,
+      "hours_per_year": {
+        "manual": 85,
+        "tool": 32
+      },
+      "people_cost_per_year": {
+        "manual": 51228,
+        "tool": 19218
+      },
+      "escaped_faults_per_year": {
+        "manual": 2.8,
+        "tool": 0.0
+      },
+      "escape_cost_per_year": {
+        "manual": 140500,
+        "tool": 0
+      }
+    },
+    {
+      "scenario": "base",
+      "per_label_min": {
+        "manual": {
+          "impact": 0.479,
+          "artwork": 20.75,
+          "proofread": 0.375,
+          "approval": 6.0
+        },
+        "tool": {
+          "impact": 0.125,
+          "artwork": 0.302,
+          "proofread": 0.177,
+          "approval": 6.0
+        }
+      },
+      "hours_per_change": {
+        "manual": 6.69,
+        "tool": 1.6
+      },
+      "time_saved_pct": 76.1,
+      "hours_per_year": {
+        "manual": 335,
+        "tool": 80
+      },
+      "people_cost_per_year": {
+        "manual": 334698,
+        "tool": 80074
+      },
+      "escaped_faults_per_year": {
+        "manual": 14.1,
+        "tool": 0.0
+      },
+      "escape_cost_per_year": {
+        "manual": 2810000,
+        "tool": 0
+      }
+    },
+    {
+      "scenario": "high",
+      "per_label_min": {
+        "manual": {
+          "impact": 0.479,
+          "artwork": 40.75,
+          "proofread": 0.375,
+          "approval": 6.0
+        },
+        "tool": {
+          "impact": 0.125,
+          "artwork": 0.302,
+          "proofread": 0.177,
+          "approval": 6.0
+        }
+      },
+      "hours_per_change": {
+        "manual": 11.54,
+        "tool": 1.6
+      },
+      "time_saved_pct": 86.1,
+      "hours_per_year": {
+        "manual": 1154,
+        "tool": 160
+      },
+      "people_cost_per_year": {
+        "manual": 1731596,
+        "tool": 240220
+      },
+      "escaped_faults_per_year": {
+        "manual": 56.2,
+        "tool": 0.0
+      },
+      "escape_cost_per_year": {
+        "manual": 56200000,
+        "tool": 0
+      }
+    }
+  ]
+}

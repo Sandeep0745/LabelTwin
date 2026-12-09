@@ -24,6 +24,11 @@ steps:
       source: data/timing_study/timing_sheet.csv (method=labeltwin; 8 labels per task)
 
   artwork:           # redline and redraw each affected label (text, symbols, barcode)
+    # Timing study v2 (data/timing_study_v2/completed) MEASURED the redline: by hand the reviewer wrote the
+    # corrections on a sheet; with the app the labels were drawn. A person redrawing the label in design
+    # software was NOT timed, so that part stays an ASSUMPTION and is added to the measured redline.
+    manual_redraw_min_per_label: {basis: ASSUMPTION, low: 10, base: 20, high: 40}
+    # Used only when the v2 sessions are absent (the original all-assumption model):
     manual_min_per_label: {basis: ASSUMPTION, low: 10, base: 20, high: 40}
     # With the tool the label is drawn by the machine (machine time is MEASURED) and a person
     # looks at the drawn label or picks a layout:

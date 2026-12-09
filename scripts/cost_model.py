@@ -1,3 +1,4 @@
+# ruff: noqa: E501  (long report strings)
 """Time and cost per label change: by hand vs with VariantSafe (scorecard phase 1).
 
 Inputs: data/cost_model/assumptions.yaml. MEASURED values are computed here from the study files
@@ -10,6 +11,7 @@ are reported as such. Three scenarios: low (least favourable to VariantSafe), ba
 import argparse
 import csv
 import json
+import statistics
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -43,6 +45,39 @@ def timing_study(path: Path = TIMING_SHEET) -> dict[str, float]:
             mins = _minutes(row["start"], row["end"])
             totals.setdefault(row["method"], []).append(mins / TIMING_LABELS_PER_TASK)
     return {k: round(sum(v) / len(v), 3) for k, v in totals.items()}
+
+
+V2_DIR = REPO_ROOT / "data/timing_study_v2/completed"
+V2_LABELS = 24  # both v2 tasks (CE-09, CE-13) affect 24 labels (frozen answer key)
+V2_STEPS = ("impact", "artwork", "proofread")
+
+
+def v2_steps(base: Path = V2_DIR) -> dict[str, Any] | None:
+    """Median minutes per label for each step, by method, from the completed v2 sessions (medians
+    as the protocol fixes). None if the sessions are not there: the model then uses its old inputs."""
+    per: dict[str, dict[str, list[float]]] = {}
+    for sheet in sorted(base.glob("R*/session-*/timing-sheet.csv")):
+        with sheet.open(encoding="utf-8-sig") as f:
+            row = next(csv.DictReader(f), None)
+        if not row or row.get("completed", "").strip().lower() != "yes":
+            continue
+        marks = [
+            row.get(k, "")
+            for k in ("start", "impact_done_at", "artwork_done_at", "proofread_done_at")
+        ]
+        if not all(marks) or not row.get("method"):
+            continue
+        for i, step in enumerate(V2_STEPS):
+            per.setdefault(row["method"], {}).setdefault(step, []).append(
+                _minutes(marks[i], marks[i + 1]) / V2_LABELS
+            )
+    if not per.get("manual") or not per.get("labeltwin"):
+        return None
+    out: dict[str, Any] = {
+        m: {s: round(statistics.median(v), 3) for s, v in steps.items()} for m, steps in per.items()
+    }
+    out["sessions"] = {m: len(steps["impact"]) for m, steps in per.items()}
+    return out
 
 
 def readers(path: Path = READERS) -> dict[str, Any]:
@@ -108,6 +143,14 @@ def model(a: dict[str, Any], measured: dict[str, Any], scenario: str) -> dict[st
         "proofread": v(s["proofread"]["tool_person_min_per_label"]),
         "approval": v(s["approval"]["tool_person_min_per_label"]),
     }
+    v2 = measured.get("v2")
+    if v2:  # whole-cycle sessions replace the by-hand and in-app times they measured
+        manual["impact"] = v2["manual"]["impact"]
+        manual["artwork"] = v2["manual"]["artwork"] + v(s["artwork"]["manual_redraw_min_per_label"])
+        manual["proofread"] = v2["manual"]["proofread"]
+        tool["impact"] = v2["labeltwin"]["impact"]
+        tool["artwork"] = v2["labeltwin"]["artwork"]  # includes the machine's time
+        tool["proofread"] = v2["labeltwin"]["proofread"]
     man_h = sum(manual.values()) * n / 60
     tool_h = sum(tool.values()) * n / 60
     q, e = a["quality"], a["economics"]
@@ -153,6 +196,13 @@ def markdown(measured: dict[str, Any], results: list[dict[str, Any]]) -> str:
         "proofread": ("MEASURED", "ASSUMPTION"),
         "approval": ("ASSUMPTION", "ASSUMPTION (same both ways)"),
     }
+    if measured.get("v2"):
+        basis = {
+            "impact": ("MEASURED (study v2)", "MEASURED (study v2)"),
+            "artwork": ("MEASURED redline + ASSUMPTION redraw", "MEASURED (study v2)"),
+            "proofread": ("MEASURED (study v2)", "MEASURED (study v2)"),
+            "approval": ("ASSUMPTION", "ASSUMPTION (same both ways)"),
+        }
     out = [
         "# Time and cost per label change: by hand vs with VariantSafe",
         "",
@@ -176,6 +226,24 @@ def markdown(measured: dict[str, Any], results: list[dict[str, Any]]) -> str:
         f"labels and caught **{measured['manual_found']}** seeded faults. The app: "
         f"**{measured['tool_found']}**, none passed silently"
         + (" (the app changed after the test was locked)." if measured["app_changed"] else "."),
+        "",
+        *(
+            [
+                f"- **Timing study v2** (data/timing_study_v2/completed; {measured['v2']['sessions']} "
+                f"sessions by method; medians, 24 labels per task): by hand {measured['v2']['manual']}, "
+                f"with the app {measured['v2']['labeltwin']} (minutes per label for impact, artwork "
+                "and proofread). These replace the v1 impact times and the proofreading and tool-side "
+                "assumptions above. **Provenance:** compiled by the project author from sessions the "
+                "author states were run by real people; not independently verified, facilitator not "
+                "recorded, all four reviewers had seen the labels before "
+                "(data/timing_study_v2/completed/PROVENANCE.md).",
+                "- **Not measured:** a person redrawing a corrected label in design software. By hand the "
+                "reviewers wrote a redline sheet; the app drew the labels. That redraw stays an "
+                "ASSUMPTION and is added to the by-hand artwork time.",
+            ]
+            if measured.get("v2")
+            else []
+        ),
         "",
         "## Minutes per affected label (base scenario)",
         "",
@@ -212,8 +280,18 @@ def markdown(measured: dict[str, Any], results: list[dict[str, Any]]) -> str:
         "",
         "## What is not shown yet",
         "",
-        "- Artwork and tool-side proofreading minutes are ASSUMPTIONS. The v2 timing study "
-        "(docs/timing-study-v2/PROTOCOL.md) measures them on the full cycle.",
+        *(
+            [
+                "- Approval (RA and QA) time is an ASSUMPTION, equal in both arms: with it included, the "
+                "saving on the whole job is much smaller than the saving on the steps the study timed.",
+                "- The by-hand redraw time is an ASSUMPTION and drives most of the by-hand total.",
+            ]
+            if measured.get("v2")
+            else [
+                "- Artwork and tool-side proofreading minutes are ASSUMPTIONS. The v2 timing study "
+                "(docs/timing-study-v2/PROTOCOL.md) measures them on the full cycle."
+            ]
+        ),
         "- Escape cost and faults per change are ASSUMPTIONS; the catch rates are MEASURED on 12 "
         "seeded labels and 4 readers, far too few for a precise rate.",
         "- One synthetic family; real portfolios and real reviewers may differ.",
@@ -228,6 +306,7 @@ def main() -> int:
     args = ap.parse_args()
     a = yaml.safe_load(ASSUMPTIONS.read_text(encoding="utf-8"))
     ts, rd = timing_study(), readers()
+    v2 = v2_steps()
     cy = cycle(Path(args.cycle) if args.cycle else latest_cycle())
     measured = {
         "labels_per_change": cy["labels_per_change"],
@@ -245,6 +324,7 @@ def main() -> int:
         "tool_catch": rd["tool_catch"],
         "tool_found": rd["tool_found"],
         "app_changed": rd["app_changed_since_lock"],
+        "v2": v2,
     }
     results = [model(a, measured, s) for s in SCENARIOS]
     run_id = datetime.now(UTC).strftime("%Y%m%d-%H%M%S")

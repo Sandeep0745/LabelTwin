@@ -15,7 +15,6 @@ COPY . .
 RUN uv sync --frozen
 COPY --from=web /w/dist /app/web-dist
 ENV WEB_DIST_DIR=/app/web-dist \
-    APP_ENV=demo \
     DEMO_DATA_ONLY=true \
     AI_REQUESTS_ENABLED=false \
     REGULATION_FETCH_ENABLED=false \

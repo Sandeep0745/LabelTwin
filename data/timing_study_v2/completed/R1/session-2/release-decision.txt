@@ -1,0 +1,4 @@
+Task D: write RELEASE or HOLD after the colon, then save.
+RELEASE = today's labels can stay.  HOLD = labels must be revised before the effective date.
+
+Decision: HOLD

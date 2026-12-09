@@ -1,0 +1,2 @@
+confidence_1to5,sus1,sus2,sus3,sus4,sus5,sus6,sus7,sus8,sus9,sus10,slowed_me_down,helped_me,other
+3,2,3,2,2,2,3,2,4,3,2,Inspecting hundreds of tightly packed lines in the plain-text register across four product variants and multiple languages.,"The rule table stated the condition unambiguously, showing that STERILE_INDICATION is required only when sterile is true.",Manual checking is considerably slower and leaves lingering uncertainty about whether an entire language group was inadvertently skipped.

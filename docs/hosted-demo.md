@@ -19,4 +19,7 @@ that are printed once in the container log (`docker logs <container>`); they are
 - **Not hardened for the open internet:** one process, SQLite, no HTTPS, no rate limiting beyond the
   sign-in limiter, shared demo-style accounts. Do not expose it publicly; it holds synthetic data and says
   "not for clinical use".
-- Status: see the last line of the Phase 6 changelog entry for whether the image was built and run.
+- **Status (10 Dec 2026):** built and run once on the author's computer. The container started in about 12 seconds; `/health`
+  answered with the database at the latest version and AI off; the web app was served at `/`; the engineer account signed in
+  with the logged password (HTTP 200) and was refused with a wrong one (HTTP 401). Building from scratch downloads about
+  1.3 GB of packages and took close to an hour on a slow connection. Not tested: other operating systems, a reverse proxy, PostgreSQL.

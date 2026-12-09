@@ -1,0 +1,2 @@
+confidence_1to5,sus1,sus2,sus3,sus4,sus5,sus6,sus7,sus8,sus9,sus10,slowed_me_down,helped_me,other
+5,5,1,5,1,4,1,5,1,5,2,having to copy all 24 label ids from the UI into answer-sheet.csv manually,Simulate gave the exact 24 EU labels in seconds and the draft preview already showed NB-DEMO-1111,add a download csv button for the drafted changes and this would take like 3 minutes

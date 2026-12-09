@@ -89,3 +89,7 @@ hands back a label with a seeded fault still present scores it as an error remai
   wrong or missing element changes, and (Task D) the new notified body number missing from a label's
   corrected wording (`scripts/timing_study.py`, `wording_errors`). A reviewer's own errors are therefore
   counted, but a fault someone else introduced is not.
+- **10 Dec 2026, after the sessions (not a change to the key):** an outside regulatory-affairs review
+  (`docs/reviews/2026-12-10-raghav-sharma-ra-review.md`) states that for Task C (CE-09, sterile to non-sterile) a new UDI-DI may
+  also be required under MDR Annex VI Part C, which the frozen key does not cover. The key was **not** altered and the sessions were
+  scored against it as it was. A corrected workflow needs a separately versioned study.

@@ -1,0 +1,2 @@
+reviewer,reviewer_role,labelling_experience,order,task,method,start,end,paused_minutes,pause_reason,impact_done_at,artwork_done_at,proofread_done_at,completed,notes
+R1,BTech CSE student,None; participated in earlier label-check round,1,C,manual,09:15:00,09:55:00,0,,09:27:00,09:45:00,09:55:00,yes,"Consent: yes. Prior outside reader (ref Answer_v2 person1: 26 min, 7/8). Scanned register top-to-bottom quickly; skipped final 3 unit EU rows."

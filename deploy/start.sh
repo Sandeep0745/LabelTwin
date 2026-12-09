@@ -10,6 +10,6 @@ if [ ! -f /data/.seeded ]; then
 fi
 uv run python scripts/demo_users.py
 echo "---- demo accounts (shown once; synthetic, not for real use) ----"
-cat /data/artifacts/demo-users.txt 2>/dev/null || true
+cat /app/artifacts/demo-users.txt 2>/dev/null || true
 echo "-----------------------------------------------------------------"
 exec uv run uvicorn labeltwin_api.main:app --host 0.0.0.0 --port 8000

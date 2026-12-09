@@ -1,0 +1,2 @@
+confidence_1to5,sus1,sus2,sus3,sus4,sus5,sus6,sus7,sus8,sus9,sus10,slowed_me_down,helped_me,other
+4,2,3,3,1,2,3,4,4,3,2,going through the csv manually row by row and typing out 20+ almost identical label ids without a script or filter,rule_table.csv was straight to the point - sterile=true directly pointed to EU-STERILE-INDICATION@1.0,pretty easy to miss a couple rows near the bottom when everything looks the same
