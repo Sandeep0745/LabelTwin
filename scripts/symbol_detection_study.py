@@ -31,6 +31,9 @@ from labeltwin.rules.loader import DATA_DIR, load_dataset
 from labeltwin.verification.symbol_find import MIN_SCORE, Hit, find
 
 OUT = DATA_DIR.parent / "artifacts" / "symbol_detection"
+DESKEW = (
+    True  # --no-deskew reproduces the finder as it was on 9 Dec, for a like-for-like comparison
+)
 SKU = "CVC-7020-15-1L"
 VARIANTS = [
     ("unit", "US", "en"),
@@ -104,6 +107,9 @@ def damages() -> dict[str, tuple[Any, float, float]]:
         "blur 1.5 px": (lambda i: i.filter(ImageFilter.GaussianBlur(1.5)), 0.0, 1.0),
         "noise (sd 25)": (lambda i: noisy(i, 25, 1), 0.0, 1.0),
         "turned 3 degrees": (lambda i: rot(i, 3), 3.0, 1.0),
+        # added 10 Dec 2026 with the deskew step; the rows above are unchanged
+        "turned -5 degrees": (lambda i: rot(i, -5), -5.0, 1.0),
+        "turned 8 degrees": (lambda i: rot(i, 8), 8.0, 1.0),
         "shrunk to 40%": (lambda i: shrink(i, 0.4), 0.0, 0.4),
         "JPEG quality 30": (lambda i: jpeg(i, 30), 0.0, 1.0),
         "all together": (
@@ -159,7 +165,7 @@ def run(n: int) -> dict[str, Any]:
         started = time.perf_counter()
         for _, image, truth in items:
             damaged = fn(image)
-            s = score(find(damaged), truth, damaged.size, angle, k)
+            s = score(find(damaged, deskew=DESKEW), truth, damaged.size, angle, k)
             for key in tot:
                 tot[key] += s[key]
         seconds = (time.perf_counter() - started) / len(items)
@@ -176,7 +182,7 @@ def run(n: int) -> dict[str, Any]:
     removed = still = 0
     for _, image, truth in items[:3]:
         for key, box in truth:
-            hits = find(blank(image, box))
+            hits = find(blank(image, box), deskew=DESKEW)
             removed += 1
             still += any(
                 h.symbol == key
@@ -231,10 +237,15 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--labels", type=int, default=6)
     ap.add_argument("--out", type=Path, default=OUT)
+    ap.add_argument("--no-deskew", action="store_true")
     args = ap.parse_args()
+    global DESKEW
+    DESKEW = not args.no_deskew
     random.seed(0)
     d = run(args.labels)
-    folder = args.out / datetime.now(UTC).strftime("%Y%m%d-%H%M%S")
+    d["meta"]["deskew"] = DESKEW
+    suffix = "" if DESKEW else "-NO-DESKEW"
+    folder = args.out / (datetime.now(UTC).strftime("%Y%m%d-%H%M%S") + suffix)
     folder.mkdir(parents=True, exist_ok=False)
     (folder / "results.json").write_text(json.dumps(d, indent=2), "utf-8")
     (folder / "results.md").write_text(markdown(d), "utf-8")

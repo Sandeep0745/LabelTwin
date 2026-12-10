@@ -3,7 +3,7 @@
 
 Usage:  uv run python scripts/udi_di_impact.py [--out artifacts/udi_di_impact]
 
-The expectation (`data/udi_di/expected_v1.yaml`) was written by hand from MDR Annex VI Part C 3.9 before the
+The expectation (`data/udi_di/expected_v2.yaml`; v1 is kept) was written by hand from MDR Annex VI Part C 3.9 before the
 check existed. A disagreement is a finding about the check or about the expectation, never silently fixed.
 """
 
@@ -21,7 +21,7 @@ from labeltwin.rules.loader import DATA_DIR, load_dataset
 from labeltwin.udi_di import impact
 
 ORACLE = DATA_DIR / "oracle_manifests" / "change_events_v1.yaml"
-EXPECTED = DATA_DIR / "udi_di" / "expected_v1.yaml"
+EXPECTED = DATA_DIR / "udi_di" / "expected_v2.yaml"  # v1 kept with its 10 Dec result
 OUT = DATA_DIR.parent / "artifacts" / "udi_di_impact"
 
 

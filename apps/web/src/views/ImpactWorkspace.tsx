@@ -426,7 +426,8 @@ export function ImpactWorkspace() {
             <div className="space-y-1 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
               <p className="font-medium">
                 New UDI-DI: {result.udi_di_impact!.filter((u) => u.status === 'NEW_UDI_DI_REQUIRED').length} pack(s) need a new device identifier,{' '}
-                {result.udi_di_impact!.filter((u) => u.status === 'UNKNOWN').length} cannot be decided (MDR Annex VI Part C 3.9).
+                {result.udi_di_impact!.filter((u) => u.status === 'UNKNOWN').length} cannot be decided,{' '}
+                {result.udi_di_impact!.filter((u) => u.status === 'REVIEW_REQUIRED').length} need a regulatory decision (MDR Annex VI Part C 3.9). The check never assigns a GTIN.
               </p>
               <ul className="list-disc pl-5 text-xs">
                 {result.udi_di_impact!.map((u) => (

@@ -15,6 +15,13 @@
 # A new UDI-DI is a number the manufacturer assigns (GS1); this check never invents one.
 source: EU-MDR-ANNEX-VI-C
 clause: "Regulation (EU) 2017/745 Annex VI Part C, 3.9"
+# Review triggers (added 10 Dec 2026, deck audit): facts that are NOT listed in 3.9 but whose change may still "lead to misidentification
+# of the device and/or ambiguity in its traceability" (3.9, first sentence). The check cannot decide these: it returns REVIEW_REQUIRED and
+# a regulatory professional records the decision. A changed sterilisation method keeps the device packaged sterile (3.9(d) unchanged),
+# so it is not a listed trigger, but the label and the UDI database record both carry the method; whether that is a material change is
+# a human call, not a rule.
+review_triggers:
+  sterilization_method: "3.9 first sentence: sterilisation method changed (not a listed element; RA decides)"
 triggers:
   device_name: "(a) name or trade name"
   single_use: "(c) labelled as single use"

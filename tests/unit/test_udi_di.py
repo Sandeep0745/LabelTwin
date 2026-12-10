@@ -67,7 +67,12 @@ def test_the_frozen_events_match_the_hand_written_expectation() -> None:
     spec.loader.exec_module(mod)
     result = mod.run()
     assert result["events"] == 22 and result["disagreements"] == []
-    assert {r["event"] for r in result["rows"] if r["pairs"]} == {"CE-09", "CE-10", "CE-19"}
+    assert {r["event"] for r in result["rows"] if r["pairs"]} == {
+        "CE-08",
+        "CE-09",
+        "CE-10",
+        "CE-19",
+    }
 
 
 @pytest.mark.parametrize(
@@ -93,3 +98,41 @@ def test_quantity_per_pack_cannot_be_changed_by_any_current_change_type() -> Non
 def test_a_rule_change_alters_no_fact_so_flags_nothing() -> None:
     rule_change = {"type": "rule_version", "rule_id": "US-RX-ONLY", "new_version": "1.1"}
     assert impact(DS, parse_change(rule_change)) == []
+
+
+def test_review_trigger_never_decides_and_ranks_last() -> None:
+    from labeltwin.udi_di import REVIEW
+
+    t = {"sterile": "(d) packaged sterile"}
+    r = {"sterilization_method": "3.9 first sentence"}
+    before = {"sterile": True, "sterilization_method": "EO", "approved_gtin": "A"}
+    # method changed, still sterile: the code does not decide, it asks for review
+    assert classify(before, {**before, "sterilization_method": "RADIATION"}, t, r) == (
+        REVIEW,
+        ("3.9 first sentence",),
+    )
+    # a listed element that changed outranks the review trigger
+    after = {**before, "sterile": False, "sterilization_method": "RADIATION"}
+    assert classify(before, after, t, r)[0] == REQUIRED
+    # an unknown listed element outranks it too
+    assert (
+        classify(before, {**before, "sterile": None, "sterilization_method": "X"}, t, r)[0]
+        == UNKNOWN
+    )
+    # nothing changed: nothing flagged; no GTIN is ever produced by the check
+    assert classify(before, dict(before), t, r) == (None, ())
+
+
+def test_ce08_radiation_change_needs_ra_review_on_every_pack() -> None:
+    from labeltwin.compiler.changes import parse_change
+    from labeltwin.rules.loader import load_dataset
+    from labeltwin.udi_di import REVIEW
+
+    ds = load_dataset()
+    spec = {"type": "facts", "skus": "all", "set": {"sterilization_method": "RADIATION"}}
+    found = impact(ds, parse_change(spec))
+    assert found and {f.status for f in found} == {REVIEW}
+    assert all(f.gtin_after == f.gtin_before for f in found)  # no identifier invented
+    assert {f.pack_level for f in found} == {
+        p.level.value for s in ds.family.skus for p in s.pack_levels
+    }

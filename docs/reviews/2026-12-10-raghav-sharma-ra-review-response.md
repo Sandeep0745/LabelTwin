@@ -79,3 +79,15 @@ pouch template has no room for one more line at the 6-point minimum, and the app
 cannot carry every known requirement on the unit pouch without a larger template or a different layout; this is recorded and tested
 (`tests/unit/test_review_missing_rules.py`), not worked around. A consequence: every EU label now shows two more known requirements as
 "not in force" until those rules are activated, so the one-change release test (`test_regulatory_gap_rules.py`) states that two gaps remain.
+
+## Addendum, later on 10 Dec (deck audit)
+
+- **UDI-DI, sterilisation method.** The check said nothing for EO → radiation (CE-08), because the method is not one of the elements
+  listed in Annex VI Part C 3.9. That turned an open question into a silent "no". It now returns `REVIEW_REQUIRED` for each pack when the
+  method changes: the first sentence of 3.9 (misidentification or ambiguity in traceability) may apply, and a regulatory professional decides.
+  The hand key was versioned (`data/udi_di/expected_v2.yaml`; v1 kept); 22 of 22 events match v2. Tests: `tests/unit/test_udi_di.py`.
+- **US labels after EO → radiation.** No US artwork changes because none of the four encoded US rules depends on the method. That is a scope
+  limit, not a finding that US labels need no change. The same run flags the US instructions-for-use sterile-barrier section.
+- **One recorded end-to-end run** of that change, with refusals and a controlled barcode fault: `tests/integration/test_e2e_radiation_record.py`,
+  record in `artifacts/e2e/`.
+- **Re-confirmation packet** for you: `2026-12-10-reconfirmation-packet.md` (decision fields blank).

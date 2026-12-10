@@ -1,0 +1,62 @@
+{
+  "options": [
+    {
+      "name": "manufacturer_first_two_columns",
+      "reason": "Places manufacturer name and address first after the product name, followed by sterile indication and the rest of the label content in two balanced columns.",
+      "columns": [
+        [
+          "MANUFACTURER_NAME",
+          "MANUFACTURER_ADDRESS",
+          "STERILE_INDICATION",
+          "SINGLE_USE_STATEMENT",
+          "DO_NOT_REUSE_SYMBOL",
+          "MEDICAL_DEVICE_INDICATION"
+        ],
+        [
+          "AUTHORISED_REP_NAME",
+          "AUTHORISED_REP_ADDRESS",
+          "LOT_NUMBER",
+          "USE_BY_DATE",
+          "CE_MARK",
+          "CE_NOTIFIED_BODY_ID"
+        ]
+      ],
+      "first_column_percent": 50,
+      "barcode": "bottom_right",
+      "emphasis": [
+        "LOT_NUMBER",
+        "USE_BY_DATE"
+      ],
+      "bottom": []
+    },
+    {
+      "name": "manufacturer_first_single_column",
+      "reason": "Places manufacturer name and address first, followed by sterile info and remaining elements in a single column layout.",
+      "columns": [
+        [
+          "MANUFACTURER_NAME",
+          "MANUFACTURER_ADDRESS",
+          "STERILE_INDICATION",
+          "SINGLE_USE_STATEMENT",
+          "DO_NOT_REUSE_SYMBOL",
+          "AUTHORISED_REP_NAME",
+          "AUTHORISED_REP_ADDRESS",
+          "LOT_NUMBER",
+          "USE_BY_DATE",
+          "CE_MARK",
+          "CE_NOTIFIED_BODY_ID",
+          "MEDICAL_DEVICE_INDICATION"
+        ]
+      ],
+      "first_column_percent": null,
+      "barcode": "bottom_left",
+      "emphasis": [
+        "LOT_NUMBER",
+        "USE_BY_DATE"
+      ],
+      "bottom": []
+    }
+  ],
+  "ignored": [],
+  "abstain": false
+}

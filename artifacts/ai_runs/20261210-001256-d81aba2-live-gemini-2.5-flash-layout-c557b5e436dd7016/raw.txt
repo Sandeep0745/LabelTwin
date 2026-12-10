@@ -1,0 +1,39 @@
+{
+  "options": [
+    {
+      "name": "wish_bottom_grouping",
+      "reason": "Places the MEDICAL_DEVICE_INDICATION and CE_MARK together near the bottom of the label.",
+      "columns": [
+        [
+          "MANUFACTURER_NAME",
+          "MANUFACTURER_ADDRESS",
+          "AUTHORISED_REP_NAME",
+          "AUTHORISED_REP_ADDRESS",
+          "STERILE_INDICATION",
+          "SINGLE_USE_STATEMENT",
+          "DO_NOT_REUSE_SYMBOL",
+          "LOT_NUMBER",
+          "USE_BY_DATE"
+        ],
+        [
+          "MEDICAL_DEVICE_INDICATION",
+          "CE_MARK",
+          "CE_NOTIFIED_BODY_ID"
+        ]
+      ],
+      "first_column_percent": 60,
+      "barcode": "bottom_right",
+      "emphasis": [
+        "MEDICAL_DEVICE_INDICATION",
+        "CE_MARK"
+      ],
+      "bottom": [
+        "MEDICAL_DEVICE_INDICATION",
+        "CE_MARK",
+        "CE_NOTIFIED_BODY_ID"
+      ]
+    }
+  ],
+  "ignored": [],
+  "abstain": false
+}

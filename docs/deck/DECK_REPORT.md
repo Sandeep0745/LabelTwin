@@ -83,3 +83,60 @@ score is evidence only outside people can add.
 | Prototype code | Investigational-device exemptions (needs a frozen-benchmark rule version path); year-month dates; date-of-manufacture printing; a "format only if printed" obligation; a larger pouch template or layout for the full EU set |
 | Additional testing | Finish the D2 run (3 wishes need Gemini calls); an outside-authored answer key for 10+ changes; a second device family by an independent preparer; real printed labels and phone photos |
 | External regulatory confirmation | The RA reviewer confirms or corrects the response record; licensed ISO 15223-1 and 20417 checks |
+
+---
+
+# Round 2 (10 Dec 2026): the "97+" prompt
+
+Every number below is re-checked by `scripts/verify_claims.py`: 23 of 23 match. The deck is still 10 slides; PPTX 1.5 MB, PDF 0.97 MB.
+
+## What changed in the prototype
+
+| Change | Files | Evidence |
+|---|---|---|
+| UDI-DI: a change outside the listed 3.9 elements that may still cause misidentification now returns `REVIEW_REQUIRED` (today: sterilisation method). Before, it gave a silent "no". No GTIN is ever invented | `packages/labeltwin/udi_di.py`, `data/udi_di/triggers.yaml`, `expected_v2.yaml` (v1 kept) | `tests/unit/test_udi_di.py`; 22/22 vs key v2 |
+| One recorded end-to-end run: sentence → wording gate → impact → draft → verify → RA/QA Ed25519 → release → change order → audit chain; also a stale hash and the wrong role refused, and a controlled barcode fault | `tests/integration/test_e2e_radiation_record.py` | `artifacts/e2e/20261210-000359/record.json` |
+| Symbol finder deskew (tilt from text lines, straighten, map boxes back) | `packages/labeltwin/verification/symbol_find.py` | `tests/unit/test_symbol_find_deskew.py`; study below |
+| Web: the UDI-DI panel shows "need a regulatory decision" and "never assigns a GTIN" | `apps/web/src/views/ImpactWorkspace.tsx` | type check |
+
+## New measured results
+
+| Result | Value | Source |
+|---|---|---|
+| Defect benchmark confusion counts (frozen) | TP 191 · FN 1 · TN 54 · FP 0; precision 100%, recall 99.5%, specificity 100%, F1 99.7% | held-out run ccbe61b |
+| Later defect runs (not the frozen result) | 192/192 on 22 Nov (post-hoc, 88b8692) and 6 Dec (e680a43) | `artifacts/evaluation/` |
+| Why artwork compare passed 24/54 correct labels | it flags any difference from the last approved art: 30 correct labels had legitimately changed (24 shelf-life, 6 MR) | `B1_flags_on_clean_by_context` |
+| AI layout wishes, completed (prompt v4, 4 live calls of the 10 approved) | 7/10 (first try 2; standard 4; fixed search 2). 10 accepted layouts, 0 fail a second check. Missed C1, C3, C9 | `artifacts/evaluation/20261210-001315-everyday-layouts-LIVE` |
+| Symbol finder, same 8 labels, without → with deskew | 3°: 17 → 26/26 · −5°: 17 → 26 · 8°: 11 → 26 · all damage: 20 → 26 · clean 26 both · 0 of 9 blanked symbols reported | `artifacts/symbol_detection/20261210-001442-NO-DESKEW`, `-002738` |
+| Controlled barcode fault | released label: 0 blocking findings; identical copy with one wrong check digit: only `UDI_INVALID`; original stays RELEASED | e2e record |
+| Governance refusals in the same run | stale artifact hash → 409 STALE_ARTIFACT; RA account at QA step → 409 WRONG_STAGE | e2e record |
+
+## Slide changes in round 2
+1. "Powered by LabelTwin"; headline on the obligation compiler; scope under every metric; US labels explained as a rule-scope limit.
+4. Only one run (IDs, hashes, times) instead of a mix of radiation and MRI screens; UDI-DI shown as "RA decides".
+5. The completed v4 run, with misses named.
+6. Notation defined (F, R, v, A(v)).
+7. The controlled barcode test; numbers on IFU, UDI-DI and symbol finder.
+8. Confusion counts, an explanation of the baseline, and later runs kept separate from the frozen result.
+10. Packet status, three demonstrated advantages, high-contrast links.
+
+## Prepared for outside people (status: pending)
+- Reviewer re-confirmation packet: `docs/reviews/2026-12-10-reconfirmation-packet.md` (decisions blank).
+- Physical test kit: `docs/physical-test-kit/` (4 labels drawn by the app, protocol, results template). No physical test done.
+- Second-family independent challenge: `data/independent_challenge/` (kit exists; no outside key yet).
+- Judge questions: `docs/deck/JUDGE_QA.md`.
+
+## Strict score after round 2 (equal weights)
+
+| Criterion | Score | Remaining deduction and the evidence that removes it |
+|---|---|---|
+| Problem understanding | 9.5 | — |
+| Regulatory awareness | 9.0 | 17 findings open; 0 reviewer confirmations → reviewer decisions on the packet |
+| AI label design | 8.5 | 7/10 vs target 8 (and the prompt's 90%); not blind → a fresh, frozen 20-wish set from an outsider |
+| AI and automation platform | 9.0 | integrations simulated → a pilot link to a real PLM/ERP export |
+| End-to-end coverage | 9.0 | no physical print test → run the kit |
+| Accuracy and validation | 8.0 | same-author keys; n = 4 studies → outsider key on a second family |
+| Traceability | 9.5 | not validated Part 11 |
+| **Total** | **62.5 / 70 = 89.3** | |
+
+97 cannot be reached with what our team can do alone. The external dependencies are the reviewer's decisions (regulatory professional confirmation), an outsider-written key (human evaluation), real photos (additional testing) and a real system link (industrial integration).

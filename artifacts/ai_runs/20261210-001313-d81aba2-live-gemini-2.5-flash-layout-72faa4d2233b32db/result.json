@@ -1,0 +1,13 @@
+{
+  "run_id": "20261210-001313-d81aba2-live-gemini-2.5-flash-layout-72faa4d2233b32db",
+  "kind": "LIVE",
+  "model": "gemini-2.5-flash",
+  "called_at": "2026-12-10T00:13:13.450164+00:00",
+  "prompt_version": "label-layout-4",
+  "prompt_hash": "sha256:eb898c8d00b2cf08301705040ba8dfbfbed3a732ab0192aac067e77dd7c5c112",
+  "raw_sha256": "sha256:d5666eecf6e088cf739b91e2f1b83a758c881ee2055d5be5e83a0e7dacff4e0c",
+  "task": "layout-72faa4d2233b32db",
+  "answer": "OK",
+  "detail": "",
+  "ignored": []
+}

@@ -9,6 +9,8 @@ the change on the elements the product data can express (`data/udi_di/triggers.y
   NEW_UDI_DI_REQUIRED  a listed element changed and the pack's GTIN did not
   NEW_UDI_DI_ASSIGNED  a listed element changed and the pack has a new GTIN
   UNKNOWN              a listed element became unknown: nobody can say whether it changed
+  REVIEW_REQUIRED      no listed element changed, but a fact in `review_triggers` did: the first
+                       sentence of 3.9 may apply, so a regulatory professional must decide
 
 It never invents a GTIN: a UDI-DI is a number the manufacturer assigns. The list in 3.9 says "in
 particular", so it is not exhaustive in the regulation, and three of its seven elements are not
@@ -27,6 +29,7 @@ from labeltwin.rules.loader import DATA_DIR, Dataset, load_yaml
 UDI_DIR = DATA_DIR / "udi_di"
 TRIGGERS = UDI_DIR / "triggers.yaml"
 REQUIRED, ASSIGNED, UNKNOWN = "NEW_UDI_DI_REQUIRED", "NEW_UDI_DI_ASSIGNED", "UNKNOWN"
+REVIEW = "REVIEW_REQUIRED"
 
 
 @dataclass(frozen=True)
@@ -55,9 +58,15 @@ def load_triggers(path: Path = TRIGGERS) -> dict[str, Any]:
 
 
 def classify(
-    before: Mapping[str, Any], after: Mapping[str, Any], triggers: Mapping[str, str]
+    before: Mapping[str, Any],
+    after: Mapping[str, Any],
+    triggers: Mapping[str, str],
+    review: Mapping[str, str] | None = None,
 ) -> tuple[str | None, tuple[str, ...]]:
-    """Status and the 3.9 elements involved for one pack, from its facts before and after."""
+    """Status and the 3.9 elements involved for one pack, from its facts before and after.
+
+    Order: a listed element that changed decides; then a listed element that became unknown;
+    then a review trigger (never decided by the code). No GTIN is ever invented."""
     changed, unknown = [], []
     for fact, label in triggers.items():
         b, a = before.get(fact), after.get(fact)
@@ -70,6 +79,13 @@ def classify(
         return (ASSIGNED if gtin_new else REQUIRED), tuple(changed)
     if unknown:
         return UNKNOWN, tuple(unknown)
+    flagged = [
+        label
+        for fact, label in (review or {}).items()
+        if before.get(fact) != after.get(fact) and (fact in before or fact in after)
+    ]
+    if flagged:
+        return REVIEW, tuple(flagged)
     return None, ()
 
 
@@ -77,7 +93,9 @@ def impact(
     ds: Dataset, change: ChangeSpec, triggers: Mapping[str, str] | None = None
 ) -> list[Finding]:
     """The (SKU, pack level) pairs that need a new UDI-DI, or may. Rule changes alter no fact."""
-    triggers = load_triggers()["triggers"] if triggers is None else triggers
+    data = load_triggers()
+    review = data.get("review_triggers", {}) if triggers is None else {}
+    triggers = data["triggers"] if triggers is None else triggers
     revision = ds.baseline.revision
     after_family, _ = apply_change(ds.family, ds.rules, revision, change)
     out = []
@@ -86,7 +104,7 @@ def impact(
             level = pack.level.value
             before = ds.family.fact_view(sku.id, revision, level)
             after = after_family.fact_view(sku.id, revision, level)
-            status, elements = classify(before, after, triggers)
+            status, elements = classify(before, after, triggers, review)
             if status:
                 out.append(
                     Finding(

@@ -8,9 +8,13 @@ data, so a result can be reproduced exactly and a failure explained.
 
 Honest limits: it finds the project's OWN schematic drawings, not the licensed ISO 15223-1 artwork;
 it tolerates blur, noise, small turns and JPEG, not perspective or a photographed curved pouch.
+A picture turned by a few degrees is straightened first (`estimate_skew`: the angle at which the
+rows of ink are most uneven, i.e. text lines lie flat), and boxes are mapped back to the picture as
+given. Added 10 Dec 2026 after the study found 17/26 at 3 degrees; the earlier result is kept.
 `scripts/symbol_detection_study.py` measures where it stops working.
 """
 
+import math
 from dataclasses import dataclass
 from typing import Any
 
@@ -157,10 +161,65 @@ def _refine(
     return best
 
 
+SKEW_RANGE = 8.0  # degrees searched either way
+SKEW_STEP = 0.25
+SKEW_MIN = 0.5  # below this the picture is searched as given
+
+
+def estimate_skew(image: Image.Image) -> float:
+    """Angle (degrees, PIL counter-clockwise) by which the picture is turned, from -8 to 8.
+
+    Text lines and borders make the row sums of ink most uneven when they lie flat: the angle that
+    maximises the variance of the row profile, after turning back, is the skew. Coarse then fine."""
+    grey = image.convert("L")
+    k = 360 / max(grey.size)
+    grey = grey.resize((max(1, round(grey.width * k)), max(1, round(grey.height * k))))
+
+    def spread(a: float) -> float:
+        turned = grey.rotate(-a, resample=Image.Resampling.BILINEAR, fillcolor=255)
+        rows = (255.0 - np.asarray(turned, dtype=np.float64)).sum(axis=1)
+        return float(np.var(rows))
+
+    coarse = np.arange(-SKEW_RANGE, SKEW_RANGE + 1e-9, 1.0)
+    best = float(max(coarse, key=spread))
+    fine = np.arange(best - 1.0, best + 1.0 + 1e-9, SKEW_STEP)
+    return round(float(max(fine, key=spread)), 2)
+
+
+def _turn_point(x: float, y: float, angle: float, w: float, h: float) -> tuple[float, float]:
+    """Where (x, y) goes under PIL's counter-clockwise turn by `angle` about the picture centre."""
+    t = math.radians(angle)
+    cx, cy = w / 2, h / 2
+    dx, dy = x - cx, y - cy
+    return cx + dx * math.cos(t) + dy * math.sin(t), cy - dx * math.sin(t) + dy * math.cos(t)
+
+
 def find(
+    image: Image.Image,
+    symbols: frozenset[str] | None = None,
+    min_score: float = MIN_SCORE,
+    deskew: bool = True,
+) -> list[Hit]:
+    """Every symbol found, best first; one hit per place. Boxes are fractions of `image`."""
+    angle = estimate_skew(image) if deskew else 0.0
+    if abs(angle) < SKEW_MIN:
+        return _find(image, symbols, min_score)
+    straight = image.convert("RGB").rotate(
+        -angle, resample=Image.Resampling.BICUBIC, fillcolor=(255, 255, 255)
+    )
+    w, h = image.size
+    out = []
+    for hit in _find(straight, symbols, min_score):
+        x0, y0, x1, y1 = hit.box
+        cx, cy = _turn_point((x0 + x1) / 2 * w, (y0 + y1) / 2 * h, angle, w, h)
+        hw, hh = (x1 - x0) / 2, (y1 - y0) / 2
+        out.append(Hit(hit.symbol, hit.score, (cx / w - hw, cy / h - hh, cx / w + hw, cy / h + hh)))
+    return out
+
+
+def _find(
     image: Image.Image, symbols: frozenset[str] | None = None, min_score: float = MIN_SCORE
 ) -> list[Hit]:
-    """Every symbol found, best first; one hit per place."""
     img = ink(image)
     height, width = img.shape
     candidates: list[Hit] = []

@@ -89,9 +89,38 @@ def ifu() -> str:
 
 
 def symbols() -> str:
-    d = load(latest("artifacts/symbol_detection/*/results.json"))
-    rows = {r["damage"]: r for r in d["rows"]}
-    return f"clean {rows['clean']['found']}/{rows['clean']['truth']}, turned 3 degrees {rows['turned 3 degrees']['found']}/{rows['turned 3 degrees']['truth']}"
+    runs = sorted(ROOT.glob("artifacts/symbol_detection/*/results.json"))
+    new = load([r for r in runs if "NO-DESKEW" not in r.parent.name][-1])
+    old = load([r for r in runs if "NO-DESKEW" in r.parent.name][-1])
+
+    def cell(d: dict[str, Any], damage: str) -> str:
+        r = {x["damage"]: x for x in d["rows"]}[damage]
+        return f"{r['found']}/{r['truth']}"
+
+    return (
+        f"clean {cell(new, 'clean')}; turned 3 degrees {cell(old, 'turned 3 degrees')} -> {cell(new, 'turned 3 degrees')}; "
+        f"turned 8 degrees {cell(old, 'turned 8 degrees')} -> {cell(new, 'turned 8 degrees')}; "
+        f"all together {cell(old, 'all together')} -> {cell(new, 'all together')}"
+    )
+
+
+def e2e() -> str:
+    d = load(latest("artifacts/e2e/*/record.json"))
+    b = d["barcode_experiment"]
+    return (
+        f"{d['impact']['affected_labels']} labels, UDI-DI {d['impact']['udi_di']['status']}, "
+        f"{d['release']['status']} as {d['release']['change_order']}, "
+        f"barcode-only fault -> {'+'.join(b['B_sandbox_corrupt_check_digit_blocking_findings'])}"
+    )
+
+
+def defect_confusion() -> str:
+    t1 = load(HELDOUT / "ci_summary.json")["T1"]
+    tp, n = t1["F_label_blocking_recall"]["x"], t1["F_label_blocking_recall"]["n"]
+    fp, clean = t1["F_false_alarm_rate"]["x"], t1["F_false_alarm_rate"]["n"]
+    fn, tn = n - tp, clean - fp
+    f1 = 2 * tp / (2 * tp + fp + fn)
+    return f"TP {tp} FN {fn} TN {tn} FP {fp}, F1 {f1:.3f}"
 
 
 def scale() -> str:
@@ -102,9 +131,12 @@ def scale() -> str:
 
 
 def d2() -> str:
-    d = load(ROOT / "artifacts/evaluation/20261209-221819-everyday-layouts-REPLAY/result.json")
-    answered = d["total"] - d["wishes_without_a_model_answer"]
-    return f"{d['followed_by_ai']} of {answered} answered ({d['wishes_without_a_model_answer']} unanswered)"
+    d = load(ROOT / "artifacts/evaluation/20261210-001315-everyday-layouts-LIVE/result.json")
+    return (
+        f"{d['followed_by_ai']}/{d['total']} (first try {d['followed_by_ai_after_first_try']}, "
+        f"standard {d['followed_by_standard_layout']}, fixed search {d['followed_by_fixed_search']}); "
+        f"{d['accepted_ai_layouts']} accepted, {d['accepted_ai_layouts_that_fail_a_second_check']} fail a re-check"
+    )
 
 
 def where_used() -> str:
@@ -222,14 +254,26 @@ CLAIMS: list[tuple[str, str, str, Callable[[], str]]] = [
     ("IFU twin vs hand key", "22/22", "same-author key", ifu),
     (
         "Symbol finder on damaged pictures",
-        "clean 26/26, turned 3 degrees 17/26",
+        "clean 26/26; turned 3 degrees 17/26 -> 26/26; turned 8 degrees 11/26 -> 26/26; all together 20/26 -> 26/26",
         "simulated damage",
         symbols,
     ),
+    (
+        "One recorded end-to-end run (radiation change)",
+        "24 labels, UDI-DI REVIEW_REQUIRED, RELEASED as eco-20261210-abb736a1, barcode-only fault -> UDI_INVALID",
+        "test accounts, not a human review",
+        e2e,
+    ),
+    (
+        "Defect benchmark confusion counts",
+        "TP 191 FN 1 TN 54 FP 0, F1 0.997",
+        "team key",
+        defect_confusion,
+    ),
     ("Change impact at scale", "1000 SKUs, max 13.294 s, all exact", "synthetic clones", scale),
     (
-        "D2 AI layout wishes (prompt v4, live Gemini)",
-        "5 of 7 answered (3 unanswered)",
+        "D2 AI layout wishes, completed (prompt v4, live Gemini, 10 Dec)",
+        "7/10 (first try 2, standard 4, fixed search 2); 10 accepted, 0 fail a re-check",
         "wishes by an outside student",
         d2,
     ),

@@ -1,0 +1,32 @@
+# Version 2 of the hand-written expectation (10 Dec 2026, deck audit). Version 1 (expected_v1.yaml) is kept unchanged with its result.
+# The one change: CE-08 (sterilisation method EO -> radiation). v1 said "not flagged" because the method is not a listed 3.9 element.
+# That turned an open regulatory question into a silent "no": the first sentence of 3.9 (change that could lead to misidentification or
+# ambiguity in traceability) may still apply. v2 expects REVIEW_REQUIRED, decided by a regulatory professional. Written by the same
+# author as the check (an AI assistant), before the review tier was coded. Each flagged event hits all 4 SKUs x 2 pack levels = 8 (SKU, pack level) pairs; every other event flags none.
+#   NEW_UDI_DI_REQUIRED: a listed data element changed and the pack's GTIN did not
+#   UNKNOWN: a listed data element became unknown, so nobody can say whether it changed
+#   REVIEW_REQUIRED: only a review trigger changed (data/udi_di/triggers.yaml); the code does not decide
+flagged:
+  CE-09: {status: NEW_UDI_DI_REQUIRED, pairs: 8, why: "packaged sterile true -> false: 3.9(d)"}
+  CE-10: {status: NEW_UDI_DI_REQUIRED, pairs: 8, why: "labelled as single use true -> false: 3.9(c)"}
+  CE-19: {status: UNKNOWN, pairs: 8, why: "packaged sterile true -> unknown: 3.9(d) cannot be decided"}
+  CE-08: {status: REVIEW_REQUIRED, pairs: 8, why: "sterilisation method EO -> RADIATION: not a listed element; 3.9 first sentence may apply; RA decides"}
+not_flagged:
+  CE-01: "mri_safety is not a listed element"
+  CE-02: "mri_safety"
+  CE-03: "mri_safety"
+  CE-04: "rx_device"
+  CE-05: "rx_device"
+  CE-06: "udi_exception_claimed"
+  CE-07: "custom_made_device: UDI rules differ for custom-made devices; not a 3.9 element"
+  CE-11: "has_lot_or_batch_number"
+  CE-12: "manufacturer_address"
+  CE-13: "eu_notified_body_id"
+  CE-14: "in_package_form"
+  CE-15: "a new GTIN was assigned and no 3.9 element changed: nothing to flag"
+  CE-16: "mri_safety and rx_device"
+  CE-17: "length_cm"
+  CE-18: "length_cm"
+  CE-20: "rule version change, no product fact"
+  CE-21: "rule version change, no product fact"
+  CE-22: "has_expiration_date"
