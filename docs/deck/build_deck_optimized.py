@@ -36,7 +36,7 @@ DECK = Path(__file__).resolve().parent
 ASSETS = DECK / "assets"
 OUT = DECK / "VariantSafe_Final_Optimized.pptx"
 TESTS = "1,145"  # full suite at the commit of this deck (see docs/deck/DECK_REPORT.md)
-REPO = "https://github.com/Sandeep0745/LabelTwin"
+REPO = "https://github.com/Sandeep0745/VariantSafe"
 EVIDENCE = REPO + "/blob/main/docs/EVIDENCE.md"
 
 
@@ -527,7 +527,7 @@ text(
     10.5,
 )
 box(cover, 0.6, 6.02, 3.55, 0.58, MIST, LINE, radius=0.08)
-text(cover, 0.68, 6.05, 3.45, 0.52, [[("github.com/Sandeep0745/LabelTwin", {"link": REPO, "bold": True, "color": NAVY, "size": 11.5})],
+text(cover, 0.68, 6.05, 3.45, 0.52, [[("github.com/Sandeep0745/VariantSafe", {"link": REPO, "bold": True, "color": NAVY, "size": 11.5})],
                                    [("Evidence index: docs/EVIDENCE.md", {"link": EVIDENCE, "color": BLUE, "size": 10.5})]], 11)  # fmt: skip
 picture(cover, "qr_repo.png", 4.22, 5.2, 0.98, 1.4, border=False)
 text(cover, 4.2, 6.42, 1.0, 0.2, "repository", 8, color=GREY, align=PP_ALIGN.CENTER)
