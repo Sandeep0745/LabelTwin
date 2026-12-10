@@ -91,7 +91,10 @@ def test_a_source_recheck_raises_the_risk_of_the_labels_it_touches(env: Env) -> 
             assert v["score"] == before[vid]["score"] + points
         else:
             assert s is None, vid
-    assert body["inputs"]["source_rechecks"][0]["rules_to_review"] == ["US-RX-ONLY@1.0"]
+    assert body["inputs"]["source_rechecks"][0]["rules_to_review"] == [
+        "US-METHOD-OF-USE@1.0",  # proposed 10 Dec, cites 801.109 too
+        "US-RX-ONLY@1.0",
+    ]
 
 
 def test_latest_verification_feeds_the_verifier_signals(env: Env) -> None:

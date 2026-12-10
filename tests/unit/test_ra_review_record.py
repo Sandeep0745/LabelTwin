@@ -42,6 +42,8 @@ def test_every_reviewed_rule_exists_in_the_repository() -> None:
         "EU-STORAGE-CONDITIONS",
         "EU-IMMEDIATE-WARNING",
         "EU-INVESTIGATIONAL-WORDING",
+        "EU-MANUFACTURE-DATE",  # second round, 10 Dec
+        "US-METHOD-OF-USE",
     }
 
 

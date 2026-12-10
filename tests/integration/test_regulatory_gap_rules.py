@@ -241,7 +241,8 @@ def test_the_combined_change_applies_all_rules_or_none(env: Env) -> None:
             EU_ELEMENTS | {"STORAGE_CONDITIONS_STATEMENT", "IMMEDIATE_WARNING_STATEMENT"},
             "REVIEW_REQUIRED",
         ),
-        (US_UNIT, set(), "SELECTED_CHECKS_PASSED"),  # US-DATE-FORMAT is policy, not a gap
+        # US-DATE-FORMAT is policy, not a gap; 801.109(b)(2) (proposed 10 Dec) is a legal gap
+        (US_UNIT, {"METHOD_OF_USE_STATEMENT"}, "REVIEW_REQUIRED"),
     ],
 )
 def test_a_label_missing_known_requirements_does_not_look_complete(

@@ -1,0 +1,285 @@
+{
+  "sentence": "All catheters are sterilised by irradiation from now on",
+  "proposal": {
+    "type": "facts",
+    "skus": "all",
+    "set": {
+      "sterilization_method": "RADIATION"
+    }
+  },
+  "variant": "CVC-7020-20-3L:unit:EU-de",
+  "wording_gate": {
+    "first_commit": "WORDING_MISSING",
+    "missing": [
+      "en",
+      "de",
+      "fr"
+    ]
+  },
+  "impact": {
+    "change_id": "chg-20261210-abb736a1",
+    "affected_labels": 24,
+    "us_labels_affected": 0,
+    "variant_changes": {
+      "created": [],
+      "changed": null,
+      "removed": null
+    },
+    "rules": [
+      "EU-STERILE-INDICATION@1.0"
+    ],
+    "citations": [
+      "Regulation (EU) 2017/745 Annex I, Chapter III, Section 23.2(l)"
+    ],
+    "udi_di": {
+      "status": "REVIEW_REQUIRED",
+      "packs": 8
+    },
+    "ifu_impact": [
+      {
+        "document": "EU-de",
+        "skus": [
+          "CVC-7020-15-1L",
+          "CVC-7020-15-3L",
+          "CVC-7020-20-1L",
+          "CVC-7020-20-3L"
+        ],
+        "created": [],
+        "retired": [],
+        "value_changed": [
+          "STERILE_BARRIER_DAMAGED"
+        ],
+        "closure_before": {},
+        "closure_after": {
+          "VALUE_DRIFT": [
+            "IFU_REVISION",
+            "STERILE_BARRIER_DAMAGED"
+          ]
+        },
+        "new_issues": [
+          [
+            "VALUE_DRIFT",
+            "IFU_REVISION"
+          ],
+          [
+            "VALUE_DRIFT",
+            "STERILE_BARRIER_DAMAGED"
+          ]
+        ]
+      },
+      {
+        "document": "EU-en",
+        "skus": [
+          "CVC-7020-15-1L",
+          "CVC-7020-15-3L",
+          "CVC-7020-20-1L",
+          "CVC-7020-20-3L"
+        ],
+        "created": [],
+        "retired": [],
+        "value_changed": [
+          "STERILE_BARRIER_DAMAGED"
+        ],
+        "closure_before": {},
+        "closure_after": {
+          "VALUE_DRIFT": [
+            "IFU_REVISION",
+            "STERILE_BARRIER_DAMAGED"
+          ]
+        },
+        "new_issues": [
+          [
+            "VALUE_DRIFT",
+            "IFU_REVISION"
+          ],
+          [
+            "VALUE_DRIFT",
+            "STERILE_BARRIER_DAMAGED"
+          ]
+        ]
+      },
+      {
+        "document": "EU-fr",
+        "skus": [
+          "CVC-7020-15-1L",
+          "CVC-7020-15-3L",
+          "CVC-7020-20-1L",
+          "CVC-7020-20-3L"
+        ],
+        "created": [],
+        "retired": [],
+        "value_changed": [
+          "STERILE_BARRIER_DAMAGED"
+        ],
+        "closure_before": {},
+        "closure_after": {
+          "VALUE_DRIFT": [
+            "IFU_REVISION",
+            "STERILE_BARRIER_DAMAGED"
+          ]
+        },
+        "new_issues": [
+          [
+            "VALUE_DRIFT",
+            "IFU_REVISION"
+          ],
+          [
+            "VALUE_DRIFT",
+            "STERILE_BARRIER_DAMAGED"
+          ]
+        ]
+      },
+      {
+        "document": "US-en",
+        "skus": [
+          "CVC-7020-15-1L",
+          "CVC-7020-15-3L",
+          "CVC-7020-20-1L",
+          "CVC-7020-20-3L"
+        ],
+        "created": [],
+        "retired": [],
+        "value_changed": [
+          "STERILE_BARRIER_DAMAGED"
+        ],
+        "closure_before": {},
+        "closure_after": {
+          "VALUE_DRIFT": [
+            "IFU_REVISION",
+            "STERILE_BARRIER_DAMAGED"
+          ]
+        },
+        "new_issues": [
+          [
+            "VALUE_DRIFT",
+            "IFU_REVISION"
+          ],
+          [
+            "VALUE_DRIFT",
+            "STERILE_BARRIER_DAMAGED"
+          ]
+        ]
+      }
+    ]
+  },
+  "redline": {
+    "against": "CVC-7020-20-3L:unit:EU-de@C",
+    "added": [],
+    "removed": [],
+    "changed": [
+      "STERILE_INDICATION"
+    ]
+  },
+  "verification": {
+    "revision_id": "rev-515f3c0481",
+    "verdict": "REVIEW_REQUIRED",
+    "artifact_hash": "sha256:0750136cb180307af2c9f9db0072c75d0662d7bd2f90496d67bd02e8a2f7403f"
+  },
+  "refused": {
+    "stale_artifact_hash": [
+      409,
+      "STALE_ARTIFACT"
+    ],
+    "ra_account_signs_qa_step": [
+      409,
+      "WRONG_STAGE"
+    ]
+  },
+  "release": {
+    "status": "RELEASED",
+    "change_order": "eco-20261210-abb736a1",
+    "approvals": [
+      {
+        "approval_id": "apr-f5ef6d799b99",
+        "actor_id": "ra",
+        "display_name": "Test ra",
+        "role": "RA",
+        "decision": "APPROVE",
+        "meaning": "RA review: label content checked against the scoped, AI-provisional demo rules",
+        "reason": "checked for the demo",
+        "signed_at_utc": "2026-12-10T00:03:54.543813",
+        "artifact_hash": "sha256:0750136cb180307af2c9f9db0072c75d0662d7bd2f90496d67bd02e8a2f7403f",
+        "ruleset_hash": "sha256:f9688a1e9ef9e27a1a53258ae770cffdbb81d8fde8bd193bfc29ddfc18da8636",
+        "facts_hash": "sha256:245d8aa7a8e3237e49c4226d231a523f576551b68a81bb179401f059e3ee284e",
+        "phrase_hash": "sha256:dc36baf89cb599a760b00eb9c21b4558adcefe65a17ff4f817f499923bfa887b",
+        "verifier_version": "verify-0.4.0",
+        "validation_run_id": "val-6d77ffd722a2",
+        "algorithm": "Ed25519",
+        "signing_key_id": "key-e8c7163d68f7",
+        "manifest_hash": "sha256:ab1aba18befb2e89408cb882394cefd2094c5f86c125f8560eec734521ae0e75",
+        "signature": "SCK0HyxOhPyJImK3rU2yC65IPit7aU56diusip0dn14h96AyOR85jfly5j9KU1smlgV8WA0LqU2sAA9Rhr6LDA==",
+        "control": "Part 11-style demonstration control (not a validated e-signature)",
+        "public_key": "Zu8ipMU5MlM0qWRY7VpK6M0JTU+x5qpGzLlKwjiX5A8=",
+        "signature_check": "VALID"
+      },
+      {
+        "approval_id": "apr-8dc32b652e6f",
+        "actor_id": "qa",
+        "display_name": "Test qa",
+        "role": "QA",
+        "decision": "APPROVE",
+        "meaning": "QA review: verified artifact and evidence reviewed for demo release",
+        "reason": "checked for the demo",
+        "signed_at_utc": "2026-12-10T00:03:55.468905",
+        "artifact_hash": "sha256:0750136cb180307af2c9f9db0072c75d0662d7bd2f90496d67bd02e8a2f7403f",
+        "ruleset_hash": "sha256:f9688a1e9ef9e27a1a53258ae770cffdbb81d8fde8bd193bfc29ddfc18da8636",
+        "facts_hash": "sha256:245d8aa7a8e3237e49c4226d231a523f576551b68a81bb179401f059e3ee284e",
+        "phrase_hash": "sha256:dc36baf89cb599a760b00eb9c21b4558adcefe65a17ff4f817f499923bfa887b",
+        "verifier_version": "verify-0.4.0",
+        "validation_run_id": "val-6d77ffd722a2",
+        "algorithm": "Ed25519",
+        "signing_key_id": "key-ad01d4f5fe39",
+        "manifest_hash": "sha256:5243ebc99c11c9be3432577ce5aadc9f1f28147c3033bce6741571d53ccc16d0",
+        "signature": "spwLiuc4ixy45rpIozqbnU0NRu4rqR2q9xMyJKzArjIgnL1lz2y+/8VoZa9bMMW49wh9yQ9ilCTfTIf5rd1wAA==",
+        "control": "Part 11-style demonstration control (not a validated e-signature)",
+        "public_key": "vXsz7K40PLti16PVUxw8RAVP70qHikXWlhV1Yxl1bCI=",
+        "signature_check": "VALID"
+      }
+    ],
+    "audit_events": [
+      "CHANGE_SIMULATED",
+      "CHANGE_COMMITTED",
+      "ECO_OPENED",
+      "AUTHORING_STARTED",
+      "REVISION_DRAFTED",
+      "VERIFICATION_RUN",
+      "VERIFICATION_RESULT",
+      "SIGNATURE",
+      "SIGNATURE",
+      "RELEASED"
+    ],
+    "audit_chain": {
+      "ok": true,
+      "events_checked": 52,
+      "first_bad_seq": null,
+      "problem": null,
+      "anchors_checked": 1,
+      "limitation": "tamper-evident only: someone who can rewrite every entry and hash and every anchor could rebuild the chain; this is not legally immutable storage"
+    },
+    "trace_rule": "EU-STERILE-INDICATION@1.0"
+  },
+  "barcode_experiment": {
+    "A_released_original_blocking_findings": 0,
+    "B_sandbox_corrupt_check_digit_blocking_findings": [
+      "UDI_INVALID"
+    ],
+    "B_gate_reasons": [
+      "BLOCKING_FINDINGS",
+      "MISSING_QA_APPROVAL",
+      "MISSING_RA_APPROVAL",
+      "SANDBOX_REVISION",
+      "STATE_NOT_APPROVED"
+    ],
+    "C_original_after_experiment": "RELEASED"
+  },
+  "run_at_utc": "2026-12-10T00:03:59+00:00",
+  "note": "Test database and test accounts; sign-offs are not a human review.",
+  "physical_kit": {
+    "C_missing_text": [
+      "TEXT_MISSING_OR_ALTERED"
+    ],
+    "D_wrong_symbol": [
+      "SYMBOL_IMAGE_MISMATCH"
+    ]
+  }
+}

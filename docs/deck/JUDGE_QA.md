@@ -37,7 +37,7 @@ The wishes came from an outside student, but the developer read them first (`art
 AI output is only a proposal. Fixed checks verify every file, and release needs RA and QA to sign the same file hash with Ed25519. In the recorded run, a stale hash was refused (STALE_ARTIFACT) and the RA account was refused at the QA step (WRONG_STAGE).
 
 **10. Does it work without AI or internet?**
-Yes. The whole test suite runs with AI and network off (1,137 passed). An integration test blocks sockets during an end-to-end release.
+Yes. The whole test suite runs with AI and network off (1,145 passed). An integration test blocks sockets during an end-to-end release.
 
 **11. Show one complete run.**
 Run `chg-20261210-abb736a1`:

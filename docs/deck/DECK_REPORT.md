@@ -140,3 +140,31 @@ Every number below is re-checked by `scripts/verify_claims.py`: 23 of 23 match. 
 | **Total** | **62.5 / 70 = 89.3** | |
 
 97 cannot be reached with what our team can do alone. The external dependencies are the reviewer's decisions (regulatory professional confirmation), an outsider-written key (human evaluation), real photos (additional testing) and a real system link (industrial integration).
+
+---
+
+# Round 3 (10 Dec 2026): improvements made without outside help
+
+| Change | Evidence |
+|---|---|
+| Recorded run, **PLM vs ERP conflict**: PLM 20 cm, ERP 25 cm → no winner; all 8 labels of the SKU held (NEEDS_CORRECTION; the label is not even drawn); gate refuses (UNRESOLVED_UNKNOWN_OR_CONFLICT). A corrected ERP record recalculates to 0 labels in conflict; committing it waits until the held change is finished (CHANGE_IN_FLIGHT, one open change per product) | `tests/integration/test_e2e_conflict_watch_record.py`; `artifacts/e2e/20261210-004931-conflict-watch/record.json` |
+| Recorded run, **regulation watch**: the saved consolidated MDR text differs from the cited text at Annex I 23.2 → one alert naming 13 rules and 24 labels; an engineer cannot acknowledge it (403), an RA can (200); the active rule set hash is unchanged (no rule activated) | same record |
+| Two more review findings as **proposed rules** with positive, negative and unknown cases: `EU-MANUFACTURE-DATE` (23.2(j)) and `US-METHOD-OF-USE` (801.109(b)(2); unknown surgical-instrument status blocks). The US label now reports the method-of-use statement as a known legal gap | `tests/unit/test_review_missing_rules.py`, `tests/integration/test_regulatory_gap_rules.py`; packet R-7, R-8 |
+| Review ladder: implemented with tests **5 → 7**, open **17 → 15**; rules 10 active, **14 proposed** | slide 10; `scripts/verify_claims.py` (25 of 25) |
+
+**Not done, and why:** the fresh 20-wish AI layout test needs about 40 live calls (up to 3 per wish), and only 6 approved calls remain. A set written by our team would not be independent either. This stays open until an outsider writes the wishes and more calls are approved.
+
+## Strict score after round 3
+
+| Criterion | Round 2 | Round 3 | Why |
+|---|---|---|---|
+| Problem understanding | 9.5 | 9.5 | — |
+| Regulatory awareness | 9.0 | 9.25 | two more legal requirements encoded with an unknown-blocks rule; 15 still open; 0 confirmations |
+| AI label design | 8.5 | 8.5 | no new AI evidence |
+| AI and automation platform | 9.0 | 9.25 | the many-sources-of-truth and regulation-watch behaviour is now shown in recorded runs |
+| End-to-end coverage | 9.0 | 9.0 | no physical print test |
+| Accuracy and validation | 8.0 | 8.0 | same-author keys remain |
+| Traceability | 9.5 | 9.5 | — |
+| **Total** | 62.5 = 89.3 | **63.0 / 70 = 90.0** | |
+
+Full suite after round 3: **1,145 passed, 1 skipped, 1 expected failure, 0 failed** (AI and network off). Twelve older tests were updated because the proposed 801.109(b)(2) rule now names a known legal gap on US labels (verdict REVIEW_REQUIRED instead of SELECTED_CHECKS_PASSED) and the rule lists grew by two.

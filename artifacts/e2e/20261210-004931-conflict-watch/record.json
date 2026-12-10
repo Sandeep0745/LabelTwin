@@ -1,0 +1,177 @@
+{
+  "conflict": {
+    "change": {
+      "type": "observations",
+      "sku": "CVC-7020-20-1L",
+      "field_key": "length_cm",
+      "values": {
+        "PLM": 20,
+        "ERP": 25
+      }
+    },
+    "change_id": "chg-20261210-41b009f4",
+    "labels_affected": 8,
+    "closure_after": {
+      "ORPHAN_REVIEW": [
+        "MARKETING_TAGLINE"
+      ],
+      "CONFLICT": [
+        "length_cm"
+      ]
+    },
+    "revision": "rev-348a96f4f3",
+    "draft": {
+      "revision_id": "rev-348a96f4f3",
+      "variant_id": "CVC-7020-20-1L:unit:US-en",
+      "status": "NEEDS_CORRECTION",
+      "artifact_hash": null,
+      "font_size": null,
+      "blocked_reason": "DEVICE_IDENTIFICATION: header field(s) length_cm have no value for this product: set the family's label_header to its approved description"
+    },
+    "revision_status": "NEEDS_CORRECTION",
+    "verify_refused": {
+      "code": "LABEL_ERROR",
+      "message": "this revision has no artifact (layout blocked)",
+      "details": {}
+    },
+    "gate_allowed": false,
+    "gate_reasons": [
+      "COVERAGE_INCOMPLETE",
+      "MISSING_QA_APPROVAL",
+      "MISSING_RA_APPROVAL",
+      "NOT_VERIFIED",
+      "STATE_NOT_APPROVED",
+      "UNMET_OBLIGATION",
+      "UNRESOLVED_UNKNOWN_OR_CONFLICT"
+    ]
+  },
+  "resolution": {
+    "change": {
+      "type": "observations",
+      "sku": "CVC-7020-20-1L",
+      "field_key": "length_cm",
+      "values": {
+        "PLM": 20,
+        "ERP": 20
+      }
+    },
+    "change_id": "chg-20261210-3e7c94d2",
+    "labels_still_in_conflict": [],
+    "recalculated": {
+      "CVC-7020-20-1L:unit:US-en": {
+        "ORPHAN_REVIEW": [
+          "MARKETING_TAGLINE"
+        ]
+      },
+      "CVC-7020-20-1L:unit:EU-en": {}
+    },
+    "commit_while_held_change_open": [
+      409,
+      "CHANGE_IN_FLIGHT"
+    ],
+    "audit_events": [
+      "CHANGE_SIMULATED",
+      "CHANGE_COMMITTED",
+      "ECO_OPENED",
+      "REVISION_DRAFTED",
+      "REVISION_DRAFTED",
+      "REVISION_DRAFTED",
+      "REVISION_DRAFTED",
+      "REVISION_DRAFTED",
+      "REVISION_DRAFTED",
+      "REVISION_DRAFTED",
+      "REVISION_DRAFTED",
+      "CHANGE_SIMULATED"
+    ]
+  },
+  "regulation_watch": {
+    "source": "eu-mdr-2017-745",
+    "provenance": "PUBLIC_FETCHED",
+    "clauses": [
+      "Annex I 23.2"
+    ],
+    "rules": [
+      "EU-AUTHORISED-REP@1.0",
+      "EU-CUSTOM-MADE@1.0",
+      "EU-DEVICE-NAME@1.0",
+      "EU-IMMEDIATE-WARNING@1.0",
+      "EU-INVESTIGATIONAL-WORDING@1.0",
+      "EU-LOT-NUMBER@1.0",
+      "EU-MD-INDICATION@1.0",
+      "EU-MFR-NAME-ADDRESS@1.0",
+      "EU-PACKAGE-CONTENTS@1.0",
+      "EU-SINGLE-USE@1.0",
+      "EU-STERILE-INDICATION@1.0",
+      "EU-STORAGE-CONDITIONS@1.0",
+      "EU-USE-BY-DATE@1.0"
+    ],
+    "labels": 24,
+    "alert": {
+      "id": "alert-4bca0f50ec0d",
+      "raised_at": "2026-12-08T09:00:00+00:00",
+      "versions": null,
+      "old_sha256": null,
+      "new_sha256": null
+    },
+    "engineer_acknowledge": 403,
+    "ra_acknowledge": 200,
+    "active_ruleset_hash_unchanged": "sha256:f9688a1e9ef9e27a1a53258ae770cffdbb81d8fde8bd193bfc29ddfc18da8636"
+  },
+  "run_at_utc": "2026-12-10T00:49:31+00:00",
+  "note": "Test database and test accounts. The ERP correction is a simulated source update.",
+  "full_alert": {
+    "id": "alert-4bca0f50ec0d",
+    "source": "eu-mdr-2017-745",
+    "version": "2026-01-01-FETCHED.json",
+    "provenance": "PUBLIC_FETCHED",
+    "verdict": "REVIEW_REQUIRED",
+    "clauses": [
+      "Annex I 23.2"
+    ],
+    "rules": [
+      "EU-AUTHORISED-REP@1.0",
+      "EU-CUSTOM-MADE@1.0",
+      "EU-DEVICE-NAME@1.0",
+      "EU-IMMEDIATE-WARNING@1.0",
+      "EU-INVESTIGATIONAL-WORDING@1.0",
+      "EU-LOT-NUMBER@1.0",
+      "EU-MD-INDICATION@1.0",
+      "EU-MFR-NAME-ADDRESS@1.0",
+      "EU-PACKAGE-CONTENTS@1.0",
+      "EU-SINGLE-USE@1.0",
+      "EU-STERILE-INDICATION@1.0",
+      "EU-STORAGE-CONDITIONS@1.0",
+      "EU-USE-BY-DATE@1.0"
+    ],
+    "labels": [
+      "CVC-7020-15-1L:shelf:EU-de",
+      "CVC-7020-15-1L:shelf:EU-en",
+      "CVC-7020-15-1L:shelf:EU-fr",
+      "CVC-7020-15-1L:unit:EU-de",
+      "CVC-7020-15-1L:unit:EU-en",
+      "CVC-7020-15-1L:unit:EU-fr",
+      "CVC-7020-15-3L:shelf:EU-de",
+      "CVC-7020-15-3L:shelf:EU-en",
+      "CVC-7020-15-3L:shelf:EU-fr",
+      "CVC-7020-15-3L:unit:EU-de",
+      "CVC-7020-15-3L:unit:EU-en",
+      "CVC-7020-15-3L:unit:EU-fr",
+      "CVC-7020-20-1L:shelf:EU-de",
+      "CVC-7020-20-1L:shelf:EU-en",
+      "CVC-7020-20-1L:shelf:EU-fr",
+      "CVC-7020-20-1L:unit:EU-de",
+      "CVC-7020-20-1L:unit:EU-en",
+      "CVC-7020-20-1L:unit:EU-fr",
+      "CVC-7020-20-3L:shelf:EU-de",
+      "CVC-7020-20-3L:shelf:EU-en",
+      "CVC-7020-20-3L:shelf:EU-fr",
+      "CVC-7020-20-3L:unit:EU-de",
+      "CVC-7020-20-3L:unit:EU-en",
+      "CVC-7020-20-3L:unit:EU-fr"
+    ],
+    "raised_at": "2026-12-08T09:00:00+00:00",
+    "acknowledged_by": null,
+    "acknowledged_at": null,
+    "reason": null
+  }
+}

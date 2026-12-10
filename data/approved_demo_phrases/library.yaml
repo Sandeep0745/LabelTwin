@@ -74,6 +74,11 @@ phrases:
       de: {text: "Sonderanfertigung", status: DRAFT_PENDING_REVIEW, notes: "MDR Annex I 23.2(p): if the device is custom-made, the words 'custom-made device' (data/sources/eu-mdr-2017-745.json). Wording written by Claude (AI) on 9 Dec 2026 as the usual EU term; NOT reviewed by anyone and not a qualified translation, so it stays a draft and the release gate blocks it."}
       fr: {text: "dispositif sur mesure", status: DRAFT_PENDING_REVIEW, notes: "MDR Annex I 23.2(p): if the device is custom-made, the words 'custom-made device' (data/sources/eu-mdr-2017-745.json). Wording written by Claude (AI) on 9 Dec 2026 as the usual EU term; NOT reviewed by anyone and not a qualified translation, so it stays a draft and the release gate blocks it."}
 
+  - key: METHOD_OF_USE
+    purpose: Method of application or use (US prescription device label, 21 CFR 801.109(b)(2))
+    translations:
+      en: {text: "For intravenous use. See Instructions for Use.", status: DRAFT_PENDING_REVIEW, notes: "21 CFR 801.109(b)(2) (data/sources/ecfr-21-801.json). Wording written by Claude (AI) on 10 Dec 2026; NOT reviewed by anyone, so it stays a draft and the release gate blocks it."}
+
   - key: STORAGE_CONDITIONS
     purpose: Special storage and handling condition (EU label)
     translations:

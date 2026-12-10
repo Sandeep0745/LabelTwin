@@ -53,6 +53,8 @@ operator_vocabulary:
   has_special_storage_condition: {type: bool, description: A special storage and/or handling condition applies (MDR Annex I 23.2(k))}
   has_immediate_warning: {type: bool, description: Warnings or precautions need the user's immediate attention (MDR Annex I 23.2(m))}
   investigational_device: {type: bool, description: Intended for clinical investigation only (MDR Annex I 23.2(q))}
+  manufacture_date_text: {type: str, description: "Date of manufacture as printed, when there is no use-by date (MDR Annex I 23.2(j))"}
+  surgical_instrument: {type: bool, description: "The device is a surgical instrument (21 CFR 801.109(b) exception)"}
 operator_facts:
   manufacturer_outside_eu: true
   authorised_rep_name: Zenith Demo EU Representative B.V. (FICTIONAL)

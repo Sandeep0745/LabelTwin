@@ -105,13 +105,30 @@ def symbols() -> str:
 
 
 def e2e() -> str:
-    d = load(latest("artifacts/e2e/*/record.json"))
+    d = load(latest("artifacts/e2e/*[0-9]/record.json"))
     b = d["barcode_experiment"]
     return (
         f"{d['impact']['affected_labels']} labels, UDI-DI {d['impact']['udi_di']['status']}, "
         f"{d['release']['status']} as {d['release']['change_order']}, "
         f"barcode-only fault -> {'+'.join(b['B_sandbox_corrupt_check_digit_blocking_findings'])}"
     )
+
+
+def conflict_watch() -> str:
+    d = load(latest("artifacts/e2e/*-conflict-watch/record.json"))
+    c, r, w = d["conflict"], d["resolution"], d["regulation_watch"]
+    return (
+        f"conflict: {c['labels_affected']} labels held ({c['revision_status']}), "
+        f"after correction {len(r['labels_still_in_conflict'])} in conflict; "
+        f"watch: {w['clauses'][0]} -> {len(w['rules'])} rules, {w['labels']} labels, "
+        f"engineer {w['engineer_acknowledge']} / RA {w['ra_acknowledge']}"
+    )
+
+
+def proposed_rules() -> str:
+    active = len(list((ROOT / "data/curated_rules/rules").glob("*.yaml")))
+    proposed = len(list((ROOT / "data/curated_rules/proposed").glob("*.yaml")))
+    return f"{active} active, {proposed} proposed"
 
 
 def defect_confusion() -> str:
@@ -264,6 +281,13 @@ CLAIMS: list[tuple[str, str, str, Callable[[], str]]] = [
         "test accounts, not a human review",
         e2e,
     ),
+    (
+        "PLM/ERP conflict and regulation watch (recorded run)",
+        "conflict: 8 labels held (NEEDS_CORRECTION), after correction 0 in conflict; watch: Annex I 23.2 -> 13 rules, 24 labels, engineer 403 / RA 200",
+        "test accounts; simulated ERP correction",
+        conflict_watch,
+    ),
+    ("Rules in the repository", "10 active, 14 proposed", "rule files", proposed_rules),
     (
         "Defect benchmark confusion counts",
         "TP 191 FN 1 TN 54 FP 0, F1 0.997",

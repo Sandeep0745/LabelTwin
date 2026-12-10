@@ -91,3 +91,8 @@ cannot carry every known requirement on the unit pouch without a larger template
 - **One recorded end-to-end run** of that change, with refusals and a controlled barcode fault: `tests/integration/test_e2e_radiation_record.py`,
   record in `artifacts/e2e/`.
 - **Re-confirmation packet** for you: `2026-12-10-reconfirmation-packet.md` (decision fields blank).
+- **Two more missing requirements added as proposed rules (second round):** `EU-MANUFACTURE-DATE` (23.2(j), only without a use-by
+  date) and `US-METHOD-OF-USE` (801.109(b)(2), unknown surgical-instrument status blocks). Tests in `tests/unit/test_review_missing_rules.py`.
+  New count: implemented with tests 7, open 15 (9 changes, 6 missing items).
+- **Recorded runs** of a PLM/ERP conflict (held, no winner, correction recalculated) and of the regulation watch (real MDR 23.2 text
+  difference; RA-only acknowledgement; no rule activated): `tests/integration/test_e2e_conflict_watch_record.py`.

@@ -73,6 +73,7 @@ def test_list_shows_cited_clauses_and_saved_versions(env: Env) -> None:
         "EU-DEVICE-NAME@1.0",
         "EU-IMMEDIATE-WARNING@1.0",  # 10 Dec (RA review): + warning, investigational, storage
         "EU-INVESTIGATIONAL-WORDING@1.0",
+        "EU-MANUFACTURE-DATE@1.0",  # 10 Dec, second round
         "EU-MD-INDICATION@1.0",
         "EU-MFR-NAME-ADDRESS@1.0",
         "EU-PACKAGE-CONTENTS@1.0",
@@ -106,7 +107,8 @@ def test_recheck_finds_the_changed_clause_rules_and_labels(env: Env, base_ds: Da
     assert any(s["op"] == "added" for s in changed[0]["segments"])
 
     assert body["rules_to_review"] == [
-        {"rule": "US-RX-ONLY@1.0", "status": "ACTIVE", "clauses": ["801.109"]}
+        {"rule": "US-METHOD-OF-USE@1.0", "status": "PROPOSED", "clauses": ["801.109"]},
+        {"rule": "US-RX-ONLY@1.0", "status": "ACTIVE", "clauses": ["801.109"]},
     ]
     affected = {a["variant_id"]: a for a in body["affected_labels"]}
     us = us_variants(env)
@@ -127,7 +129,7 @@ def test_recheck_finds_the_changed_clause_rules_and_labels(env: Env, base_ds: Da
     assert payload["verdict"] == "REVIEW_REQUIRED"
     assert payload["compared_provenance"] == "SIMULATED"
     assert payload["changed_clauses"] == ["801.109"]
-    assert payload["rules_to_review"] == ["US-RX-ONLY@1.0"]
+    assert payload["rules_to_review"] == ["US-METHOD-OF-USE@1.0", "US-RX-ONLY@1.0"]
     assert payload["labels_affected"] == len(rx_family)
     assert payload["cited_sha256"].startswith("sha256:")
 

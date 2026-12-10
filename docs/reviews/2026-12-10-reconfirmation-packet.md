@@ -76,17 +76,37 @@ Decision options: **Accepted** · **Changes required** · **Rejected** · **Not 
 | Tests | `tests/unit/test_master_data_checks.py` (commit db06bc8) |
 | **Your decision** | ☐ Accepted ☐ Changes required ☐ Rejected ☐ Not yet reviewed · Comment: |
 
+## R-7 · Missing requirement: date of manufacture when there is no use-by date, Annex I 23.2(j)
+
+| | |
+|---|---|
+| Original behaviour | Not encoded |
+| Corrected behaviour | Proposed rule `EU-MANUFACTURE-DATE`: required only when `has_expiration_date` is false and the device is packaged; unknown use-by status → UNKNOWN (blocks). Applies to no catheter label today (they carry a use-by date) |
+| Files / tests | `data/curated_rules/proposed/eu-manufacture-date.yaml`; `tests/unit/test_review_missing_rules.py` |
+| Limits | The lot-number alternative in 23.2(j) is not modelled; printing the date is not built, so a device without a use-by date would be blocked at layout |
+| **Your decision** | ☐ Accepted ☐ Changes required ☐ Rejected ☐ Not yet reviewed · Comment: |
+
+## R-8 · Missing requirement: method of application or use, 21 CFR 801.109(b)(2)
+
+| | |
+|---|---|
+| Original behaviour | Not encoded |
+| Corrected behaviour | Proposed rule `US-METHOD-OF-USE`: prescription devices that are not surgical instruments. The surgical-instrument status is a new fact; while unknown the rule is UNKNOWN and blocks, instead of assuming. US labels now report it as a known legal requirement not yet in force (REVIEW_REQUIRED) |
+| Files / tests | `data/curated_rules/proposed/us-method-of-use.yaml`; draft phrase `METHOD_OF_USE`; `tests/unit/test_review_missing_rules.py`; `tests/integration/test_regulatory_gap_rules.py` |
+| Limits | Draft wording, unreviewed; release gate blocks it |
+| **Your decision** | ☐ Accepted ☐ Changes required ☐ Rejected ☐ Not yet reviewed · Comment: |
+
 ---
 
 ## Still open (not worked on, listed so nothing is hidden)
 
 EU-CE-MARK investigational and notified-body conditions · EU-LOT-NUMBER text equivalents and serial-number validation ·
 EU-SINGLE-USE per-part basis · EU-UDI-CARRIER exemptions · US-MFR-NAME-PLACE packer/distributor statements · US-MR-CONDITIONAL IFU content ·
-US-MR-UNSAFE text-or-symbol · US-RX-ONLY exceptions and 801.109(b)(2) · US-UDI-LABEL exemptions · EU-MD-INDICATION alternatives ·
-EU-PACKAGE-CONTENTS on unit pouches · EU-USE-BY-DATE year-month · EU-MFR-NAME-ADDRESS trade names · manufacturing date 23.2(j) ·
-damaged sterile packaging 23.3(j) · intended purpose 23.2(b) · importer, Article 13(3) · language, Article 10(11) · reprocessed devices 23.2(o).
+US-MR-UNSAFE text-or-symbol · US-RX-ONLY exceptions · US-UDI-LABEL exemptions · EU-MD-INDICATION alternatives ·
+EU-PACKAGE-CONTENTS on unit pouches · EU-USE-BY-DATE year-month · EU-MFR-NAME-ADDRESS trade names ·
+serial-number validation 23.2(g) · damaged sterile packaging 23.3(j) · intended purpose 23.2(b) · importer, Article 13(3) · language, Article 10(11) · reprocessed devices 23.2(o).
 
-Count: 25 findings (13 rule changes and 12 missing items). Implemented in code with tests: 5 (R-1 to R-5). Already met and now tested: R-6.
-Already disclosed in part: 3. Confirmed by you: 0. Open: 17.
+Count: 25 findings (13 rule changes and 12 missing items). Implemented in code with tests: 7 (R-1 to R-5, R-7, R-8). Already met and now tested: R-6.
+Already disclosed in part: 3. Confirmed by you: 0. Open: 15 (9 rule changes, 6 missing items).
 
 **Reviewer name / date / signature:** _________________________________

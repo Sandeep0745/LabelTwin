@@ -54,7 +54,8 @@ def test_clean_upload_is_checked_audited_and_not_stored(env: Env, base_ds: Datas
     r = post(env, pdf, lot=DEMO_PRODUCTION.lot, expiry=expiry)
     assert r.status_code == 200, r.text
     body = r.json()
-    assert body["verdict"] == "SELECTED_CHECKS_PASSED", body["findings"]
+    # 10 Dec: the proposed 801.109(b)(2) rule is named as a known gap on US labels
+    assert body["verdict"] == "REVIEW_REQUIRED", body["findings"]
     assert set(statuses(body).values()) == {"FOUND"}
     assert body["context"] == {"sku": SKU, "pack_level": "unit", "market": "US", "language": "en"}
     assert "not a compliance determination" in body["notice"]
@@ -69,7 +70,7 @@ def test_clean_upload_is_checked_audited_and_not_stored(env: Env, base_ds: Datas
     payload = events[0].canonical_payload_json
     payload = json.loads(payload) if isinstance(payload, str) else payload
     assert payload["file_sha256"] == body["file_sha256"]
-    assert payload["verdict"] == "SELECTED_CHECKS_PASSED" and payload["variant_id"] == VID
+    assert payload["verdict"] == "REVIEW_REQUIRED" and payload["variant_id"] == VID
     # Never stored: no file in the artifact store carries the upload's hash.
     digest = body["file_sha256"].split(":")[-1]
     stored = [p for p in env.store_root.rglob("*") if p.is_file() and digest in p.name]

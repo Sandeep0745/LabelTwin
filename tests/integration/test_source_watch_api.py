@@ -84,7 +84,7 @@ def test_the_timer_checks_when_due_and_raises_each_alert_once(env: Env, base_ds:
     assert real["labels"] and all(":EU-" in v for v in real["labels"])
     a = demo
     assert a["provenance"] == "SIMULATED"
-    assert a["clauses"] == ["801.109"] and a["rules"] == ["US-RX-ONLY@1.0"]
+    assert a["clauses"] == ["801.109"] and a["rules"] == ["US-METHOD-OF-USE@1.0", "US-RX-ONLY@1.0"]
     assert a["labels"] and all(":US-" in v for v in a["labels"])
     ecfr = next(r for r in w["last_check"]["results"] if r["source"] == "ecfr-21-801")
     # the demo text does not hide the official one
@@ -115,7 +115,11 @@ def test_a_new_official_text_is_fetched_saved_and_raises_an_alert(env: Env, own:
     assert (versions / "2026-12-07-FETCHED.json").is_file() and cited.read_bytes() == before
     ecfr = [x for x in watch(env)["alerts"] if x["source"] == "ecfr-21-801"]
     (a,) = [x for x in ecfr if x["provenance"] == "PUBLIC_FETCHED"]
-    assert a["clauses"] == ["801.109"] and a["rules"] == ["US-RX-ONLY@1.0"] and a["labels"]
+    assert (
+        a["clauses"] == ["801.109"]
+        and a["rules"] == ["US-METHOD-OF-USE@1.0", "US-RX-ONLY@1.0"]
+        and a["labels"]
+    )
 
 
 def test_only_an_ra_acknowledges_and_once(env: Env, base_ds: Dataset) -> None:

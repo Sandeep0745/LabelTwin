@@ -22,7 +22,7 @@ EXPECTED_COUNTS = {
     "product_facts": 96,  # + 3 operator facts x 4 SKUs (7 Dec), + 3 more x 4 SKUs (10 Dec)
     "fact_observations": 16,
     "symbol_refs": 12,  # + STERILE_R, STERILE_STEAM (8 Dec)
-    "phrases": 23,  # one row per text; + CUSTOM_MADE_DEVICE (9 Dec), + 9 texts (10 Dec)
+    "phrases": 24,  # one row per text; + CUSTOM_MADE_DEVICE (9 Dec), + 10 texts (10 Dec)
     "rule_versions": 10,
     "rule_fixtures": 27,
     "label_templates": 2,

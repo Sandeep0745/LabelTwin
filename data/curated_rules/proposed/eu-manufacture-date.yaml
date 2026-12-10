@@ -1,0 +1,52 @@
+# PROPOSED rule (ADR-023): NOT loaded as an active rule. It enters only through a `rule_add`
+# change request, so the frozen benchmark is unchanged.
+# Added 10 Dec 2026 (second round) in response to the outside regulatory-affairs review
+# (docs/reviews/2026-12-10-raghav-sharma-ra-review.md). Written by Claude; provisional per ADR-015.
+id: EU-MANUFACTURE-DATE
+version: "1.0"
+title: Date of manufacture when the EU label has no use-by date
+jurisdiction: EU
+effective_from: 2026-01-01
+source:
+  document_id: EU-MDR-2017-745
+  authority: European Union
+  citation: "Regulation (EU) 2017/745 Annex I, Chapter III, Section 23.2(j)"
+  url: https://eur-lex.europa.eu/eli/reg/2017/745/oj
+  basis: regulation
+  exact_clause: "Regulation (EU) 2017/745 Annex I 23.2(j)"
+  verified_at: 2026-12-10
+  verified_by: "Claude (AI source check; provisional per ADR-015)"
+  evidence_ref: "data/sources/eu-mdr-2017-745.json#Annex I 23.2"
+  verification_notes: "23.2(j): 'where there is no indication of the date until when it may be used safely, the date of manufacture'. The clause also allows the date inside the lot or serial number; this rule does not model that alternative, so a reviewer must decide whether a lot-coded date suffices."
+notes: >-
+  The catheter family has a use-by date, so this rule applies to none of its labels today. Printing
+  support for the date on the label is not built: a device without a use-by date would be blocked
+  at layout until it is. That is the honest failure mode, not a pass.
+applicability:
+  all:
+    - {fact: has_expiration_date, eq: false}
+    - {fact: in_package_form, eq: true}
+obligations:
+  - element_key: MANUFACTURE_DATE
+    element_type: text
+    required_from_fact: manufacture_date_text
+    severity: blocking
+fixtures:
+  - name: no use-by date, packaged
+    facts: {has_expiration_date: false, in_package_form: true, manufacture_date_text: "2026-11"}
+    context: {market: EU, pack_level: unit, language: de}
+    expected: REQUIRED
+  - name: has a use-by date
+    facts: {has_expiration_date: true, in_package_form: true}
+    context: {market: EU, pack_level: shelf}
+    expected: NOT_APPLICABLE
+  - name: use-by status unknown
+    facts: {in_package_form: true}
+    context: {market: EU, pack_level: unit}
+    expected: UNKNOWN
+review:
+  approved_by: "Claude (provisional, ADR-015)"
+  approved_at: 2026-12-10
+  activated: true
+  reviewer_kind: ai_provisional
+  notes: "Provisional AI review. A human must read 23.2(j) and decide how the lot-number alternative is handled."

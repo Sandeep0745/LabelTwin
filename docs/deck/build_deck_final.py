@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DECK = Path(__file__).resolve().parent
 ASSETS = DECK / "assets"
 OUT = DECK / "VariantSafe_Final.pptx"
-TESTS = "1,137"  # full suite at the commit of this deck (see docs/deck/DECK_REPORT.md)
+TESTS = "1,145"  # full suite at the commit of this deck (see docs/deck/DECK_REPORT.md)
 REPO = "https://github.com/Sandeep0745/LabelTwin"
 EVIDENCE = REPO + "/blob/main/docs/EVIDENCE.md"
 
@@ -529,8 +529,8 @@ table(s, 7.87, 2.07, [0.45, 2.6, 1.95],
        ["C", "original after the test", "still RELEASED"]], 10.5, 0.33, colors={(2, 2): RED, (3, 2): GREEN})  # fmt: skip
 text(s, 7.9, 3.45, 5.0, 0.55, "Copies live in a sandbox: they can never be signed or released. The single changed digit is enough to block.", 10.5, color=GREY)
 card(s, 7.75, 4.18, 5.25, 2.87, "Checks beyond the label", BLUE)
-BEYOND = [("IFU twin · 22/22", "sections hit by a change, EU and US"), ("UDI-DI check · 22/22", "Annex VI C 3.9; unclear → RA review"), ("Print-ready PDF", "bleed, crop marks, preflight"),
-          ("Barcode", "decoded, matched 3 ways"), ("Symbol finder · 26/26", "turned 8°: 11 → 26 with deskew"), ("Change Forecast", "who fails if a rule changes")]  # fmt: skip
+BEYOND = [("IFU twin · 22/22", "sections hit by a change, EU and US"), ("UDI-DI check · 22/22", "Annex VI C 3.9; unclear → RA review"), ("PLM ≠ ERP → HOLD", "20 vs 25 cm: 8 labels held, no winner"),
+          ("Barcode", "decoded, matched 3 ways"), ("Symbol finder · 26/26", "turned 8°: 11 → 26 with deskew"), ("Regulation watch", "MDR 23.2 change → RA alert, no auto-activation")]  # fmt: skip
 for i, (a, b) in enumerate(BEYOND):
     x, y = 7.88 + (i % 2) * 2.56, 4.55 + (i // 2) * 0.82
     box(s, x, y, 2.46, 0.72, WHITE, LINE, radius=0.08)
@@ -625,10 +625,10 @@ s = new(4, "From working prototype to industrial deployment",
 card(s, 0.3, 1.7, 4.15, 3.0, "Regulatory scope today", TEAL)
 table(s, 0.42, 2.05, [1.55, 2.35],
       [["Source", "Encoded"], ["US 21 CFR 801", "name, Rx only, UDI, date format"], ["EU MDR Annex I 23.2", "UDI, CE, lot, sterile, single use"],
-       ["MDR Annex VI C 3.9", "new UDI-DI warning"], ["Reg. (EU) 2025/1234", "eIFU conditions"], ["Rules", "10 active · 12 proposed"]], 11, 0.4)  # fmt: skip
+       ["MDR Annex VI C 3.9", "new UDI-DI warning"], ["Reg. (EU) 2025/1234", "eIFU conditions"], ["Rules", "10 active · 14 proposed"]], 11, 0.4)  # fmt: skip
 card(s, 4.6, 1.7, 4.4, 3.0, "Outside RA review → our response", GREEN)
-LADDER = [("25", "findings: 13 rule changes, 12 missing items", NAVY), ("5", "implemented in code, with tests", TEAL), ("3", "already met or disclosed in part", BLUE),
-          ("0", "confirmed by the reviewer (packet ready, decisions blank)", AMBER), ("17", "still open (8 missing + 9 changes)", RED)]  # fmt: skip
+LADDER = [("25", "findings: 13 rule changes, 12 missing items", NAVY), ("7", "implemented in code, with tests", TEAL), ("3", "already met or disclosed in part", BLUE),
+          ("0", "confirmed by the reviewer (packet ready, decisions blank)", AMBER), ("15", "still open (6 missing + 9 changes)", RED)]  # fmt: skip
 for i, (n, what, color) in enumerate(LADDER):
     y = 2.07 + i * 0.5
     box(s, 4.73, y, 0.68, 0.42, color, radius=0.08)

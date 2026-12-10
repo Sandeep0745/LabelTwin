@@ -84,7 +84,8 @@ def test_draft_verify_and_redline_for_demo_a(client: tuple[TestClient, Path]) ->
     assert red["added"] == ["MR_CONDITIONAL_SYMBOL", "MR_CONDITIONS_STATEMENT"]
     assert red["removed"] == ["MARKETING_TAGLINE", "MR_UNSAFE_SYMBOL"]
     assert c.get(f"/api/v1/labels/{rid}/redline.png").headers["content-type"] == "image/png"
-    assert c.get(f"/api/v1/labels/{rid}/findings").json()["verdict"] == "SELECTED_CHECKS_PASSED"
+    # 10 Dec: the proposed US-METHOD-OF-USE (801.109(b)(2)) is a known legal gap on US labels
+    assert c.get(f"/api/v1/labels/{rid}/findings").json()["verdict"] == "REVIEW_REQUIRED"
     assert c.get(f"/api/v1/labels/{rid}").json()["status"] == "PENDING_RA"
 
 

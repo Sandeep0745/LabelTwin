@@ -121,3 +121,28 @@ def test_an_investigational_device_should_not_get_a_ce_mark() -> None:
     )
     compiled, _ = plan_for(dataclasses.replace(ds, family=family), "CVC-7020-15-1L", "unit", "en")
     assert "CE_MARK" not in compiled.obligations
+
+
+# Second round (10 Dec 2026): 23.2(j) date of manufacture and 801.109(b)(2) method of use.
+
+
+def test_manufacture_date_applies_only_without_a_use_by_date() -> None:
+    rule = load_proposed_rule("eu-manufacture-date.yaml")
+    ds = with_rules("eu-manufacture-date.yaml")
+    compiled, _ = plan_for(ds, "CVC-7020-15-1L", "unit", "de")
+    assert "MANUFACTURE_DATE" not in compiled.obligations  # the family has a use-by date
+    assert rule.source.citation.endswith("23.2(j)")
+    assert {f.expected for f in rule.fixtures} >= {"REQUIRED", "NOT_APPLICABLE", "UNKNOWN"}
+
+
+def test_method_of_use_stays_unknown_until_surgical_status_is_known() -> None:
+    rule = load_proposed_rule("us-method-of-use.yaml")
+    ds = with_rules("us-method-of-use.yaml")
+    compiled, _ = plan_for(ds, "CVC-7020-15-1L", "unit", "en", market="US")
+    assert "METHOD_OF_USE_STATEMENT" not in compiled.obligations
+    assert [(u.kind.value, u.key) for u in compiled.unresolved] == [
+        ("UNKNOWN", "US-METHOD-OF-USE@1.0")
+    ]
+    assert rule.source.citation == "21 CFR 801.109(b)(2)"
+    eu, _ = plan_for(ds, "CVC-7020-15-1L", "unit", "en", market="EU")
+    assert "METHOD_OF_USE_STATEMENT" not in eu.obligations  # US rule, US labels only

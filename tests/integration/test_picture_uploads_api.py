@@ -28,7 +28,7 @@ def test_check_samples_give_the_result_they_promise(env: Env) -> None:
     env.as_user("auditor")
     ids = [s["id"] for s in env.c.get(SAMPLES).json() if s["use"] == "check"]
     expected: dict[str, tuple[str, str, int]] = {
-        "correct-pdf": ("pdf", "SELECTED_CHECKS_PASSED", 0),
+        "correct-pdf": ("pdf", "REVIEW_REQUIRED", 0),  # 10 Dec: 801.109(b)(2) gap is named
         "missing-pdf": ("pdf", "BLOCKED", 1),
         "correct-photo": ("picture", "REVIEW_REQUIRED", 0),
         "symbol-png": ("picture", "REVIEW_REQUIRED", 1),
