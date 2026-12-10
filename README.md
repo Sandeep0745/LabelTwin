@@ -15,7 +15,7 @@
 ![AI](https://img.shields.io/badge/AI-proposes%2C%20rules%20decide-7C3AED)
 ![Data](https://img.shields.io/badge/data-synthetic%20%2B%20public-F59E0B)
 
-[**Deck (PDF)**](docs/deck/VariantSafe_Round2.pdf) · [**Quickstart**](#-run-it-in-four-commands) · [**Results**](#-measured-not-claimed) · [**Limits**](#-what-it-is-not-yet)
+[**Deck (PDF)**](docs/deck/VariantSafe_Final_Optimized.pdf) · [**Quickstart**](#-run-it-in-four-commands) · [**Results**](#-measured-not-claimed) · [**Limits**](#-what-it-is-not-yet)
 
 <img src="docs/images/mission-control.jpg" alt="Mission Control: one box for a product change, a live map of all 48 label variants, open regulation alerts and two measured results" width="100%">
 
@@ -295,7 +295,7 @@ docs/                 deck, citation review, reviews by outside people, study pr
 
 | Document | Contents |
 |---|---|
-| [Deck (PDF)](docs/deck/VariantSafe_Round2.pdf) | The Round 2 deck, 10 slides |
+| [Deck (PDF)](docs/deck/VariantSafe_Final_Optimized.pdf) | The submission deck, 10 slides |
 | [PROJECT.md](PROJECT.md) | Full specification and case-study requirement matrix |
 | [requirement.md](requirement.md) | Testable requirements (FR/NFR), known gaps, open questions |
 | [context/system_design.md](context/system_design.md) | Algorithms, state machines, data model, API, invariants |

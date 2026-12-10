@@ -1,9 +1,9 @@
 # Round 2 deck (PROJECT.md §10)
 
-**Current deck (9 Dec):** [PowerPoint](VariantSafe_Round2.pptx) and [PDF](VariantSafe_Round2.pdf), 10 slides on the
-official template (`teliport-s4-template.pptx`, from the organiser's zip). Build: `uv run python
-docs/deck/build_deck.py` (needs `python-pptx`), then export the PDF with PowerPoint. Add the college in
-`INSTITUTE` at the top of the script. Video: [video-script.md](video-script.md).
+**Current deck (10 Dec):** [PowerPoint](VariantSafe_Final_Optimized.pptx) and [PDF](VariantSafe_Final_Optimized.pdf),
+10 slides on the official template (`teliport-s4-template.pptx`, from the organiser's zip). Build: `uv run python
+docs/deck/build_deck_optimized.py`, then export the PDF with PowerPoint. Earlier decks were removed; the notes below
+record their history. Video: [video-script.md](video-script.md).
 
 | # | Slide | Criterion | Evidence |
 |---|---|---|---|
@@ -28,7 +28,7 @@ Everything below describes the earlier deck (`archive-20261206/`).
 
 ---
 
-The current submission is [VariantSafe PowerPoint](VariantSafe_Round2.pptx) or [PDF](VariantSafe_Round2.pdf). The original LabelTwin files below document the earlier submission.
+The current submission is [VariantSafe PowerPoint](VariantSafe_Final_Optimized.pptx) or [PDF](VariantSafe_Final_Optimized.pdf). The original LabelTwin files below document the earlier submission.
 
 **6 Dec story fix (user: 'fix the deck', one name = VariantSafe):** slide 1 now states the change-to-release story and shows three measured headline figures read from the held-out run (`20261122-ccbe61b-20261122-heldout`): affected variants 262/262 vs where-used 226/262, new required elements 4/4 vs 0/4 (one event), seeded defects blocked 191/192 with 0/54 false alarms. The earlier slide 1 (9 Fr vs 7 Fr pouch, 13 pt, 3 of 3 scans, 0 selection sessions) is folded into the slide 4 panel as the look-alike check. Every on-slide "LabelTwin" now reads "VariantSafe" (slide 1 notes record the rename); slide 3 labels WR-83 as the second synthetic family; slide 4 is retitled "One Change, End to End". Not changed yet: slide 4 screen 1 still shows "LABELTWIN" inside the 22 Nov app capture (recapture pending), and the other review items (PostgreSQL count on slide 5, 10 vs 11 rules; both fixed later on 6 Dec, see below).
 

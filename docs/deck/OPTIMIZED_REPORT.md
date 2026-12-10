@@ -3,7 +3,7 @@
 Deliverables: `docs/deck/VariantSafe_Final_Optimized.pptx` (1.4 MB) and `.pdf` (0.9 MB), 10 slides, built by
 `docs/deck/build_deck_optimized.py`. Presentation only: no prototype code, dataset, test result, experiment record or
 review file was changed (`git status` after the build lists only the builder, the two deck files, two copied images
-and this report). The round-3 deck `VariantSafe_Final.pptx` and its builder are kept unchanged.
+and this report). Earlier deck files were later removed from the repository.
 
 The builder refuses to write the deck if `scripts/verify_claims.py` reports any mismatch (25 of 25 match), **and**
 if any of the 15 numbers this deck adds differs from its file (block `EXTRA CHECKS` in the builder).

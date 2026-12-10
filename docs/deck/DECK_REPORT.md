@@ -1,6 +1,6 @@
 # Deck report: VariantSafe_Final (10 slides), 10 Dec 2026
 
-Files: `docs/deck/VariantSafe_Final.pptx` (editable) and `.pdf` (exported by PowerPoint), built by
+Files (since removed; the current deck is `VariantSafe_Final_Optimized`): `docs/deck/VariantSafe_Final.pptx` (editable) and `.pdf` (exported by PowerPoint), built by
 `docs/deck/build_deck_final.py`. The previous version is kept in `docs/deck/archive-20261210/`. The builder runs
 `scripts/verify_claims.py` first and refuses to build if any published number differs from its result file.
 
