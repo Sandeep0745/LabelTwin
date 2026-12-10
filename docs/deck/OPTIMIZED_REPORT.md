@@ -1,4 +1,4 @@
-# VariantSafe_Final_Optimized: change report, evidence map and strict score (10 Dec 2026)
+# VariantSafe_Final_Optimized: change report and evidence map (10 Dec 2026)
 
 Deliverables: `docs/deck/VariantSafe_Final_Optimized.pptx` (1.4 MB) and `.pdf` (0.9 MB), 10 slides, built by
 `docs/deck/build_deck_optimized.py`. Presentation only: no prototype code, dataset, test result, experiment record or
@@ -69,38 +69,15 @@ darker than the suggested #C49A42, so white text on amber pills keeps readable c
 | 25 / 7 / 3 / 0 / 15; 10 active, 14 proposed (10) | `docs/reviews/2026-12-10-reconfirmation-packet.md`, `data/curated_rules/` | verify_claims (rules) |
 | 1,145 tests (8) | full run 10 Dec (DECK_REPORT round 3) | test log |
 
-## 4. Strict judging scorecard
-
-Weights are the brief's optimisation targets, not official Tata Elxsi weights.
-
-| Criterion (weight) | Before (round 3) | After | Reason for every mark withheld |
-|---|---|---|---|
-| Problem understanding (10) | 9.5 | **9.6** | One synthetic family; the FDA figure is a count of events, not a rate |
-| Regulatory awareness (15) | 13.9 | **13.9** | 15 review findings open; 0 reviewer confirmations; rules provisional (AI-reviewed) |
-| AI label design (15) | 12.75 | **13.1** | 7/10 wishes (target 8); wishes read by the developer first; 16 of 20 answers replayed; one label |
-| AI and automation platform (15) | 13.9 | **14.1** | PLM/ERP/MES live links and cloud hosting planned only |
-| End-to-end coverage (15) | 13.5 | **13.65** | No physical print or line test; 1 of 24 labels released in the recorded run; test accounts |
-| Accuracy and validation (20) | 16.0 | **16.4** | Same-author key and fault injector; no outside-written test cases; 4 testers only |
-| Traceability (10) | 9.5 | **9.6** | Tamper-evident ledger, not externally anchored; prototype signing keys |
-| **Total** | **89.0** | **90.4 / 100** | |
-
-(The earlier 90.0 used seven equal weights; under the brief's weights the round-3 deck scores 89.0.)
-
-### Slide scores (presentation quality, out of 10)
-
-| 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
-|---|---|---|---|---|---|---|---|---|---|
-| 9.5 | 9.4 | 9.6 | 9.6 | 9.4 | 9.6 | 9.7 | 9.5 | 9.6 | 9.4 |
-
-### Remaining presentation weaknesses
+## 4. Remaining presentation weaknesses
 
 - About 2,800 words including footers and stage labels (brief target 1,300–1,600). Cutting further would remove scope
   labels and evidence paths that the brief also requires.
 - Body text is 9.5–12 pt, not 18–22 pt; at the brief's size the required content does not fit on 10 slides.
 - Slide 2 remains dense (lifecycle + matrix + pain points on one slide).
 
-### Prototype limitations that presentation changes cannot fix
+## 5. Limits that presentation changes cannot fix
 
-97 is not reachable on the current evidence. The missing points need outside input: an outside-written answer key for
-a second family; reviewer decisions on the reconfirmation packet; physical print and camera photos; an AI layout set
-written blind by outsiders (about 40 calls); a larger timing study; licensed ISO 15223-1 symbols.
+The deck states them on the slides: no outside-written answer key yet; reviewer decisions on the reconfirmation packet
+pending; no physical print or camera photos; AI layout wishes not written blind; a small timing study; own symbol
+drawings, not licensed ISO 15223-1 art.

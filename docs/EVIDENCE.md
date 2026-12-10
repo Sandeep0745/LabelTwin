@@ -51,13 +51,7 @@ not exist yet: **an answer key written by someone outside**. The second-family c
 `data/independent_challenge/piv-4200/` does not qualify: its preparer had reviewed the project before, and the two
 independence statements in its `preparer.yaml` are missing (its own `VERIFICATION.json` says so).
 
-**What closes this (scorecard check V1):** one person who did not build the rules, did not review the code and did
+**What closes this:** one person who did not build the rules, did not review the code and did
 not run the app writes, by hand, the expected impact of at least 10 change events, using the kit in
 `data/independent_challenge/` (about 3 to 5 hours). Their key is frozen first; then the app runs; agreement and every
 disagreement are published. The outside RA reviewer would be a good choice.
-
-## The team's own score
-
-`docs/scorecard.md` computes it by fixed, pre-registered checks: **57.5 / 70 = 82%**, unchanged since 8 Dec because
-check D2 has not passed. An informal "about 89" estimate was withdrawn on 10 Dec, because the scorecard cannot produce
-it. Checks registered on 10 Dec (V1 to V3) can add up to 2 points, and D2 one more, so the sheet's ceiling today is 86%.

@@ -20,4 +20,3 @@ def test_every_published_claim_matches_its_file() -> None:
 def test_the_evidence_index_names_the_same_author_weakness_and_the_self_score() -> None:
     text = (REPO_ROOT / "docs" / "EVIDENCE.md").read_text("utf-8")
     assert "Most accuracy numbers are scored against keys the team wrote" in text
-    assert "57.5 / 70 = 82%" in text and "withdrawn" in text

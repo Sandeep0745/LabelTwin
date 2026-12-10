@@ -6,7 +6,7 @@ change goes under "Deviations" with its date and reason.
 
 ## Why
 
-Scorecard D2 (`docs/scorecard.md`) was measured on the 10 wishes of `data/ai_corpus/everyday_v1.txt`
+The first layout test was measured on the 10 wishes of `data/ai_corpus/everyday_v1.txt`
 part C: 7 of 10 followed with live `gemini-2.5-flash`. That test was **not blind**: the prompt was
 improved after seeing answers to some of those wishes, and the two new layout choices (emphasis and
 bottom, ADR-051) were added because of three wishes the app could not follow (C3, C6, C9). A

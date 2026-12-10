@@ -218,7 +218,7 @@ intervals in [`context/benchmark.md`](context/benchmark.md) §10.
 - **Plain sentences by an outside student** (live Gemini 2.5 Flash, 8 Dec): 20/20 label requests and 10/10 product
   changes read correctly; the improved fixed reader gets the same with AI off. AI layouts met **7 of 10** wishes after
   repairs (2 at the first try; standard layout 4, fixed search 2); our own target was 8. Not a blind test: the
-  developer had read the sentences ([scorecard](docs/scorecard.md)).
+  developer had read the sentences.
 - **OCR fallback** on scanned labels: 64/104 text elements confirmed, **0/72 false passes** (§15).
 - **Speed, on a laptop:** all 32 labels re-checked in 89 ms, 1,000 labels in 1.8 s; one label verified in 87 ms with
   218 MB of memory ([`context/performance_review.md`](context/performance_review.md)).

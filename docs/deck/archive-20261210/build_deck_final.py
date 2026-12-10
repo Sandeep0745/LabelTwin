@@ -373,7 +373,7 @@ for i, (img, head_, body) in enumerate(SHOTS):
 
 s = new(1, "AI designs and writes; fixed checks refuse; AI repairs; people decide",
         "Label layout loop · five agents · what live Gemini 2.5 Flash actually did, misses included",
-        "Sources: artifacts/evaluation (saved live answers); docs/scorecard.md D2; plain-language runs of 8 Dec. Not blind tests: the developer had read the wishes.",
+        "Sources: artifacts/evaluation (saved live answers); plain-language runs of 8 Dec. Not blind tests: the developer had read the wishes.",
         [("BUILT", TEAL), ("MEASURED", GREEN)], 5)  # fmt: skip
 panel(s, 0.3, 1.6, 7.0, 3.55, "Layout from a plain wish: lot and use-by together, barcode bottom right", BLUE, 12)
 text(s, 0.45, 1.98, 3.2, 0.24, "Standard layout: wish not met", 11, bold=True, color=GREY)
