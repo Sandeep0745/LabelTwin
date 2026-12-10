@@ -3,7 +3,7 @@
 **Current deck (10 Dec):** [PowerPoint](VariantSafe_Final_Optimized.pptx) and [PDF](VariantSafe_Final_Optimized.pdf),
 10 slides on the official template (`teliport-s4-template.pptx`, from the organiser's zip). Build: `uv run python
 docs/deck/build_deck_optimized.py`, then export the PDF with PowerPoint. Earlier decks were removed; the notes below
-record their history. Video: [video-script.md](video-script.md).
+record their history.
 
 | # | Slide | Criterion | Evidence |
 |---|---|---|---|

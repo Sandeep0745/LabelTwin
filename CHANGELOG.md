@@ -243,7 +243,7 @@
   Accuracy and savings are one slide (8). Numbers are read from the result files. The earlier deck is in
   `docs/deck/archive-20261206/`.
 - **Portal rules read again (8 Dec):** Round 2 also needs a 3-minute MP4 video, at most 50 MB, that shows the
-  presenter and the solution. Script: `docs/deck/video-script.md`. Nothing is recorded or uploaded yet.
+  presenter and the solution. Nothing is recorded or uploaded yet.
 - README: 933 tests, the AI features of this week and their results.
 
 ## Unreleased — 2026-12-08 · Agent run, regulation watch, writer loop, microphone (FR-76, FR-77, ADR-045 to ADR-047)
